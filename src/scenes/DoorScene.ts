@@ -47,13 +47,17 @@ const DARK_MS = 1300;
 const OPEN_MS = 1200;
 /** It rumbles, and Elfos looks where it comes from; then the wave runs across the room. */
 const RUMBLE_MS = 1300;
-const FLOOD_MS = 1800;
+const FLOOD_MS = 2400;
 const WAVE_SCALE = 3;
 const WAVE = { from: -20, to: 1100 };
-/** It heaves up and down so many times on its way, and so far; at its highest it is also so much taller. */
-const HEAVE = { times: 3, y: 16, taller: 0.09, tilt: 4 };
-/** So far its foot stays below the picture even at its highest, or one would see under it. */
-const FOOT = 12;
+/** It grows and sinks again, so many times on its way, and is so much higher and lower than its picture; its foot stays where it is. */
+const GROWS = { times: 1.5, by: 0.24, middle: 0.92 };
+/** The water behind it rises and sinks less, and a little later. */
+const SWELLS = { by: 12, later: 0.9 };
+/** How high over the foot Elfos and the door are carried. */
+const CARRIED = { elfos: 172, leaf: 202 };
+/** Its foot is a little below the picture. */
+const FOOT = GAME_HEIGHT + 6;
 const FLOOD_DEPTH = 40;
 /** The pocket of Elfos, from his feet; DR-47 gets as small as it. */
 const POCKET = { x: 8, y: -34, scale: 0.08 };
@@ -290,7 +294,7 @@ export class DoorScene extends Phaser.Scene {
   private rumble(): void {
     playEffect(this, Asset.Rumble);
     this.hint.setText('');
-    this.cameras.main.shake(RUMBLE_MS + FLOOD_MS, 0.006);
+    this.cameras.main.shake(RUMBLE_MS, 0.006);
     this.elfos.setFrame(Pose.LookBack);
     this.time.delayedCall(RUMBLE_MS, () => this.flood());
   }
@@ -312,18 +316,18 @@ export class DoorScene extends Phaser.Scene {
       duration: FLOOD_MS,
       onUpdate: () => {
         const crest = flow.x - wave.displayWidth * 0.4;
-        const beat = ((flow.x - WAVE.from) / (WAVE.to - WAVE.from)) * HEAVE.times * Math.PI * 2;
-        const heave = Math.sin(beat);
-        wave.setPosition(flow.x, GAME_HEIGHT + FOOT + HEAVE.y - heave * HEAVE.y).setScale(WAVE_SCALE, WAVE_SCALE * (1 + heave * HEAVE.taller)).setAngle(Math.cos(beat) * HEAVE.tilt);
-        // The water behind follows a little later
-        const surface = top - Math.sin(beat - 0.9) * HEAVE.y;
+        // From low to high, past Elfos at its highest
+        const beat = ((flow.x - WAVE.from) / (WAVE.to - WAVE.from)) * GROWS.times * Math.PI * 2 - Math.PI / 2;
+        const height = GROWS.middle + Math.sin(beat) * GROWS.by;
+        wave.setPosition(flow.x, FOOT).setScale(WAVE_SCALE, WAVE_SCALE * height);
+        const surface = top - Math.sin(beat - SWELLS.later) * SWELLS.by;
         swell.setPosition(flow.x - wave.displayWidth * 0.6, surface - SWELL.high);
         water.setPosition(swell.x, surface - SWELL.high + SWELL.height);
         if (crest < ELFOS.x) return;
         this.elfos.setVisible(false);
-        swimmer.setVisible(true).setPosition(crest, 200 - heave * HEAVE.y * 1.6).setAngle(Math.cos(beat) * -14);
+        swimmer.setVisible(true).setPosition(crest, FOOT - CARRIED.elfos * height).setAngle(Math.cos(beat) * -8);
         if (crest < LEAF.x) return;
-        this.leaf.setDepth(FLOOD_DEPTH).setOrigin(0.5).setScale(1).setPosition(crest + 90, 170 - heave * HEAVE.y * 1.6).setAngle(flow.x / 4);
+        this.leaf.setDepth(FLOOD_DEPTH).setOrigin(0.5).setScale(1).setPosition(crest + 90, FOOT - CARRIED.leaf * height).setAngle(flow.x / 4);
         if (!this.joined) this.panel.body.setVisible(false);
       },
     });
