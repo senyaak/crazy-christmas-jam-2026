@@ -124,6 +124,13 @@ export const en: Texts = {
     fromPocket: 'Statement: survival chances\nare dropping.\nConclusion: I like it.',
     lost: 'Mistress!!!',
   },
+  wood: {
+    lost: 'Elfos did not know where he was, and set out to find the way home.',
+    dr47: 'Observation: the master hears voices.\nQuestion: shall I end your suffering?',
+    answer: 'Please do not interrupt. Or I will turn you into coal for the presents.',
+    onlyWay: 'Before him lay a forest, and it was the only way.',
+  },
+  teaHint: 'A/D: run   W: jump   Space: take, throw   W+Space: throw up',
   door: {
     hint: 'Space: slap the door   0-9: code   Enter: say',
     next: 'Enter: next',

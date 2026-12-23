@@ -7,6 +7,8 @@ const CONTINUE_AT: Record<Exclude<Checkpoint, Checkpoint.End>, SceneKey> = {
   [Checkpoint.Landing]: SceneKey.Landing,
   [Checkpoint.Door]: SceneKey.Door,
   [Checkpoint.River]: SceneKey.River,
+  [Checkpoint.Beach]: SceneKey.Beach,
+  [Checkpoint.Tea]: SceneKey.Tea,
 };
 
 /** The screen where the game goes on, or null when there is nothing to go on with. */

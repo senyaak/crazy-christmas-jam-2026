@@ -102,8 +102,8 @@ test('wonderland/river:r4s1#m8yx9 wonderland/river:r5s1#dmsd3 on the way through
   expect(away).toBeGreaterThan(130);
   // Every row can be passed unhurt; the hand of the test is not that steady
   expect(hp).toBeGreaterThanOrEqual(3);
-  expect((await game.advance(2000)).scenes).toEqual(['ToBeContinued']);
-  expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"end"');
+  expect((await game.advance(2000)).scenes).toEqual(['Beach']);
+  expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"beach"');
 });
 
 test('wonderland/river:r4s2#gcx8y without the ramps the wave gets him', async ({ game }) => {

@@ -124,6 +124,13 @@ export const de: Texts = {
     fromPocket: 'Mitteilung: Überlebenschancen\nsinken.\nFazit: Gefällt mir.',
     lost: 'Meisterin!!!',
   },
+  wood: {
+    lost: 'Elfos wusste nicht, wo er war, und suchte den Weg nach Hause.',
+    dr47: 'Beobachtung: Der Meister hört Stimmen.\nFrage: Soll ich Ihr Leiden beenden?',
+    answer: 'Bitte stör mich nicht. Sonst mache ich aus dir Kohle für die Geschenke.',
+    onlyWay: 'Vor ihm lag ein Wald, und es war der einzige Weg.',
+  },
+  teaHint: 'A/D: laufen   W: springen   Leertaste: nehmen, werfen   W+Leer: hoch',
   door: {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',
     next: 'Enter: weiter',

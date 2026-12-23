@@ -313,7 +313,7 @@ export class DoorScene extends Phaser.Scene {
       onUpdate: () => {
         const crest = flow.x - wave.displayWidth * 0.4;
         wave.setX(flow.x);
-        for (const part of behind) part.setX(flow.x - wave.displayWidth * 0.8);
+        for (const part of behind) part.setX(flow.x - wave.displayWidth * 0.6);
         if (crest < ELFOS.x) return;
         this.elfos.setVisible(false);
         swimmer.setVisible(true).setPosition(crest, 200 + Math.sin(flow.x / 40) * 10);

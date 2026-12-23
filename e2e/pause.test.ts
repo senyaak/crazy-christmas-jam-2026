@@ -5,6 +5,8 @@ const OPENS: readonly { stage: string; open: (game: Game) => Promise<unknown>; w
   { stage: 'the cellar', open: (game) => game.toCellar(-1), words: ['ACT 1', 'STAGE 2'] },
   { stage: 'the bottom of the pit', open: (game) => game.toActTwo('landing', -1), words: ['ACT 2', 'STAGE 1'] },
   { stage: 'the river', open: (game) => game.toActTwo('river', -1), words: ['ACT 2', 'STAGE 2'] },
+  { stage: 'the beach', open: (game) => game.toActTwo('beach', -1), words: ['ACT 2', 'STAGE 3'] },
+  { stage: 'the tea party', open: (game) => game.toActTwo('tea', -1), words: ['ACT 2', 'STAGE 4'] },
 ];
 
 for (const { stage, open, words } of OPENS) {

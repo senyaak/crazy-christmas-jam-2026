@@ -9,8 +9,10 @@ export enum Checkpoint {
   Landing = 'landing',
   Door = 'door',
   River = 'river',
+  Beach = 'beach',
+  Tea = 'tea',
   /** All there is has been played. */
-  End = 'end',
+  End = 'after-tea',
 }
 
 export interface Save {
@@ -25,7 +27,11 @@ export interface Save {
   shoe: boolean;
 }
 
+/** What stood in the save when the river was the last there was. */
+const AFTER_RIVER = 'end';
+
 function parseCheckpoint(value: unknown): Checkpoint {
+  if (value === AFTER_RIVER) return Checkpoint.Beach;
   const checkpoint = Object.values(Checkpoint).find((known) => known === value);
   if (checkpoint === undefined) throw new Error(`there is no checkpoint ${String(value)}`);
   return checkpoint;
@@ -92,6 +98,6 @@ export function takeShoe(): void {
   writeSave({ ...(save === null ? newSave(1) : save), shoe: true });
 }
 
-export function finishRiver(): void {
+export function finishTea(): void {
   reach(Checkpoint.End);
 }

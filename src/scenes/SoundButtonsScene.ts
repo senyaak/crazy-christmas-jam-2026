@@ -16,7 +16,9 @@ const GAP = 4;
 const BAR_AT = 82;
 
 /** The games: they can be paused, and the buttons are only in the pause. */
-const GAMES: readonly SceneKey[] = [SceneKey.Booth, SceneKey.Race, SceneKey.Cellar, SceneKey.Landing, SceneKey.Door, SceneKey.River];
+const GAMES: readonly SceneKey[] = [
+  SceneKey.Booth, SceneKey.Race, SceneKey.Cellar, SceneKey.Landing, SceneKey.Door, SceneKey.River, SceneKey.Beach, SceneKey.Tea,
+];
 /** Where all is in the pause. */
 const IN_PAUSE = { left: 166, top: 142, flags: { right: 474, y: 149 } };
 const PAUSE_TEXTURE = 'pause-button';

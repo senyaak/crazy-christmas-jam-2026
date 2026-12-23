@@ -71,6 +71,18 @@ export interface Texts {
     /** DR-47 calls for the Mistress when the wave takes him off the door. */
     lost: string;
   };
+  /** Between the beach and the tea party. */
+  wood: {
+    /** Santa. */
+    lost: string;
+    /** DR-47, when he has come along: he takes the voice of Santa for one in the head of Elfos. */
+    dr47: string;
+    /** Santa to DR-47. */
+    answer: string;
+    /** Santa, when nobody disturbs him. */
+    onlyWay: string;
+  };
+  teaHint: string;
   door: {
     hint: string;
     next: string;

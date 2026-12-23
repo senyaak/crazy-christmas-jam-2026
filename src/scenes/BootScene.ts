@@ -6,6 +6,10 @@ import { Language } from '../text/language';
 import { FONT } from '../view';
 import { SceneKey } from './keys';
 
+const BEYOND_THE_RIVER = [
+  Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaSquirrel, Asset.TeaChipmunk, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaHatter,
+];
+
 /** Loads everything, then opens the menu. */
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -29,17 +33,18 @@ export class BootScene extends Phaser.Scene {
     this.load.image(Asset.Shouting, 'gen/elfos-shouting.png');
     this.load.spritesheet(Asset.Reindeer, 'gen/reindeer.png', REINDEER);
     this.load.image(Asset.Cellar, 'gen/cellar.png');
-    for (const picture of [Asset.Landing, Asset.DoorOpen, Asset.DoorLeaf, Asset.FloodWave, Asset.RiverFire, Asset.RiverTree, Asset.RiverDodo, Asset.RiverShoe]) this.load.image(picture, `gen/${picture}.png`);
+    for (const picture of [Asset.Landing, Asset.DoorOpen, Asset.DoorLeaf, Asset.FloodWave, Asset.RiverFire, Asset.RiverTree, Asset.RiverDodo, Asset.RiverShoe, ...BEYOND_THE_RIVER]) this.load.image(picture, `gen/${picture}.png`);
     const pictures = Object.values(STORIES).flatMap((story) => story.frames.map((frame) => frame.picture));
     for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, `gen/${picture}.png`);
     for (const line of Object.values(Line)) {
       for (const language of Object.values(Language)) this.load.audio(spoken(line, language), `gen/voice/${spoken(line, language)}.mp3`);
     }
-    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.WonderlandMusic]) this.load.audio(track, `gen/${track}.mp3`);
+    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic]) this.load.audio(track, `gen/${track}.mp3`);
     this.load.audio(Asset.MenuMusic, ['bundle/menu-circus.ogg', 'bundle/menu-circus.mp3']);
     for (const effect of [
       Asset.Bump1, Asset.Bump2, Asset.Bump3, Asset.Crowd, Asset.Chatter, Asset.Gallop, Asset.Good, Asset.Bad, Asset.Won, Asset.Fall,
       Asset.Slap, Asset.Shock, Asset.Key, Asset.Robot, Asset.Hatch, Asset.Clank, Asset.Splash, Asset.Rumble, Asset.Wave, Asset.River, Asset.Whoosh,
+      Asset.Smash, Asset.Squeak, Asset.Buzz, Asset.Sizzle, Asset.Hop,
     ]) {
       this.load.audio(effect, [`bundle/${effect}.ogg`, `bundle/${effect}.mp3`]);
     }

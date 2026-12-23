@@ -1,0 +1,245 @@
+import { SOLIDS, TABLE_TOP, TABLES, PUDDLES, CHEESES, Dish } from '../src/tea/layout';
+import { type Controls, FoeKind, TeaEvent, TeaParty } from '../src/tea/TeaParty';
+import type { BeachSnapshot } from '../src/scenes/BeachScene';
+import type { TeaSnapshot } from '../src/scenes/TeaScene';
+import type { GameSnapshot } from '../src/testing/testHook';
+import { expect, type Game, hasText, test } from './game';
+
+const STILL: Controls = { run: 0, up: false, jump: false, use: false };
+const middle = { realInRange: (min: number, max: number): number => (min + max) / 2 };
+
+function teaOf(state: GameSnapshot): TeaSnapshot {
+  if (state.tea === null) throw new Error(`this is not the tea party: ${state.scenes.join(', ')}`);
+  return state.tea;
+}
+
+function beachOf(state: GameSnapshot): BeachSnapshot {
+  if (state.beach === null) throw new Error(`this is not the beach: ${state.scenes.join(', ')}`);
+  return state.beach;
+}
+
+/** A party with nobody at it, and Elfos where he is wanted. */
+function emptyParty(x: number): TeaParty {
+  const party = new TeaParty(middle);
+  party.foes = [];
+  party.x = x;
+  return party;
+}
+
+/** Runs the rules, with a press only in the first step. */
+function run(party: TeaParty, seconds: number, controls: Partial<Controls>): TeaEvent[] {
+  const events: TeaEvent[] = [];
+  for (let i = 0; i < seconds * 60; i++) events.push(...party.step(1 / 60, { ...STILL, ...controls, ...(i > 0 ? { jump: false, use: false } : {}) }));
+  return events;
+}
+
+/** What a player does who looks a little ahead. */
+function play({ x, y, carries, foes, lying }: Pick<TeaSnapshot, 'x' | 'y' | 'foes' | 'lying'> & { carries: unknown }): { jump: boolean; use: boolean } {
+  const ahead = x + 26;
+  const gap = !TABLES.some(({ from, to }) => ahead + 6 > from && ahead < to);
+  const wall = SOLIDS.some((solid) => ahead + 14 > solid.x - solid.width / 2 && x < solid.x && y > solid.y - solid.height + 1);
+  const tea = PUDDLES.some(({ from, to }) => ahead > from - 4 && x < to);
+  const level = (foe: { y: number }, height: number): boolean => Math.abs(foe.y - y) < height;
+  const near = foes.some((foe) => foe.kind !== FoeKind.Bee && foe.x > x && foe.x - x < 75 && level(foe, 50));
+  const target = foes.some((foe) => foe.awake && foe.x > x && foe.x - x < 200 && level(foe, 40));
+  const dish = lying.some((one) => Math.abs(one.x - x) < 30 && Math.abs(one.y - y) < 30);
+  return { jump: gap || wall || tea || (near && carries === null), use: carries === null ? dish : target };
+}
+
+async function toTea(game: Game): Promise<TeaSnapshot> {
+  return teaOf(await game.toActTwo('tea', 1500));
+}
+
+test('wonderland/beach:r1s1#szf58 the door is washed ashore', async ({ game }) => {
+  expect(beachOf(await game.toActTwo('beach', 1500)).phase).toBe('coming');
+  expect(beachOf(await game.advance(2500)).phase).toBe('walking');
+});
+
+test('wonderland/beach:r2s1#hgc4q the path leads into the wood', async ({ game, page }) => {
+  await game.toActTwo('beach', 3000);
+  await page.keyboard.down('d');
+  const state = await game.advance(8000);
+  await page.keyboard.up('d');
+  expect(state.scenes).toEqual(['Wood']);
+});
+
+/** From the end of the beach into the wood. */
+async function toWood(game: Game, dr47: boolean): Promise<GameSnapshot> {
+  await game.toActTwo('beach', 3000, { dr47 });
+  await game.page.keyboard.down('d');
+  let state = await game.advance(5000);
+  while (!state.scenes.includes('Wood')) state = await game.advance(100);
+  await game.page.keyboard.up('d');
+  return state;
+}
+
+/** All that is said until the tea party, in its order. */
+async function listen(game: Game, first: GameSnapshot): Promise<string[]> {
+  const said: string[] = [];
+  for (let state = first; state.scenes.includes('Wood'); state = await game.advance(200)) {
+    for (const words of ['find the way home', 'the master hears voices', 'coal for the presents', 'the only way']) {
+      if (hasText(state, words) && !said.includes(words)) said.push(words);
+    }
+  }
+  return said;
+}
+
+test('wonderland/wood:r1s1#c7ec5 Santa tells of the only way', async ({ game }) => {
+  expect(await listen(game, await toWood(game, false))).toEqual(['find the way home', 'the only way']);
+  expect((await game.advance()).scenes).toEqual(['Tea']);
+});
+
+test('wonderland/wood:r2s1#sqe6j DR-47 talks into the story', async ({ game }) => {
+  expect(await listen(game, await toWood(game, true))).toEqual(['find the way home', 'the master hears voices', 'coal for the presents']);
+});
+
+test('wonderland/wood:r3s1#ts33g wonderland/wood:r3s2#dvg66 the player can hurry it', async ({ game }) => {
+  await toWood(game, false);
+  expect(hasText(await game.press('Space'), 'the only way')).toBe(true);
+  await game.press('Escape');
+  expect((await game.advance(1000)).scenes).toEqual(['Tea']);
+});
+
+test('wonderland/tea:r1s1#ss85f wonderland/tea:r1s2#m6vs7 he runs and jumps', async ({ game, page }) => {
+  const start = await toTea(game);
+  await page.keyboard.down('d');
+  const right = teaOf(await game.advance(500));
+  await page.keyboard.up('d');
+  expect(right.x).toBeGreaterThan(start.x + 50);
+  await page.keyboard.press('w');
+  expect(teaOf(await game.advance(300)).y).toBeLessThan(start.y - 60);
+  expect(teaOf(await game.advance(700)).y).toBe(start.y);
+});
+
+test('wonderland/tea:r1s3#q4npq a teapot stops him, until he jumps', () => {
+  const [pot] = SOLIDS;
+  const party = emptyParty(pot.x - 100);
+  run(party, 1.5, { run: 1 });
+  expect(party.x).toBeLessThan(pot.x - pot.width / 2);
+  run(party, 0.62, { run: 1, jump: true });
+  run(party, 0.3, {});
+  expect(party.y).toBe(TABLE_TOP - pot.height);
+});
+
+test('wonderland/tea:r2s1#dxdy8 he takes a cup and throws it, with the keys and with the mouse', async ({ game, page }) => {
+  await toTea(game);
+  await page.keyboard.down('d');
+  let state = teaOf(await game.advance());
+  while (state.x < 250) state = teaOf(await game.advance());
+  await page.keyboard.up('d');
+  // The camera has not moved yet
+  const canvas = await page.locator('canvas').boundingBox();
+  if (canvas === null) throw new Error('there is no canvas');
+  const click = async (): Promise<TeaSnapshot> => {
+    await page.mouse.click(canvas.x + (state.x / 640) * canvas.width, canvas.y + ((state.y - 20) / 360) * canvas.height);
+    return teaOf(await game.advance());
+  };
+  expect((await click()).carries).toBe('cup');
+  expect(await click()).toMatchObject({ carries: null, flying: 1 });
+
+  await page.keyboard.down('d');
+  while (state.x < 410) state = teaOf(await game.advance());
+  await page.keyboard.up('d');
+  expect(teaOf(await game.press('Space')).carries).toBe('plate');
+  expect(teaOf(await game.press('Space'))).toMatchObject({ carries: null });
+});
+
+for (const kind of Object.values(FoeKind)) {
+  test(`wonderland/tea:r2s2#c9qme a plate knocks out a ${kind}`, () => {
+    const party = emptyParty(300);
+    party.foes = [{ id: 900, kind, x: 420, y: TABLE_TOP, vx: 0, vy: 0, awake: false, wait: 9, diving: false }];
+    party.carries = { id: 901, dish: Dish.Plate, x: 0, y: 0 };
+    expect(run(party, 0.6, { use: true })).toContain(TeaEvent.Hit);
+    expect(party.foes).toEqual([]);
+    expect(party.flying).toEqual([]);
+  });
+}
+
+test('wonderland/tea:r2s3#gz73e with W held the dish flies straight up', () => {
+  const party = emptyParty(300);
+  party.carries = { id: 901, dish: Dish.Cup, x: 0, y: 0 };
+  run(party, 0.2, { use: true, up: true });
+  expect(party.flying).toHaveLength(1);
+  expect(party.flying[0].x).toBe(party.x);
+  expect(party.flying[0].y).toBeLessThan(party.y - 100);
+});
+
+test('wonderland/tea:r3s1#tc7yv a squirrel hurts and throws him back', () => {
+  const party = emptyParty(300);
+  party.foes = [{ id: 900, kind: FoeKind.Squirrel, x: 350, y: TABLE_TOP, vx: 0, vy: 0, awake: false, wait: 9, diving: false }];
+  const events = run(party, 0.8, { run: 1 });
+  expect(events.filter((event) => event === TeaEvent.Hurt)).toHaveLength(1);
+  expect(party.hp).toBe(3);
+  expect(party.isSafe).toBe(true);
+});
+
+test('wonderland/tea:r3s2#y3tgv a bee comes in level and stings where he stands', () => {
+  const party = emptyParty(400);
+  let level = 0;
+  let stung = false;
+  for (let i = 0; i < 60 * 20 && !stung; i++) {
+    stung = party.step(1 / 60, STILL).includes(TeaEvent.Hurt);
+    if (party.foes.some((foe) => !foe.diving && foe.vy === 0)) level += 1;
+  }
+  expect(level).toBeGreaterThan(60);
+  expect(stung).toBe(true);
+});
+
+test('wonderland/tea:r3s3#xzg7m the nut of a chipmunk hits him', () => {
+  const party = emptyParty(300);
+  party.foes = [{ id: 900, kind: FoeKind.Chipmunk, x: 550, y: TABLE_TOP, vx: 0, vy: 0, awake: false, wait: 0.5, diving: false }];
+  const events = run(party, 2, {});
+  expect(events).toContain(TeaEvent.Nut);
+  expect(events).toContain(TeaEvent.Hurt);
+});
+
+test('wonderland/tea:r4s1#tmx8w hot tea scalds', () => {
+  const party = emptyParty(PUDDLES[0].from - 30);
+  expect(run(party, 0.4, { run: 1 })).toContain(TeaEvent.Scald);
+  expect(party.hp).toBe(3);
+});
+
+test('wonderland/tea:r4s2#fcq6a cheese sticks', () => {
+  const onCloth = emptyParty(300);
+  const onCheese = emptyParty(CHEESES[0].from + 5);
+  run(onCloth, 0.4, { run: 1 });
+  run(onCheese, 0.4, { run: 1 });
+  expect(onCheese.x - CHEESES[0].from - 5).toBeLessThan((onCloth.x - 300) * 0.6);
+});
+
+test('wonderland/tea:r4s3#d6jh4 between the tables he falls, and is back before the gap', () => {
+  const party = emptyParty(TABLES[0].to - 20);
+  expect(run(party, 1, { run: 1 })).toContain(TeaEvent.Fall);
+  expect(party.hp).toBe(3);
+  const back = emptyParty(TABLES[1].to + 30);
+  run(back, 1, {});
+  expect(back.x).toBeLessThan(TABLES[1].to);
+  expect(back.x).toBeGreaterThan(TABLES[1].from);
+  expect(back.y).toBe(TABLE_TOP);
+});
+
+test('wonderland/tea:r4s4#c5jf8 without health the game is over', async ({ game, page }) => {
+  await toTea(game);
+  await page.keyboard.down('d');
+  let state = await game.advance(500);
+  for (let i = 0; i < 300 && state.tea !== null && state.tea.phase === 'playing'; i++) state = await game.advance(200);
+  await page.keyboard.up('d');
+  expect(teaOf(state)).toMatchObject({ phase: 'dying', hp: 0 });
+  expect(hasText(await game.advance(7000), 'GAME OVER')).toBe(true);
+  expect((await game.press('Space')).scenes).toEqual(['Tea']);
+});
+
+test('wonderland/tea:r5s1#vyb4a over all the tables to the one in the hat', async ({ game, page }) => {
+  let state = await game.toActTwo('tea', 1500);
+  await page.keyboard.down('d');
+  while (state.tea !== null && state.tea.phase === 'playing') {
+    const { jump, use } = play(state.tea);
+    if (jump) await page.keyboard.press('w');
+    if (use) await page.keyboard.press('Space');
+    state = await game.advance(17);
+  }
+  await page.keyboard.up('d');
+  expect(teaOf(state).phase).toBe('arriving');
+  expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"after-tea"');
+  expect((await game.advance(5000)).scenes).toEqual(['ToBeContinued']);
+});

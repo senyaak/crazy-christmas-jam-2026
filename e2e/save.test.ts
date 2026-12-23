@@ -40,7 +40,7 @@ test('save:r2s4#r4tde "Continue" goes on in the river', async ({ game }) => {
 
 test('save:r2s5#vn6j3 when all has been played there is no "Continue"', async ({ game }) => {
   await game.open();
-  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'end', chaptersDone: 1, dr47: true })));
+  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'after-tea', chaptersDone: 1, dr47: true })));
   await game.reload();
   expect(items(await game.advance())).toEqual(['New game', 'Acts', 'Credits', 'Exit']);
 });

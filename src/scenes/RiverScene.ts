@@ -3,7 +3,7 @@ import { Asset } from '../assets';
 import { FULL_HP } from '../health';
 import { type Obstacle, ObstacleKind, type Place, RAFT } from '../river/Course';
 import { RideEvent, River } from '../river/River';
-import { Checkpoint, finishRiver, reach, readSave, takeShoe } from '../save';
+import { Checkpoint, reach, readSave, takeShoe } from '../save';
 import { playAmbience, playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
@@ -334,9 +334,9 @@ export class RiverScene extends Phaser.Scene {
   private leave(): void {
     this.phase = RiverPhase.Leaving;
     this.shadow.setVisible(false);
-    finishRiver();
+    reach(Checkpoint.Beach);
     this.tweens.add({ targets: this.raft, y: -90, duration: LEAVES_MS, ease: 'Quad.easeIn' });
-    fadeTo(this, SceneKey.ToBeContinued, { ms: LEAVES_MS, colour: [255, 240, 180] });
+    fadeTo(this, SceneKey.Beach, { ms: LEAVES_MS, colour: [255, 240, 180] });
   }
 
   private draw(time: number): void {
@@ -361,14 +361,15 @@ export class RiverScene extends Phaser.Scene {
       const rise = Math.round((Math.sin(x / 38 + time / 260) * 5 + Math.sin(x / 13 - time / 150) * 2) / 2) * 2;
       const y = Math.round(top + rise);
       if (y > GAME_HEIGHT + 20) continue;
-      // Its shadow on the water, the steep front, the foam of the crest, and its back
-      wave.fillStyle(0x0b1026, 0.35).fillRect(x, y - 10, 4, 10);
-      wave.fillStyle(0x123f78).fillRect(x, y - 4, 4, 6);
-      wave.fillStyle(WATER.foam).fillRect(x, y, 4, 8);
-      wave.fillStyle(WATER.pale).fillRect(x, y + 8, 4, 5);
-      wave.fillStyle(WATER.light).fillRect(x, y + 13, 4, GAME_HEIGHT);
-      const streak = (x * 13 + Math.floor(time / 90) * 6) % 90;
-      wave.fillStyle(WATER.foam).fillRect(x, y + 17 + streak, 4, 2);
+      // Its shadow on the water, the steep front, the foam of the crest, and its back: the same water, only smoother
+      wave.fillStyle(0x0b1026, 0.3).fillRect(x, y - 10, 4, 10);
+      wave.fillStyle(0x174a80).fillRect(x, y - 4, 4, 6);
+      wave.fillStyle(WATER.foam).fillRect(x, y, 4, 5);
+      wave.fillStyle(WATER.pale).fillRect(x, y + 5, 4, 3);
+      wave.fillStyle(WATER.light).fillRect(x, y + 8, 4, 4);
+      wave.fillStyle(WATER.deep).fillRect(x, y + 12, 4, GAME_HEIGHT);
+      const streak = (x * 13 + Math.floor(time / 90) * 4) % 90;
+      wave.fillStyle(WATER.light).fillRect(x, y + 14 + streak, 4, 1).fillRect(x, y + 14 + ((streak + 41) % 90), 4, 1);
       if ((x * 7 + Math.floor(time / 120) * 28) % 52 === 0) wave.fillStyle(WATER.foam).fillRect(x, y - 8 - (streak % 6), 2, 2);
     }
   }

@@ -1,23 +1,12 @@
-import * as Phaser from 'phaser';
+import type * as Phaser from 'phaser';
+import { paintTexture } from './paintTexture';
 
 export const WATER_TILE = 64;
 export const WATER = { deep: 0x1d5fa0, light: 0x3f97cf, foam: 0xe8faff, pale: 0x7ed6f0 };
 
-function draw(scene: Phaser.Scene, key: string, width: number, height: number, paint: (rect: (colour: number, x: number, y: number, w: number, h: number) => void) => void): string {
-  if (scene.textures.exists(key)) return key;
-  const canvas = scene.textures.createCanvas(key, width, height);
-  if (canvas === null) throw new Error(`cannot create the texture ${key}`);
-  paint((colour, x, y, w, h) => {
-    canvas.context.fillStyle = Phaser.Display.Color.IntegerToColor(colour).rgba;
-    canvas.context.fillRect(x, y, w, h);
-  });
-  canvas.refresh();
-  return key;
-}
-
 /** Little waves on the water, which can be laid side by side. */
 export function waterTexture(scene: Phaser.Scene): string {
-  return draw(scene, 'river-water', WATER_TILE, WATER_TILE, (rect) => {
+  return paintTexture(scene, 'river-water', WATER_TILE, WATER_TILE, (rect) => {
     rect(WATER.deep, 0, 0, WATER_TILE, WATER_TILE);
     for (const [x, y] of [[4, 6], [36, 14], [14, 24], [46, 32], [6, 42], [30, 50], [50, 58]]) {
       rect(WATER.light, x, y, 8, 2);
@@ -29,7 +18,7 @@ export function waterTexture(scene: Phaser.Scene): string {
 
 /** A ramp of planks, higher towards the top of the picture, with an arrow on it. */
 export function rampTexture(scene: Phaser.Scene): string {
-  return draw(scene, 'river-ramp', 48, 40, (rect) => {
+  return paintTexture(scene, 'river-ramp', 48, 40, (rect) => {
     // Its shadow and the foam around its lower end
     rect(0x0b1026, 4, 1, 40, 6);
     rect(WATER.pale, 0, 32, 48, 6);
@@ -51,7 +40,7 @@ export function rampTexture(scene: Phaser.Scene): string {
 
 /** The door on the water: steel, with its hinges and its handle. */
 export function raftTexture(scene: Phaser.Scene): string {
-  return draw(scene, 'raft', 28, 48, (rect) => {
+  return paintTexture(scene, 'raft', 28, 48, (rect) => {
     rect(0x0b1026, 0, 0, 28, 48);
     rect(0xb9c9de, 1, 1, 26, 46);
     rect(0x7488a6, 3, 3, 24, 44);
@@ -71,7 +60,7 @@ export function raftTexture(scene: Phaser.Scene): string {
 
 /** DR-47 himself, small: his face and his keys. */
 export function displayTexture(scene: Phaser.Scene): string {
-  return draw(scene, 'raft-display', 10, 13, (rect) => {
+  return paintTexture(scene, 'raft-display', 10, 13, (rect) => {
     rect(0x35d6e8, 0, 0, 10, 13);
     rect(0x05060a, 1, 1, 8, 11);
     rect(0x35d6e8, 3, 3, 1, 1);

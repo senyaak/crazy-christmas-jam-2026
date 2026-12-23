@@ -11,6 +11,8 @@ import { MenuScene } from '../scenes/MenuScene';
 import { PauseScene } from '../scenes/PauseScene';
 import { PitScene, type PitSnapshot } from '../scenes/PitScene';
 import { RaceScene, type RaceSnapshot } from '../scenes/RaceScene';
+import { BeachScene, type BeachSnapshot } from '../scenes/BeachScene';
+import { TeaScene, type TeaSnapshot } from '../scenes/TeaScene';
 import { RiverScene, type RiverSnapshot } from '../scenes/RiverScene';
 import { type SoundButton, SoundButtonsScene } from '../scenes/SoundButtonsScene';
 import { StoryScene, type StorySnapshot } from '../scenes/StoryScene';
@@ -45,6 +47,8 @@ export interface GameSnapshot {
   landing: LandingSnapshot | null;
   door: DoorSnapshot | null;
   river: RiverSnapshot | null;
+  beach: BeachSnapshot | null;
+  tea: TeaSnapshot | null;
   /** What is set for the whole game, from 0 to 1. The browser itself tells it only a moment later. */
   volume: number;
   /** Where to click for each step of the volume. */
@@ -124,6 +128,8 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const landing = scenes.find((scene) => scene instanceof LandingScene);
     const door = scenes.find((scene) => scene instanceof DoorScene);
     const river = scenes.find((scene) => scene instanceof RiverScene);
+    const beach = scenes.find((scene) => scene instanceof BeachScene);
+    const tea = scenes.find((scene) => scene instanceof TeaScene);
     const booth = scenes.find((scene) => scene instanceof BoothScene);
     const race = scenes.find((scene) => scene instanceof RaceScene);
     if (buttons === undefined) throw new Error('the buttons are not on screen');
@@ -145,6 +151,8 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       landing: landing === undefined ? null : landing.snapshot(),
       door: door === undefined ? null : door.snapshot(),
       river: river === undefined ? null : river.snapshot(),
+      beach: beach === undefined ? null : beach.snapshot(),
+      tea: tea === undefined ? null : tea.snapshot(),
       volume: volume(),
       volumeSteps: buttons.volumeSteps(),
       effects,
