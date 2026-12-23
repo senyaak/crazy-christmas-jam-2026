@@ -11,7 +11,7 @@ export enum Entry {
 
 export const CODE_LENGTH = 4;
 const OWNER_CODES: readonly string[] = ['0000', '1234'];
-export const FULL_HP = 100;
+export const FULL_HP = 4;
 
 export interface Random {
   /** A whole number between the two, both included. */
@@ -33,7 +33,7 @@ export class DoorLock {
     this.code = String(random.between(1235, 9999));
   }
 
-  /** A wrong code costs half of what Elfos has left: it hurts, but it does not kill. */
+  /** A wrong code costs one of the health. */
   type(digit: number): Entry {
     if (this.slapped || this.typed.length === CODE_LENGTH) this.typed = '';
     this.slapped = false;
@@ -42,7 +42,7 @@ export class DoorLock {
     if (OWNER_CODES.includes(this.typed)) return Entry.Owner;
     if (this.typed === this.code) return Entry.Right;
     this.shocks += 1;
-    this.hp = Math.ceil(this.hp / 2);
+    this.hp = Math.max(this.hp - 1, 0);
     return Entry.Wrong;
   }
 

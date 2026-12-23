@@ -67,6 +67,10 @@ export interface Texts {
     /** As in the games of Telltale. */
     remembered: string;
   };
+  gameOver: {
+    title: string;
+    hint: string;
+  };
   toBeContinued: {
     title: string;
     hint: string;

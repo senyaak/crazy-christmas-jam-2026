@@ -122,6 +122,10 @@ export const ru: Texts = {
     joined: 'DR-47 идёт с тобой!',
     remembered: 'DR-47 это запомнил.',
   },
+  gameOver: {
+    title: 'ГЕЙМ ОВЕР',
+    hint: 'Пробел: ещё раз   Esc: меню',
+  },
   toBeContinued: {
     title: 'Продолжение следует...',
     hint: 'Пробел: меню',

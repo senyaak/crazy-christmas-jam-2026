@@ -128,11 +128,48 @@ test('wonderland/door:r2s3#geyx8 wonderland/door:r3s2#e5v6n a click beside the k
   expect(doorOf(await game.advance()).slaps).toBe(1);
 });
 
-test('wonderland/door:r3s1#tz8c9 a wrong code costs half of the health', async ({ game }) => {
+test('wonderland/door:r3s1#tz8c9 a wrong code costs one cell of the health', async ({ game }) => {
   await game.toChapterTwo('door');
-  expect(doorOf(await enter(game, '1111'))).toMatchObject({ passage: 'Shock 1', hp: 50 });
+  expect(doorOf(await enter(game, '1111'))).toMatchObject({ passage: 'Shock 1', hp: 3 });
   await game.advance(1200);
-  expect(doorOf(await enter(game, '1112'))).toMatchObject({ passage: 'Shock 2', hp: 25 });
+  expect(doorOf(await enter(game, '1112'))).toMatchObject({ passage: 'Shock 2', hp: 2 });
+});
+
+test('wonderland/health:r1s1#a7nfj the health comes when Elfos can walk', async ({ game }) => {
+  let state = await game.toChapterTwo('landing');
+  for (let i = 0; i < 60 && landingOf(state).phase !== 'walking'; i++) {
+    expect(hasText(state, 'HP')).toBe(false);
+    state = await game.advance();
+  }
+  expect(hasText(state, 'HP')).toBe(true);
+});
+
+/** Four wrong codes. */
+async function die(game: Game): Promise<GameSnapshot> {
+  await game.toChapterTwo('door');
+  for (const code of ['1111', '1112', '1113']) {
+    await enter(game, code);
+    await game.advance(1200);
+  }
+  expect(doorOf(await enter(game, '1114'))).toMatchObject({ phase: 'dead', hp: 0 });
+  return game.advance(2500);
+}
+
+test('wonderland/health:r2s1#h3dsc wonderland/health:r2s2#hq2pw without health the game is over, and starts anew before the door', async ({ game }) => {
+  expect((await die(game)).scenes).toEqual(['GameOver']);
+  // Not before he has spilt his juice
+  expect((await game.press('Space')).scenes).toEqual(['GameOver']);
+  expect(hasText(await game.advance(4000), 'GAME OVER')).toBe(true);
+  const again = await game.press('Space');
+  expect(again.scenes).toEqual(['Door']);
+  expect(doorOf(again)).toMatchObject({ phase: 'talking', hp: 4 });
+});
+
+test('wonderland/health:r2s3#dg4wx Escape leads from the game over to the menu', async ({ game }) => {
+  await die(game);
+  const menu = await game.press('Escape');
+  expect(menu.scenes).toEqual(['Pit', 'Menu']);
+  expect(items(menu)).toContain('Continue');
 });
 
 async function takeAlong(game: Game, code: string): Promise<void> {

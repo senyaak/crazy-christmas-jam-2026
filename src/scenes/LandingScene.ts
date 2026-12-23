@@ -1,9 +1,11 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
+import { FULL_HP } from '../door/DoorLock';
 import { Checkpoint, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
+import { HealthBar } from '../ui/HealthBar';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
@@ -56,6 +58,7 @@ export class LandingScene extends Phaser.Scene {
   private falling!: Phaser.GameObjects.Sprite;
   private elfos!: Phaser.GameObjects.Sprite;
   private shadow!: Phaser.GameObjects.Ellipse;
+  private health!: HealthBar;
   private hint!: Phaser.GameObjects.Text;
   private held!: Record<'left' | 'right' | 'up' | 'down', () => boolean>;
 
@@ -80,6 +83,7 @@ export class LandingScene extends Phaser.Scene {
     this.falling = this.add.sprite(LANDING.x, -80, Asset.Elfos, 'cheer/0').setScale(SCALE.near);
     this.tweens.add({ targets: this.falling, y: LANDING.y - 40, angle: 560, duration: FALL_MS, ease: 'Quad.easeIn', onComplete: () => this.land() });
     this.tweens.add({ targets: this.shadow, scale: 1, duration: FALL_MS, ease: 'Quad.easeIn' });
+    this.health = new HealthBar(this, FULL_HP).setVisible(false);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setScrollFactor(0);
     onLanguageChange(this, () => this.showHint());
 
@@ -107,6 +111,7 @@ export class LandingScene extends Phaser.Scene {
     } else {
       this.phase = LandingPhase.Walking;
       this.elfos.setCrop().setOrigin(0.5, SOLES);
+      this.health.setVisible(true);
       this.cameras.main.startFollow(this.elfos, true, 0.1, 0.1);
       this.showHint();
     }

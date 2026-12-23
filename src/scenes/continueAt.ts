@@ -1,0 +1,14 @@
+import { Checkpoint, type Save } from '../save';
+import { SceneKey } from './keys';
+
+const CONTINUE_AT: Record<Exclude<Checkpoint, Checkpoint.End>, SceneKey> = {
+  [Checkpoint.Booth]: SceneKey.Booth,
+  [Checkpoint.Cellar]: SceneKey.Cellar,
+  [Checkpoint.Landing]: SceneKey.Landing,
+  [Checkpoint.Door]: SceneKey.Door,
+};
+
+/** The screen where the game goes on, or null when there is nothing to go on with. */
+export function continueAt(save: Save | null): SceneKey | null {
+  return save === null || save.checkpoint === Checkpoint.End ? null : CONTINUE_AT[save.checkpoint];
+}

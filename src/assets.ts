@@ -33,6 +33,7 @@ export enum Asset {
   Robot = 'robot',
   Hatch = 'hatch',
   Clank = 'clank',
+  Splash = 'splash',
   Bump1 = 'bump-1',
   Bump2 = 'bump-2',
   Bump3 = 'bump-3',

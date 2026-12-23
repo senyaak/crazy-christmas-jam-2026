@@ -38,7 +38,7 @@ export class BootScene extends Phaser.Scene {
     this.load.audio(Asset.MenuMusic, ['bundle/menu-circus.ogg', 'bundle/menu-circus.mp3']);
     for (const effect of [
       Asset.Bump1, Asset.Bump2, Asset.Bump3, Asset.Crowd, Asset.Chatter, Asset.Gallop, Asset.Good, Asset.Bad, Asset.Won, Asset.Fall,
-      Asset.Slap, Asset.Shock, Asset.Key, Asset.Robot, Asset.Hatch, Asset.Clank,
+      Asset.Slap, Asset.Shock, Asset.Key, Asset.Robot, Asset.Hatch, Asset.Clank, Asset.Splash,
     ]) {
       this.load.audio(effect, [`bundle/${effect}.ogg`, `bundle/${effect}.mp3`]);
     }

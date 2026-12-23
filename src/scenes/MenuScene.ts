@@ -1,25 +1,19 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { Milestone, milestones } from '../milestones';
-import { Checkpoint, readSave, startNewGame } from '../save';
+import { readSave, startNewGame } from '../save';
 import { playMusic } from '../sound/music';
 import { StoryKey } from '../story/stories';
 import { onLanguageChange, texts } from '../text/language';
 import { MenuItem } from '../text/texts';
 import { ItemList, type ListItem } from '../ui/ItemList';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { continueAt } from './continueAt';
 import { SceneKey } from './keys';
 import { open, openThroughPit } from './open';
 import type { StoryStart } from './StoryScene';
 
 const TECHNICAL_INFO_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-
-const CONTINUE_AT: Record<Exclude<Checkpoint, Checkpoint.End>, SceneKey> = {
-  [Checkpoint.Booth]: SceneKey.Booth,
-  [Checkpoint.Cellar]: SceneKey.Cellar,
-  [Checkpoint.Landing]: SceneKey.Landing,
-  [Checkpoint.Door]: SceneKey.Door,
-};
 
 const LIST_TOP = 116;
 /** Under the longest list. */
@@ -85,10 +79,8 @@ export class MenuScene extends Phaser.Scene {
       },
     ];
     const save = readSave();
-    if (save !== null && save.checkpoint !== Checkpoint.End) {
-      const scene = CONTINUE_AT[save.checkpoint];
-      items.push({ item: MenuItem.Continue, press: () => this.fallInto(scene) });
-    }
+    const scene = continueAt(save);
+    if (scene !== null) items.push({ item: MenuItem.Continue, press: () => this.fallInto(scene) });
     if (save !== null && save.chaptersDone > 0) items.push({ item: MenuItem.Chapters, press: () => open(this, SceneKey.Chapters) });
     items.push(
       { item: MenuItem.Credits, press: () => open(this, SceneKey.Credits) },

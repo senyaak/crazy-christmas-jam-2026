@@ -29,7 +29,7 @@ After each a note in the top right corner says that DR-47 will remember it, and 
 
 With the digits of the keyboard or by clicking the keys of the panel. A code has four digits.
 
-- **S1.** `#tz8c9` WHEN the player enters a wrong code THEN Elfos gets an electric shock and loses half of the health he has.
+- **S1.** `#tz8c9` WHEN the player enters a wrong code THEN Elfos gets an electric shock and loses one cell of his health ([health.md](health.md)).
 - **S2.** `#e5v6n` WHEN the player clicks a key of the panel THEN its digit is on the display and the door is not slapped.
 
 ## R4. 0000 and 1234 reset the door

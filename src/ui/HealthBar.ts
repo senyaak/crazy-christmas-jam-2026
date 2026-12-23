@@ -1,0 +1,47 @@
+import type * as Phaser from 'phaser';
+import { Colour, FontSize, textStyle } from '../view';
+
+const PLACE = { x: 8, y: 52 };
+const CELL = { width: 22, height: 10 };
+/** The black between the cells and around them. */
+const GAP = 2;
+const FULL = 0xff4a4a;
+const EMPTY = 0x3a1626;
+const LOST_MS = 90;
+
+/** What Elfos has left: a strip cut into cells. */
+export class HealthBar {
+  private readonly parts: Phaser.GameObjects.Components.Visible[];
+  private readonly cells: Phaser.GameObjects.Rectangle[];
+  private left: number;
+
+  constructor(private readonly scene: Phaser.Scene, full: number) {
+    this.left = full;
+    const title = scene.add.text(PLACE.x, PLACE.y - 12, 'HP', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4).setScrollFactor(0);
+    const back = scene.add
+      .rectangle(PLACE.x, PLACE.y, full * (CELL.width + GAP) + GAP, CELL.height + GAP * 2, 0x000000)
+      .setOrigin(0)
+      .setScrollFactor(0);
+    this.cells = Array.from({ length: full }, (_, i) =>
+      scene.add
+        .rectangle(PLACE.x + GAP + i * (CELL.width + GAP), PLACE.y + GAP, CELL.width, CELL.height, FULL)
+        .setOrigin(0)
+        .setScrollFactor(0));
+    this.parts = [title, back, ...this.cells];
+  }
+
+  setVisible(visible: boolean): this {
+    for (const part of this.parts) part.setVisible(visible);
+    return this;
+  }
+
+  /** The cells that are lost blink before they go dark. */
+  show(hp: number): void {
+    const lost = this.cells.slice(hp, this.left);
+    this.left = hp;
+    for (const cell of lost) {
+      cell.setFillStyle(0xffffff);
+      this.scene.tweens.add({ targets: cell, alpha: 0.2, duration: LOST_MS, yoyo: true, repeat: 2, onComplete: () => cell.setAlpha(1).setFillStyle(EMPTY) });
+    }
+  }
+}

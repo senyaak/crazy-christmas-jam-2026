@@ -4,7 +4,7 @@ import { isOn, SoundKind } from './settings';
 
 const BUMPS = [Asset.Bump1, Asset.Bump2, Asset.Bump3];
 
-export type Effect = Asset.Good | Asset.Bad | Asset.Won | Asset.Fall | Asset.Slap | Asset.Shock | Asset.Key | Asset.Robot | Asset.Hatch | Asset.Clank;
+export type Effect = Asset.Good | Asset.Bad | Asset.Won | Asset.Fall | Asset.Slap | Asset.Shock | Asset.Key | Asset.Robot | Asset.Hatch | Asset.Clank | Asset.Splash;
 export type Ambience = Asset.Crowd | Asset.Chatter | Asset.Gallop;
 
 const VOLUME: Record<Effect | Ambience, number> = {
@@ -18,6 +18,7 @@ const VOLUME: Record<Effect | Ambience, number> = {
   [Asset.Robot]: 0.3,
   [Asset.Hatch]: 0.6,
   [Asset.Clank]: 0.5,
+  [Asset.Splash]: 0.6,
   [Asset.Crowd]: 0.35,
   [Asset.Chatter]: 0.5,
   [Asset.Gallop]: 0.25,

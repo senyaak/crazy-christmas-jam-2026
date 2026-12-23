@@ -122,6 +122,10 @@ export const en: Texts = {
     joined: 'DR-47 comes with you!',
     remembered: 'DR-47 will remember that.',
   },
+  gameOver: {
+    title: 'GAME OVER',
+    hint: 'Space: again   Esc: menu',
+  },
   toBeContinued: {
     title: 'To be continued...',
     hint: 'Space: menu',

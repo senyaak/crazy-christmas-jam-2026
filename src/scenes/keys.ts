@@ -10,6 +10,7 @@ export enum SceneKey {
   ChapterEnd = 'ChapterEnd',
   Landing = 'Landing',
   Door = 'Door',
+  GameOver = 'GameOver',
   ToBeContinued = 'ToBeContinued',
   Chapters = 'Chapters',
   SoundButtons = 'SoundButtons',

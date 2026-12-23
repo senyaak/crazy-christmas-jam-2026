@@ -122,6 +122,10 @@ export const de: Texts = {
     joined: 'DR-47 kommt mit!',
     remembered: 'DR-47 wird sich das merken.',
   },
+  gameOver: {
+    title: 'GAME OVER',
+    hint: 'Leertaste: nochmal   Esc: Menü',
+  },
   toBeContinued: {
     title: 'Fortsetzung folgt...',
     hint: 'Leertaste: Menü',

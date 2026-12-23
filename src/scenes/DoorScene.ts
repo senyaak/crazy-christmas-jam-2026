@@ -3,11 +3,12 @@ import { Asset, Walk } from '../assets';
 import { Talk } from '../dialogue/Talk';
 import { DoorLock, Entry, FULL_HP } from '../door/DoorLock';
 import { Checkpoint, passDoor, reach } from '../save';
-import { playEffect } from '../sound/effects';
+import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { countOf, doorDialogue, DoorPassage } from '../text/dialogue/door';
 import { onLanguageChange, texts } from '../text/language';
 import { DoorPanel, Mood } from '../ui/DoorPanel';
+import { HealthBar } from '../ui/HealthBar';
 import { KeyName, onDigit, onKey } from '../ui/onKey';
 import { Remembered } from '../ui/Remembered';
 import { TalkBox } from '../ui/TalkBox';
@@ -27,6 +28,7 @@ enum Pose {
   Stand = 'right/1',
   Slap = 'jump_right/0',
   Shock = 'cheer/0',
+  Lie = 'lie/0',
 }
 
 /** Where he stands to slap the door. */
@@ -35,7 +37,9 @@ const POSE_MS = 420;
 const SHOCK_MS = 900;
 /** All of Elfos flickers in it while the current goes through him. */
 const SPARK = 0xfff27a;
-const HP = { x: 8, y: 52, width: 100, height: 8 };
+const HINT = { x: 8, y: 238 };
+/** He lies so long before the picture goes dark. */
+const DARK_MS = 1300;
 const OPEN_MS = 1200;
 const WALK_MS = 1300;
 /** Where DR-47 hangs on Elfos, from his feet. */
@@ -46,6 +50,8 @@ export enum DoorPhase {
   /** The code was right: what the door has to say, then it opens. */
   Unlocked = 'unlocked',
   Opening = 'opening',
+  /** The last of the health is gone. */
+  Dead = 'dead',
 }
 
 export interface DoorSnapshot {
@@ -68,7 +74,7 @@ export class DoorScene extends Phaser.Scene {
   private panel!: DoorPanel;
   private leaf!: Phaser.GameObjects.Image;
   private elfos!: Phaser.GameObjects.Sprite;
-  private hpBar!: Phaser.GameObjects.Rectangle;
+  private health!: HealthBar;
   private hint!: Phaser.GameObjects.Text;
   private remembered!: Remembered;
   private joined = false;
@@ -106,10 +112,8 @@ export class DoorScene extends Phaser.Scene {
     this.panel = new DoorPanel(this, MIDDLE.x, MIDDLE.y, (digit) => this.type(digit));
     this.elfos = this.add.sprite(ELFOS.x, ELFOS.y, Asset.Elfos, Pose.Stand).setOrigin(0.5, SOLES).setScale(ELFOS.scale);
 
-    this.add.text(HP.x, HP.y - 12, 'HP', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
-    this.add.rectangle(HP.x, HP.y, HP.width, HP.height, 0x2a1020).setOrigin(0).setStrokeStyle(2, 0x0b1026);
-    this.hpBar = this.add.rectangle(HP.x, HP.y, HP.width, HP.height, 0xff4a4a).setOrigin(0);
-    this.hint = this.add.text(HP.x, 238, '', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
+    this.health = new HealthBar(this, FULL_HP);
+    this.hint = this.add.text(HINT.x, HINT.y, '', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
     this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
     this.remembered = new Remembered(this);
     this.showHint();
@@ -129,7 +133,9 @@ export class DoorScene extends Phaser.Scene {
     this.panel.update(delta, this.box.speaking);
     if (this.poseLeft <= 0) return;
     this.poseLeft -= delta;
-    if (this.poseLeft <= 0 && this.phase !== DoorPhase.Opening) this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(Pose.Stand).clearTint();
+    if (this.poseLeft > 0 || this.phase === DoorPhase.Opening) return;
+    if (this.phase === DoorPhase.Dead) this.collapse();
+    else this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(Pose.Stand).clearTint();
   }
 
   private choices(): ReturnType<Talk['choices']> {
@@ -142,7 +148,7 @@ export class DoorScene extends Phaser.Scene {
 
   private say(): void {
     const choices = this.choices().map((choice) => choice.words);
-    this.box.say(this.talk.at(doorDialogue()).words, choices, choices.length === 0 ? texts().door.next : '');
+    this.box.say(this.talk.at(doorDialogue()).words, choices, this.phase === DoorPhase.Unlocked ? texts().door.next : '');
   }
 
   private goTo(passage: string): void {
@@ -197,8 +203,19 @@ export class DoorScene extends Phaser.Scene {
     };
     flicker();
     this.tweens.add({ targets: this.elfos, x: ELFOS.x + 4, duration: 40, yoyo: true, repeat: 8, onRepeat: flicker });
-    this.tweens.add({ targets: this.hpBar, width: (HP.width * this.lock.hp) / FULL_HP, duration: 300 });
+    this.health.show(this.lock.hp);
+    if (this.lock.hp === 0) {
+      this.phase = DoorPhase.Dead;
+      this.showHint();
+    }
     this.goTo(`${DoorPassage.Shock} ${Math.min(this.lock.shocks, countOf(DoorPassage.Shock))}`);
+  }
+
+  private collapse(): void {
+    this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(Pose.Lie).clearTint();
+    playBump(this);
+    this.cameras.main.shake(160, 0.008);
+    fadeTo(this, SceneKey.GameOver, { ms: DARK_MS });
   }
 
   private pose(frame: Pose, ms: number): void {
