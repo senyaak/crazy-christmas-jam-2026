@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { Asset } from '../assets';
+import { Asset, Walk } from '../assets';
 import { Talk } from '../dialogue/Talk';
 import { DoorLock, Entry, FULL_HP } from '../door/DoorLock';
 import { Checkpoint, passDoor, reach } from '../save';
@@ -12,18 +12,29 @@ import { KeyName, onDigit, onKey } from '../ui/onKey';
 import { Remembered } from '../ui/Remembered';
 import { TalkBox } from '../ui/TalkBox';
 import { Colour, FontSize, textStyle } from '../view';
-import { BIG_WALK, BigElfos, createBigWalk } from './elfosBig';
 import { SceneKey } from './keys';
 import { fadeTo, open } from './open';
 
 /** The leaf of the door in the picture. It hangs on its right side. */
 const LEAF = { x: 445, y: 29, width: 116, height: 208 };
 const MIDDLE = { x: LEAF.x + LEAF.width / 2, y: LEAF.y + LEAF.height / 2 - 14 };
-const ELFOS = { x: 250, y: 246 };
+const ELFOS = { x: 250, y: 246, scale: 4 };
+/** Where his soles are in a frame. */
+const SOLES = 30 / 32;
+
+/** The pictures of Elfos before the door. */
+enum Pose {
+  Stand = 'right/1',
+  Slap = 'jump_right/0',
+  Shock = 'cheer/0',
+}
+
 /** Where he stands to slap the door. */
 const AT_DOOR = { x: 396, y: 246 };
 const POSE_MS = 420;
 const SHOCK_MS = 900;
+/** All of Elfos flickers in it while the current goes through him. */
+const SPARK = 0xfff27a;
 const HP = { x: 8, y: 52, width: 100, height: 8 };
 const OPEN_MS = 1200;
 const WALK_MS = 1300;
@@ -92,9 +103,8 @@ export class DoorScene extends Phaser.Scene {
     this.add.image(0, 0, Asset.DoorOpen).setOrigin(0);
     this.leaf = this.add.image(LEAF.x + LEAF.width, LEAF.y, Asset.DoorLeaf).setOrigin(1, 0).setInteractive({ useHandCursor: true });
     this.leaf.on(Phaser.Input.Events.POINTER_UP, () => this.slap());
-    createBigWalk(this);
     this.panel = new DoorPanel(this, MIDDLE.x, MIDDLE.y, (digit) => this.type(digit));
-    this.elfos = this.add.sprite(ELFOS.x, ELFOS.y, Asset.ElfosBig, BigElfos.Stand).setOrigin(0.5, 1);
+    this.elfos = this.add.sprite(ELFOS.x, ELFOS.y, Asset.Elfos, Pose.Stand).setOrigin(0.5, SOLES).setScale(ELFOS.scale);
 
     this.add.text(HP.x, HP.y - 12, 'HP', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
     this.add.rectangle(HP.x, HP.y, HP.width, HP.height, 0x2a1020).setOrigin(0).setStrokeStyle(2, 0x0b1026);
@@ -119,7 +129,7 @@ export class DoorScene extends Phaser.Scene {
     this.panel.update(delta, this.box.speaking);
     if (this.poseLeft <= 0) return;
     this.poseLeft -= delta;
-    if (this.poseLeft <= 0 && this.phase !== DoorPhase.Opening) this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(BigElfos.Stand).clearTint();
+    if (this.poseLeft <= 0 && this.phase !== DoorPhase.Opening) this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(Pose.Stand).clearTint();
   }
 
   private choices(): ReturnType<Talk['choices']> {
@@ -149,7 +159,7 @@ export class DoorScene extends Phaser.Scene {
   private slap(): void {
     if (this.phase === DoorPhase.Unlocked) this.box.confirm();
     if (this.phase !== DoorPhase.Talking || this.poseLeft > 0) return;
-    this.pose(BigElfos.Slap, POSE_MS);
+    this.pose(Pose.Slap, POSE_MS);
     this.elfos.setPosition(AT_DOOR.x, AT_DOOR.y);
     playEffect(this, Asset.Slap);
     this.remembered.show();
@@ -176,15 +186,22 @@ export class DoorScene extends Phaser.Scene {
   }
 
   private shock(): void {
-    this.pose(BigElfos.Shock, SHOCK_MS);
+    this.pose(Pose.Shock, SHOCK_MS);
     playEffect(this, Asset.Shock);
     this.cameras.main.shake(300, 0.012).flash(200, 255, 255, 160);
-    this.tweens.add({ targets: this.elfos, x: ELFOS.x + 4, duration: 40, yoyo: true, repeat: 8 });
+    let lit = false;
+    const flicker = (): void => {
+      lit = !lit;
+      if (lit) this.elfos.setTint(SPARK).setTintMode(Phaser.TintModes.FILL);
+      else this.elfos.clearTint();
+    };
+    flicker();
+    this.tweens.add({ targets: this.elfos, x: ELFOS.x + 4, duration: 40, yoyo: true, repeat: 8, onRepeat: flicker });
     this.tweens.add({ targets: this.hpBar, width: (HP.width * this.lock.hp) / FULL_HP, duration: 300 });
     this.goTo(`${DoorPassage.Shock} ${Math.min(this.lock.shocks, countOf(DoorPassage.Shock))}`);
   }
 
-  private pose(frame: BigElfos, ms: number): void {
+  private pose(frame: Pose, ms: number): void {
     this.poseLeft = ms;
     this.elfos.setFrame(frame);
   }
@@ -200,7 +217,7 @@ export class DoorScene extends Phaser.Scene {
 
   private open(): void {
     this.phase = DoorPhase.Opening;
-    this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(BigElfos.Stand);
+    this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(Pose.Stand);
     passDoor(this.joined);
     this.box.end();
     if (this.joined) this.dropPanel();
@@ -238,7 +255,7 @@ export class DoorScene extends Phaser.Scene {
   }
 
   private goThrough(): void {
-    this.elfos.play(BIG_WALK);
+    this.elfos.play(Walk.Right);
     this.tweens.add({ targets: this.elfos, x: MIDDLE.x, duration: WALK_MS });
     if (this.joined) this.tweens.add({ targets: this.panel.body, x: MIDDLE.x + BACK.x, duration: WALK_MS });
     this.time.delayedCall(WALK_MS - 200, () => fadeTo(this, SceneKey.ToBeContinued, { ms: 600, colour: [255, 240, 180] }));

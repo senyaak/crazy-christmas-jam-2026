@@ -29,7 +29,6 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet(Asset.Reindeer, 'gen/reindeer.png', REINDEER);
     this.load.image(Asset.Cellar, 'gen/cellar.png');
     for (const picture of [Asset.Landing, Asset.DoorOpen, Asset.DoorLeaf]) this.load.image(picture, `gen/${picture}.png`);
-    this.load.spritesheet(Asset.ElfosBig, 'gen/elfos-big.png', { frameWidth: 128, frameHeight: 128 });
     const pictures = Object.values(STORIES).flatMap((story) => story.frames.map((frame) => frame.picture));
     for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, `gen/${picture}.png`);
     for (const line of Object.values(Line)) {

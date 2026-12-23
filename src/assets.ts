@@ -14,7 +14,6 @@ export enum Asset {
   Landing = 'landing',
   DoorOpen = 'door-open',
   DoorLeaf = 'door-leaf',
-  ElfosBig = 'elfos-big',
   MenuMusic = 'menu-music',
   IntroMusic = 'intro-music',
   LobbyMusic = 'lobby-music',
