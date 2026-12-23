@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import type { SoundButton } from '../src/scenes/SoundButtonsScene';
 import type { GameSnapshot, TestHook } from '../src/testing/testHook';
 
 const FRAME = 50;
@@ -42,15 +43,26 @@ export class Game {
     return this.advance();
   }
 
+  async clickSoundButton(kind: `${SoundButton['kind']}`): Promise<GameSnapshot> {
+    const { x, y } = await this.onPage(soundButton(await this.advance(), kind));
+    await this.page.mouse.click(x, y);
+    return this.advance();
+  }
+
   async locate(label: string): Promise<{ x: number; y: number }> {
     const state = await this.page.evaluate(() => window.gameTest.state());
     const text = state.texts.find((t) => plain(t.text) === label);
     if (text === undefined) throw new Error(`"${label}" is not on screen: ${state.texts.map((t) => t.text).join(' | ')}`);
+    return this.onPage(text);
+  }
+
+  /** Where a point of the game is on the page. */
+  private async onPage(point: { x: number; y: number }): Promise<{ x: number; y: number }> {
     const { box, size } = await this.page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => ({
       box: canvas.getBoundingClientRect().toJSON() as DOMRect,
       size: { width: canvas.width, height: canvas.height },
     }));
-    return { x: box.x + (text.x / size.width) * box.width, y: box.y + (text.y / size.height) * box.height };
+    return { x: box.x + (point.x / size.width) * box.width, y: box.y + (point.y / size.height) * box.height };
   }
 
   private async untilReady(): Promise<void> {
@@ -76,6 +88,12 @@ const plain = (text: string): string => text.replace(/^> (.*) <$/, '$1');
 export function items(state: GameSnapshot): string[] {
   const labels = ['New game', 'Continue', 'Credits', 'Exit'];
   return state.texts.map((t) => plain(t.text)).filter((text) => labels.includes(text));
+}
+
+export function soundButton(state: GameSnapshot, kind: `${SoundButton['kind']}`): SoundButton {
+  const button = state.soundButtons.find((b) => b.kind === kind);
+  if (button === undefined) throw new Error(`there is no ${kind} button on screen`);
+  return button;
 }
 
 export function hasText(state: GameSnapshot, part: string): boolean {

@@ -5,6 +5,7 @@ import { CreditsScene } from './scenes/CreditsScene';
 import { MenuScene } from './scenes/MenuScene';
 import { PitScene } from './scenes/PitScene';
 import { PlayScene } from './scenes/PlayScene';
+import { SoundButtonsScene } from './scenes/SoundButtonsScene';
 import { Colour, GAME_HEIGHT, GAME_WIDTH } from './view';
 
 function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
@@ -19,7 +20,7 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
       width: GAME_WIDTH,
       height: GAME_HEIGHT,
     },
-    scene: [BootScene, PitScene, MenuScene, CreditsScene, PlayScene],
+    scene: [BootScene, PitScene, MenuScene, CreditsScene, PlayScene, SoundButtonsScene],
     ...(seed === undefined ? {} : { seed }),
   });
 }

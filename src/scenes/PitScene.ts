@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
+import { playBump } from '../sound/effects';
 import { GAME_HEIGHT, GAME_WIDTH } from '../view';
 import { WallHit } from './WallHit';
 import { SceneKey } from './keys';
@@ -161,6 +162,7 @@ export class PitScene extends Phaser.Scene {
     this.direction = atLeft ? 1 : -1;
     this.push = 1;
     this.hit.show(atLeft ? left - REACH : right + REACH, this.elfos.y, this.direction);
+    playBump(this);
     this.cameras.main.shake(90, 0.004);
   }
 

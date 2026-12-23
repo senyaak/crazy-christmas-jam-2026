@@ -4,4 +4,5 @@ export enum SceneKey {
   Menu = 'Menu',
   Credits = 'Credits',
   Play = 'Play',
+  SoundButtons = 'SoundButtons',
 }

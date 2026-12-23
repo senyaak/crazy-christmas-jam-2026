@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
-import { fadeOutMenuMusic, playMenuMusic } from '../menuMusic';
 import { Milestone, milestones } from '../milestones';
 import { readSave, writeSave } from '../save';
+import { fadeOutMenuMusic, playMenuMusic } from '../sound/menuMusic';
 import { ItemList, type ListItem } from '../ui/ItemList';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';

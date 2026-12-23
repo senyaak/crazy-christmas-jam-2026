@@ -13,6 +13,6 @@ The game for the Christmas Jam 2026: a browser game, theme "Crazy Christmas".
 - They are found or generated with the toolbox in `C:\Projects\jam-tools`; its `jam-assets` skill says how.
 - Humble bundle files go in `public/bundle/`, which git ignores: they may be shipped in the game, never committed.
   The menu music `menu-circus.ogg` and `.mp3` is `music_fun_crazy_circus.wav` of the Pro Sound Collection, its first 51.23 s
-  (silence follows). Without these files the game reports a failure to load.
+  (silence follows). `bump-1` to `bump-3` are `punch_blocked_*` with `cartoon_boing_jump_*` mixed over it. Without these files the game reports a failure to load.
 - Generated files go in `public/gen/` together with the `AI_ASSETS.md` the generators write.
 - The jam requires an AI disclosure in the game itself, not only in the README.

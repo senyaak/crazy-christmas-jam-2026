@@ -1,4 +1,4 @@
-import { reportFailure } from './failures';
+import { readStored, writeStored } from './storage';
 
 const STORAGE_KEY = 'elfos-in-wonderland/save';
 
@@ -7,8 +7,7 @@ export interface Save {
   startedAt: number;
 }
 
-function parseSave(text: string): Save {
-  const data: unknown = JSON.parse(text);
+function parseSave(data: unknown): Save {
   if (typeof data !== 'object' || data === null || !('startedAt' in data) || typeof data.startedAt !== 'number') {
     throw new Error('it is not a save of this game');
   }
@@ -17,19 +16,9 @@ function parseSave(text: string): Save {
 
 /** The save, or null when there is none or it cannot be read. */
 export function readSave(): Save | null {
-  try {
-    const text = localStorage.getItem(STORAGE_KEY);
-    return text === null ? null : parseSave(text);
-  } catch (error) {
-    reportFailure('reading the save', error);
-    return null;
-  }
+  return readStored(STORAGE_KEY, 'the save', parseSave);
 }
 
 export function writeSave(save: Save): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
-  } catch (error) {
-    reportFailure('saving the game', error);
-  }
+  writeStored(STORAGE_KEY, 'the game', save);
 }

@@ -22,7 +22,7 @@ The light MUST be at the bottom edge of the screen, brighter than the rest of th
 
 ## R3. Elfos bumps into the walls
 
-When he touches a wall, sparks MUST fly from the place, a little cloud MUST say "Ouch!", and the wall MUST push him
+When he touches a wall, sparks MUST fly from the place, a little cloud MUST say "Ouch!", a springy thud MUST sound, and the wall MUST push him
 off to the other side.
 
 - **S1.** `#m2qpw` WHEN Elfos touches the left wall THEN he moves to the right, and from the right wall to the left.

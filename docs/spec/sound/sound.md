@@ -1,0 +1,34 @@
+# Sound
+
+Two buttons stand in the top left corner of every screen: music, and effects to the right of it. Music is what plays
+on and on; effects are the short sounds of things that happen.
+
+## R1. The music button turns the music off and on
+
+It MUST NOT change the effects.
+
+- **S1.** `#j9fwe` WHEN the music is on and the player clicks the music button THEN the music is silent and the effects are still on.
+- **S2.** `#j2kk6` WHEN the music is off and the player clicks the music button THEN the music is heard again.
+
+## R2. The effects button turns the effects off and on
+
+It MUST NOT change the music.
+
+- **S1.** `#aak4f` WHEN the effects are off and Elfos touches a wall of the pit THEN no effect is played.
+- **S2.** `#em8wk` WHEN the effects are on and Elfos touches a wall of the pit THEN an effect is played.
+
+## R3. A button shows whether its sound is on
+
+The picture of a button whose sound is off MUST be crossed out.
+
+- **S1.** `#h3wqq` WHEN the player clicks a button THEN its picture changes, and changes back with the next click.
+
+## R4. The choice is remembered
+
+Both sounds MUST be on at the first visit.
+
+- **S1.** `#y52jj` WHEN the player has turned the music off and reloads the page THEN the music is still off and the effects are on.
+
+## R5. The buttons are there on every screen
+
+- **S1.** `#sp2fr` WHEN the menu, the credits or the game is open THEN both buttons are on screen.

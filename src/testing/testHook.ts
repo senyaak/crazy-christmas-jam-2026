@@ -4,6 +4,7 @@ import { Milestone, milestones } from '../milestones';
 import { CreditsScene } from '../scenes/CreditsScene';
 import { MenuScene } from '../scenes/MenuScene';
 import { PitScene, type PitSnapshot } from '../scenes/PitScene';
+import { type SoundButton, SoundButtonsScene } from '../scenes/SoundButtonsScene';
 
 export interface TextSnapshot {
   text: string;
@@ -13,13 +14,17 @@ export interface TextSnapshot {
 }
 
 export interface GameSnapshot {
+  /** The open scenes, but for the sound buttons, which are on top of all of them. */
   scenes: string[];
   /** The texts on screen. */
   texts: TextSnapshot[];
   /** The selected item of the menu or of the credits. */
   selected: string | null;
   pit: PitSnapshot | null;
-  music: { playing: boolean; loop: boolean; seek: number };
+  music: { playing: boolean; loop: boolean; seek: number; mute: boolean };
+  soundButtons: SoundButton[];
+  /** How many effects have been played. */
+  effects: number;
 }
 
 export interface TestHook {
@@ -57,13 +62,25 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
 
   const game = startGame(['test-seed']);
 
+  let effects = 0;
+  game.events.once(Phaser.Core.Events.READY, () => {
+    // The music is an object of its own; what goes through play() is an effect
+    const play = game.sound.play.bind(game.sound);
+    game.sound.play = (key, extra) => {
+      effects += 1;
+      return play(key, extra);
+    };
+  });
+
   const step = (): void => {
     elapsed += STEP_MS;
     game.step(performance.now(), STEP_MS);
   };
 
   const state = (): GameSnapshot => {
-    const scenes = game.scene.getScenes(true);
+    const all = game.scene.getScenes(true);
+    const buttons = all.find((scene) => scene instanceof SoundButtonsScene);
+    const scenes = all.filter((scene) => scene !== buttons);
     const texts = scenes
       .flatMap((scene) => scene.children.getAll())
       .filter((child) => child instanceof Phaser.GameObjects.Text)
@@ -81,8 +98,10 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       selected: list === undefined ? null : list.selected,
       pit: pit === undefined ? null : pit.snapshot(),
       music: music === null
-        ? { playing: false, loop: false, seek: 0 }
-        : { playing: music.isPlaying, loop: music.loop, seek: music.seek },
+        ? { playing: false, loop: false, seek: 0, mute: false }
+        : { playing: music.isPlaying, loop: music.loop, seek: music.seek, mute: music.mute },
+      soundButtons: buttons === undefined ? [] : buttons.snapshot(),
+      effects,
     };
   };
 
