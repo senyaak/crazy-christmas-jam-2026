@@ -1,7 +1,7 @@
 import type { TeaSnapshot } from '../src/scenes/PartyScene';
-import { Duel, HeadPlace, HOST_HP, ShotKind } from '../src/tea/Duel';
+import { Duel, GLARE, HeadPlace, HOST_HP, ShotKind } from '../src/tea/Duel';
 import { Dish, TABLE_TOP } from '../src/tea/layout';
-import { type Controls, FoeKind, TeaEvent } from '../src/tea/TeaParty';
+import { type Controls, FoeKind, RUN, TeaEvent } from '../src/tea/TeaParty';
 import type { GameSnapshot } from '../src/testing/testHook';
 import { fight } from './bots';
 import { expect, type Game, hasText, test } from './game';
@@ -144,8 +144,22 @@ function headWay(part: number): { x: number; y: number }[] {
 test('wonderland/host:r2s5#dzhp8 he throws his head high', () => {
   const way = headWay(0.7);
   expect(Math.min(...way.map(({ y }) => y))).toBeLessThan(120);
-  // It does not roll far from where it has come down
-  expect(Math.min(...way.map(({ x }) => x))).toBeGreaterThan(200);
+});
+
+test('wonderland/host:r2s9#g8ezz after the throw his head rolls a little or far, and hurts as long as it rolls', () => {
+  const far = [0.55, 0.75, 0.95].map((part) => {
+    const xs = headWay(part).map(({ x }) => x);
+    return Math.max(...xs) - Math.min(...xs);
+  });
+  expect(new Set(far.map(Math.round)).size).toBe(3);
+
+  const duel = new Duel(middle, { full: 4, grows: false });
+  duel.x = 100;
+  // Slow, and nearly at its end
+  duel.shots = [{ id: 960, kind: ShotKind.Head, x: 160, y: TABLE_TOP, vx: -110, vy: 0, rolling: true, rolls: { speed: 110, drag: 130 }, glares: false }];
+  const events: TeaEvent[] = [];
+  for (let i = 0; i < 60; i++) events.push(...duel.step(1 / 60, STILL));
+  expect(events).toContain(TeaEvent.Hurt);
 });
 
 test('wonderland/host:r2s6#z39s7 or it rolls to the edge and stops on its way back', () => {
@@ -164,7 +178,7 @@ test('wonderland/host:r4s2#m6h8j a head knocks down squirrels and bees, and goes
   const duel = new Duel(middle, { full: 4, grows: false });
   duel.x = 200;
   duel.foes = [FoeKind.Squirrel, FoeKind.Bee].map((kind, i) => ({ id: 910 + i, kind, x: 270 + i * 20, y: TABLE_TOP - i * 40, vx: 0, vy: 0, awake: false, wait: 9, diving: false }));
-  duel.shots = [{ id: 920, kind: ShotKind.Head, x: 340, y: TABLE_TOP, vx: -200, vy: 0, rolling: true, rolls: { speed: 200, drag: 50 } }];
+  duel.shots = [{ id: 920, kind: ShotKind.Head, x: 340, y: TABLE_TOP, vx: -200, vy: 0, rolling: true, rolls: { speed: 200, drag: 50 }, glares: false }];
   const hits: TeaEvent[] = [];
   goOn(duel, () => {
     hits.push(...(duel.shots.length > 0 && duel.foes.some(({ kind }) => kind === FoeKind.Squirrel) ? [] : [TeaEvent.Hit]));
@@ -182,4 +196,34 @@ test('wonderland/host:r4s2#m6h8j a head knocks down squirrels and bees, and goes
   for (let i = 0; i < 25 && thrower.foes.length > 0; i++) events.push(...thrower.step(1 / 60, STILL));
   expect(thrower.foes).toEqual([]);
   expect(thrower.flying).toHaveLength(1);
+});
+
+/** Elfos stands on the left, and a glare comes from the right at the height of his chest. */
+function glared(): Duel {
+  const duel = new Duel(middle, { full: 4, grows: false });
+  duel.x = 120;
+  duel.glares = [{ id: 940, x: 330, y: TABLE_TOP - GLARE.aims, vx: -GLARE.speed, vy: 0, left: GLARE.seconds }];
+  return duel;
+}
+
+test('wonderland/host:r2s7#dd9bn a glare comes out of the eye of the head and flies after him', () => {
+  const duel = new Duel(middle, { full: 4, grows: false });
+  until(duel, TeaEvent.Glare);
+  expect(duel.glares).toHaveLength(1);
+  expect(GLARE.speed).toBeGreaterThan(RUN);
+  expect(GLARE.speed).toBeLessThan(RUN * 1.25);
+
+  const chased = glared();
+  const events: TeaEvent[] = [];
+  for (let i = 0; i < 60 * 3 && chased.glares.length > 0; i++) events.push(...chased.step(1 / 60, STILL));
+  expect(events).toContain(TeaEvent.Hurt);
+  expect(chased.hp).toBe(3);
+});
+
+test('wonderland/host:r2s8#mxcg9 whoever jumps over a glare is rid of it for the moment', () => {
+  const jumper = glared();
+  while (jumper.glares.some(({ x }) => x > jumper.x + 55)) jumper.step(1 / 60, STILL);
+  jumper.step(1 / 60, { ...STILL, run: 1, jump: true });
+  while (jumper.glares.some(({ x }) => x > jumper.x - 30)) jumper.step(1 / 60, { ...STILL, run: 1 });
+  expect(jumper.hp).toBe(4);
 });

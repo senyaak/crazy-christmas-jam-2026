@@ -99,6 +99,7 @@ export interface HostSnapshot {
   hp: number;
   head: HeadPlace;
   shots: { kind: string; x: number; y: number; vx: number; vy: number; rolling: boolean }[];
+  glares: { x: number; y: number; vx: number; vy: number }[];
 }
 
 export type Shown = Map<number, Phaser.GameObjects.Image>;

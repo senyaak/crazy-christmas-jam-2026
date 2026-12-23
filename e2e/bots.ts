@@ -1,3 +1,4 @@
+import { GLARE } from '../src/tea/Duel';
 import type { TeaSnapshot } from '../src/scenes/PartyScene';
 import { BONES, type Branch, CHEESES, Dish, FLAME, Furniture, PUDDLES, SOLIDS, TABLE_TOP, TEA_PARTY } from '../src/tea/layout';
 import { FoeKind, groundAt, solidsOf } from '../src/tea/TeaParty';
@@ -17,6 +18,8 @@ interface Danger {
   size: number;
   /** Whether it stays on the table. */
   rolls: boolean;
+  /** Whether it turns after him. */
+  homes?: boolean;
 }
 
 const LOOKS_AHEAD = 1;
@@ -25,17 +28,26 @@ const STEP = 1 / 30;
 const EDGES = { left: 18, right: 422 };
 
 function dangers({ foes, nuts, host }: TeaSnapshot): Danger[] {
-  const shots = host === null ? [] : host.shots;
+  const { shots, glares } = host === null ? { shots: [], glares: [] } : host;
   return [
     ...nuts.filter(({ spent }) => !spent).map((nut) => ({ ...nut, gravity: 620, size: 12, rolls: false })),
     ...shots.filter(({ rolling, vx }) => !rolling || Math.abs(vx) > 40)
       .map(({ kind, x, y, vx, vy, rolling }) => ({ x, y, vx, vy, gravity: rolling && y >= TABLE_TOP ? 0 : 700, size: kind === 'head' ? 34 : 18, rolls: kind === 'head' })),
+    ...glares.map(({ x, y, vx, vy }) => ({ x, y, vx, vy, gravity: 0, size: 16, rolls: false, homes: true })),
     ...foes.map(({ kind, x, y, vx, vy }) => ({ x, y, vx, vy, gravity: kind === FoeKind.Bee ? 0 : 1150, size: 32, rolls: kind !== FoeKind.Bee })),
   ];
 }
 
 /** So long he keeps to the first thing he does, in seconds. */
 const FIRST = 0.1;
+
+function turnTo(one: Danger, x: number, y: number): void {
+  const way = Math.atan2(one.vy, one.vx);
+  const off = Math.atan2(y - one.y, x - one.x) - way;
+  const turn = Math.atan2(Math.sin(off), Math.cos(off));
+  const next = way + Math.sign(turn) * Math.min(Math.abs(turn), GLARE.turns * STEP);
+  [one.vx, one.vy] = [Math.cos(next) * GLARE.speed, Math.sin(next) * GLARE.speed];
+}
 
 /** How soon he is hurt if he does this first and then goes on like that, in seconds. */
 function safeWith(tea: TeaSnapshot, first: number, jump: boolean, then: number, jumpThen: boolean): number {
@@ -55,6 +67,7 @@ function safeWith(tea: TeaSnapshot, first: number, jump: boolean, then: number, 
     vy += 1150 * STEP;
     y = Math.min(y + vy * STEP, TABLE_TOP);
     for (const one of flying) {
+      if (one.homes === true) turnTo(one, x, y - GLARE.aims);
       one.vy += one.gravity * STEP;
       one.x += one.vx * STEP;
       one.y += one.vy * STEP;

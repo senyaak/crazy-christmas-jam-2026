@@ -3,7 +3,7 @@ import { Asset, Walk } from '../assets';
 import { Checkpoint, healthFor, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
-import { Duel, HeadPlace, HOST_HP, ShotKind } from '../tea/Duel';
+import { Duel, GLARE, HeadPlace, HOST_HP, ShotKind } from '../tea/Duel';
 import { HOST, HOSTS_TABLE, TABLE_TOP, TEA_PARTY } from '../tea/layout';
 import { TeaEvent } from '../tea/TeaParty';
 import { HealthBar } from '../ui/HealthBar';
@@ -13,12 +13,13 @@ import { SceneKey } from './keys';
 import { fadeTo } from './open';
 import { HOST_SCALE, type HostSnapshot, PartyScene, type Shown, TeaPhase, FEET } from './PartyScene';
 import { DEPTH } from './tables';
+import { glareTexture } from './teaTextures';
 import { SOLES, STILL } from './Walker';
 
 /** Elfos goes up to him, pokes him three times, and starts back from the head. */
-const POKES_AT = 421;
+const POKES_AT = 429;
 const COMES_MS = 800;
-const POKE = { times: 3, ms: 170, every: 520, leans: 6 };
+const POKE = { times: 3, ms: 170, every: 520, leans: 13 };
 /** The pictures of the poke, and where he stands in them: they are wider than the others. */
 enum Poke {
   Bent,
@@ -28,6 +29,8 @@ const POKER_ORIGIN = [16 / 40, SOLES] as const;
 const FALLS = { x: 372, ms: 520, lies: 1100, home: 600 };
 /** Where the hat is on his head, and where it lies in the end. */
 const HAT = { right: -3, over: 36, rises: 46, ms: 1100, lies: { x: 598, y: 338, angle: -13 } };
+/** Behind a glare. */
+const SPARKS = { every: 45, ms: 420, colours: [0xb05cff, 0xe3b8ff, 0x7a2fc0] };
 const JUMPS_BACK = { x: 300, ms: 420 };
 const RAGES_MS = 900;
 const WON_MS = 3200;
@@ -38,6 +41,8 @@ export class HostScene extends PartyScene<Duel> {
   private host!: Host;
   private bar!: HealthBar;
   private shots: Shown = new Map();
+  private glares: Shown = new Map();
+  private untilSpark = 0;
 
   constructor() {
     super(SceneKey.Host, HOSTS_TABLE, TEA_PARTY.width - GAME_WIDTH);
@@ -48,8 +53,8 @@ export class HostScene extends PartyScene<Duel> {
   }
 
   protected override hostSnapshot(): HostSnapshot {
-    const { hostHp, head, shots } = this.party;
-    return { hat: this.host.head.texture.key === Asset.TeaHead, hp: hostHp, head, shots: shots.map(({ kind, x, y, vx, vy, rolling }) => ({ kind, x, y, vx, vy, rolling })) };
+    const { hostHp, head, shots, glares } = this.party;
+    return { hat: this.host.head.texture.key === Asset.TeaHead, hp: hostHp, head, shots: shots.map(({ kind, x, y, vx, vy, rolling }) => ({ kind, x, y, vx, vy, rolling })), glares: glares.map(({ x, y, vx, vy }) => ({ x, y, vx, vy })) };
   }
 
   protected override targets(): readonly { x: number; y: number }[] {
@@ -59,6 +64,8 @@ export class HostScene extends PartyScene<Duel> {
   override create(): void {
     reach(Checkpoint.Host);
     this.shots.clear();
+    this.glares.clear();
+    this.untilSpark = 0;
     this.host = addHost(this, HOST.x, HOST.foot);
     super.create();
     this.bar = new HealthBar(this, HOST_HP, GAME_WIDTH - 8).setVisible(false);
@@ -71,6 +78,8 @@ export class HostScene extends PartyScene<Duel> {
 
   protected handle(event: TeaEvent): void {
     if (event === TeaEvent.HeadOff) playEffect(this, Asset.Whoosh);
+    else if (event === TeaEvent.Glare) playEffect(this, Asset.Shock);
+    else if (event === TeaEvent.Fizzle) playEffect(this, Asset.Sizzle);
     else if (event === TeaEvent.HostHit) this.shake();
     else this.win();
   }
@@ -83,12 +92,33 @@ export class HostScene extends PartyScene<Duel> {
       // It rolls: as far round as it goes
       image.setScale(isHead ? HOST_SCALE : 0.8).setPosition(x, y - (isHead ? 26 : 8)).setAngle(isHead ? image.angle + (vx / 60) * 2.2 : (time * -0.6) % 360);
     }, (image) => this.shatter(image));
+    this.drawGlares(time);
     host.body.setAngle(party.windup * (party.head === HeadPlace.On ? 5 : 3));
     host.head.setVisible(party.head !== HeadPlace.Off).setAngle(party.windup * 14 + Math.sin(time / 260) * 2);
     const { x, y, done } = party.homeward;
     if (party.head === HeadPlace.Home) {
       host.head.setPosition(Phaser.Math.Linear(x, host.neck.x, done), Phaser.Math.Linear(y, host.neck.y, done) - Math.sin(done * Math.PI) * 70).setAngle((1 - done) * -540);
     } else host.head.setPosition(host.neck.x, host.neck.y);
+  }
+
+  /** They leave a trail of sparks. */
+  private drawGlares(time: number): void {
+    this.sync(this.glares, this.party.glares, DEPTH.flying, () => glareTexture(this), (image, { x, y, vx, vy }) => image.setPosition(x, y - GLARE.size / 2).setRotation(Math.atan2(vy, vx)).setScale(1.1 + Math.sin(time / 50) * 0.15), (image) => this.fizzle(image));
+    if (time < this.untilSpark) return;
+    this.untilSpark = time + SPARKS.every;
+    for (const { x, y } of this.party.glares) {
+      const spark = this.add.rectangle(x + Phaser.Math.RND.between(-3, 3), y - GLARE.size / 2 + Phaser.Math.RND.between(-3, 3), 6, 6, Phaser.Math.RND.pick(SPARKS.colours)).setDepth(DEPTH.elfos);
+      this.tweens.add({ targets: spark, alpha: 0, scale: 0.3, duration: SPARKS.ms, onComplete: () => spark.destroy() });
+    }
+  }
+
+  private fizzle(image: Phaser.GameObjects.Image): void {
+    for (let i = 0; i < 8; i++) {
+      const way = (i / 8) * Math.PI * 2;
+      const spark = this.add.rectangle(image.x, image.y, 6, 6, SPARKS.colours[i % SPARKS.colours.length]).setDepth(DEPTH.flying);
+      this.tweens.add({ targets: spark, x: image.x + Math.cos(way) * 26, y: image.y + Math.sin(way) * 26, alpha: 0, duration: 320, ease: 'Quad.easeOut', onComplete: () => spark.destroy() });
+    }
+    image.destroy();
   }
 
   private goAndPoke(): void {
@@ -185,8 +215,11 @@ export class HostScene extends PartyScene<Duel> {
     playEffect(this, Asset.Won);
     this.dropDish();
     this.scatter();
-    for (const image of this.shots.values()) image.destroy();
-    this.shots.clear();
+    for (const shown of [this.shots, this.glares]) {
+      for (const image of shown.values()) image.destroy();
+      shown.clear();
+    }
+    this.party.glares = [];
     const { head, body } = this.host;
     head.setVisible(true).setDepth(DEPTH.flying).setPosition(this.party.homeward.x, this.party.homeward.y);
     this.tweens.add({ targets: head, x: FALLS.x, angle: -470, duration: 900, ease: 'Quad.easeOut' });

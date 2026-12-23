@@ -16,8 +16,11 @@ cell of his health ([health.md](health.md)). There MUST always be a way to win.
 - **S2.** `#nyd3y` WHEN the head comes down THEN it does not break: it rolls, and then lies on the table.
 - **S3.** `#k72r6` WHEN nobody takes the head for a while THEN it goes back to its neck by itself.
 - **S4.** `#aa4tj` WHEN Elfos has lost his last cell THEN the game is over, and starts anew with this fight.
-- **S5.** `#dzhp8` WHEN he throws his head through the air THEN it flies high, comes down where Elfos stood, and rolls only a little.
+- **S5.** `#dzhp8` WHEN he throws his head through the air THEN it flies high, comes down where Elfos stood, and rolls on to one of the sides.
 - **S6.** `#z39s7` WHEN he rolls his head THEN it goes to the edge of the picture, and stops somewhere on its way back.
+- **S7.** `#dd9bn` WHEN his head is off through the air or over the table THEN a glare comes out of its eye and flies after Elfos, a little faster than he runs.
+- **S8.** `#mxcg9` WHEN Elfos jumps over the glare THEN it flies on past him, since it turns only slowly; it ends when it meets the table, or after a few seconds.
+- **S9.** `#g8ezz` WHEN his head has come down THEN it rolls a little or as far as the end of the table, by chance, and hurts Elfos as long as it rolls.
 
 ## R3. Only his own head hurts him
 

@@ -107,6 +107,23 @@ export function acornTexture(scene: Phaser.Scene, golden = false): string {
   });
 }
 
+/** A glowing ball with a dark slit, like a cat's eye. */
+export function glareTexture(scene: Phaser.Scene): string {
+  return paintTexture(scene, 'tea-glare', 18, 18, (rect) => {
+    const [edge, body, light, white] = [0x4a1478, 0xb05cff, 0xe3b8ff, 0xffffff];
+    rect(edge, 6, 0, 6, 18);
+    rect(edge, 2, 2, 14, 14);
+    rect(edge, 0, 6, 18, 6);
+    rect(body, 6, 2, 6, 14);
+    rect(body, 4, 4, 10, 10);
+    rect(body, 2, 6, 14, 6);
+    rect(light, 6, 4, 6, 10);
+    rect(light, 4, 6, 10, 6);
+    rect(white, 6, 4, 4, 4);
+    rect(edge, 8, 6, 2, 6);
+  });
+}
+
 export function plumTexture(scene: Phaser.Scene): string {
   return paintTexture(scene, 'plum', 7, 8, (rect) => {
     rect(0x1c0a26, 1, 2, 5, 6);

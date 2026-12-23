@@ -4,7 +4,7 @@ import type { Health } from '../health';
 import { type Box, type Branch, Critter, Dish, FLAME, Furniture, gapsOf, type Layout, type Span, SPLINTERS, TABLE_TOP, TEA_PARTY, viewTop } from './layout';
 
 export const ELFOS = { width: 18, height: 44, start: 90 };
-const RUN = 150;
+export const RUN = 150;
 /** On the cheese he can hardly lift his feet. */
 const STICKY = { run: 0.45, jump: 0.8 };
 const JUMP = 400;
@@ -99,6 +99,9 @@ export enum TeaEvent {
   /** The host throws a mug, or his head. */
   Mug = 'mug',
   HeadOff = 'headOff',
+  /** What flies out of the eye of his head after Elfos, and its end. */
+  Glare = 'glare',
+  Fizzle = 'fizzle',
   /** His own head has hit him. */
   HostHit = 'hostHit',
   HostDown = 'hostDown',
