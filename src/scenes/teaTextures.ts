@@ -81,6 +81,31 @@ export function nutTexture(scene: Phaser.Scene): string {
   });
 }
 
+/** Big and golden, with a green leaf: not to be taken for a nut that a chipmunk throws. */
+export function acornTexture(scene: Phaser.Scene): string {
+  return paintTexture(scene, 'tea-acorn', 22, 26, (rect) => {
+    const edge = 0x3a1c08;
+    rect(edge, 10, 0, 4, 6);
+    rect(0x1d5a22, 12, 0, 10, 6);
+    rect(0x5fc94a, 14, 2, 6, 2);
+    rect(edge, 2, 4, 18, 10);
+    rect(edge, 0, 6, 22, 6);
+    rect(0x9a5a26, 2, 6, 18, 6);
+    for (const x of [4, 10, 16]) rect(0xc98444, x, 6, 2, 2);
+    for (const x of [6, 12]) rect(0x6b3a16, x, 10, 2, 2);
+    rect(edge, 2, 12, 18, 6);
+    rect(edge, 4, 18, 14, 4);
+    rect(edge, 8, 22, 6, 4);
+    rect(0xffb52e, 4, 14, 14, 4);
+    rect(0xffb52e, 6, 18, 10, 2);
+    rect(0xffb52e, 8, 20, 6, 2);
+    rect(0xffb52e, 10, 22, 2, 2);
+    rect(0xfff0a0, 6, 14, 2, 4);
+    rect(0xd97f12, 14, 14, 4, 4);
+    rect(0xd97f12, 12, 18, 4, 2);
+  });
+}
+
 export function plumTexture(scene: Phaser.Scene): string {
   return paintTexture(scene, 'plum', 7, 8, (rect) => {
     rect(0x1c0a26, 1, 2, 5, 6);

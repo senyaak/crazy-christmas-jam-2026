@@ -9,7 +9,7 @@ import { GAME_WIDTH } from '../view';
 import { addHost } from './host';
 import { SceneKey } from './keys';
 import { open } from './open';
-import { PartyScene, TeaPhase } from './PartyScene';
+import { FEET, PartyScene, TeaPhase } from './PartyScene';
 import { STILL } from './Walker';
 
 /** Where the picture stands at the end; the fight begins in the same one. */
@@ -49,7 +49,7 @@ export class TeaScene extends PartyScene<TeaParty> {
         this.elfos.setFrame(STILL[Walk.Right]);
       },
     });
-    this.tweens.add({ targets: this.elfos, y: TABLE_TOP + 2, duration: 150 });
+    this.tweens.add({ targets: this.elfos, y: TABLE_TOP + FEET.stands, duration: 150 });
     const camera = this.cameras.main;
     camera.stopFollow();
     this.tweens.add({ targets: camera, scrollX: LAST_SCREEN, duration: ARRIVES_MS / 2 });

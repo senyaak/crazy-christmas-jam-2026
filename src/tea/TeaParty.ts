@@ -19,6 +19,13 @@ const RECOIL = { x: 130, y: 220, seconds: 0.25 };
 const DEEP = 430;
 
 const DISH_SIZE: Record<Dish, number> = { [Dish.Cup]: 20, [Dish.Plate]: 20, [Dish.Head]: 34 };
+/** Dishes that stand about, a cup without its handle: he cannot run through them, but stand on them. The head he can. */
+const IN_THE_WAY: Record<Dish, { width: number; height: number } | null> = { [Dish.Cup]: { width: 28, height: 20 }, [Dish.Plate]: { width: 34, height: 8 }, [Dish.Head]: null };
+/** So high a squirrel gets without a hop: onto a plate. */
+const CLIMBS = 9;
+/** Whoever has come into a thing from below is pushed out so fast. */
+const PUSH = 180;
+const ACORN = { width: 22, height: 24 };
 const REACH = 30;
 const THROW: Record<Dish, { x: number; y: number; gravity: number }> = { [Dish.Cup]: { x: 380, y: 0, gravity: 0 }, [Dish.Plate]: { x: 430, y: 0, gravity: 0 }, [Dish.Head]: { x: 360, y: 200, gravity: 620 } };
 const THROW_UP = { speed: 520, gravity: 700 };
@@ -77,6 +84,8 @@ export enum TeaEvent {
   /** Under the cup, and what strikes it there. */
   Hide = 'hide',
   Clink = 'clink',
+  /** An acorn has given him back a cell. */
+  Heal = 'heal',
   Dead = 'dead',
   Goal = 'goal',
   /** The host throws a mug, or his head. */
@@ -127,6 +136,12 @@ export interface Nut {
   vy: number;
 }
 
+export interface Acorn {
+  id: number;
+  x: number;
+  y: number;
+}
+
 export interface Bough extends Branch {
   id: number;
   /** So long he has stood on it, if it is dry. */
@@ -143,8 +158,16 @@ export function overlap(a: Box, b: Box): boolean {
   return Math.abs(a.x - b.x) < (a.width + b.width) / 2 && a.y > b.y - b.height && b.y > a.y - a.height;
 }
 
+/** What stands in the way: the big things, and the dishes that nobody has taken yet. */
+export function solidsOf({ solids }: Layout, lying: readonly Pick<Lying, 'dish' | 'x' | 'y'>[]): Box[] {
+  return [...solids, ...lying.flatMap(({ dish, x, y }) => {
+    const size = IN_THE_WAY[dish];
+    return size === null ? [] : [{ x, y, ...size }];
+  })];
+}
+
 /** The height of what is under the feet: a table, a thing on it, a branch, or the splinters in a gap; `null` beyond the tables. */
-export function groundAt({ solids, tables }: Layout, boughs: readonly Pick<Bough, 'from' | 'to' | 'y' | 'gone'>[], x: number, y: number, width: number): number | null {
+export function groundAt(tables: readonly Span[], solids: readonly Box[], boughs: readonly Pick<Bough, 'from' | 'to' | 'y' | 'gone'>[], x: number, y: number, width: number): number | null {
   const under = solids.filter((solid) => Math.abs(solid.x - x) < (solid.width + width) / 2 && y <= solid.y - solid.height + 1).map((solid) => solid.y - solid.height);
   under.push(...boughs.filter((bough) => bough.gone === 0 && y <= bough.y + 1 && x + width / 3 > bough.from && x - width / 3 < bough.to).map((bough) => bough.y));
   if (under.length > 0) return Math.min(...under);
@@ -167,6 +190,7 @@ export class TeaParty {
   flying: Flying[] = [];
   foes: Foe[] = [];
   nuts: Nut[] = [];
+  acorns: Acorn[] = [];
   boughs: Bough[] = [];
   private ids = 0;
   private safe = 0;
@@ -182,6 +206,7 @@ export class TeaParty {
     this.gaps = gapsOf(layout.tables);
     this.boughs = layout.branches.map((branch) => ({ ...branch, id: this.nextId(), strain: 0, gone: 0 }));
     this.lying = layout.dishes.map(({ dish, x, y }) => ({ id: this.nextId(), dish, x, y }));
+    this.acorns = layout.acorns.map(({ x, y }) => ({ id: this.nextId(), x, y }));
     this.foes = layout.critters.map(({ critter, x, y }) => ({
       id: this.nextId(), kind: critter === Critter.Squirrel ? FoeKind.Squirrel : FoeKind.Chipmunk, x, y, vx: 0, vy: 0, awake: false, wait: CHIPMUNK.first, diving: false,
     }));
@@ -218,9 +243,14 @@ export class TeaParty {
     this.moveFoes(seconds, events);
     this.moveNuts(seconds, events);
     this.meet(events);
+    this.eat(events);
     if (this.hp <= 0) events.push(TeaEvent.Dead);
     else if (layout.goal !== null && this.x >= layout.goal) events.push(TeaEvent.Goal);
     return events;
+  }
+
+  private get solids(): Box[] {
+    return solidsOf(this.layout, this.lying);
   }
 
   protected get box(): Box {
@@ -240,12 +270,12 @@ export class TeaParty {
   }
 
   protected groundAt(x: number, y: number, width: number): number | null {
-    return groundAt(this.layout, this.boughs, x, y, width);
+    return groundAt(this.layout.tables, this.solids, this.boughs, x, y, width);
   }
 
-  /** The branch at that height, there. */
+  /** The branch at that height, there, or under the plate at that height. */
   private boughAt(x: number, y: number): Bough | undefined {
-    return this.boughs.find((bough) => bough.gone === 0 && bough.y === y && x >= bough.from - 6 && x <= bough.to + 6);
+    return this.boughs.find((bough) => bough.gone === 0 && bough.y >= y && bough.y < y + CLIMBS && x >= bough.from - 6 && x <= bough.to + 6);
   }
 
   /** The dry branches bend under him, break off, and grow again. */
@@ -269,7 +299,7 @@ export class TeaParty {
     if (run !== 0) this.facing = run;
     this.running = run !== 0 && this.recoil === 0;
     const vx = this.recoil > 0 ? this.recoilTo * RECOIL.x : run * RUN * (sticks ? STICKY.run : 1);
-    this.x = Math.min(Math.max(this.besideSolids(this.x + vx * seconds), ELFOS.width), this.layout.width - ELFOS.width);
+    this.x = Math.min(Math.max(this.besideSolids(this.x + vx * seconds, seconds), ELFOS.width), this.layout.width - ELFOS.width);
 
     this.sinceJump = jump ? 0 : this.sinceJump + seconds;
     if (this.sinceJump <= EARLY && this.sinceGround <= LATE) {
@@ -280,8 +310,9 @@ export class TeaParty {
     }
     // A little lower the branch is above his feet, and holds him no more
     const holdsCup = this.carries !== null && this.carries.dish === Dish.Cup;
-    if (down && !holdsCup && this.onGround && this.boughAt(this.x, this.y) !== undefined) {
-      this.y += 3;
+    const bough = this.boughAt(this.x, this.y);
+    if (down && !holdsCup && this.onGround && bough !== undefined) {
+      this.y = bough.y + 3;
       this.sinceGround = LATE + seconds;
     }
     const before = this.y;
@@ -295,14 +326,16 @@ export class TeaParty {
     } else this.sinceGround += seconds;
   }
 
-  private besideSolids(x: number): number {
+  private besideSolids(x: number, seconds: number): number {
     // Down in a gap the broken ends of the table are walls
     const gap = this.y > TABLE_TOP + 1 ? this.gaps.find(({ from, to }) => this.x > from - ELFOS.width && this.x < to + ELFOS.width) : undefined;
     if (gap !== undefined) return Math.min(Math.max(x, gap.from + ELFOS.width / 2), gap.to - ELFOS.width / 2);
-    for (const solid of this.layout.solids) {
+    for (const solid of this.solids) {
       const near = (solid.width + ELFOS.width) / 2;
       if (this.y <= solid.y - solid.height + 1 || this.y - ELFOS.height >= solid.y || Math.abs(x - solid.x) >= near) continue;
-      return this.x < solid.x ? Math.min(x, solid.x - near) : Math.max(x, solid.x + near);
+      const way = this.x < solid.x ? -1 : 1;
+      const inside = near - Math.abs(this.x - solid.x);
+      return inside <= 0 ? solid.x + way * near : this.x + way * Math.min(inside, PUSH * seconds);
     }
     return x;
   }
@@ -374,7 +407,7 @@ export class TeaParty {
 
   private runSquirrel(foe: Foe, seconds: number): void {
     if (foe.vx === 0) foe.vx = foe.x < this.x ? SQUIRREL.run : -SQUIRREL.run;
-    const ground = this.groundAt(foe.x, foe.y, SQUIRREL.width);
+    const ground = this.groundAt(foe.x, foe.y - CLIMBS, SQUIRREL.width);
     const stands = ground !== null && foe.y >= ground && foe.vy >= 0;
     if (stands) {
       foe.y = ground;
@@ -382,7 +415,7 @@ export class TeaParty {
       const ahead = foe.x + Math.sign(foe.vx) * 34;
       const bough = this.boughAt(foe.x, foe.y);
       const floor = bough === undefined ? this.layout.tables : [bough];
-      const blocked = this.layout.solids.some((solid) => Math.abs(solid.x - ahead) < solid.width / 2 && foe.y > solid.y - solid.height + 1 && foe.y <= solid.y + 1);
+      const blocked = this.solids.some((solid) => Math.abs(solid.x - ahead) < solid.width / 2 && foe.y > solid.y - solid.height + CLIMBS && foe.y <= solid.y + 1);
       const pricks = bough === undefined && within(ahead, this.layout.bones) && !within(foe.x, this.layout.bones);
       // It turns round at a gap, before a big thing or the bones, and hops now and then
       if (blocked || pricks || !within(ahead, floor)) foe.vx = -foe.vx;
@@ -394,7 +427,7 @@ export class TeaParty {
     const before = foe.y;
     foe.x += foe.vx * seconds;
     foe.y += foe.vy * seconds;
-    const landing = this.groundAt(foe.x, before, SQUIRREL.width);
+    const landing = this.groundAt(foe.x, before - CLIMBS, SQUIRREL.width);
     if (foe.vy >= 0 && landing !== null && foe.y > landing) foe.y = landing;
   }
 
@@ -438,6 +471,16 @@ export class TeaParty {
       const ground = this.groundAt(nut.x, nut.y - 10, 4);
       return nut.y < DEEP && (ground === null || nut.vy < 0 || nut.y < ground);
     });
+  }
+
+  /** With all his health he leaves the acorns for later. */
+  private eat(events: TeaEvent[]): void {
+    if (this.hp <= 0 || this.hp >= FULL_HP) return;
+    const acorn = this.acorns.find(({ x, y }) => overlap(this.box, { x, y, ...ACORN }));
+    if (acorn === undefined) return;
+    this.acorns = this.acorns.filter((one) => one !== acorn);
+    this.hp += 1;
+    events.push(TeaEvent.Heal);
   }
 
   private meet(events: TeaEvent[]): void {

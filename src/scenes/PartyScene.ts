@@ -11,7 +11,7 @@ import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
-import { BRANCH, branchTexture, candleTexture, flameTexture, nutTexture, peepTexture, poolTexture, SPLINTER, splinterTexture, SURFACE, tableTexture, trunkTexture } from './teaTextures';
+import { acornTexture, BRANCH, branchTexture, candleTexture, flameTexture, nutTexture, peepTexture, poolTexture, SPLINTER, splinterTexture, SURFACE, tableTexture, trunkTexture } from './teaTextures';
 import { SOLES, STILL } from './Walker';
 
 const ELFOS_SCALE = 2;
@@ -36,6 +36,10 @@ const ABOVE = 90;
 /** So big the cup is drawn over him, or nobody would believe that he is under it. */
 const HIDES = 1.25;
 const BELOW = 30;
+/** All that stands on something ends so far below its height in the rules: one line for everybody. */
+export const LINE = 4;
+/** His frames are empty below his soles: a little when he stands, more when he lies. */
+export const FEET = { stands: LINE + 2, lies: LINE + 4 };
 export const DEPTH = { behind: 1, table: 2, host: 2.5, lying: 3, foes: 4, elfos: 5, flying: 6, screen: 20 };
 
 const DISH_PICTURE: Record<Dish, Asset> = { [Dish.Cup]: Asset.TeaCup, [Dish.Plate]: Asset.TeaPlate, [Dish.Head]: Asset.TeaHead };
@@ -62,6 +66,7 @@ export interface TeaSnapshot {
   foes: { kind: FoeKind; x: number; y: number; vx: number; vy: number; awake: boolean }[];
   lying: { dish: Dish; x: number; y: number }[];
   flying: number;
+  acorns: { x: number; y: number }[];
   nuts: { x: number; y: number; vx: number; vy: number }[];
   /** The branches; one that has broken off has a time until it is there again. */
   boughs: { from: number; to: number; y: number; brittle: boolean; gone: number }[];
@@ -94,6 +99,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   private foes: Shown = new Map();
   private nuts: Shown = new Map();
   private boughs: Shown = new Map();
+  private acorns: Shown = new Map();
   protected health!: HealthBar;
   private hint!: Phaser.GameObjects.Text;
   /** What is seen of him under the cup. */
@@ -119,7 +125,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   }
 
   snapshot(): TeaSnapshot {
-    const { x, y, vy, hp, carries, hidden, foes, lying, flying, nuts, boughs } = this.party;
+    const { x, y, vy, hp, carries, hidden, foes, lying, flying, nuts, acorns, boughs } = this.party;
     return {
       phase: this.phase, x, y, vy, hp,
       carries: carries === null ? null : carries.dish,
@@ -127,6 +133,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       foes: foes.map((foe) => ({ kind: foe.kind, x: foe.x, y: foe.y, vx: foe.vx, vy: foe.vy, awake: foe.awake })),
       lying: lying.map(({ dish: kind, ...dish }) => ({ dish: kind, x: dish.x, y: dish.y })),
       flying: flying.length,
+      acorns: acorns.map((acorn) => ({ x: acorn.x, y: acorn.y })),
       nuts: nuts.map((nut) => ({ x: nut.x, y: nut.y, vx: nut.vx, vy: nut.vy })),
       boughs: boughs.map(({ from, to, y: height, brittle, gone }) => ({ from, to, y: height, brittle, gone })),
       host: this.hostSnapshot(),
@@ -139,7 +146,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.rest = 0;
     this.pressed = { jump: false, down: false, use: false };
     this.aim = null;
-    for (const shown of [this.lying, this.flying, this.foes, this.nuts, this.boughs]) shown.clear();
+    for (const shown of [this.lying, this.flying, this.foes, this.nuts, this.boughs, this.acorns]) shown.clear();
     this.cameras.main.setBounds(0, 0, Math.max(this.layout.width, GAME_WIDTH), GAME_HEIGHT);
 
     this.wood = this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, this.mirroredWood()).setOrigin(0).setScrollFactor(0);
@@ -238,7 +245,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     for (const x of trees) this.add.image(x, 0, trunkTexture(this)).setOrigin(0.5, 0);
     for (const table of tables) this.add.image(table.from, TABLE_TOP - SURFACE.feet, tableTexture(this, table)).setOrigin(0).setDepth(DEPTH.table);
     for (const { from, to } of cheeses) {
-      this.add.image((from + to) / 2, TABLE_TOP - 4, Asset.TeaCheese).setOrigin(0.5, 0.9).setDepth(DEPTH.table);
+      this.add.image((from + to) / 2, TABLE_TOP + LINE, Asset.TeaCheese).setOrigin(0.5, 1).setDepth(DEPTH.table);
       this.add.image(from, TABLE_TOP, poolTexture(this, 'tea-slime', to - from, { rim: 0x2f7a2a, body: 0x6fd03c, shine: 0xd6ff9a })).setOrigin(0, 0.5).setDepth(DEPTH.table);
       this.rise((from + to) / 2, TABLE_TOP - 56, ROT, 900);
     }
@@ -253,12 +260,12 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     for (const { from, to } of bones) this.layBones(from, to);
     for (const { kind, x, y, height } of solids) {
       if (kind === Furniture.Candle) this.lightCandle(x, y, height);
-      else this.add.image(x, y + 6, FURNITURE_PICTURE[kind]).setOrigin(0.5, 1).setDepth(DEPTH.table);
+      else this.add.image(x, y + LINE, FURNITURE_PICTURE[kind]).setOrigin(0.5, 1).setDepth(DEPTH.table);
     }
   }
 
   private lightCandle(x: number, y: number, height: number): void {
-    this.add.image(x, y + 4, candleTexture(this)).setOrigin(0.5, 1).setDepth(DEPTH.lying);
+    this.add.image(x, y + LINE, candleTexture(this)).setOrigin(0.5, 1).setDepth(DEPTH.lying);
     const top = y - height;
     const glow = this.add.circle(x, top - 6, 22, 0xffb040, 0.22).setDepth(DEPTH.lying);
     const flame = this.add.image(x, top + 2, flameTexture(this)).setOrigin(0.5, 1).setDepth(DEPTH.lying);
@@ -272,8 +279,8 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     const wide = (to - from) / count;
     for (let i = 0; i < count; i++) {
       const x = from + (i + 0.5) * wide;
-      if (i % 3 === 1) this.add.image(x, TABLE_TOP + 4, Asset.TeaChicken).setOrigin(0.5, 1).setFlipX(i % 2 === 0).setDepth(DEPTH.table);
-      else this.add.image(x, TABLE_TOP + 5, Asset.TeaBones).setOrigin(0.5, 1).setFlipX(i % 2 === 0).setDepth(DEPTH.table);
+      if (i % 3 === 1) this.add.image(x, TABLE_TOP + LINE, Asset.TeaChicken).setOrigin(0.5, 1).setFlipX(i % 2 === 0).setDepth(DEPTH.table);
+      else this.add.image(x, TABLE_TOP + LINE, Asset.TeaBones).setOrigin(0.5, 1).setFlipX(i % 2 === 0).setDepth(DEPTH.table);
     }
   }
 
@@ -316,7 +323,10 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       else if (event === TeaEvent.Bee || event === TeaEvent.Dive) playEffect(this, Asset.Buzz);
       else if (event === TeaEvent.Hit) playEffect(this, Asset.Squeak);
       else if (event === TeaEvent.Hurt || event === TeaEvent.Scald || event === TeaEvent.Fall) this.hurt(event);
-      else if (event === TeaEvent.Dead) this.die();
+      else if (event === TeaEvent.Heal) {
+        this.health.show(this.party.hp);
+        playEffect(this, Asset.Good);
+      } else if (event === TeaEvent.Dead) this.die();
       else this.handle(event);
       if (this.phase !== TeaPhase.Playing) return;
     }
@@ -334,7 +344,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.carried.setVisible(false);
     this.elfos.stop();
     this.elfos.setFrame('lie/0').setAlpha(1);
-    this.tweens.add({ targets: this.elfos, y: this.party.groundBelow, duration: 250, ease: 'Quad.easeIn' });
+    this.tweens.add({ targets: this.elfos, y: this.party.groundBelow + FEET.lies, duration: 250, ease: 'Quad.easeIn' });
     this.showHint();
     playEffect(this, Asset.Fall);
     fadeTo(this, SceneKey.GameOver, { ms: DIES_MS });
@@ -344,16 +354,17 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     const { party } = this;
     this.drawElfos(time);
     this.sync(this.boughs, party.boughs.filter(({ gone }) => gone === 0), DEPTH.table, (bough) => branchTexture(this, bough), (image, { from, y, strain }) => image.setOrigin(0, 0).setPosition(from + (strain > 0 ? Math.sin(time / 18) * 2 : 0), y - BRANCH.feet), (image) => this.dropBough(image));
-    this.sync(this.lying, party.lying, DEPTH.lying, ({ dish }) => DISH_PICTURE[dish], (image, { dish, x, y }) => image.setOrigin(0.5, 1).setPosition(x, y + 4).setScale(dish === Dish.Head ? HOST_SCALE : 1), null);
+    this.sync(this.lying, party.lying, DEPTH.lying, ({ dish }) => DISH_PICTURE[dish], (image, { dish, x, y }) => image.setOrigin(0.5, 1).setPosition(x, y + LINE).setScale(dish === Dish.Head ? HOST_SCALE : 1), null);
     this.sync(this.flying, party.flying, DEPTH.flying, ({ dish }) => DISH_PICTURE[dish], (image, { dish, x, y, vx }) => image.setScale(dish === Dish.Head ? HOST_SCALE : 1).setPosition(x, y - 10).setAngle(dish === Dish.Plate ? Math.sin(time / 40) * 12 : (time * (vx < 0 ? -0.7 : 0.7)) % 360), (image) => this.shatter(image));
     this.sync(this.foes, party.foes, DEPTH.foes, ({ kind }) => FOE_PICTURE[kind], (image, foe) => this.drawFoe(image, foe, time), (image) => this.knockOut(image));
+    this.sync(this.acorns, party.acorns, DEPTH.lying, () => acornTexture(this), (image, { x, y }) => image.setOrigin(0.5, 1).setPosition(x, y + Math.round(Math.sin(time / 260 + x) * 3)).setAngle(Math.sin(time / 420 + x) * 8), (image) => this.eatAcorn(image));
     this.sync(this.nuts, party.nuts, DEPTH.flying, () => nutTexture(this), (image, { x, y }) => image.setPosition(x, y - 6).setAngle((time * 0.5) % 360), null);
   }
 
   private drawElfos(time: number): void {
     const { party, elfos } = this;
     const way = party.facing < 0 ? Walk.Left : Walk.Right;
-    elfos.setPosition(party.x, party.y + 2).setAlpha(party.isSafe && Math.floor(time / 70) % 2 === 0 ? 0.3 : 1);
+    elfos.setPosition(party.x, party.y + FEET.stands).setAlpha(party.isSafe && Math.floor(time / 70) % 2 === 0 ? 0.3 : 1);
     if (!party.onGround) {
       elfos.stop();
       elfos.setFrame(party.facing < 0 ? 'jump_left/0' : 'jump_right/0');
@@ -365,10 +376,10 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       elfos.setFrame(STILL[way]);
     }
     const ground = party.groundUnder;
-    this.shadow.setPosition(party.x, (ground === null ? TABLE_TOP : ground) + 1).setVisible(ground !== null).setScale(party.onGround ? 1 : 0.6);
+    this.shadow.setPosition(party.x, (ground === null ? TABLE_TOP : ground) + LINE - 1).setVisible(ground !== null).setScale(party.onGround ? 1 : 0.6);
     const { carries } = party;
     this.carried.setVisible(carries !== null);
-    if (carries !== null) this.carried.setTexture(DISH_PICTURE[carries.dish]).setScale(carries.dish === Dish.Head ? HOST_SCALE : 1).setOrigin(0.5, 1).setPosition(party.x, party.y - (party.onGround ? 43 : 40) + (party.running ? Math.round(Math.sin(time / 60)) : 0));
+    if (carries !== null) this.carried.setTexture(DISH_PICTURE[carries.dish]).setScale(carries.dish === Dish.Head ? HOST_SCALE : 1).setOrigin(0.5, 1).setPosition(party.x, party.y - (party.onGround ? 39 : 36) + (party.running ? Math.round(Math.sin(time / 60)) : 0));
     this.elfos.setVisible(!party.hidden);
     this.peep.setVisible(party.hidden);
     this.carried.setFlipY(party.hidden);
@@ -380,8 +391,8 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     const { x, y } = this.party;
     const blinks = time % 2600 < 130;
     const looks = Math.round(Math.sin(time / 700)) * 2;
-    this.peep.setPosition(x + looks, y + 3).setTexture(peepTexture(this, !blinks));
-    this.carried.setScale(HIDES).setPosition(x + 3, y - 9 + (time % 1900 < 90 ? -2 : 0));
+    this.peep.setPosition(x + looks, y + LINE).setTexture(peepTexture(this, !blinks));
+    this.carried.setScale(HIDES).setPosition(x + 3, y - 8 + (time % 1900 < 90 ? -2 : 0));
   }
 
   private drawFoe(image: Phaser.GameObjects.Image, { kind, x, y, vx, vy, diving }: Foe, time: number): void {
@@ -396,7 +407,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       image.setFlipX(!right).setRotation(Phaser.Math.Angle.Wrap(Math.atan2(vy, vx) + (right ? TAIL_DOWN - STING : STING - Math.PI - TAIL_DOWN)));
       return;
     }
-    image.setOrigin(0.5, 1).setPosition(x, y + 4);
+    image.setOrigin(0.5, 1).setPosition(x, y + LINE);
     if (kind === FoeKind.Squirrel) image.setFlipX(vx > 0).setAngle(vx === 0 ? 0 : Math.sin(time / 55) * 6);
     else image.setFlipX(this.party.x > x).setScale(1, 1 + Math.sin(time / 160) * 0.03);
   }
@@ -448,6 +459,17 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
         { y: GAME_HEIGHT + 90, duration: 650, ease: 'Quad.easeIn', onComplete: () => image.destroy() },
       ],
     });
+  }
+
+  /** The acorn grows and is gone, and sparks fly up around him. */
+  private eatAcorn(image: Phaser.GameObjects.Image): void {
+    const { x, y } = image;
+    image.setDepth(DEPTH.flying);
+    this.tweens.add({ targets: image, y: y - 26, scale: 1.8, alpha: 0, duration: 380, ease: 'Quad.easeOut', onComplete: () => image.destroy() });
+    for (let i = 0; i < 8; i++) {
+      const spark = this.add.rectangle(x + (i - 3.5) * 7, y + 6 + (i % 3) * 10, 4, 4, i % 2 === 0 ? 0xffe36e : 0x8dff7a).setDepth(DEPTH.flying);
+      this.tweens.add({ targets: spark, y: spark.y - 44, alpha: 0, delay: (i % 4) * 50, duration: 520, onComplete: () => spark.destroy() });
+    }
   }
 
   private dropBough(image: Phaser.GameObjects.Image): void {

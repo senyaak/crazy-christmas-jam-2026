@@ -1,4 +1,4 @@
-import { BONES, BRANCHES, SOLIDS, TABLE_TOP, TABLES, PUDDLES, CHEESES, Dish, Furniture, HIGH, LOW } from '../src/tea/layout';
+import { ACORNS, BONES, BRANCHES, SOLIDS, TABLE_TOP, TABLES, PUDDLES, CHEESES, Dish, Furniture, HIGH, LOW } from '../src/tea/layout';
 import { type Controls, FoeKind, TeaEvent, TeaParty } from '../src/tea/TeaParty';
 import type { BeachSnapshot } from '../src/scenes/BeachScene';
 import type { TeaSnapshot } from '../src/scenes/PartyScene';
@@ -19,10 +19,11 @@ function beachOf(state: GameSnapshot): BeachSnapshot {
   return state.beach;
 }
 
-/** A party with nobody at it, and Elfos where he is wanted. */
+/** A party with nobody and no dishes at it, and Elfos where he is wanted. */
 function emptyParty(x: number): TeaParty {
   const party = new TeaParty(middle);
   party.foes = [];
+  party.lying = [];
   party.x = x;
   return party;
 }
@@ -158,11 +159,36 @@ test('wonderland/tea:r1s3#q4npq a teapot stops him, until he jumps', () => {
   expect(party.y).toBe(TABLE_TOP - pot.height);
 });
 
+for (const dish of [Dish.Cup, Dish.Plate]) {
+  test(`wonderland/tea:r1s4#yk6pd a ${dish} stops him, until he jumps or takes it`, () => {
+    const thing = { id: 901, dish, x: 300, y: TABLE_TOP };
+    const party = emptyParty(240);
+    party.lying = [thing];
+    run(party, 1, { run: 1 });
+    expect(party.x).toBeGreaterThan(260);
+    expect(party.x).toBeLessThan(thing.x - 14);
+    run(party, 0.3, { run: 1, jump: true });
+    run(party, 0.5, {});
+    expect(party.y).toBeLessThan(TABLE_TOP);
+    expect(party.y).toBeGreaterThan(TABLE_TOP - 30);
+    run(party, 1, { run: 1 });
+    expect(party.x).toBeGreaterThan(thing.x + 30);
+    expect(party.y).toBe(TABLE_TOP);
+
+    const takes = emptyParty(270);
+    takes.lying = [thing];
+    run(takes, 0.3, { run: 1 });
+    run(takes, 1, { run: 1, use: true });
+    expect(takes.carries).toEqual(thing);
+    expect(takes.x).toBeGreaterThan(thing.x + 30);
+  });
+}
+
 test('wonderland/tea:r2s1#dxdy8 he takes a cup and throws it, with the keys and with the mouse', async ({ game, page }) => {
   await toTea(game);
   await page.keyboard.down('d');
   let state = teaOf(await game.advance());
-  while (state.x < 250) state = teaOf(await game.advance());
+  while (state.x < 236) state = teaOf(await game.advance());
   await page.keyboard.up('d');
   // The camera has not moved yet
   const canvas = await page.locator('canvas').boundingBox();
@@ -175,7 +201,7 @@ test('wonderland/tea:r2s1#dxdy8 he takes a cup and throws it, with the keys and 
   expect(await click()).toMatchObject({ carries: null, flying: 1 });
 
   await page.keyboard.down('d');
-  while (state.x < 410) state = teaOf(await game.advance());
+  while (state.x < 327) state = teaOf(await game.advance());
   await page.keyboard.up('d');
   expect(teaOf(await game.press('Space')).carries).toBe('plate');
   expect(teaOf(await game.press('Space'))).toMatchObject({ carries: null });
@@ -284,6 +310,29 @@ test('wonderland/tea:r4s6#eyy94 a candle burns him who comes down on it', () => 
   expect(onto.hp).toBe(3);
 });
 
+test('wonderland/tea:r8s1#aj7z7 wonderland/tea:r8s2#t4zv4 an acorn gives him back a cell, if he has lost one', () => {
+  expect(ACORNS.length).toBeGreaterThan(1);
+  for (const { x, y } of ACORNS) {
+    const party = emptyParty(x);
+    party.y = HIGH;
+    const all = party.acorns.length;
+    // From the branch he only gets it with a jump
+    party.hp = 2;
+    run(party, 0.3, {});
+    expect(party.y).toBe(HIGH);
+    expect(party.hp).toBe(2);
+    expect(run(party, 0.5, { jump: true })).toContain(TeaEvent.Heal);
+    expect(party.hp).toBe(3);
+    expect(party.acorns).toHaveLength(all - 1);
+
+    const healthy = emptyParty(x);
+    healthy.y = y;
+    expect(run(healthy, 0.5, {})).not.toContain(TeaEvent.Heal);
+    expect(healthy.hp).toBe(4);
+    expect(healthy.acorns).toHaveLength(all);
+  }
+});
+
 test('wonderland/tea:r7s1#mhp7w wonderland/tea:r7s2#nk9d5 under a cup nobody hurts him', async ({ game, page }) => {
   for (const kind of Object.values(FoeKind)) {
     const party = emptyParty(300);
@@ -302,7 +351,7 @@ test('wonderland/tea:r7s1#mhp7w wonderland/tea:r7s2#nk9d5 under a cup nobody hur
   await toTea(game);
   await page.keyboard.down('d');
   let state = teaOf(await game.advance());
-  while (state.x < 250) state = teaOf(await game.advance());
+  while (state.x < 236) state = teaOf(await game.advance());
   await page.keyboard.up('d');
   expect(teaOf(await game.press('Space')).carries).toBe('cup');
   await page.keyboard.down('s');
@@ -335,9 +384,12 @@ test('wonderland/tea:r6s1#ck635 wonderland/tea:r6s2#dw83g up through the branche
   await toTea(game);
   await page.keyboard.down('d');
   let state = teaOf(await game.advance());
-  while (state.x < 425) state = teaOf(await game.advance());
-  await page.keyboard.press('w');
-  while (state.x < 575) state = teaOf(await game.advance());
+  while (state.x < 575) {
+    const before = state.x;
+    state = teaOf(await game.advance());
+    // Something stands in his way, or the candle comes
+    if (state.y === TABLE_TOP && (state.x === before || Math.abs(state.x - 430) < 8)) await page.keyboard.press('w');
+  }
   await page.keyboard.up('d');
   await page.keyboard.press('w');
   expect(teaOf(await game.advance(1000)).y).toBe(LOW);

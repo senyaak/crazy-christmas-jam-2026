@@ -11,7 +11,7 @@ import { GAME_WIDTH } from '../view';
 import { addHost, type Host } from './host';
 import { SceneKey } from './keys';
 import { fadeTo } from './open';
-import { DEPTH, HOST_SCALE, type HostSnapshot, PartyScene, type Shown, TeaPhase } from './PartyScene';
+import { DEPTH, HOST_SCALE, type HostSnapshot, PartyScene, type Shown, TeaPhase, FEET, LINE } from './PartyScene';
 import { STILL } from './Walker';
 
 /** Elfos goes up to him, pokes him three times, and starts back from the head. */
@@ -101,7 +101,7 @@ export class HostScene extends PartyScene<Duel> {
       this.add.rectangle(10, 0, 4, 4, 0xe8a27a).setOrigin(0, 0.5),
       this.add.rectangle(14, -1, 4, 2, 0xe8a27a).setOrigin(0, 0.5),
     ];
-    const arm = this.add.container(POKES_AT - 4, TABLE_TOP - 17, parts).setDepth(DEPTH.elfos);
+    const arm = this.add.container(POKES_AT - 4, TABLE_TOP + LINE - 17, parts).setDepth(DEPTH.elfos);
     this.tweens.add({ targets: arm, x: arm.x + POKE.reach, duration: POKE.ms, yoyo: true, repeat: POKE.times - 1, repeatDelay: POKE.every - POKE.ms * 2 });
     for (let i = 0; i < POKE.times; i++) {
       this.time.delayedCall(i * POKE.every + POKE.ms, () => {
@@ -173,7 +173,7 @@ export class HostScene extends PartyScene<Duel> {
     this.tweens.add({ targets: body, angle: 7, y: HOST.foot + 8, duration: 700, ease: 'Bounce.easeOut' });
     this.elfos.stop();
     this.elfos.setAlpha(1).setFrame('cheer/0');
-    this.tweens.add({ targets: this.elfos, y: TABLE_TOP + 2, duration: 200 });
+    this.tweens.add({ targets: this.elfos, y: TABLE_TOP + FEET.stands, duration: 200 });
     this.showHint();
     this.time.delayedCall(WON_MS, () => fadeTo(this, SceneKey.ToBeContinued, { ms: 900, colour: [255, 240, 180] }));
   }

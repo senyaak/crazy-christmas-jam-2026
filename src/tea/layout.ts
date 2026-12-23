@@ -58,8 +58,8 @@ export const HOST_X = 4485;
 export const GOAL_X = 4310;
 
 const SIZE: Record<Furniture, { width: number; height: number }> = {
-  [Furniture.Pot]: { width: 50, height: 52 },
-  [Furniture.Cake]: { width: 64, height: 49 },
+  [Furniture.Pot]: { width: 50, height: 53 },
+  [Furniture.Cake]: { width: 64, height: 51 },
   [Furniture.Candle]: { width: 12, height: 26 },
 };
 
@@ -122,13 +122,17 @@ export const TREES: readonly number[] = [740, 1672, 1960, 2562, 2830, 3386, 3760
 
 const dish = (kind: Dish, x: number, y = TABLE_TOP): { dish: Dish; x: number; y: number } => ({ dish: kind, x, y });
 
+/** All of them stand in the way, and cups are high: so there are only plates where it is narrow. */
 export const DISHES = [
-  dish(Dish.Cup, 260), dish(Dish.Plate, 420), dish(Dish.Cup, 500), dish(Dish.Plate, 700, LOW),
-  dish(Dish.Cup, 1180), dish(Dish.Cup, 1340), dish(Dish.Cup, 1590, LOW), dish(Dish.Plate, 1690, HIGH), dish(Dish.Cup, 1850, LOW),
-  dish(Dish.Cup, 2110), dish(Dish.Plate, 2250), dish(Dish.Cup, 2400), dish(Dish.Plate, 2480, LOW), dish(Dish.Cup, 2580, HIGH), dish(Dish.Plate, 2790, LOW),
-  dish(Dish.Plate, 2900), dish(Dish.Cup, 3130), dish(Dish.Plate, 3300, LOW), dish(Dish.Cup, 3410, HIGH), dish(Dish.Plate, 3680, LOW),
+  dish(Dish.Cup, 260), dish(Dish.Plate, 355), dish(Dish.Cup, 535), dish(Dish.Plate, 700, LOW),
+  dish(Dish.Cup, 1180), dish(Dish.Cup, 1340), dish(Dish.Plate, 1590, LOW), dish(Dish.Plate, 1690, HIGH), dish(Dish.Plate, 1850, LOW),
+  dish(Dish.Cup, 2110), dish(Dish.Plate, 2250), dish(Dish.Cup, 2400), dish(Dish.Plate, 2480, LOW), dish(Dish.Plate, 2580, HIGH), dish(Dish.Plate, 2790, LOW),
+  dish(Dish.Plate, 2900), dish(Dish.Plate, 3130), dish(Dish.Plate, 3300, LOW), dish(Dish.Plate, 3410, HIGH), dish(Dish.Plate, 3680, LOW),
   dish(Dish.Cup, 3890), dish(Dish.Plate, 4030),
 ];
+
+/** Each gives him back a cell. They hang over the uppermost branches, so high that he must jump for them; one is over a dry one. */
+export const ACORNS: readonly { x: number; y: number }[] = [{ x: 1745, y: HIGH - 52 }, { x: 2665, y: HIGH - 52 }, { x: 3590, y: HIGH - 52 }];
 
 const critter = (kind: Critter, x: number, y = TABLE_TOP): { critter: Critter; x: number; y: number } => ({ critter: kind, x, y });
 
@@ -151,6 +155,7 @@ export interface Layout {
   branches: readonly Branch[];
   trees: readonly number[];
   dishes: readonly { dish: Dish; x: number; y: number }[];
+  acorns: readonly { x: number; y: number }[];
   critters: readonly { critter: Critter; x: number; y: number }[];
   /** When the first bee comes, and how long it is from one to the next. */
   bees: { first: number; from: number; to: number };
@@ -159,7 +164,7 @@ export interface Layout {
 }
 
 export const TEA_PARTY: Layout = {
-  width: WORLD_WIDTH, tables: TABLES, solids: SOLIDS, puddles: PUDDLES, cheeses: CHEESES, bones: BONES, branches: BRANCHES, trees: TREES, dishes: DISHES, critters: CRITTERS, bees: { first: 7, from: 7, to: 11 }, goal: GOAL_X,
+  width: WORLD_WIDTH, tables: TABLES, solids: SOLIDS, puddles: PUDDLES, cheeses: CHEESES, bones: BONES, branches: BRANCHES, trees: TREES, dishes: DISHES, acorns: ACORNS, critters: CRITTERS, bees: { first: 7, from: 7, to: 11 }, goal: GOAL_X,
 };
 
 /** Where the table is broken, between two pieces of it. */
@@ -168,6 +173,6 @@ export function gapsOf(tables: readonly Span[]): Span[] {
 }
 
 /** The end of the last table as one screen; it goes on to the left, where squirrels come from. */
-export const HOSTS_TABLE: Layout = { width: 440, tables: [{ from: -80, to: 440 }], solids: [], puddles: [], cheeses: [], bones: [], branches: [], trees: [], dishes: [], critters: [], bees: { first: 14, from: 16, to: 24 }, goal: null };
+export const HOSTS_TABLE: Layout = { width: 440, tables: [{ from: -80, to: 440 }], solids: [], puddles: [], cheeses: [], bones: [], branches: [], trees: [], dishes: [], acorns: [], critters: [], bees: { first: 14, from: 16, to: 24 }, goal: null };
 /** The host from the left end of that screen, and from the left end of the tea party. */
 export const HOST = { x: HOST_X - (WORLD_WIDTH - 640), foot: 366 };

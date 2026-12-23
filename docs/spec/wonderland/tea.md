@@ -11,6 +11,7 @@ him jump. Teapots and cakes stand in the way, and he can stand on them. Burning 
 - **S1.** `#ss85f` WHEN the player holds D THEN Elfos runs to the right.
 - **S2.** `#m6vs7` WHEN the player presses W THEN Elfos jumps, and comes down again.
 - **S3.** `#q4npq` WHEN Elfos runs against a teapot THEN he stops at it, and with a jump he gets onto it.
+- **S4.** `#yk6pd` WHEN Elfos runs against a cup or a plate THEN he stops at it; he can jump onto it and over it, or take it, and then the way is free. A plate is lower, and squirrels run over it.
 
 ## R2. He throws cups and plates
 
@@ -64,3 +65,10 @@ With a cup in his hands S or down, held, or the mouse button held below his feet
 
 - **S1.** `#mhp7w` WHEN the player holds S with a cup THEN Elfos sits under it, and bees, nuts and squirrels do not hurt him; WHEN they let go THEN he has the cup in his hands again.
 - **S2.** `#nk9d5` WHEN the player presses S with a plate in his hands THEN he does not hide.
+
+## R8. Acorns give health back
+
+Acorns MUST hang over the uppermost branches, so high that Elfos has to jump for them.
+
+- **S1.** `#aj7z7` WHEN Elfos has lost a cell and touches an acorn THEN he has one cell more, and the acorn is gone.
+- **S2.** `#t4zv4` WHEN Elfos has all his health and touches an acorn THEN it stays where it is.

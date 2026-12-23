@@ -1,6 +1,6 @@
 import type { TeaSnapshot } from '../src/scenes/PartyScene';
 import { BONES, CHEESES, Dish, FLAME, Furniture, PUDDLES, SOLIDS, TABLE_TOP, TEA_PARTY } from '../src/tea/layout';
-import { FoeKind, groundAt } from '../src/tea/TeaParty';
+import { FoeKind, groundAt, solidsOf } from '../src/tea/TeaParty';
 
 export interface Hands {
   run: -1 | 0 | 1;
@@ -104,7 +104,10 @@ interface Body {
 class Planner {
   private readonly dangers: { x: number; y: number; size: number }[][] = [];
 
+  private readonly solids: ReturnType<typeof solidsOf>;
+
   constructor(private readonly tea: TeaSnapshot) {
+    this.solids = solidsOf(TEA_PARTY, tea.lying);
     const flying = dangers(tea);
     for (let i = 0; i <= PLAN.steps; i++) {
       for (const one of flying) {
@@ -119,7 +122,7 @@ class Planner {
   }
 
   private floor(x: number, y: number): number {
-    const ground = groundAt(TEA_PARTY, this.tea.boughs, x, y, 18);
+    const ground = groundAt(TEA_PARTY.tables, this.solids, this.tea.boughs, x, y, 18);
     return ground === null ? Number.POSITIVE_INFINITY : ground;
   }
 
@@ -133,7 +136,7 @@ class Planner {
     const sticks = body.stands && body.y === TABLE_TOP && CHEESES.some(({ from, to }) => x >= from && x <= to);
     if (jump && body.stands) vy = sticks ? -320 : -400;
     const to = x + run * (sticks ? 67 : 150) * STEP;
-    if (!SOLIDS.some((solid) => body.y > solid.y - solid.height + 1 && body.y - 44 < solid.y && Math.abs(to - solid.x) < (solid.width + 18) / 2)) x = Math.max(to, 18);
+    if (!this.solids.some((solid) => body.y > solid.y - solid.height + 1 && body.y - 44 < solid.y && Math.abs(to - solid.x) < Math.min((solid.width + 18) / 2, Math.abs(x - solid.x)))) x = Math.max(to, 18);
     vy += 1150 * STEP;
     const y = body.y + vy * STEP;
     const ground = this.floor(x, body.y);

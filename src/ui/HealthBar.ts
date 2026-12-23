@@ -16,6 +16,7 @@ export class HealthBar {
   private readonly parts: Phaser.GameObjects.Components.Visible[];
   private readonly cells: Phaser.GameObjects.Rectangle[];
   private left: number;
+  private readonly colour: number;
 
   constructor(private readonly scene: Phaser.Scene, full: number, right: number | null = null) {
     this.left = full;
@@ -31,6 +32,7 @@ export class HealthBar {
         .rectangle(x + GAP + i * (CELL.width + GAP), PLACE.y + GAP, CELL.width, CELL.height, colour)
         .setOrigin(0)
         .setScrollFactor(0));
+    this.colour = colour;
     this.parts = [title, back, ...this.cells];
   }
 
@@ -39,9 +41,15 @@ export class HealthBar {
     return this;
   }
 
-  /** The cells that are lost blink before they go dark. */
+  /** The cells that are lost blink before they go dark; those that he gets back light up. */
   show(hp: number): void {
     const lost = this.cells.slice(hp, this.left);
+    const won = this.cells.slice(this.left, hp);
+    for (const cell of won) {
+      this.scene.tweens.killTweensOf(cell);
+      cell.setAlpha(1).setFillStyle(0xffffff);
+      this.scene.tweens.add({ targets: cell, scaleY: 1.6, duration: 140, yoyo: true, onComplete: () => cell.setScale(1).setFillStyle(this.colour) });
+    }
     this.left = hp;
     for (const cell of lost) {
       cell.setFillStyle(0xffffff);
