@@ -48,6 +48,8 @@ export interface RaceSnapshot {
   phase: RacePhase;
   own: number;
   progress: number[];
+  /** What the shouts add to the pace of each. */
+  spirit: number[];
   onHomeStretch: boolean;
   question: { racer: number; helps: 'left' | 'right'; left: number } | null;
   cheer: number;
@@ -139,6 +141,7 @@ export class RaceScene extends Phaser.Scene {
       phase: this.phase,
       own,
       progress: racers.map((racer) => racer.progress),
+      spirit: racers.map((racer) => racer.spirit),
       onHomeStretch,
       question: question === null
         ? null

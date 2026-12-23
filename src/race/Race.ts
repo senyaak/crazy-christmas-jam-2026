@@ -52,6 +52,13 @@ interface Racer {
   pace: number;
   /** What the shouts add to the pace; it wears off. */
   spirit: number;
+  /** What the reindeer adds to the pace by itself: it runs in spurts. */
+  spurt: number;
+  /** The spurt it is changing to, and how long until it wants another, in ms. */
+  nextSpurt: number;
+  spurtLeft: number;
+  /** How far the spurts have brought it ahead of an even run, in pixels. */
+  ahead: number;
 }
 
 export const RACERS = 4;
@@ -64,9 +71,17 @@ const PACE = 140;
 /** The others are a little faster by themselves: a race that is only watched is lost. */
 const RIVAL_LEAD = { min: 1, max: 8 };
 const SPIRIT_WEARS_OFF_MS = 2000;
-const ANSWERED = 45;
-const UNANSWERED = -35;
-const OUT_CHEERED = 45;
+/** For an answer at once. One in the last moment is worth LATE of it. */
+const ANSWERED = 23;
+const LATE = 0.2;
+const UNANSWERED = -18;
+const OUT_CHEERED = 23;
+
+/** The reindeer pass each other all the time, but luck alone must not decide the race: the further ahead one is, the more likely it eases off. */
+const SPURT = 40;
+const SPURT_MS = { min: 1200, max: 3000 };
+const SPURT_CHANGES_MS = 400;
+const EASES_OFF = 0.5;
 
 export const ANSWER_MS = 4500;
 const PAUSE_MS = { min: 700, max: 1700 };
@@ -94,6 +109,10 @@ export class Race {
       progress: 0,
       pace: i === own ? PACE : PACE + random.between(RIVAL_LEAD.min, RIVAL_LEAD.max),
       spirit: 0,
+      spurt: 0,
+      nextSpurt: 0,
+      spurtLeft: 0,
+      ahead: 0,
     }));
     this.fansFillMs = random.between(FANS_FILL_MS.min, FANS_FILL_MS.max);
   }
@@ -101,7 +120,8 @@ export class Race {
   step(ms: number): RaceEvent[] {
     if (this.winner !== null) return [];
     for (const racer of this.racers) {
-      racer.progress += ((racer.pace + racer.spirit) * ms) / 1000;
+      this.stepSpurt(racer, ms);
+      racer.progress += ((racer.pace + racer.spirit + racer.spurt) * ms) / 1000;
       racer.spirit *= Math.exp(-ms / SPIRIT_WEARS_OFF_MS);
     }
     const events = this.onHomeStretch ? this.stepFans(ms) : this.stepQuestion(ms);
@@ -123,9 +143,10 @@ export class Race {
   /** Shouts one of the two answers. Null when nobody asks; else whom it helped or threw off, and whether that suits the player. */
   shout(side: Side): { racer: number; helps: boolean; good: boolean } | null {
     if (this.question === null) return null;
-    const { racer, options } = this.question;
+    const { racer, options, left } = this.question;
     const { helps } = options[side];
-    this.racers[racer].spirit += helps ? ANSWERED : -ANSWERED;
+    const effect = ANSWERED * (LATE + (1 - LATE) * (left / ANSWER_MS));
+    this.racers[racer].spirit += helps ? effect : -effect;
     this.endQuestion();
     return { racer, helps, good: helps === (racer === this.own) };
   }
@@ -138,6 +159,16 @@ export class Race {
     this.racers[this.own].spirit += OUT_CHEERED;
     this.restartCheering();
     return true;
+  }
+
+  private stepSpurt(racer: Racer, ms: number): void {
+    racer.spurtLeft -= ms;
+    if (racer.spurtLeft <= 0) {
+      racer.nextSpurt = this.random.between(-SPURT, SPURT) - racer.ahead * EASES_OFF;
+      racer.spurtLeft = this.random.between(SPURT_MS.min, SPURT_MS.max);
+    }
+    racer.spurt += (racer.nextSpurt - racer.spurt) * (1 - Math.exp(-ms / SPURT_CHANGES_MS));
+    racer.ahead += (racer.spurt * ms) / 1000;
   }
 
   private stepQuestion(ms: number): RaceEvent[] {

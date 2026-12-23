@@ -60,12 +60,11 @@ for (const [code, own, helps, faster] of [
     await game.toRace(2);
     const { race, question } = await untilAsked(game, own);
     await game.press((question.helps === 'left') === helps ? 'a' : 'd');
-    const after = raceOf(await game.advance(1000));
+    const after = raceOf(await game.advance(0));
     expect(after.question).toBeNull();
-    const way = after.progress[question.racer] - race.progress[question.racer];
-    // Undisturbed, a reindeer runs 147 to 155 pixels in this time
-    if (faster) expect(way).toBeGreaterThan(165);
-    else expect(way).toBeLessThan(135);
+    const change = after.spirit[question.racer] - race.spirit[question.racer];
+    if (faster) expect(change).toBeGreaterThan(15);
+    else expect(change).toBeLessThan(-15);
   });
 }
 
@@ -74,8 +73,29 @@ test('races/race:r2s5#vd37k an own reindeer that gets no answer slows down', asy
   await game.toRace();
   const { race } = await untilAsked(game, true);
   const waited = raceOf(await game.advance(race.question === null ? 0 : race.question.left + 20));
-  const after = raceOf(await game.advance(1000));
-  expect(after.progress[0] - waited.progress[0]).toBeLessThan(130);
+  expect(waited.question).toBeNull();
+  expect(waited.spirit[0]).toBeLessThan(-10);
+});
+
+test('races/race:r2s7#jbza2 the longer the answer takes, the less it does', async ({ game }) => {
+  await game.open();
+  await game.toRace();
+  const { question } = await untilAsked(game, true);
+  await game.advance(question.left - 300);
+  const after = raceOf(await game.press(question.helps === 'left' ? 'a' : 'd'));
+  expect(after.spirit[0]).toBeGreaterThan(0);
+  expect(after.spirit[0]).toBeLessThan(8);
+});
+
+test('races/race:r1s3#zr5y5 the reindeer pass each other by themselves', async ({ game }) => {
+  await game.open();
+  await game.toRace();
+  const leaders = new Set<number>();
+  for (let i = 0; i < 100; i++) {
+    const { progress } = raceOf(await game.advance(200));
+    leaders.add(progress.indexOf(Math.max(...progress)));
+  }
+  expect(leaders.size).toBeGreaterThan(1);
 });
 
 test('races/race:r2s6#jgb7n a click on an answer shouts it', async ({ game }) => {
