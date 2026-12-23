@@ -1,4 +1,5 @@
 import { Complaint } from '../race/Race';
+import { Collectable } from '../save';
 import { Line } from '../story/stories';
 import { MenuItem, type Texts } from './texts';
 
@@ -28,6 +29,7 @@ export const ru: Texts = {
       [MenuItem.NewGame]: 'Новая игра',
       [MenuItem.Continue]: 'Продолжить',
       [MenuItem.Acts]: 'Акты',
+      [MenuItem.Collection]: 'Коллекция',
       [MenuItem.Credits]: 'Титры',
       [MenuItem.Exit]: 'Выход',
       [MenuItem.ActOne]: '1. Зарплата',
@@ -38,6 +40,14 @@ export const ru: Texts = {
     },
     technicalInfo: 'Тех. информация',
     cannotExit: 'Браузер не отпускает Эльфоса.\nЗакрой вкладку сам.',
+    collection: {
+      things: {
+        [Collectable.Dr47]: { name: 'DR-47', about: 'Замок-ассасин.' },
+        [Collectable.Shoe]: { name: 'Башмачок Алисы', about: 'Она же его не теряла...' },
+        [Collectable.Acorn]: { name: 'Орешки бурундука', about: 'Бедняга. Интересно, а где второй?' },
+      },
+      missing: 'Ещё не найдено',
+    },
     credits: [
       'Эту игру сделал ИИ.',
       '',

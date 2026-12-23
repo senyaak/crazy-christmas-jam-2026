@@ -4,12 +4,14 @@ import { Collectable, hasFound } from '../save';
 import { displayTexture } from '../scenes/riverTextures';
 import { acornTexture } from '../scenes/teaTextures';
 
+const SIZE = 34;
 /** Under the health of Elfos. */
-const PLACE = { x: 8, y: 72, size: 34 };
-const MIDDLE = { x: PLACE.x + PLACE.size / 2, y: PLACE.y + PLACE.size / 2 };
+const UNDER_HEALTH = { x: 8 + SIZE / 2, y: 72 + SIZE / 2 };
 const DEPTH = 20;
 const SILHOUETTE = 0x4a4f7a;
 const EDGE = { missing: 0x8d8fb8, found: 0xffd23f };
+/** The shoe is black: what is found stands on something lighter. */
+const GROUND = { missing: 0x05060a, found: 0x3d5494 };
 const FILL_MS = 700;
 const POP = { scale: 1.35, ms: 160 };
 
@@ -30,11 +32,11 @@ export class CollectableIcon {
   private readonly slot: Phaser.GameObjects.Rectangle;
   private readonly picture: Phaser.GameObjects.Image;
 
-  constructor(private readonly scene: Phaser.Scene, what: Collectable) {
+  constructor(private readonly scene: Phaser.Scene, what: Collectable, { x, y }: { x: number; y: number } = UNDER_HEALTH) {
     const { texture, scale } = pictureOf(scene, what);
-    this.slot = scene.add.rectangle(MIDDLE.x, MIDDLE.y, PLACE.size, PLACE.size, 0x05060a, 0.7).setScrollFactor(0).setDepth(DEPTH);
-    scene.add.image(MIDDLE.x, MIDDLE.y, texture).setScale(scale).setTint(SILHOUETTE).setTintMode(Phaser.TintModes.FILL).setScrollFactor(0).setDepth(DEPTH);
-    this.picture = scene.add.image(MIDDLE.x, MIDDLE.y, texture).setScale(scale).setName(ICON_NAME).setScrollFactor(0).setDepth(DEPTH);
+    this.slot = scene.add.rectangle(x, y, SIZE, SIZE).setScrollFactor(0).setDepth(DEPTH);
+    scene.add.image(x, y, texture).setScale(scale).setTint(SILHOUETTE).setTintMode(Phaser.TintModes.FILL).setScrollFactor(0).setDepth(DEPTH);
+    this.picture = scene.add.image(x, y, texture).setScale(scale).setName(ICON_NAME).setScrollFactor(0).setDepth(DEPTH);
     this.mark(hasFound(what));
     this.picture.setVisible(this.isFound);
   }
@@ -63,6 +65,7 @@ export class CollectableIcon {
 
   private mark(found: boolean): void {
     this.picture.setState(found ? IconState.Found : IconState.Missing);
+    this.slot.setFillStyle(found ? GROUND.found : GROUND.missing, found ? 0.95 : 0.7);
     this.slot.setStrokeStyle(1, found ? EDGE.found : EDGE.missing);
   }
 }

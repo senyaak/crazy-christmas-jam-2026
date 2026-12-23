@@ -30,7 +30,7 @@ test('save:r3s1#exnb2 a damaged save is reported and counts as none', async ({ g
   await page.evaluate((key) => localStorage.setItem(key, '{broken'), KEY);
   game.expectFailure = true;
   await game.reload();
-  expect(items(await game.advance())).toEqual(['New game', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Collection', 'Credits', 'Exit']);
   await expect(page.locator('#failure')).toContainText('reading the save');
 });
 
@@ -42,5 +42,5 @@ test('save:r2s5#vn6j3 when all has been played there is no "Continue"', async ({
   await game.open();
   await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'after-host', chaptersDone: 1, dr47: true })));
   await game.reload();
-  expect(items(await game.advance())).toEqual(['New game', 'Acts', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Acts', 'Collection', 'Credits', 'Exit']);
 });

@@ -2,14 +2,14 @@ import { expect, hasText, items, test } from './game';
 
 test('menu/items:r1s1#xsp3f without a save there is no "Continue"', async ({ game }) => {
   await game.open();
-  expect(items(await game.advance())).toEqual(['New game', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Collection', 'Credits', 'Exit']);
 });
 
 test('menu/items:r1s2#w647j with a save there is "Continue"', async ({ game }) => {
   await game.open();
   await game.click('New game');
   await game.reload();
-  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Collection', 'Credits', 'Exit']);
 });
 
 test('menu/items:r2s1#yhz5q a click presses the item', async ({ game }) => {
@@ -20,6 +20,7 @@ test('menu/items:r2s1#yhz5q a click presses the item', async ({ game }) => {
 test('menu/items:r2s2#p76dq menu/items:r2s3#xc9g5 the arrows move the selection and go round', async ({ game }) => {
   await game.open();
   expect((await game.advance()).selected).toBe('newGame');
+  expect((await game.press('ArrowDown')).selected).toBe('collection');
   expect((await game.press('ArrowDown')).selected).toBe('credits');
   expect((await game.press('ArrowDown')).selected).toBe('exit');
   expect((await game.press('ArrowDown')).selected).toBe('newGame');
@@ -28,6 +29,7 @@ test('menu/items:r2s2#p76dq menu/items:r2s3#xc9g5 the arrows move the selection 
 
 test('menu/items:r2s4#zg37j Enter presses the selected item', async ({ game }) => {
   await game.open();
+  await game.press('ArrowDown');
   await game.press('ArrowDown');
   expect((await game.press('Enter')).scenes).toContain('Credits');
 });

@@ -3,14 +3,14 @@
 > **Incomplete.** Whether "New game" asks before it replaces a save.
 
 The menu opens as soon as the game has loaded; there is no screen before it. The items are "New game", "Continue",
-"Credits" and "Exit", and "Technical Info" in the bottom left corner.
+"Collection" ([collection.md](collection.md)), "Credits" and "Exit", and "Technical Info" in the bottom left corner.
 
 ## R1. "Continue" is there only with a save
 
 Once an act is finished there is "Acts" too ([acts.md](acts.md)).
 
-- **S1.** `#xsp3f` WHEN there is no save THEN the items are "New game", "Credits" and "Exit".
-- **S2.** `#w647j` WHEN there is a save THEN the items are "New game", "Continue", "Credits" and "Exit".
+- **S1.** `#xsp3f` WHEN there is no save THEN the items are "New game", "Collection", "Credits" and "Exit".
+- **S2.** `#w647j` WHEN there is a save THEN the items are "New game", "Continue", "Collection", "Credits" and "Exit".
 
 ## R2. The items work with the mouse and with the keyboard
 

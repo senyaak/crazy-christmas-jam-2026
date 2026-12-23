@@ -19,6 +19,7 @@ export enum SceneKey {
   GameOver = 'GameOver',
   ToBeContinued = 'ToBeContinued',
   Acts = 'Acts',
+  Collection = 'Collection',
   Pause = 'Pause',
   SoundButtons = 'SoundButtons',
 }

@@ -86,7 +86,7 @@ test('tavern/cellar:r2s2#e3jep tavern/end:r1s1#vagc4 tavern/end:r1s3#psyf9 menu/
   expect(hasText(end, 'End of')).toBe(true);
   const menu = await game.press('Escape');
   expect(menu.scenes).toEqual(['Pit', 'Menu']);
-  expect(items(menu)).toEqual(['New game', 'Continue', 'Acts', 'Credits', 'Exit']);
+  expect(items(menu)).toEqual(['New game', 'Continue', 'Acts', 'Collection', 'Credits', 'Exit']);
   await game.click('Continue');
   expect((await game.advance(2500)).scenes).toEqual(['Landing']);
 });
@@ -106,5 +106,5 @@ test('menu/acts:r1s2#t6wre menu/acts:r2s1#vxx57 menu/acts:r2s2#e7vtb a finished 
   await game.click('1. Payday');
   expect((await game.advance(2500)).story).toEqual({ story: 'intro', frame: 1 });
   await game.reload();
-  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Acts', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Acts', 'Collection', 'Credits', 'Exit']);
 });

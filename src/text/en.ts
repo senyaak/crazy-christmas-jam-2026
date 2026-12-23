@@ -1,4 +1,5 @@
 import { Complaint } from '../race/Race';
+import { Collectable } from '../save';
 import { Line } from '../story/stories';
 import { MenuItem, type Texts } from './texts';
 
@@ -28,6 +29,7 @@ export const en: Texts = {
       [MenuItem.NewGame]: 'New game',
       [MenuItem.Continue]: 'Continue',
       [MenuItem.Acts]: 'Acts',
+      [MenuItem.Collection]: 'Collection',
       [MenuItem.Credits]: 'Credits',
       [MenuItem.Exit]: 'Exit',
       [MenuItem.ActOne]: '1. Payday',
@@ -38,6 +40,14 @@ export const en: Texts = {
     },
     technicalInfo: 'Technical Info',
     cannotExit: 'Your browser will not let Elfos go.\nClose this tab yourself.',
+    collection: {
+      things: {
+        [Collectable.Dr47]: { name: 'DR-47', about: 'The assassin lock.' },
+        [Collectable.Shoe]: { name: "Alice's shoe", about: 'But she never lost it...' },
+        [Collectable.Acorn]: { name: "Chipmunk's nuts", about: 'Poor fellow. And where is the other one?' },
+      },
+      missing: 'Not found yet',
+    },
     credits: [
       'This game was made by an AI.',
       '',

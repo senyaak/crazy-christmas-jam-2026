@@ -5,6 +5,7 @@ import { BootScene } from './scenes/BootScene';
 import { CellarScene } from './scenes/CellarScene';
 import { ActEndScene } from './scenes/ActEndScene';
 import { ActsScene } from './scenes/ActsScene';
+import { CollectionScene } from './scenes/CollectionScene';
 import { CreditsScene } from './scenes/CreditsScene';
 import { DoorScene } from './scenes/DoorScene';
 import { GameOverScene } from './scenes/GameOverScene';
@@ -39,7 +40,7 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
     scene: [
       BootScene, PitScene, MenuScene, ActsScene, CreditsScene,
       StoryScene, BoothScene, RaceScene, CellarScene, ActEndScene,
-      LandingScene, DoorScene, RiverScene, BeachScene, WoodScene, TableScene, TeaScene, HostScene, GameOverScene, ToBeContinuedScene, PauseScene, SoundButtonsScene,
+      LandingScene, DoorScene, RiverScene, BeachScene, WoodScene, TableScene, TeaScene, HostScene, GameOverScene, ToBeContinuedScene, PauseScene, CollectionScene, SoundButtonsScene,
     ],
     ...(seed === undefined ? {} : { seed }),
   });

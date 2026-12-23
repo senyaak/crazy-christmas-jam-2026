@@ -1,4 +1,5 @@
 import { Complaint } from '../race/Race';
+import { Collectable } from '../save';
 import { Line } from '../story/stories';
 import { MenuItem, type Texts } from './texts';
 
@@ -28,6 +29,7 @@ export const de: Texts = {
       [MenuItem.NewGame]: 'Neues Spiel',
       [MenuItem.Continue]: 'Weiter',
       [MenuItem.Acts]: 'Akte',
+      [MenuItem.Collection]: 'Sammlung',
       [MenuItem.Credits]: 'Credits',
       [MenuItem.Exit]: 'Beenden',
       [MenuItem.ActOne]: '1. Zahltag',
@@ -38,6 +40,14 @@ export const de: Texts = {
     },
     technicalInfo: 'Technische Infos',
     cannotExit: 'Der Browser lässt Elfos nicht gehen.\nSchließ den Tab selbst.',
+    collection: {
+      things: {
+        [Collectable.Dr47]: { name: 'DR-47', about: 'Das Assassinenschloss.' },
+        [Collectable.Shoe]: { name: 'Alices Schuh', about: 'Den hat sie doch gar nicht verloren...' },
+        [Collectable.Acorn]: { name: 'Hörnchens Nüsse', about: 'Armer Kerl. Wo wohl die zweite ist?' },
+      },
+      missing: 'Noch nicht gefunden',
+    },
     credits: [
       'Dieses Spiel hat eine KI gemacht.',
       '',

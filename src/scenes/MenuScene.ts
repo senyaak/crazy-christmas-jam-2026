@@ -17,7 +17,7 @@ const TECHNICAL_INFO_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 
 const LIST_TOP = 116;
 /** Under the longest list. */
-const NOTICE_Y = 246;
+const NOTICE_Y = 268;
 
 export class MenuScene extends Phaser.Scene {
   private list!: ItemList;
@@ -83,6 +83,7 @@ export class MenuScene extends Phaser.Scene {
     if (scene !== null) items.push({ item: MenuItem.Continue, press: () => this.fallInto(scene) });
     if (save !== null && save.chaptersDone > 0) items.push({ item: MenuItem.Acts, press: () => open(this, SceneKey.Acts) });
     items.push(
+      { item: MenuItem.Collection, press: () => open(this, SceneKey.Collection, { game: null }) },
       { item: MenuItem.Credits, press: () => open(this, SceneKey.Credits) },
       { item: MenuItem.Exit, press: () => this.exit() },
     );

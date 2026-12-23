@@ -7,7 +7,7 @@ import { DROP_MS, type PitScene } from './PitScene';
 // second time in another direction, and the next one is always alone.
 
 /** The screens with the pit behind them. */
-const OVER_PIT: readonly string[] = [SceneKey.Menu, SceneKey.Acts, SceneKey.Credits];
+const OVER_PIT: readonly string[] = [SceneKey.Menu, SceneKey.Acts, SceneKey.Collection, SceneKey.Credits];
 
 export interface Fade {
   ms: number;
@@ -61,6 +61,11 @@ export function resume(from: Phaser.Scene, game: SceneKey): void {
   if (!takeControls(from)) return;
   from.scene.resume(game);
   from.scene.stop();
+}
+
+/** From one screen over a paused game to another; the game goes on standing still. */
+export function swap(from: Phaser.Scene, to: SceneKey, data: { game: SceneKey }): void {
+  if (takeControls(from)) from.scene.start(to, data);
 }
 
 function show(from: Phaser.Scene, to: SceneKey, data?: object): void {

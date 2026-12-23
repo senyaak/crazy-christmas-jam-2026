@@ -1,4 +1,5 @@
 import type { Complaint } from '../race/Race';
+import type { Collectable } from '../save';
 import type { Line } from '../story/stories';
 
 /** What can be chosen in the menu, the acts and the credits. */
@@ -6,6 +7,7 @@ export enum MenuItem {
   NewGame = 'newGame',
   Continue = 'continue',
   Acts = 'acts',
+  Collection = 'collection',
   Credits = 'credits',
   Exit = 'exit',
   ActOne = 'actOne',
@@ -30,6 +32,11 @@ export interface Texts {
     items: Record<MenuItem, string>;
     technicalInfo: string;
     cannotExit: string;
+    collection: {
+      things: Record<Collectable, { name: string; about: string }>;
+      /** Instead of it, as long as it is not found. */
+      missing: string;
+    };
     /** Also the AI disclosure that rule 7 of the jam asks for. */
     credits: readonly string[];
   };
