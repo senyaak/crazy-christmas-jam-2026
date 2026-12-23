@@ -3,10 +3,8 @@ import { expect, hasText, type Game, languages, test } from './game';
 const OPENS: readonly { stage: string; open: (game: Game) => Promise<unknown>; words: readonly string[] }[] = [
   { stage: 'the booth', open: async (game) => { await game.open(); await game.toBooth(-1); }, words: ['ACT 1', 'STAGE 1'] },
   { stage: 'the cellar', open: (game) => game.toCellar(-1), words: ['ACT 1', 'STAGE 2'] },
-  { stage: 'the bottom of the pit', open: (game) => game.toActTwo('landing', -1), words: ['ACT 2', 'STAGE 1'] },
-  { stage: 'the river', open: (game) => game.toActTwo('river', -1), words: ['ACT 2', 'STAGE 2'] },
-  { stage: 'the beach', open: (game) => game.toActTwo('beach', -1), words: ['ACT 2', 'STAGE 3'] },
-  { stage: 'the tea party', open: (game) => game.toActTwo('tea', -1), words: ['ACT 2', 'STAGE 4'] },
+  { stage: 'the river', open: (game) => game.toActTwo('river', -1), words: ['ACT 2', 'STAGE 1'] },
+  { stage: 'the tea party', open: (game) => game.toActTwo('tea', -1), words: ['ACT 2', 'STAGE 2'] },
 ];
 
 for (const { stage, open, words } of OPENS) {
@@ -16,6 +14,16 @@ for (const { stage, open, words } of OPENS) {
     for (let i = 0; i < 80 && !hasText(state, 'STAGE'); i++) state = await game.advance();
     for (const word of words) expect(hasText(state, word)).toBe(true);
     expect(hasText(await game.advance(3000), 'STAGE')).toBe(false);
+  });
+}
+
+for (const { place, checkpoint, ms } of [{ place: 'the bottom of the pit', checkpoint: 'landing', ms: 3000 }, { place: 'the beach', checkpoint: 'beach', ms: 3000 }, { place: 'the fight', checkpoint: 'host', ms: 9500 }] as const) {
+  test(`screens/stages:r1s2#wc8tv ${place} is no stage of its own`, async ({ game }) => {
+    let state = await game.toActTwo(checkpoint, -1);
+    for (let gone = 0; gone < ms; gone += 250) {
+      expect(hasText(state, 'STAGE')).toBe(false);
+      state = await game.advance(250);
+    }
   });
 }
 

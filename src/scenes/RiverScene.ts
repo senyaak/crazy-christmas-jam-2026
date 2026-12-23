@@ -158,7 +158,7 @@ export class RiverScene extends Phaser.Scene {
 
     this.held = { left: holdKeys(this, [KeyName.Left, KeyName.A]), right: holdKeys(this, [KeyName.Right, KeyName.D]), ahead: holdKeys(this, [KeyName.Up, KeyName.W]), back: holdKeys(this, [KeyName.Down, KeyName.S]) };
     onKey(this, KeyName.Escape, () => pause(this));
-    showStage(this, 2, 2);
+    showStage(this, 2, 1);
   }
 
   override update(time: number, delta: number): void {

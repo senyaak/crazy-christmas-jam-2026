@@ -33,7 +33,7 @@ export class TeaScene extends PartyScene<TeaParty> {
     this.cameras.main.fadeIn(700);
     playMusic(this, Asset.TeaMusic);
     addHost(this, HOST_X, HOST.foot);
-    showStage(this, 2, 4);
+    showStage(this, 2, 2);
   }
 
   /** The end: he stops before the host, and the picture comes to rest. */

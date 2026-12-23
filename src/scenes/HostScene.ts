@@ -7,7 +7,6 @@ import { Duel, HeadPlace, HOST_HP, ShotKind } from '../tea/Duel';
 import { HOST, HOSTS_TABLE, TABLE_TOP, TEA_PARTY } from '../tea/layout';
 import { TeaEvent } from '../tea/TeaParty';
 import { HealthBar } from '../ui/HealthBar';
-import { showStage } from '../ui/StageTitle';
 import { GAME_WIDTH } from '../view';
 import { addHost, type Host } from './host';
 import { SceneKey } from './keys';
@@ -21,7 +20,7 @@ const COMES_MS = 800;
 const POKE = { times: 3, ms: 170, every: 520, reach: 14 };
 const FALLS = { x: 372, ms: 520, lies: 1100, home: 600 };
 const JUMPS_BACK = { x: 300, ms: 420 };
-const TITLE_MS = 1700;
+const RAGES_MS = 900;
 const WON_MS = 3200;
 const BODY_X = HOST.x + 5;
 
@@ -142,8 +141,7 @@ export class HostScene extends PartyScene<Duel> {
     playEffect(this, Asset.Rumble);
     this.cameras.main.shake(300, 0.012);
     playMusic(this, Asset.RaceMusic);
-    showStage(this, 2, 5);
-    this.time.delayedCall(TITLE_MS, () => {
+    this.time.delayedCall(RAGES_MS, () => {
       this.party.x = this.elfos.x;
       this.bar.setVisible(true);
       this.phase = TeaPhase.Playing;

@@ -52,9 +52,7 @@ async function toFight(game: Game): Promise<TeaSnapshot> {
 
 test('wonderland/host:r1s1#r5cmj a poke, and the head falls off', async ({ game }) => {
   expect(teaOf(await game.toActTwo('host', 3000)).phase).toBe('opening');
-  const state = await game.advance(4300);
-  expect(hasText(state, 'STAGE 5')).toBe(true);
-  expect(teaOf(await game.advance(2000))).toMatchObject({ phase: 'playing', hp: 4, host: { hp: 4, head: 'on' } });
+  expect(teaOf(await game.advance(5500))).toMatchObject({ phase: 'playing', hp: 4, host: { hp: 4, head: 'on' } });
 });
 
 test('wonderland/host:r2s1#f3xkk a mug breaks', () => {

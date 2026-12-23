@@ -7,7 +7,6 @@ import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
 import { HealthBar } from '../ui/HealthBar';
 import { KeyName, onKey } from '../ui/onKey';
-import { showStage } from '../ui/StageTitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
@@ -68,7 +67,6 @@ export class BeachScene extends Phaser.Scene {
     onLanguageChange(this, () => this.showHint());
     this.walker = new Walker(this, this.elfos, this.shadow, FLOOR);
     onKey(this, KeyName.Escape, () => pause(this));
-    showStage(this, 2, 3);
   }
 
   override update(_time: number, delta: number): void {
