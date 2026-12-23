@@ -62,6 +62,7 @@ export class TeaScene extends PartyScene<TeaParty> {
   /** The end: he stops before the host, and the picture comes to rest. */
   private arrive(): void {
     this.phase = TeaPhase.Arriving;
+    this.scatter();
     this.dropDish();
     reach(Checkpoint.Host);
     this.elfos.setAlpha(1).play(Walk.Right, true);

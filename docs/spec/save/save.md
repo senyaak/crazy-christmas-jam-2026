@@ -14,7 +14,7 @@ A new game MUST replace the save that is there. The acts that were finished stay
 - **S2.** `#n7rpr` WHEN the player has come to the cellar ([../tavern/cellar.md](../tavern/cellar.md)), reloads the page and continues THEN the cellar opens.
 - **S3.** `#tta88` WHEN the player has come to the door ([../wonderland/door.md](../wonderland/door.md)), reloads the page and continues THEN the door is there.
 - **S4.** `#r4tde` WHEN the wave has come ([../wonderland/river.md](../wonderland/river.md)) THEN "Continue" goes on in the river.
-- **S5.** `#vn6j3` WHEN all there is of the game has been played THEN the menu has no "Continue".
+- **S5.** `#vn6j3` WHEN all there is of the game has been played THEN "Continue" opens the last fight ([../wonderland/host.md](../wonderland/host.md)) again.
 
 ## R3. A save that cannot be read is reported and counts as none
 

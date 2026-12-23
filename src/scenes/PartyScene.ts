@@ -57,9 +57,11 @@ const ABOVE = 90;
 const HIDES = 1.25;
 const BELOW = 30;
 /** His frames are empty below his soles: a little when he stands, more when he lies. */
+/** How long, how far to the left and how far down. */
+const FLEES: Record<FoeKind, { ms: number; by: number; down: number }> = { [FoeKind.Squirrel]: { ms: 1500, by: 520, down: 0 }, [FoeKind.Bee]: { ms: 900, by: 260, down: -300 }, [FoeKind.Chipmunk]: { ms: 900, by: 60, down: 320 } };
 export const FEET = { stands: LINE + 2, lies: LINE + 4 };
 
-const DISH_PICTURE: Record<Dish, Asset> = { [Dish.Cup]: Asset.TeaCup, [Dish.Plate]: Asset.TeaPlate, [Dish.Head]: Asset.TeaHead };
+const DISH_PICTURE: Record<Dish, Asset> = { [Dish.Cup]: Asset.TeaCup, [Dish.Plate]: Asset.TeaPlate, [Dish.Head]: Asset.TeaSkull };
 const FOE_PICTURE: Record<FoeKind, Asset> = { [FoeKind.Squirrel]: Asset.TeaSquirrel, [FoeKind.Chipmunk]: Asset.TeaChipmunk, [FoeKind.Bee]: Asset.TeaBee };
 
 export enum TeaPhase {
@@ -92,6 +94,8 @@ export interface TeaSnapshot {
 }
 
 export interface HostSnapshot {
+  /** Whether he still has his hat on. */
+  hat: boolean;
   hp: number;
   head: HeadPlace;
   shots: { kind: string; x: number; y: number; vx: number; vy: number; rolling: boolean }[];
@@ -223,6 +227,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
         this.aim = null;
       }
       this.draw(time);
+      this.settle(this.phase);
       this.lookUp(delta);
       this.partLeaves(delta);
     }
@@ -230,6 +235,13 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.wood.tilePositionX = this.canopy.tilePositionX = Math.round((this.startsAt + scrollX) * WOOD.moves);
     this.wood.setY(Math.round(-scrollY * WOOD.moves));
     this.canopy.setY(this.wood.y + (scrollY < 0 ? CANOPY.over : 0));
+  }
+
+  /** The last picture of the game may have shown him blinking, or in the middle of a leap. */
+  private settle(phase: TeaPhase): void {
+    if (phase === TeaPhase.Playing) return;
+    this.elfos.setAlpha(1);
+    if (phase === TeaPhase.Arriving) this.elfos.play(Walk.Right, true);
   }
 
   /** The picture goes up with him when he stands on something high, and down when he falls. */
@@ -498,6 +510,30 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     return x > left && x < left + GAME_WIDTH && y > top && y < top + GAME_HEIGHT;
   }
 
+  /** Nobody disturbs what comes now: the squirrels run away, the bees fly off, the chipmunks jump down, and what is in the air is gone. */
+  protected scatter(): void {
+    const { party } = this;
+    for (const { id, kind } of party.foes) {
+      const image = this.foes.get(id);
+      if (image === undefined) continue;
+      const { x, y } = image;
+      const { ms, by, down } = FLEES[kind];
+      const gone = (): void => image.destroy();
+      if (kind === FoeKind.Bee) this.tweens.add({ targets: image.setFlipX(false).setRotation(0), x: x - by, y: y + down, duration: ms, ease: 'Quad.easeIn', onComplete: gone });
+      else if (kind === FoeKind.Chipmunk) this.tweens.add({ targets: image.setDepth(DEPTH.screen - 1), x: x - by, y: { value: y + down, ease: 'Back.easeIn' }, angle: -160, duration: ms, onComplete: gone });
+      else {
+        image.setY(TABLE_TOP + LINE);
+        this.tweens.add({ targets: image, x: x - by, duration: ms, onUpdate: () => image.setFrame(`left/${STEPS[Math.floor(this.time.now / ANIMAL.step) % STEPS.length]}`), onComplete: gone });
+      }
+    }
+    for (const shown of [this.nuts, this.flying]) {
+      for (const image of shown.values()) this.tweens.add({ targets: image, alpha: 0, duration: 200, onComplete: () => image.destroy() });
+      shown.clear();
+    }
+    this.foes.clear();
+    [party.foes, party.nuts, party.flying] = [[], [], []];
+  }
+
   /** Whoever is hit flashes, sees stars, and tumbles towards the player and out of the picture. */
   private knockOut(image: Phaser.GameObjects.Image): void {
     const { x, y } = image;
@@ -541,7 +577,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
 
   /** A dish breaks into pieces, a head stays whole. */
   protected shatter(image: Phaser.GameObjects.Image): void {
-    if (image.texture.key === Asset.TeaHead) {
+    if (image.texture.key === Asset.TeaSkull) {
       image.destroy();
       return;
     }

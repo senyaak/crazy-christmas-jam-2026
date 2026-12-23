@@ -38,9 +38,11 @@ test('save:r2s4#r4tde "Continue" goes on in the river', async ({ game }) => {
   expect((await game.toActTwo('river')).scenes).toEqual(['River']);
 });
 
-test('save:r2s5#vn6j3 when all has been played there is no "Continue"', async ({ game }) => {
+test('save:r2s5#vn6j3 when all has been played "Continue" is the last fight again', async ({ game }) => {
   await game.open();
   await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'after-host', chaptersDone: 1, dr47: true })));
   await game.reload();
-  expect(items(await game.advance())).toEqual(['New game', 'Acts', 'Collection', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Acts', 'Collection', 'Credits', 'Exit']);
+  await game.click('Continue');
+  expect((await game.advance(2500)).scenes).toEqual(['Host']);
 });

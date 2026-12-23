@@ -20,6 +20,7 @@ export enum SceneKey {
   ToBeContinued = 'ToBeContinued',
   Acts = 'Acts',
   Collection = 'Collection',
+  Levels = 'Levels',
   Pause = 'Pause',
   SoundButtons = 'SoundButtons',
 }

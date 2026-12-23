@@ -103,6 +103,14 @@ export function finishActOne(): void {
   writeSave({ ...old, checkpoint: Checkpoint.Landing, chaptersDone: Math.max(old.chaptersDone, 1) });
 }
 
+/** For the cheat: as if the player had come there; what is found stays. */
+export function jumpTo(checkpoint: Checkpoint): void {
+  const save = readSave();
+  const old = save === null ? newSave(0) : save;
+  const isActOne = checkpoint === Checkpoint.Booth || checkpoint === Checkpoint.Cellar;
+  writeSave({ ...old, checkpoint, chaptersDone: isActOne ? old.chaptersDone : Math.max(old.chaptersDone, 1) });
+}
+
 export function startActTwo(): void {
   finishActOne();
   const save = readSave();

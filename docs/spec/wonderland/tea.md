@@ -49,6 +49,7 @@ goes over them: the way goes over the branches (R6).
 He sits at the end of the last table, seen from the side, and looks towards Elfos. There MUST be a way to him.
 
 - **S1.** `#vyb4a` WHEN Elfos has come to him THEN the fight with him begins ([host.md](host.md)), and the save says so.
+- **S2.** `#nz4x2` WHEN Elfos comes to him THEN the squirrels, the chipmunks and the bees that are still there run away.
 
 ## R6. Branches are a second and a third floor
 

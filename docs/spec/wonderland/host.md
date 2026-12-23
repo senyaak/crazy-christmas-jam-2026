@@ -5,16 +5,19 @@ The fight at the end of the tea party ([tea.md](tea.md)), on one screen. Elfos i
 ## R1. Elfos pokes him, and his head falls off
 
 - **S1.** `#r5cmj` WHEN Elfos has come to him THEN he pokes him with his finger, the head falls onto the table, comes back to the neck, and the fight begins.
+- **S2.** `#sac3s` WHEN the head falls THEN the hat falls off and stays on the floor, and he fights without it.
 
 ## R2. He throws mugs and his head
 
-He MUST throw at the place where Elfos stands. After two mugs he throws his head; as long as it is off he throws mugs without seeing where. Whatever hits Elfos costs one
+He MUST throw at the place where Elfos stands. After two mugs he sends his head off, by chance in one of two ways: high through the air, or rolling over the table; as long as it is off he throws mugs without seeing where. Whatever hits Elfos costs one
 cell of his health ([health.md](health.md)). There MUST always be a way to win.
 
 - **S1.** `#f3xkk` WHEN a mug comes down THEN it breaks.
 - **S2.** `#nyd3y` WHEN the head comes down THEN it does not break: it rolls, and then lies on the table.
 - **S3.** `#k72r6` WHEN nobody takes the head for a while THEN it goes back to its neck by itself.
 - **S4.** `#aa4tj` WHEN Elfos has lost his last cell THEN the game is over, and starts anew with this fight.
+- **S5.** `#dzhp8` WHEN he throws his head through the air THEN it flies high, comes down where Elfos stood, and rolls only a little.
+- **S6.** `#z39s7` WHEN he rolls his head THEN it goes to the edge of the picture, and stops somewhere on its way back.
 
 ## R3. Only his own head hurts him
 
@@ -24,3 +27,4 @@ cell of his health ([health.md](health.md)). There MUST always be a way to win.
 ## R4. Squirrels and bees disturb the fight
 
 - **S1.** `#sm2y7` WHEN the fight goes on for a while THEN a squirrel comes from the left, and bees come from above.
+- **S2.** `#m6h8j` WHEN the head, thrown by either of them or rolling, meets a squirrel or a bee THEN it knocks them down and goes on.

@@ -12,7 +12,12 @@ const START = 330;
 
 const GRAVITY = 700;
 const MUG = { size: 16, seconds: 1.05 };
-const HEAD = { size: 32, seconds: 0.8, bounce: 120, rolls: 200, drag: 120, hurts: 45 };
+const HEAD = { size: 32, bounce: 120, hurts: 45 };
+/** Thrown high, it comes down on Elfos and rolls a little to one of the sides. */
+const LOB = { seconds: 1.5, rolls: { from: 30, to: 90 }, drag: 90 };
+/** Or it drops onto the table and rolls to the edge of the picture and back, and stops somewhere on its way back. */
+const ROLL = { seconds: 0.5, drops: 90, speed: 300, back: { from: 40, to: 260 } };
+const EDGE = 24;
 /** So long he takes from one throw to the next, with all his health and with none. */
 const REST = { slow: 2.3, fast: 1.5, hit: 1.8, first: 1.2 };
 /** Without his head he does not see where he throws. */
@@ -37,6 +42,8 @@ export interface Shot {
   vy: number;
   /** A head on the table rolls on until it lies still. */
   rolling: boolean;
+  /** How fast a head rolls once it is on the table, and how much slower it gets in a second. */
+  rolls: { speed: number; drag: number };
 }
 
 export enum HeadPlace {
@@ -91,7 +98,7 @@ export class Duel extends TeaParty {
 
   private lieDown(x: number): void {
     this.lies = 0;
-    this.lying.push({ id: this.nextId(), dish: Dish.Head, x: Math.min(Math.max(x, 24), HOSTS_TABLE.width - 30), y: TABLE_TOP });
+    this.lying.push({ id: this.nextId(), dish: Dish.Head, x: Math.min(Math.max(x, EDGE), HOSTS_TABLE.width - 30), y: TABLE_TOP });
   }
 
   private callSquirrels(seconds: number): void {
@@ -140,15 +147,25 @@ export class Duel extends TeaParty {
     if (sees && this.mugs >= MUGS) {
       this.mugs = 0;
       this.head = HeadPlace.Off;
-      const to = Math.min(this.x + 80, HOST.x - 80);
-      this.shots.push({ id: this.nextId(), kind: ShotKind.Head, ...NECK, ...this.arc(NECK, to, HEAD.seconds), rolling: false });
+      this.shots.push(this.random.realInRange(0, 1) < 0.5 ? this.rollHead() : this.lobHead());
       events.push(TeaEvent.HeadOff);
       return;
     }
     if (sees) this.mugs += 1;
     const to = sees ? this.x : this.x + this.random.realInRange(-BLIND.off, BLIND.off);
-    this.shots.push({ id: this.nextId(), kind: ShotKind.Mug, ...HANDS, ...this.arc(HANDS, to, MUG.seconds), rolling: false });
+    this.shots.push({ id: this.nextId(), kind: ShotKind.Mug, ...HANDS, ...this.arc(HANDS, to, MUG.seconds), rolling: false, rolls: { speed: 0, drag: 0 } });
     events.push(TeaEvent.Mug);
+  }
+
+  private lobHead(): Shot {
+    const speed = this.random.realInRange(LOB.rolls.from, LOB.rolls.to) * (this.random.realInRange(0, 1) < 0.5 ? -1 : 1);
+    return { id: this.nextId(), kind: ShotKind.Head, ...NECK, ...this.arc(NECK, Math.min(this.x, HOST.x - ROLL.drops), LOB.seconds), rolling: false, rolls: { speed, drag: LOB.drag } };
+  }
+
+  private rollHead(): Shot {
+    const to = HOST.x - ROLL.drops;
+    const way = to - EDGE + this.random.realInRange(ROLL.back.from, ROLL.back.to);
+    return { id: this.nextId(), kind: ShotKind.Head, ...NECK, ...this.arc(NECK, to, ROLL.seconds), rolling: false, rolls: { speed: -ROLL.speed, drag: ROLL.speed ** 2 / (2 * way) } };
   }
 
   /** So that it comes down on the table there. */
@@ -162,6 +179,7 @@ export class Duel extends TeaParty {
       shot.x += shot.vx * seconds;
       shot.y += shot.vy * seconds;
       const size = shot.kind === ShotKind.Head ? HEAD.size : MUG.size;
+      if (shot.kind === ShotKind.Head) this.knockDown({ x: shot.x, y: shot.y, width: size, height: size }, events);
       const hurts = !shot.rolling || Math.abs(shot.vx) > HEAD.hurts;
       if (hurts && !this.isSafe && this.hp > 0 && overlap(this.box, { x: shot.x, y: shot.y, width: size, height: size })) {
         this.hurt(shot.x, events, TeaEvent.Hurt);
@@ -179,18 +197,18 @@ export class Duel extends TeaParty {
     });
   }
 
-  /** It bounces once, rolls on to the left and back from the edge of the picture, and lies still in the end. */
+  /** It bounces once, rolls on, back from the edge of the picture, and lies still in the end. */
   private roll(shot: Shot, seconds: number): boolean {
     shot.y = TABLE_TOP;
     if (!shot.rolling) {
       shot.rolling = true;
       shot.vy = -HEAD.bounce;
-      shot.vx = -HEAD.rolls;
+      shot.vx = shot.rolls.speed;
       return true;
     }
     shot.vy = 0;
-    if (shot.x < 24) shot.vx = Math.abs(shot.vx);
-    shot.vx -= Math.sign(shot.vx) * Math.min(Math.abs(shot.vx), HEAD.drag * seconds);
+    if (shot.x < EDGE) shot.vx = Math.abs(shot.vx);
+    shot.vx -= Math.sign(shot.vx) * Math.min(Math.abs(shot.vx), shot.rolls.drag * seconds);
     if (Math.abs(shot.vx) > 12) return true;
     this.lieDown(shot.x);
     return false;

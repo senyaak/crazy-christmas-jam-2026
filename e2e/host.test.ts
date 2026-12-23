@@ -50,9 +50,9 @@ async function toFight(game: Game): Promise<TeaSnapshot> {
   return teaOf(await game.toActTwo('host', 9500));
 }
 
-test('wonderland/host:r1s1#r5cmj a poke, and the head falls off', async ({ game }) => {
-  expect(teaOf(await game.toActTwo('host', 3000)).phase).toBe('opening');
-  expect(teaOf(await game.advance(5500))).toMatchObject({ phase: 'playing', hp: 2, host: { hp: 4, head: 'on' } });
+test('wonderland/host:r1s1#r5cmj wonderland/host:r1s2#sac3s a poke, and the head falls off, and the hat for good', async ({ game }) => {
+  expect(teaOf(await game.toActTwo('host', 3000))).toMatchObject({ phase: 'opening', host: { hat: true } });
+  expect(teaOf(await game.advance(5500))).toMatchObject({ phase: 'playing', hp: 2, host: { hat: false, hp: 4, head: 'on' } });
 });
 
 test('wonderland/host:r2s1#f3xkk a mug breaks', () => {
@@ -95,7 +95,8 @@ test('wonderland/host:r3s1#rz23e his own head hurts him, and nothing else', () =
 test('wonderland/host:r3s2#fjdd3 the fight can be won', async ({ game, page }) => {
   // A whole fight, move by move: with other tests beside it it takes nearly all the time that a test has
   test.slow();
-  let tea = await toFight(game);
+  // With all that can be found: the hand of the test is slower than that of a player
+  let tea = teaOf(await game.toActTwo('host', 9500, { found: ['dr47', 'shoe', 'acorn'] }));
   let held: 'a' | 'd' | null = null;
   while (tea.phase === 'playing') {
     const { run, jump, use } = fight(tea);
@@ -123,4 +124,62 @@ test('wonderland/host:r4s1#sm2y7 squirrels and bees come', () => {
     return came.size < 2;
   });
   expect(came).toEqual(new Set([FoeKind.Squirrel, FoeKind.Bee]));
+});
+
+/** Of every two numbers he picks this part of the way from one to the other. */
+const picks = (part: number): { realInRange: (min: number, max: number) => number } => ({ realInRange: (min, max) => min + (max - min) * part });
+
+/** The way of the head from the neck until it lies on the table. */
+function headWay(part: number): { x: number; y: number }[] {
+  const duel = new Duel(picks(part), { full: 4, grows: false });
+  until(duel, TeaEvent.HeadOff);
+  const way: { x: number; y: number }[] = [];
+  goOn(duel, () => {
+    way.push(...duel.shots.filter(({ kind }) => kind === ShotKind.Head).map(({ x, y }) => ({ x, y })));
+    return !headLies(duel);
+  });
+  return way;
+}
+
+test('wonderland/host:r2s5#dzhp8 he throws his head high', () => {
+  const way = headWay(0.7);
+  expect(Math.min(...way.map(({ y }) => y))).toBeLessThan(120);
+  // It does not roll far from where it has come down
+  expect(Math.min(...way.map(({ x }) => x))).toBeGreaterThan(200);
+});
+
+test('wonderland/host:r2s6#z39s7 or it rolls to the edge and stops on its way back', () => {
+  const stops = [0.05, 0.25, 0.45].map((part) => {
+    const way = headWay(part);
+    expect(Math.min(...way.map(({ y }) => y))).toBeGreaterThan(200);
+    expect(Math.min(...way.map(({ x }) => x))).toBeLessThan(26);
+    return way[way.length - 1].x;
+  });
+  expect(stops[0]).toBeGreaterThan(40);
+  expect(stops[1]).toBeGreaterThan(stops[0] + 20);
+  expect(stops[2]).toBeGreaterThan(stops[1] + 20);
+});
+
+test('wonderland/host:r4s2#m6h8j a head knocks down squirrels and bees, and goes on', () => {
+  const duel = new Duel(middle, { full: 4, grows: false });
+  duel.x = 200;
+  duel.foes = [FoeKind.Squirrel, FoeKind.Bee].map((kind, i) => ({ id: 910 + i, kind, x: 270 + i * 20, y: TABLE_TOP - i * 40, vx: 0, vy: 0, awake: false, wait: 9, diving: false }));
+  duel.shots = [{ id: 920, kind: ShotKind.Head, x: 340, y: TABLE_TOP, vx: -200, vy: 0, rolling: true, rolls: { speed: 200, drag: 50 } }];
+  const hits: TeaEvent[] = [];
+  goOn(duel, () => {
+    hits.push(...(duel.shots.length > 0 && duel.foes.some(({ kind }) => kind === FoeKind.Squirrel) ? [] : [TeaEvent.Hit]));
+    return hits.length === 0;
+  });
+  expect(duel.shots).toHaveLength(1);
+
+  const thrower = new Duel(middle, { full: 4, grows: false });
+  thrower.x = 200;
+  thrower.carries = { id: 930, dish: Dish.Head, x: 0, y: 0 };
+  thrower.head = HeadPlace.Off;
+  thrower.facing = 1;
+  thrower.foes = [{ id: 931, kind: FoeKind.Squirrel, x: 250, y: TABLE_TOP, vx: 0, vy: 0, awake: false, wait: 9, diving: false }];
+  const events = thrower.step(1 / 60, { ...STILL, use: true });
+  for (let i = 0; i < 25 && thrower.foes.length > 0; i++) events.push(...thrower.step(1 / 60, STILL));
+  expect(thrower.foes).toEqual([]);
+  expect(thrower.flying).toHaveLength(1);
 });

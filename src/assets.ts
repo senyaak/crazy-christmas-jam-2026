@@ -3,6 +3,7 @@ export enum Asset {
   Elfos = 'elfos',
   ElfosAnimations = 'elfos-anims',
   ElfosFalling = 'elfos-falling',
+  ElfosPoke = 'elfos-poke',
   PitWall = 'pit-wall',
   PitBack = 'pit-back',
   SoundButtons = 'sound-buttons',
@@ -37,6 +38,9 @@ export enum Asset {
   TeaBones = 'tea-bones',
   TeaBody = 'tea-body',
   TeaHead = 'tea-head',
+  /** Without the hat. */
+  TeaSkull = 'tea-skull',
+  TeaHat = 'tea-hat',
   ElfosDrowning = 'elfos-drowning',
   MenuMusic = 'menu-music',
   IntroMusic = 'intro-music',

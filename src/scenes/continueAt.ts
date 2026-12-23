@@ -1,7 +1,7 @@
 import { Checkpoint, type Save } from '../save';
 import { SceneKey } from './keys';
 
-const CONTINUE_AT: Record<Exclude<Checkpoint, Checkpoint.End>, SceneKey> = {
+export const CONTINUE_AT: Record<Checkpoint, SceneKey> = {
   [Checkpoint.Booth]: SceneKey.Booth,
   [Checkpoint.Cellar]: SceneKey.Cellar,
   [Checkpoint.Landing]: SceneKey.Landing,
@@ -10,9 +10,11 @@ const CONTINUE_AT: Record<Exclude<Checkpoint, Checkpoint.End>, SceneKey> = {
   [Checkpoint.Beach]: SceneKey.Beach,
   [Checkpoint.Tea]: SceneKey.Tea,
   [Checkpoint.Host]: SceneKey.Host,
+  // There is no more yet: the last fight once again
+  [Checkpoint.End]: SceneKey.Host,
 };
 
 /** The screen where the game goes on, or null when there is nothing to go on with. */
 export function continueAt(save: Save | null): SceneKey | null {
-  return save === null || save.checkpoint === Checkpoint.End ? null : CONTINUE_AT[save.checkpoint];
+  return save === null ? null : CONTINUE_AT[save.checkpoint];
 }

@@ -4,10 +4,10 @@ import { applyEffectsSetting } from '../sound/effects';
 import { applyMusicSetting } from '../sound/music';
 import { applyVolume, isOn, setOn, SoundKind } from '../sound/settings';
 import { type Flag, Flags } from '../ui/Flags';
-import { KeyName, onKey } from '../ui/onKey';
+import { KeyName, onKey, onWord } from '../ui/onKey';
 import { VolumeBar } from '../ui/VolumeBar';
 import { SceneKey } from './keys';
-import { pause } from './open';
+import { open, pause } from './open';
 
 const LEFT = 4;
 const TOP = 4;
@@ -27,6 +27,9 @@ const PAUSE_SIZE = 24;
 /** The pause button is at the bottom left; higher where words stand there. */
 const PAUSE_Y = 328;
 const PAUSE_ABOVE: Partial<Record<SceneKey, number>> = { [SceneKey.Door]: 210, [SceneKey.Tea]: 312, [SceneKey.Host]: 312 };
+
+/** "elfos", typed anywhere, leads to all the levels. */
+const CHEAT = ['KeyE', 'KeyL', 'KeyF', 'KeyO', 'KeyS'];
 
 enum Layout {
   /** In the corners. */
@@ -84,6 +87,12 @@ export class SoundButtonsScene extends Phaser.Scene {
         if (game !== undefined) pause(this.scene.get(game));
       });
     this.placed = Layout.Corners;
+    onWord(this, CHEAT, () => this.openLevels());
+  }
+
+  private openLevels(): void {
+    const screen = this.scene.manager.getScenes(true).find(({ scene }) => ![SceneKey.SoundButtons, SceneKey.Pit, SceneKey.Boot, SceneKey.Levels].some((key) => key === scene.key));
+    if (screen !== undefined) open(screen, SceneKey.Levels);
   }
 
   override update(): void {

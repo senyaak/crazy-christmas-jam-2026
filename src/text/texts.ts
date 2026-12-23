@@ -13,6 +13,14 @@ export enum MenuItem {
   ActOne = 'actOne',
   ActTwo = 'actTwo',
   Back = 'back',
+  Booth = 'booth',
+  Cellar = 'cellar',
+  Pit = 'pit',
+  Door = 'door',
+  River = 'river',
+  Beach = 'beach',
+  Tea = 'tea',
+  Skeleton = 'skeleton',
   Resume = 'resume',
   ToMenu = 'toMenu',
 }
@@ -32,6 +40,7 @@ export interface Texts {
     items: Record<MenuItem, string>;
     technicalInfo: string;
     cannotExit: string;
+    levels: string;
     collection: {
       things: Record<Collectable, { name: string; about: string }>;
       /** Instead of it, as long as it is not found. */

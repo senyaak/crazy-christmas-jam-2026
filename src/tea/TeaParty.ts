@@ -386,10 +386,9 @@ export class TeaParty {
       const box = { x: dish.x, y: dish.y, width: DISH_SIZE[dish.dish], height: DISH_SIZE[dish.dish] };
       const hit = this.foes.find((foe) => overlap(box, { x: foe.x, y: foe.y, ...FOE_SIZE[foe.kind] }));
       if (hit !== undefined) {
-        this.foes = this.foes.filter((foe) => foe !== hit);
-        events.push(TeaEvent.Hit);
-        this.isOver(dish);
-        return false;
+        this.knockDown(box, events);
+        // A head is too heavy for them to stop it
+        if (dish.dish !== Dish.Head) return false;
       }
       const ground = this.groundAt(dish.x, dish.y - 12, 4);
       const broken = this.layout.solids.some((solid) => overlap(box, solid)) || (dish.vy > 0 && ground !== null && dish.y >= ground);
@@ -402,6 +401,13 @@ export class TeaParty {
   /** What was thrown has come to its end; tells whether it stays whole. */
   protected isOver(_dish: Flying): boolean {
     return false;
+  }
+
+  /** Whoever is in the way there is gone. */
+  protected knockDown(box: Box, events: TeaEvent[]): void {
+    const left = this.foes.filter((foe) => !overlap(box, { x: foe.x, y: foe.y, ...FOE_SIZE[foe.kind] }));
+    if (left.length < this.foes.length) events.push(TeaEvent.Hit);
+    this.foes = left;
   }
 
   private moveFoes(seconds: number, events: TeaEvent[]): void {

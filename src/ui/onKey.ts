@@ -53,6 +53,21 @@ export function onKey(scene: Phaser.Scene, keys: KeyName | readonly KeyName[], p
   });
 }
 
+/** Calls back when these keys are pressed one after another, with no other between them. */
+export function onWord(scene: Phaser.Scene, word: readonly string[], typed: () => void): void {
+  const { keyboard } = scene.input;
+  if (keyboard === null) {
+    console.warn(`No keyboard input: ${word.join(', ')} does nothing in ${scene.scene.key}`);
+    return;
+  }
+  let last: string[] = [];
+  keyboard.on('keydown', (event: KeyboardEvent) => {
+    if (event.repeat) return;
+    last = [...last, event.code].slice(-word.length);
+    if (last.join() === word.join()) typed();
+  });
+}
+
 /** Calls back on every digit, of the row above the letters and of the number pad. */
 export function onDigit(scene: Phaser.Scene, pressed: (digit: number) => void): void {
   const { keyboard } = scene.input;

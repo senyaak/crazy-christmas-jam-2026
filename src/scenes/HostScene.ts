@@ -12,14 +12,22 @@ import { addHost, type Host } from './host';
 import { SceneKey } from './keys';
 import { fadeTo } from './open';
 import { HOST_SCALE, type HostSnapshot, PartyScene, type Shown, TeaPhase, FEET } from './PartyScene';
-import { DEPTH, LINE } from './tables';
-import { STILL } from './Walker';
+import { DEPTH } from './tables';
+import { SOLES, STILL } from './Walker';
 
 /** Elfos goes up to him, pokes him three times, and starts back from the head. */
 const POKES_AT = 421;
 const COMES_MS = 800;
-const POKE = { times: 3, ms: 170, every: 520, reach: 14 };
+const POKE = { times: 3, ms: 170, every: 520, leans: 6 };
+/** The pictures of the poke, and where he stands in them: they are wider than the others. */
+enum Poke {
+  Bent,
+  Stretched,
+}
+const POKER_ORIGIN = [16 / 40, SOLES] as const;
 const FALLS = { x: 372, ms: 520, lies: 1100, home: 600 };
+/** Where the hat is on his head, and where it lies in the end. */
+const HAT = { right: -3, over: 36, rises: 46, ms: 1100, lies: { x: 598, y: 338, angle: -13 } };
 const JUMPS_BACK = { x: 300, ms: 420 };
 const RAGES_MS = 900;
 const WON_MS = 3200;
@@ -41,7 +49,7 @@ export class HostScene extends PartyScene<Duel> {
 
   protected override hostSnapshot(): HostSnapshot {
     const { hostHp, head, shots } = this.party;
-    return { hp: hostHp, head, shots: shots.map(({ kind, x, y, vx, vy, rolling }) => ({ kind, x, y, vx, vy, rolling })) };
+    return { hat: this.host.head.texture.key === Asset.TeaHead, hp: hostHp, head, shots: shots.map(({ kind, x, y, vx, vy, rolling }) => ({ kind, x, y, vx, vy, rolling })) };
   }
 
   protected override targets(): readonly { x: number; y: number }[] {
@@ -70,7 +78,7 @@ export class HostScene extends PartyScene<Duel> {
   protected override draw(time = 0): void {
     super.draw(time);
     const { party, host } = this;
-    this.sync(this.shots, party.shots, DEPTH.flying, ({ kind }) => (kind === ShotKind.Head ? Asset.TeaHead : Asset.TeaCup), (image, { kind, x, y, vx }) => {
+    this.sync(this.shots, party.shots, DEPTH.flying, ({ kind }) => (kind === ShotKind.Head ? Asset.TeaSkull : Asset.TeaCup), (image, { kind, x, y, vx }) => {
       const isHead = kind === ShotKind.Head;
       // It rolls: as far round as it goes
       image.setScale(isHead ? HOST_SCALE : 0.8).setPosition(x, y - (isHead ? 26 : 8)).setAngle(isHead ? image.angle + (vx / 60) * 2.2 : (time * -0.6) % 360);
@@ -97,29 +105,29 @@ export class HostScene extends PartyScene<Duel> {
 
   private poke(): void {
     const { head, body } = this.host;
-    const parts = [
-      this.add.rectangle(0, 0, 10, 4, 0x2f6b34).setOrigin(0, 0.5),
-      this.add.rectangle(10, 0, 4, 4, 0xe8a27a).setOrigin(0, 0.5),
-      this.add.rectangle(14, -1, 4, 2, 0xe8a27a).setOrigin(0, 0.5),
-    ];
-    const arm = this.add.container(POKES_AT - 4, TABLE_TOP + LINE - 17, parts).setDepth(DEPTH.elfos);
-    this.tweens.add({ targets: arm, x: arm.x + POKE.reach, duration: POKE.ms, yoyo: true, repeat: POKE.times - 1, repeatDelay: POKE.every - POKE.ms * 2 });
+    const { x, y, scale } = this.elfos;
+    this.elfos.setVisible(false);
+    const poker = this.add.sprite(x, y, Asset.ElfosPoke, Poke.Bent).setOrigin(...POKER_ORIGIN).setScale(scale).setDepth(DEPTH.elfos);
     for (let i = 0; i < POKE.times; i++) {
+      this.time.delayedCall(i * POKE.every + POKE.ms * 2, () => poker.setFrame(Poke.Bent).setX(x));
       this.time.delayedCall(i * POKE.every + POKE.ms, () => {
+        poker.setFrame(Poke.Stretched).setX(x + POKE.leans);
         playEffect(this, Asset.Key);
         this.tweens.add({ targets: head, angle: (i + 1) * 9, duration: 90, yoyo: i + 1 < POKE.times, ease: 'Quad.easeOut' });
         this.tweens.add({ targets: body, angle: 1.5, duration: 90, yoyo: true });
       });
     }
     this.time.delayedCall(POKE.times * POKE.every + 250, () => {
-      arm.destroy();
+      poker.destroy();
+      this.elfos.setVisible(true);
       this.loseHead();
     });
   }
 
   private loseHead(): void {
     const { head, neck } = this.host;
-    head.setDepth(DEPTH.flying);
+    this.loseHat();
+    head.setTexture(Asset.TeaSkull).setDepth(DEPTH.flying);
     this.tweens.add({ targets: head, x: FALLS.x, angle: -350, duration: FALLS.ms });
     this.tweens.add({ targets: head, y: TABLE_TOP, duration: FALLS.ms, ease: 'Bounce.easeOut', onComplete: () => playEffect(this, Asset.Clank) });
     this.elfos.setFrame('jump_right/0');
@@ -134,6 +142,17 @@ export class HostScene extends PartyScene<Duel> {
         { y: neck.y, duration: FALLS.home / 2, ease: 'Quad.easeIn', onComplete: () => this.fight() },
       ] });
     });
+  }
+
+  /** It falls off his head, down to the floor behind the armchair, and stays there. */
+  private loseHat(): void {
+    const { head } = this.host;
+    const hat = this.add.image(head.x + HAT.right, head.y - HAT.over, Asset.TeaHat).setScale(HOST_SCALE).setAngle(head.angle).setDepth(DEPTH.flying);
+    this.tweens.add({ targets: hat, x: HAT.lies.x, angle: 360 + HAT.lies.angle, duration: HAT.ms });
+    this.tweens.chain({ targets: hat, tweens: [
+      { y: hat.y - HAT.rises, duration: HAT.ms * 0.35, ease: 'Quad.easeOut' },
+      { y: HAT.lies.y, duration: HAT.ms * 0.65, ease: 'Bounce.easeOut' },
+    ] });
   }
 
   private fight(): void {
@@ -165,6 +184,7 @@ export class HostScene extends PartyScene<Duel> {
     reach(Checkpoint.End);
     playEffect(this, Asset.Won);
     this.dropDish();
+    this.scatter();
     for (const image of this.shots.values()) image.destroy();
     this.shots.clear();
     const { head, body } = this.host;

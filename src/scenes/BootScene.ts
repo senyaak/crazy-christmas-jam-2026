@@ -7,7 +7,7 @@ import { FONT } from '../view';
 import { SceneKey } from './keys';
 
 const BEYOND_THE_RIVER = [
-  Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaChicken, Asset.TeaBones, Asset.TeaBody, Asset.TeaHead,
+  Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaChicken, Asset.TeaBones, Asset.TeaBody, Asset.TeaHead, Asset.TeaSkull, Asset.TeaHat,
 ];
 
 /** Loads everything, then opens the menu. */
@@ -25,6 +25,7 @@ export class BootScene extends Phaser.Scene {
     this.load.atlas(Asset.TeaSquirrel, 'gen/tea-squirrel.png', 'gen/tea-squirrel.atlas.json');
     this.load.spritesheet(Asset.TeaChipmunk, 'gen/tea-chipmunk.png', { frameWidth: 72, frameHeight: 56 });
     this.load.animation(Asset.ElfosAnimations, 'gen/elfos.anims.json');
+    this.load.spritesheet(Asset.ElfosPoke, 'gen/elfos-poke.png', { frameWidth: 40, frameHeight: 32 });
     this.load.spritesheet(Asset.ElfosFalling, 'gen/elfos-falling.png', { frameWidth: 128, frameHeight: 128 });
     this.load.spritesheet(Asset.SoundButtons, 'gen/sound-buttons.png', SOUND_BUTTON);
     this.load.image(Asset.PitWall, 'gen/pit-wall.png');

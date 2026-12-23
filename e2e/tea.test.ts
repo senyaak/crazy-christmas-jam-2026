@@ -419,7 +419,8 @@ test('wonderland/tea:r9s1#f8dsw there is a way round through the crowns, over th
 test('wonderland/tea:r9s2#kbt4w the golden acorn behind the leaves is kept', async ({ game, page }) => {
   // The whole way up, move by move: with other tests beside it it takes all the time that a test has
   test.slow();
-  await toTea(game);
+  // With what he can have found before
+  await game.toActTwo('tea', 1500, { found: ['dr47', 'shoe'] });
   const climber = new Climber([...CROWN.filter(({ from }) => from < NOOK.from), { ...NOOK, from: GOLDEN.x - 15, to: GOLDEN.x + 15 }]);
   let state = teaOf(await game.advance());
   expect(state.golden).not.toBe(null);
@@ -440,7 +441,7 @@ test('wonderland/tea:r9s2#kbt4w the golden acorn behind the leaves is kept', asy
   }
   expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
   const save = await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'));
-  expect(save).toContain('"found":["acorn"]');
+  expect(save).toContain('"found":["dr47","shoe","acorn"]');
   expect(teaOf(await game.toActTwo('tea', 1500, { found: ['acorn'] })).golden).not.toBe(null);
 });
 
@@ -576,7 +577,7 @@ test('wonderland/tea:r4s4#c5jf8 without health the game is over', async ({ game,
   expect((await game.press('Space')).scenes).toEqual(['Tea']);
 });
 
-test('wonderland/tea:r5s1#vyb4a over all the tables to the one in the hat', async ({ game, page }) => {
+test('wonderland/tea:r5s1#vyb4a wonderland/tea:r5s2#nz4x2 over all the tables to the one in the hat', async ({ game, page }) => {
   let state = await game.toActTwo('tea', 1500);
   let held: 'a' | 'd' | null = null;
   while (state.tea !== null && state.tea.phase === 'playing') {
@@ -592,7 +593,7 @@ test('wonderland/tea:r5s1#vyb4a over all the tables to the one in the hat', asyn
     state = await game.advance(100);
   }
   if (held !== null) await page.keyboard.up(held);
-  expect(teaOf(state).phase).toBe('arriving');
+  expect(teaOf(state)).toMatchObject({ phase: 'arriving', foes: [], nuts: [] });
   expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"host"');
   expect((await game.advance(5000)).scenes).toEqual(['Host']);
 });
