@@ -31,7 +31,7 @@ export const ru: Texts = {
       [MenuItem.Credits]: 'Титры',
       [MenuItem.Exit]: 'Выход',
       [MenuItem.ChapterOne]: '1. Зарплата',
-      [MenuItem.ChapterTwo]: '2. Мясной мешок',
+      [MenuItem.ChapterTwo]: '2. В глубину',
       [MenuItem.Back]: 'Назад',
     },
     technicalInfo: 'Тех. информация',

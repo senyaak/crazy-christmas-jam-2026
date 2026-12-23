@@ -160,6 +160,6 @@ test('menu/chapters:r2s3#x646z chapter two can be started from the menu', async 
   await game.toChapterTwo('door');
   await game.press('Escape');
   await game.click('Chapters');
-  await game.click('2. Meatbag');
+  await game.click('2. Into the Deep');
   expect((await game.advance(2500)).scenes).toEqual(['Landing']);
 });

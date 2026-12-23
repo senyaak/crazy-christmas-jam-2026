@@ -43,7 +43,7 @@ test('screens:r2s1#a3m34 Escape does nothing while Elfos falls into a chapter', 
   await game.toChapterTwo('landing');
   await game.press('Escape');
   await game.click('Chapters');
-  await game.click('2. Meatbag');
+  await game.click('2. Into the Deep');
   await game.advance(300);
   expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Chapters']);
   expect((await game.advance(3000)).scenes).toEqual(['Landing']);

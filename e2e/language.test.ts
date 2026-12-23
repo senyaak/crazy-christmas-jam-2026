@@ -30,7 +30,7 @@ test('language:r1s3#ss357 the menu, the chapters and the credits change with the
   expect(hasText(await game.clickFlag('de'), 'Dieses Spiel hat eine KI gemacht.')).toBe(true);
   await game.press('Escape');
   await game.click('Kapitel');
-  expect(hasText(await game.advance(), '2. Fleischsack')).toBe(true);
+  expect(hasText(await game.advance(), '2. In die Tiefe')).toBe(true);
 });
 
 test('language:r1s2#n9xge the booth and the race speak the language', async ({ game }) => {

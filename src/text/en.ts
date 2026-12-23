@@ -31,7 +31,7 @@ export const en: Texts = {
       [MenuItem.Credits]: 'Credits',
       [MenuItem.Exit]: 'Exit',
       [MenuItem.ChapterOne]: '1. Payday',
-      [MenuItem.ChapterTwo]: '2. Meatbag',
+      [MenuItem.ChapterTwo]: '2. Into the Deep',
       [MenuItem.Back]: 'Back',
     },
     technicalInfo: 'Technical Info',
