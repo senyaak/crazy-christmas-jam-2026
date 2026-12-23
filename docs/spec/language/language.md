@@ -1,0 +1,24 @@
+# Language
+
+> **Incomplete.** The menu and the credits: they are in English only.
+
+The game speaks English, Russian and German. Their three flags stand in the top right
+corner of every screen, and the chosen one stands out.
+
+## R1. A click on a flag chooses its language
+
+The story, the booth and the race MUST be in the language.
+
+- **S1.** `#vkd2r` WHEN the player clicks a flag THEN the language is that of the flag, and only this flag stands out.
+- **S2.** `#n9xge` WHEN the language is Russian THEN the cashier asks and the race explains itself in Russian.
+
+## R2. Santa speaks each language
+
+- **S1.** `#w944m` WHEN the player changes the language during a frame of the story THEN the frame stays and Santa tells its line anew in the new language.
+
+## R3. The choice is remembered
+
+At the first visit the language MUST be that of the browser, or English when the game does not speak it.
+
+- **S1.** `#g2x3c` WHEN the player has chosen Russian and reloads the page THEN the language is Russian.
+- **S2.** `#nwa49` WHEN the game is opened for the first time in a German browser THEN the language is German.

@@ -3,11 +3,71 @@ import { Asset } from '../assets';
 import { isOn, SoundKind } from './settings';
 
 const BUMPS = [Asset.Bump1, Asset.Bump2, Asset.Bump3];
-const VOLUME = 0.35;
+
+export type Effect = Asset.Good | Asset.Bad | Asset.Won;
+export type Ambience = Asset.Crowd | Asset.Gallop;
+
+const VOLUME: Record<Effect | Ambience, number> = {
+  [Asset.Good]: 0.3,
+  [Asset.Bad]: 0.3,
+  [Asset.Won]: 0.5,
+  [Asset.Crowd]: 0.35,
+  [Asset.Gallop]: 0.25,
+};
+const BUMP_VOLUME = 0.35;
+
+/** Effects that last: they go on in silence when the effects are off, so that they can come back. */
+const lasting = new Set<Phaser.Sound.WebAudioSound>();
 
 /** The thud of Elfos against a wall; no two sound quite the same. */
 export function playBump(scene: Phaser.Scene): void {
+  play(scene, Phaser.Math.RND.pick(BUMPS), BUMP_VOLUME);
+}
+
+export function playEffect(scene: Phaser.Scene, effect: Effect): void {
+  play(scene, effect, VOLUME[effect]);
+}
+
+/** Plays until the scene shuts down. */
+export function playAmbience(scene: Phaser.Scene, ambience: Ambience): void {
+  last(scene, ambience, { loop: true, volume: VOLUME[ambience] });
+}
+
+/** Says a line, and returns how to cut it short. */
+export function speak(scene: Phaser.Scene, line: string): () => void {
+  return last(scene, line, { volume: 1 });
+}
+
+/** How long a line lasts, in ms, heard or not. */
+export function lineLength(scene: Phaser.Scene, line: string): number {
+  const audio: unknown = scene.cache.audio.get(line);
+  if (!(audio instanceof AudioBuffer)) throw new Error(`the line ${line} is not loaded`);
+  return audio.duration * 1000;
+}
+
+/** Makes the lasting effects heard or silent, as the settings say. */
+export function applyEffectsSetting(): void {
+  for (const sound of lasting) sound.setMute(!isOn(SoundKind.Effects));
+}
+
+function play(scene: Phaser.Scene, key: Asset, volume: number): void {
   // Before the first gesture the browser would hold the sounds back and then play them all at once
   if (!isOn(SoundKind.Effects) || scene.sound.locked) return;
-  scene.sound.play(Phaser.Math.RND.pick(BUMPS), { volume: VOLUME, detune: Phaser.Math.RND.between(-150, 150) });
+  scene.sound.play(key, { volume, detune: Phaser.Math.RND.between(-150, 150) });
+}
+
+function last(scene: Phaser.Scene, key: string, config: Phaser.Types.Sound.SoundConfig): () => void {
+  const sound = scene.sound.add(key, { ...config, mute: !isOn(SoundKind.Effects) });
+  // The game asks for Web Audio, and every browser that runs it has it
+  if (!(sound instanceof Phaser.Sound.WebAudioSound)) throw new Error('there is no Web Audio');
+  lasting.add(sound);
+  const end = (): void => {
+    if (!lasting.delete(sound)) return;
+    scene.events.off(Phaser.Scenes.Events.SHUTDOWN, end);
+    sound.destroy();
+  };
+  if (config.loop !== true) sound.once(Phaser.Sound.Events.COMPLETE, end);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, end);
+  sound.play();
+  return end;
 }

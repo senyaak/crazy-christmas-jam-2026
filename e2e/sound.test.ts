@@ -59,7 +59,7 @@ test('sound:r5s1#sp2fr the buttons are on every screen', async ({ game }) => {
   await game.press('Escape');
   await game.click('New game');
   const playing = await game.advance(2500);
-  expect(playing.scenes).toEqual(['Play']);
+  expect(playing.scenes).toEqual(['Intro']);
   expect(soundButton(await game.clickSoundButton('music'), 'music').on).toBe(true);
 });
 
@@ -77,6 +77,20 @@ test('sound:r6s1#a5gws with both off nothing is heard anywhere', async ({ game }
   await listen(6000);
   await game.press('Escape');
   await game.click('New game');
+  await listen(4000);
+  expect((await game.advance()).scenes).toEqual(['Intro']);
+  await game.press('Escape');
+  await listen(1000);
+  await game.press('Space');
+  expect((await game.press('Space')).scenes).toEqual(['Race']);
   await listen(3000);
-  expect((await game.advance()).scenes).toEqual(['Play']);
+});
+
+test('sound:r2s3#k8xep turning the effects off cuts Santa short and turning them on brings him back', async ({ game }) => {
+  await game.open();
+  await game.click('New game');
+  await game.advance(2000);
+  expect((await game.advance()).audible).toContain('intro-1-en');
+  expect((await game.clickSoundButton('effects')).audible).not.toContain('intro-1-en');
+  expect((await game.clickSoundButton('effects')).audible).toContain('intro-1-en');
 });

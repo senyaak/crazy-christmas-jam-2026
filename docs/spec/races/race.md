@@ -1,0 +1,43 @@
+# The race
+
+> **Incomplete.** What a won or a lost bet leads to in the story.
+
+Four reindeer run, and Elfos shouts from the stand. The one he has bet on is marked.
+
+## R1. The race waits for the player
+
+The rules MUST be on screen before the start.
+
+- **S1.** `#z5bks` WHEN the race has opened THEN no reindeer moves until the player presses Space or clicks.
+
+## R2. The reindeer doubt, and the player shouts an answer
+
+Now and then a bubble comes up over one of them: it is tired, does not know why it does this, or has forgotten what it is
+there for. The player MUST get two answers, on A and on D: one that helps and one that throws it off. What helps MUST
+make the reindeer faster for a while, what throws it off slower, whoever it is.
+
+- **S1.** `#mrwe9` WHEN the player's reindeer doubts and gets the answer that helps THEN it runs faster.
+- **S2.** `#e2w4c` WHEN the player's reindeer doubts and gets the answer that throws it off THEN it runs slower.
+- **S3.** `#t9d9a` WHEN another reindeer doubts and gets the answer that throws it off THEN it runs slower.
+- **S4.** `#egr8p` WHEN another reindeer doubts and gets the answer that helps THEN it runs faster.
+- **S5.** `#vd37k` WHEN the player's reindeer gets no answer in time THEN it runs slower.
+- **S6.** `#jgb7n` WHEN the player clicks an answer THEN it is shouted.
+
+## R3. The player cheers against the other fans
+
+There are two bars: one fills with each press of Space, the other by itself. Whoever fills theirs first MUST make a
+reindeer faster for a while, the player their own and the fans the best of the others, and both bars MUST start anew.
+
+- **S1.** `#wqn53` WHEN the player presses Space THEN their bar grows.
+- **S2.** `#sbm2b` WHEN the player holds Space down THEN their bar grows once.
+- **S3.** `#jesg2` WHEN the fans fill their bar first THEN both bars are empty.
+
+## R4. The first over the line wins, and playing well decides it
+
+- **S1.** `#t2a3w` WHEN the player gives every right answer and cheers THEN their reindeer wins and the game says so.
+- **S2.** `#k64g8` WHEN the player only watches THEN their reindeer loses and the game says so.
+
+## R5. After the race
+
+- **S1.** `#q3aws` WHEN the race is over and the player presses Space THEN the booth opens for another bet.
+- **S2.** `#jb9zn` WHEN the player presses Escape in a race THEN the menu opens.

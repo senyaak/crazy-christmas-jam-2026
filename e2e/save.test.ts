@@ -14,7 +14,7 @@ test('save:r2s1#xaa46 "Continue" keeps the save', async ({ game, page }) => {
   await page.evaluate((key) => localStorage.setItem(key, '{"startedAt":12345}'), KEY);
   await game.reload();
   await game.click('Continue');
-  expect((await game.advance(2500)).scenes).toEqual(['Play']);
+  expect((await game.advance(2500)).scenes).toEqual(['Booth']);
   expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe('{"startedAt":12345}');
 });
 

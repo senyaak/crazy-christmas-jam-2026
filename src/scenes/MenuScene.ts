@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
+import { Asset } from '../assets';
 import { Milestone, milestones } from '../milestones';
 import { readSave, writeSave } from '../save';
-import { fadeOutMenuMusic, playMenuMusic } from '../sound/menuMusic';
+import { fadeOutMusic, playMusic } from '../sound/music';
 import { ItemList, type ListItem } from '../ui/ItemList';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
@@ -32,7 +33,7 @@ export class MenuScene extends Phaser.Scene {
   create(): void {
     if (!this.scene.isActive(SceneKey.Pit)) this.scene.launch(SceneKey.Pit);
     this.scene.sendToBack(SceneKey.Pit);
-    playMenuMusic(this);
+    playMusic(this, Asset.MenuMusic);
 
     this.add
       .text(GAME_WIDTH / 2, 40, 'ELFOS', textStyle(FontSize.Title, Colour.Selected))
@@ -65,11 +66,11 @@ export class MenuScene extends Phaser.Scene {
         label: MenuLabel.NewGame,
         press: () => {
           writeSave({ startedAt: Date.now() });
-          this.fallIntoGame();
+          this.fallInto(SceneKey.Intro);
         },
       },
     ];
-    if (readSave() !== null) items.push({ label: MenuLabel.Continue, press: () => this.fallIntoGame() });
+    if (readSave() !== null) items.push({ label: MenuLabel.Continue, press: () => this.fallInto(SceneKey.Booth) });
     items.push(
       { label: MenuLabel.Credits, press: () => this.scene.start(SceneKey.Credits) },
       { label: MenuLabel.Exit, press: () => this.exit() },
@@ -77,15 +78,15 @@ export class MenuScene extends Phaser.Scene {
     return items;
   }
 
-  private fallIntoGame(): void {
+  private fallInto(scene: SceneKey): void {
     this.list.close();
     this.technicalInfo.disableInteractive();
-    fadeOutMenuMusic(this, DROP_MS);
+    fadeOutMusic(this, DROP_MS);
     this.tweens.add({ targets: this.children.getAll(), alpha: 0, duration: DROP_MS / 2 });
     const pit = this.scene.get<PitScene>(SceneKey.Pit);
     pit.dropIntoLight(() => {
       this.scene.stop(SceneKey.Pit);
-      this.scene.start(SceneKey.Play);
+      this.scene.start(scene);
     });
   }
 

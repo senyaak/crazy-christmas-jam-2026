@@ -1,0 +1,144 @@
+import type { Page } from '@playwright/test';
+import type { GameSnapshot } from '../src/testing/testHook';
+import type { RaceSnapshot } from '../src/scenes/RaceScene';
+import { expect, type Game, hasText, test } from './game';
+
+function raceOf(state: GameSnapshot): RaceSnapshot {
+  if (state.race === null) throw new Error(`there is no race: ${state.scenes.join(', ')}`);
+  return state.race;
+}
+
+/** Runs the race until somebody asks: the player's own reindeer, or another. */
+async function untilAsked(game: Game, own: boolean): Promise<{ race: RaceSnapshot; question: NonNullable<RaceSnapshot['question']> }> {
+  for (let i = 0; i < 400; i++) {
+    const race = raceOf(await game.advance(100));
+    if (race.question !== null && (race.question.racer === race.own) === own) return { race, question: race.question };
+  }
+  throw new Error('nobody asked');
+}
+
+/** Runs the race to its end with a player of the given skill, and returns the state after it. */
+async function play(page: Page, skill: { answers: boolean; cheers: boolean }): Promise<GameSnapshot> {
+  return page.evaluate(({ answers, cheers }) => {
+    // The keyboard of a script, not of the browser: a race takes hundreds of presses
+    const press = (code: string, keyCode: number): void => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, keyCode, bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code, keyCode, bubbles: true }));
+    };
+    for (let i = 0; i < 600; i++) {
+      const state = window.gameTest.advance(150);
+      if (state.race === null || state.race.phase !== 'running') return state;
+      const { question, own } = state.race;
+      if (answers && question !== null) {
+        const left = (question.helps === 'left') === (question.racer === own);
+        if (left) press('KeyA', 65);
+        else press('KeyD', 68);
+      }
+      if (cheers) press('Space', 32);
+    }
+    throw new Error('the race does not end');
+  }, skill);
+}
+
+test('races/race:r1s1#z5bks nothing runs before the player is ready', async ({ game }) => {
+  await game.open();
+  await game.toBooth();
+  await game.press('Space');
+  expect(raceOf(await game.advance(2000)).progress).toEqual([0, 0, 0, 0]);
+  await game.press('Space');
+  for (const progress of raceOf(await game.advance(1000)).progress) expect(progress).toBeGreaterThan(100);
+});
+
+for (const [code, own, helps, faster] of [
+  ['races/race:r2s1#mrwe9', true, true, true],
+  ['races/race:r2s2#e2w4c', true, false, false],
+  ['races/race:r2s3#t9d9a', false, false, false],
+  ['races/race:r2s4#egr8p', false, true, true],
+] as const) {
+  test(`${code} ${helps ? 'helping' : 'misleading'} ${own ? 'the own' : 'another'} reindeer makes it ${faster ? 'faster' : 'slower'}`, async ({ game }) => {
+    await game.open();
+    await game.toRace(2);
+    const { race, question } = await untilAsked(game, own);
+    await game.press((question.helps === 'left') === helps ? 'a' : 'd');
+    const after = raceOf(await game.advance(1000));
+    expect(after.question).toBeNull();
+    const way = after.progress[question.racer] - race.progress[question.racer];
+    // Undisturbed, a reindeer runs 147 to 155 pixels in this time
+    if (faster) expect(way).toBeGreaterThan(165);
+    else expect(way).toBeLessThan(135);
+  });
+}
+
+test('races/race:r2s5#vd37k an own reindeer that gets no answer slows down', async ({ game }) => {
+  await game.open();
+  await game.toRace();
+  const { race } = await untilAsked(game, true);
+  const waited = raceOf(await game.advance(race.question === null ? 0 : race.question.left + 20));
+  const after = raceOf(await game.advance(1000));
+  expect(after.progress[0] - waited.progress[0]).toBeLessThan(130);
+});
+
+test('races/race:r2s6#jgb7n a click on an answer shouts it', async ({ game }) => {
+  await game.open();
+  await game.toRace();
+  const { question } = await untilAsked(game, true);
+  const answers = (await game.advance(0)).texts.filter((text) => text.y > 285 && text.y < 320 && text.text.length > 1);
+  expect(answers).toHaveLength(2);
+  const after = raceOf(await game.click(answers[question.helps === 'left' ? 0 : 1].text));
+  expect(after.question).toBeNull();
+});
+
+test('races/race:r3s1#wqn53 races/race:r3s2#sbm2b each press of Space fills the bar, holding it does not', async ({ game, page }) => {
+  await game.open();
+  await game.toRace();
+  const empty = raceOf(await game.advance(0)).cheer;
+  const once = raceOf(await game.press('Space')).cheer;
+  expect(once).toBeGreaterThan(empty);
+  await page.keyboard.down('Space');
+  for (let i = 0; i < 5; i++) await page.keyboard.down('Space');
+  const held = raceOf(await game.advance()).cheer;
+  // One more press, not six
+  expect(held).toBeLessThan(once * 2.5);
+  await page.keyboard.up('Space');
+});
+
+test('races/race:r3s3#jesg2 the fans who fill their bar first empty both', async ({ game }) => {
+  await game.open();
+  await game.toRace();
+  let before = raceOf(await game.press('Space'));
+  for (let i = 0; i < 100; i++) {
+    const race = raceOf(await game.advance(100));
+    if (race.fans < before.fans) {
+      expect(race.cheer).toBe(0);
+      return;
+    }
+    before = race;
+  }
+  throw new Error('the fans never filled their bar');
+});
+
+test('races/race:r4s1#t2a3w races/race:r5s1#q3aws a player who answers right and cheers wins, and can bet again', async ({ game, page }) => {
+  await game.open();
+  await game.toRace(3);
+  const end = await play(page, { answers: true, cheers: true });
+  expect(end.race).toMatchObject({ phase: 'over', winner: 2 });
+  expect(hasText(end, 'Number 3 wins!')).toBe(true);
+  expect(hasText(end, 'Your bet is in the money!')).toBe(true);
+  expect((await game.press('Space')).scenes).toEqual(['Booth']);
+});
+
+test('races/race:r4s2#k64g8 a player who only watches loses', async ({ game, page }) => {
+  await game.open();
+  await game.toRace(3);
+  const end = await play(page, { answers: false, cheers: false });
+  expect(raceOf(end).winner).not.toBe(2);
+  expect(hasText(end, 'There goes the pay...')).toBe(true);
+});
+
+test('races/race:r5s2#jb9zn Escape leads to the menu', async ({ game }) => {
+  await game.open();
+  await game.toRace();
+  const menu = await game.press('Escape');
+  expect(menu.scenes).toEqual(['Pit', 'Menu']);
+  expect(menu.audible).not.toContain('crowd');
+});

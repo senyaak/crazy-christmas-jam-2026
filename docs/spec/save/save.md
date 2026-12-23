@@ -1,6 +1,6 @@
 # The save
 
-> **Incomplete.** What of the game is saved: there is no game to save yet.
+> **Incomplete.** What of the game is saved: so far only that one was started.
 
 There is one save, kept in the player's browser.
 

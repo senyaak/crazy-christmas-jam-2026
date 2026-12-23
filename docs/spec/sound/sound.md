@@ -16,6 +16,7 @@ It MUST NOT change the music.
 
 - **S1.** `#aak4f` WHEN the effects are off and Elfos touches a wall of the pit THEN no effect is played.
 - **S2.** `#em8wk` WHEN the effects are on and Elfos touches a wall of the pit THEN an effect is played.
+- **S3.** `#k8xep` WHEN Santa is telling a line and the player turns the effects off THEN he is silent, and is heard again when they are turned on.
 
 ## R3. A button shows whether its sound is on
 
@@ -37,4 +38,4 @@ Both sounds MUST be on at the first visit.
 
 There MUST NOT be a sound that neither button turns off.
 
-- **S1.** `#a5gws` WHEN the music and the effects are off THEN nothing is heard in the menu, in the credits, on the way into the game or in it.
+- **S1.** `#a5gws` WHEN the music and the effects are off THEN nothing is heard in the menu, in the credits, on the way into the game, in the story, at the booth or in a race.

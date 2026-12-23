@@ -11,6 +11,8 @@ export enum Colour {
   Muted = '#8d8fb8',
   Selected = '#ffd23f',
   Night = '#0b1026',
+  Good = '#5be07a',
+  Bad = '#ff5a5a',
 }
 
 /** Press Start 2P is drawn on an 8 px grid: only multiples of 8 stay sharp. */

@@ -1,10 +1,14 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { Milestone, milestones } from '../milestones';
+import { BoothScene } from '../scenes/BoothScene';
 import { CreditsScene } from '../scenes/CreditsScene';
+import { IntroScene } from '../scenes/IntroScene';
 import { MenuScene } from '../scenes/MenuScene';
 import { PitScene, type PitSnapshot } from '../scenes/PitScene';
+import { RaceScene, type RaceSnapshot } from '../scenes/RaceScene';
 import { type SoundButton, SoundButtonsScene } from '../scenes/SoundButtonsScene';
+import type { Flag } from '../ui/Flags';
 
 export interface TextSnapshot {
   text: string;
@@ -25,6 +29,12 @@ export interface GameSnapshot {
   /** The keys of all sounds that play and are not muted. */
   audible: string[];
   soundButtons: SoundButton[];
+  flags: Flag[];
+  /** The frame of the story, from 1. */
+  introFrame: number | null;
+  /** The number chosen at the booth. */
+  bet: number | null;
+  race: RaceSnapshot | null;
   /** How many effects have been played. */
   effects: number;
 }
@@ -94,6 +104,10 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof CreditsScene);
     const pit = scenes.find((scene) => scene instanceof PitScene);
     const music = game.sound.get<Phaser.Sound.WebAudioSound>(Asset.MenuMusic);
+    const intro = scenes.find((scene) => scene instanceof IntroScene);
+    const booth = scenes.find((scene) => scene instanceof BoothScene);
+    const race = scenes.find((scene) => scene instanceof RaceScene);
+    if (buttons === undefined) throw new Error('the buttons are not on screen');
     return {
       audible: game.sound.getAllPlaying().filter((sound) => sound.currentConfig.mute !== true).map((sound) => sound.key),
       scenes: scenes.map((scene) => scene.scene.key),
@@ -103,7 +117,11 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       music: music === null
         ? { playing: false, loop: false, seek: 0, mute: false, volume: 0 }
         : { playing: music.isPlaying, loop: music.loop, seek: music.seek, mute: music.currentConfig.mute === true, volume: music.currentConfig.volume ?? 1 },
-      soundButtons: buttons === undefined ? [] : buttons.snapshot(),
+      soundButtons: buttons.snapshot(),
+      flags: buttons.languageFlags(),
+      introFrame: intro === undefined ? null : intro.frameNumber,
+      bet: booth === undefined ? null : booth.number,
+      race: race === undefined ? null : race.snapshot(),
       effects,
     };
   };

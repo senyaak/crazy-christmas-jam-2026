@@ -56,6 +56,30 @@ export class Game {
     return this.advance();
   }
 
+  async clickFlag(language: 'en' | 'ru' | 'de'): Promise<GameSnapshot> {
+    const flag = (await this.advance()).flags.find((f) => f.language === language);
+    if (flag === undefined) throw new Error(`there is no flag for ${language}`);
+    const { x, y } = await this.onPage(flag);
+    await this.page.mouse.click(x, y);
+    return this.advance();
+  }
+
+  /** From the menu through the skipped story to the betting booth. */
+  async toBooth(): Promise<GameSnapshot> {
+    await this.click('New game');
+    await this.advance(2500);
+    await this.press('Escape');
+    return this.advance(1000);
+  }
+
+  /** On to the start of a race with the bet on the given number. */
+  async toRace(number = 1): Promise<GameSnapshot> {
+    await this.toBooth();
+    for (let i = 1; i < number; i++) await this.press('d');
+    await this.press('Space');
+    return this.press('Space');
+  }
+
   async locate(label: string): Promise<{ x: number; y: number }> {
     const state = await this.page.evaluate(() => window.gameTest.state());
     const text = state.texts.find((t) => plain(t.text) === label);
@@ -101,6 +125,11 @@ export function soundButton(state: GameSnapshot, kind: `${SoundButton['kind']}`)
   const button = state.soundButtons.find((b) => b.kind === kind);
   if (button === undefined) throw new Error(`there is no ${kind} button on screen`);
   return button;
+}
+
+/** The languages whose flags are shown as chosen. */
+export function languages(state: GameSnapshot): string[] {
+  return state.flags.filter((flag) => flag.chosen).map((flag) => flag.language);
 }
 
 export function hasText(state: GameSnapshot, part: string): boolean {

@@ -1,10 +1,12 @@
 import * as Phaser from 'phaser';
 import { reportFailure, watchUncaught } from './failures';
+import { BoothScene } from './scenes/BoothScene';
 import { BootScene } from './scenes/BootScene';
 import { CreditsScene } from './scenes/CreditsScene';
+import { IntroScene } from './scenes/IntroScene';
 import { MenuScene } from './scenes/MenuScene';
 import { PitScene } from './scenes/PitScene';
-import { PlayScene } from './scenes/PlayScene';
+import { RaceScene } from './scenes/RaceScene';
 import { SoundButtonsScene } from './scenes/SoundButtonsScene';
 import { Colour, GAME_HEIGHT, GAME_WIDTH } from './view';
 
@@ -20,7 +22,7 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
       width: GAME_WIDTH,
       height: GAME_HEIGHT,
     },
-    scene: [BootScene, PitScene, MenuScene, CreditsScene, PlayScene, SoundButtonsScene],
+    scene: [BootScene, PitScene, MenuScene, CreditsScene, IntroScene, BoothScene, RaceScene, SoundButtonsScene],
     ...(seed === undefined ? {} : { seed }),
   });
 }

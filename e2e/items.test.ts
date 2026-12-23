@@ -8,8 +8,8 @@ test('menu/items:r1s1#xsp3f without a save there is no "Continue"', async ({ gam
 test('menu/items:r1s2#w647j with a save there is "Continue"', async ({ game }) => {
   await game.open();
   await game.click('New game');
-  await game.advance(2500);
-  expect(items(await game.press('Escape'))).toEqual(['New game', 'Continue', 'Credits', 'Exit']);
+  await game.reload();
+  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Credits', 'Exit']);
 });
 
 test('menu/items:r2s1#yhz5q a click presses the item', async ({ game }) => {

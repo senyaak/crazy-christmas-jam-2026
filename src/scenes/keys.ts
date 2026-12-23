@@ -3,6 +3,8 @@ export enum SceneKey {
   Pit = 'Pit',
   Menu = 'Menu',
   Credits = 'Credits',
-  Play = 'Play',
+  Intro = 'Intro',
+  Booth = 'Booth',
+  Race = 'Race',
   SoundButtons = 'SoundButtons',
 }

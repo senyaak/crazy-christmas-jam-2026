@@ -1,7 +1,9 @@
 import * as Phaser from 'phaser';
 import { Asset, SOUND_BUTTON } from '../assets';
-import { applyMusicSetting } from '../sound/menuMusic';
+import { applyEffectsSetting } from '../sound/effects';
+import { applyMusicSetting } from '../sound/music';
 import { isOn, setOn, SoundKind } from '../sound/settings';
+import { type Flag, Flags } from '../ui/Flags';
 import { SceneKey } from './keys';
 
 const LEFT = 4;
@@ -23,9 +25,10 @@ export interface SoundButton {
   y: number;
 }
 
-/** The music and effects buttons, on top of every other scene. */
+/** The buttons for the music and the effects, and the flags of the languages, on top of every other scene. */
 export class SoundButtonsScene extends Phaser.Scene {
   private images!: Record<SoundKind, Phaser.GameObjects.Image>;
+  private flags!: Flags;
 
   constructor() {
     super(SceneKey.SoundButtons);
@@ -36,6 +39,11 @@ export class SoundButtonsScene extends Phaser.Scene {
       [SoundKind.Music]: this.addButton(SoundKind.Music, LEFT),
       [SoundKind.Effects]: this.addButton(SoundKind.Effects, LEFT + SOUND_BUTTON.frameWidth + GAP),
     };
+    this.flags = new Flags(this);
+  }
+
+  languageFlags(): Flag[] {
+    return this.flags.snapshot();
   }
 
   snapshot(): SoundButton[] {
@@ -54,6 +62,7 @@ export class SoundButtonsScene extends Phaser.Scene {
       setOn(kind, !isOn(kind));
       image.setFrame(this.picture(kind));
       if (kind === SoundKind.Music) applyMusicSetting(this);
+      else applyEffectsSetting();
     });
     return image;
   }

@@ -1,6 +1,6 @@
-import { expect, hasText, test } from './game';
+import { expect, test } from './game';
 
-test('menu/start:r1s1#g2sxx menu/start:r2s1#zc97p "New game" drops Elfos into the light and opens the game', async ({ game, page }) => {
+test('menu/start:r1s1#g2sxx "New game" drops Elfos into the light and opens the game', async ({ game, page }) => {
   await game.open();
   const before = await game.advance();
   await game.click('New game');
@@ -10,8 +10,7 @@ test('menu/start:r1s1#g2sxx menu/start:r2s1#zc97p "New game" drops Elfos into th
   expect(await page.evaluate(() => window.gameTest.brightness(0, 360))).toBeGreaterThan(180);
 
   const playing = await game.advance(1500);
-  expect(playing.scenes).toEqual(['Play']);
-  expect(hasText(playing, 'You are playing')).toBe(true);
+  expect(playing.scenes).toEqual(['Intro']);
 });
 
 test('menu/start:r1s2#m3c2h the items do not react during the fall', async ({ game, page }) => {
@@ -22,12 +21,14 @@ test('menu/start:r1s2#m3c2h the items do not react during the fall', async ({ ga
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   expect((await game.advance(100)).scenes).toEqual(['Pit', 'Menu']);
-  expect((await game.advance(2000)).scenes).toEqual(['Play']);
+  expect((await game.advance(2000)).scenes).toEqual(['Intro']);
 });
 
-test('menu/start:r2s2#r563x Escape leads from the game to the menu', async ({ game }) => {
+test('menu/start:r2s1#r3zbx "New game" opens the story, "Continue" the booth', async ({ game }) => {
   await game.open();
   await game.click('New game');
-  await game.advance(2500);
-  expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Menu']);
+  expect((await game.advance(2500)).scenes).toEqual(['Intro']);
+  await game.reload();
+  await game.click('Continue');
+  expect((await game.advance(2500)).scenes).toEqual(['Booth']);
 });
