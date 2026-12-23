@@ -417,6 +417,8 @@ test('wonderland/tea:r9s1#f8dsw there is a way round through the crowns, over th
 });
 
 test('wonderland/tea:r9s2#kbt4w the golden acorn behind the leaves is kept', async ({ game, page }) => {
+  // The whole way up, move by move: with other tests beside it it takes all the time that a test has
+  test.slow();
   await toTea(game);
   const climber = new Climber([...CROWN.filter(({ from }) => from < NOOK.from), { ...NOOK, from: GOLDEN.x - 15, to: GOLDEN.x + 15 }]);
   let state = teaOf(await game.advance());

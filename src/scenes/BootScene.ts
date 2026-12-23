@@ -22,7 +22,8 @@ export class BootScene extends Phaser.Scene {
     });
     this.load.font(FONT, 'fonts/PressStart2P-Regular.ttf', 'truetype');
     this.load.atlas(Asset.Elfos, 'gen/elfos.png', 'gen/elfos.atlas.json');
-    for (const animal of [Asset.TeaSquirrel, Asset.TeaChipmunk]) this.load.atlas(animal, `gen/${animal}.png`, `gen/${animal}.atlas.json`);
+    this.load.atlas(Asset.TeaSquirrel, 'gen/tea-squirrel.png', 'gen/tea-squirrel.atlas.json');
+    this.load.spritesheet(Asset.TeaChipmunk, 'gen/tea-chipmunk.png', { frameWidth: 72, frameHeight: 56 });
     this.load.animation(Asset.ElfosAnimations, 'gen/elfos.anims.json');
     this.load.spritesheet(Asset.ElfosFalling, 'gen/elfos-falling.png', { frameWidth: 128, frameHeight: 128 });
     this.load.spritesheet(Asset.SoundButtons, 'gen/sound-buttons.png', SOUND_BUTTON);

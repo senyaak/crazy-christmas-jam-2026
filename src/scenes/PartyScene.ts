@@ -30,12 +30,22 @@ export const HOST_SCALE = 1.5;
 /** The rules go in steps this small, or a fast dish would jump over a squirrel. */
 const STEP = 1 / 60;
 const DIES_MS = 1300;
-/** Squirrels and chipmunks are of the same kind of sheet as Elfos, with steps, a leap and raised arms; so big they are, and so long is a step. */
+/** Squirrels are of the same kind of sheet as Elfos, with steps, a leap and raised arms; so big they are, and so long is a step. */
 const ANIMAL = { scale: 1.5, step: 75 };
 const STEPS = [0, 1, 2, 1];
 const RAISED = 'cheer/0';
-/** So long before it throws a chipmunk raises its arms, and so long after that it leans forward. */
-const THROWS = { before: 0.4, after: 0.35 };
+
+/** What a chipmunk does, in the order of its pictures, in which it looks to the left. */
+enum Throw {
+  Holds,
+  SwingsBack,
+  Throws,
+  Reaches,
+}
+
+/** For so many seconds before the nut flies it swings its arm back, and then throws and reaches after the nut. It leans along by so many degrees. */
+const THROWS = { swing: 0.5, throws: 0.1, reaches: 0.45, leans: { back: 7, ahead: -5 } };
+
 /** Where a bee has its sting, from the middle of the picture, when it looks to the left. */
 const STING = Phaser.Math.DegToRad(35);
 /** When it stings it hangs its tail lower still. */
@@ -434,7 +444,11 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       image.setFlipX(!right).setRotation(Phaser.Math.Angle.Wrap(Math.atan2(vy, vx) + (right ? TAIL_DOWN - STING : STING - Math.PI - TAIL_DOWN)));
       return;
     }
-    image.setFrame(kind === FoeKind.Squirrel ? this.squirrelFrame(foe, time) : this.chipmunkFrame(foe)).setOrigin(0.5, SOLES).setScale(ANIMAL.scale).setPosition(x, y + LINE);
+    if (kind === FoeKind.Chipmunk) {
+      this.drawThrower(image, foe);
+      return;
+    }
+    image.setFrame(this.squirrelFrame(foe, time)).setOrigin(0.5, SOLES).setScale(ANIMAL.scale).setPosition(x, y + LINE);
   }
 
   private squirrelFrame({ vx, vy }: Foe, time: number): string {
@@ -444,10 +458,17 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   }
 
   /** One sees that a nut is coming. */
-  private chipmunkFrame({ x, wait, awake }: Foe): string {
-    const way = this.party.x > x ? 'right' : 'left';
-    if (awake && wait > CHIPMUNK.every - THROWS.after) return `jump_${way}/0`;
-    return awake && wait > 0 && wait < THROWS.before ? RAISED : `${way}/1`;
+  private drawThrower(image: Phaser.GameObjects.Image, { x, y, wait, awake }: Foe): void {
+    const { swing, throws, reaches, leans } = THROWS;
+    const thrown = CHIPMUNK.every - wait;
+    let frame = Throw.Holds;
+    let lean = 0;
+    if (awake && thrown < throws) [frame, lean] = [Throw.Throws, 0];
+    else if (awake && thrown < reaches) [frame, lean] = [Throw.Reaches, leans.ahead * (1 - (thrown - throws) / (reaches - throws))];
+    // Further and further back, until it throws
+    else if (awake && wait > 0 && wait < swing) [frame, lean] = [Throw.SwingsBack, leans.back * (1 - wait / swing)];
+    const isRight = this.party.x > x;
+    image.setFrame(frame).setFlipX(isRight).setAngle(isRight ? -lean : lean).setOrigin(0.5, 1).setPosition(x, y + LINE + 1);
   }
 
   /** Shows what there is, and lets go of what is there no more. */
@@ -484,6 +505,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     const middle = y - image.displayHeight / 2;
     // It throws up its arms
     if (image.texture.has(RAISED)) image.setFrame(RAISED);
+    else if (image.texture.key === Asset.TeaChipmunk) image.setFrame(Throw.Throws);
     const { scaleX: scale } = image;
     const away = x < this.party.x ? -1 : 1;
     image.setOrigin(0.5).setPosition(x, middle).setDepth(DEPTH.screen - 1).setScale(scale).setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
