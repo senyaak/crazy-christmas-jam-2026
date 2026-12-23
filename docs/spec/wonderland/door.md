@@ -18,10 +18,12 @@ the choices from before MUST be back.
 ## R2. The door can be slapped
 
 Space or a click on the door MUST slap it. Every slap presses some digits; the last one MUST happen to enter the right code.
+After each a note in the top right corner says that DR-47 will remember it, and goes away by itself.
 
 - **S1.** `#wkm8e` WHEN the player slaps the door once THEN it complains.
 - **S2.** `#jb45x` WHEN the player has slapped the door three times and its last words are said THEN it opens, and chapter two goes on.
 - **S3.** `#geyx8` WHEN the player clicks the door beside the keys THEN it is slapped.
+- **S4.** `#c9z6z` WHEN the player slaps the door THEN "DR-47 will remember that." stands in the top right corner for a while.
 
 ## R3. A code can be entered
 
@@ -30,10 +32,10 @@ With the digits of the keyboard or by clicking the keys of the panel. A code has
 - **S1.** `#tz8c9` WHEN the player enters a wrong code THEN Elfos gets an electric shock and loses half of the health he has.
 - **S2.** `#e5v6n` WHEN the player clicks a key of the panel THEN its digit is on the display and the door is not slapped.
 
-## R4. 0000 and 1234 are the codes of the owner
+## R4. 0000 and 1234 reset the door
 
 The panel MUST fall off the door and come along with Elfos, as DR-47.
 
-- **S1.** `#a3vgq` WHEN the player enters 0000 THEN the door takes him for its owner, opens, and the save remembers that DR-47 comes along.
+- **S1.** `#a3vgq` WHEN the player enters 0000 THEN the door asks whether he is its master, opens, and the save remembers that DR-47 comes along.
 - **S2.** `#f4vvk` WHEN the player enters 1234 THEN the same happens.
 - **S3.** `#sytv3` WHEN the door was opened by slaps THEN DR-47 does not come along.

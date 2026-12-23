@@ -120,6 +120,7 @@ export const ru: Texts = {
     hint: 'Пробел: шлёпнуть дверь   0-9: код   Enter: сказать',
     next: 'Enter: дальше',
     joined: 'DR-47 идёт с тобой!',
+    remembered: 'DR-47 это запомнил.',
   },
   toBeContinued: {
     title: 'Продолжение следует...',

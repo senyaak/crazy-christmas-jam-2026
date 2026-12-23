@@ -64,6 +64,8 @@ export interface Texts {
     hint: string;
     next: string;
     joined: string;
+    /** As in the games of Telltale. */
+    remembered: string;
   };
   toBeContinued: {
     title: string;

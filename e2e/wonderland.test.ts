@@ -108,6 +108,17 @@ test('wonderland/door:r2s1#wkm8e wonderland/door:r2s2#jb45x wonderland/door:r4s3
   expect(items(await game.press('Space'))).toEqual(['New game', 'Chapters', 'Credits', 'Exit']);
 });
 
+test('wonderland/door:r2s4#c9z6z DR-47 remembers every slap', async ({ game }) => {
+  const note = 'DR-47 will remember that.';
+  expect(hasText(await game.toChapterTwo('door'), note)).toBe(false);
+  await game.press('Space');
+  const slapped = await game.advance(600);
+  expect(hasText(slapped, note)).toBe(true);
+  expect(hasText(await game.advance(4000), note)).toBe(false);
+  await game.press('Space');
+  expect(hasText(await game.advance(600), note)).toBe(true);
+});
+
 test('wonderland/door:r2s3#geyx8 wonderland/door:r3s2#e5v6n a click beside the keys slaps the door, one on a key enters its digit', async ({ game, page }) => {
   await game.toChapterTwo('door');
   expect(doorOf(await game.click('5'))).toMatchObject({ typed: '5', slaps: 0 });
@@ -126,7 +137,7 @@ test('wonderland/door:r3s1#tz8c9 a wrong code costs half of the health', async (
 
 async function takeAlong(game: Game, code: string): Promise<void> {
   await game.toChapterTwo('door');
-  expect(doorOf(await enter(game, code))).toMatchObject({ phase: 'unlocked', passage: 'Owner', joined: true });
+  expect(doorOf(await enter(game, code))).toMatchObject({ phase: 'unlocked', passage: 'Factory Reset', joined: true });
   await game.press('Enter');
   await game.press('Enter');
   expect((await game.advance(6000)).scenes).toEqual(['ToBeContinued']);

@@ -9,10 +9,10 @@ export enum DoorPassage {
   Start = 'Start',
   Slap = 'Slap',
   Shock = 'Shock',
-  Owner = 'Owner',
+  FactoryReset = 'Factory Reset',
 }
 
-const NEEDED = [DoorPassage.Start, `${DoorPassage.Slap} 1`, `${DoorPassage.Shock} 1`, DoorPassage.Owner];
+const NEEDED = [DoorPassage.Start, `${DoorPassage.Slap} 1`, `${DoorPassage.Shock} 1`, DoorPassage.FactoryReset];
 
 const DIALOGUES: Record<Language, Dialogue> = {
   [Language.English]: readTwine('door.en', en, NEEDED),

@@ -120,6 +120,7 @@ export const en: Texts = {
     hint: 'Space: slap the door   0-9: code   Enter: say',
     next: 'Enter: next',
     joined: 'DR-47 comes with you!',
+    remembered: 'DR-47 will remember that.',
   },
   toBeContinued: {
     title: 'To be continued...',

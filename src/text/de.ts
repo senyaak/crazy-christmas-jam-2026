@@ -120,6 +120,7 @@ export const de: Texts = {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',
     next: 'Enter: weiter',
     joined: 'DR-47 kommt mit!',
+    remembered: 'DR-47 wird sich das merken.',
   },
   toBeContinued: {
     title: 'Fortsetzung folgt...',

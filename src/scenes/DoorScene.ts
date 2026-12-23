@@ -9,6 +9,7 @@ import { countOf, doorDialogue, DoorPassage } from '../text/dialogue/door';
 import { onLanguageChange, texts } from '../text/language';
 import { DoorPanel, Mood } from '../ui/DoorPanel';
 import { KeyName, onDigit, onKey } from '../ui/onKey';
+import { Remembered } from '../ui/Remembered';
 import { TalkBox } from '../ui/TalkBox';
 import { Colour, FontSize, textStyle } from '../view';
 import { BIG_WALK, BigElfos, createBigWalk } from './elfosBig';
@@ -58,6 +59,7 @@ export class DoorScene extends Phaser.Scene {
   private elfos!: Phaser.GameObjects.Sprite;
   private hpBar!: Phaser.GameObjects.Rectangle;
   private hint!: Phaser.GameObjects.Text;
+  private remembered!: Remembered;
   private joined = false;
   private poseLeft = 0;
 
@@ -99,6 +101,7 @@ export class DoorScene extends Phaser.Scene {
     this.hpBar = this.add.rectangle(HP.x, HP.y, HP.width, HP.height, 0xff4a4a).setOrigin(0);
     this.hint = this.add.text(HP.x, 238, '', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
     this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
+    this.remembered = new Remembered(this);
     this.showHint();
     this.say();
 
@@ -149,6 +152,7 @@ export class DoorScene extends Phaser.Scene {
     this.pose(BigElfos.Slap, POSE_MS);
     this.elfos.setPosition(AT_DOOR.x, AT_DOOR.y);
     playEffect(this, Asset.Slap);
+    this.remembered.show();
     this.cameras.main.shake(100, 0.008);
     this.tweens.add({ targets: [this.leaf, this.panel.body], x: '+=4', duration: 50, yoyo: true });
     const entry = this.lock.slap(Phaser.Math.RND);
@@ -166,7 +170,7 @@ export class DoorScene extends Phaser.Scene {
     this.panel.show(this.lock.typed, entry === Entry.Wrong ? Mood.Furious : Mood.Calm);
     if (entry === Entry.Owner) {
       this.joined = true;
-      this.unlock(DoorPassage.Owner);
+      this.unlock(DoorPassage.FactoryReset);
     } else if (entry === Entry.Right) this.unlock(`${DoorPassage.Slap} ${countOf(DoorPassage.Slap)}`);
     else if (entry === Entry.Wrong) this.shock();
   }
@@ -188,7 +192,7 @@ export class DoorScene extends Phaser.Scene {
   private unlock(passage: string): void {
     this.phase = DoorPhase.Unlocked;
     this.panel.lock();
-    this.panel.show(this.lock.typed, passage === DoorPassage.Owner ? Mood.Pleased : Mood.Annoyed);
+    this.panel.show(this.lock.typed, passage === DoorPassage.FactoryReset ? Mood.Pleased : Mood.Annoyed);
     playEffect(this, Asset.Good);
     this.showHint();
     this.goTo(passage);
