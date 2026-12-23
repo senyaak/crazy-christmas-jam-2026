@@ -1,0 +1,68 @@
+import * as Phaser from 'phaser';
+import { Asset } from '../assets';
+import { Collectable, hasFound } from '../save';
+import { displayTexture } from '../scenes/riverTextures';
+import { acornTexture } from '../scenes/teaTextures';
+
+/** Under the health of Elfos. */
+const PLACE = { x: 8, y: 72, size: 34 };
+const MIDDLE = { x: PLACE.x + PLACE.size / 2, y: PLACE.y + PLACE.size / 2 };
+const DEPTH = 20;
+const SILHOUETTE = 0x4a4f7a;
+const EDGE = { missing: 0x8d8fb8, found: 0xffd23f };
+const FILL_MS = 700;
+const POP = { scale: 1.35, ms: 160 };
+
+export const ICON_NAME = 'collectable';
+
+export enum IconState {
+  Missing = 'missing',
+  Found = 'found',
+}
+
+function pictureOf(scene: Phaser.Scene, what: Collectable): { texture: string; scale: number } {
+  if (what === Collectable.Dr47) return { texture: displayTexture(scene), scale: 2 };
+  return { texture: what === Collectable.Shoe ? Asset.RiverShoe : acornTexture(scene, true), scale: 1 };
+}
+
+/** What can be found in this stage: a silhouette, which fills with its picture once it is found. */
+export class CollectableIcon {
+  private readonly slot: Phaser.GameObjects.Rectangle;
+  private readonly picture: Phaser.GameObjects.Image;
+
+  constructor(private readonly scene: Phaser.Scene, what: Collectable) {
+    const { texture, scale } = pictureOf(scene, what);
+    this.slot = scene.add.rectangle(MIDDLE.x, MIDDLE.y, PLACE.size, PLACE.size, 0x05060a, 0.7).setScrollFactor(0).setDepth(DEPTH);
+    scene.add.image(MIDDLE.x, MIDDLE.y, texture).setScale(scale).setTint(SILHOUETTE).setTintMode(Phaser.TintModes.FILL).setScrollFactor(0).setDepth(DEPTH);
+    this.picture = scene.add.image(MIDDLE.x, MIDDLE.y, texture).setScale(scale).setName(ICON_NAME).setScrollFactor(0).setDepth(DEPTH);
+    this.mark(hasFound(what));
+    this.picture.setVisible(this.isFound);
+  }
+
+  get isFound(): boolean {
+    return this.picture.state === IconState.Found;
+  }
+
+  /** The picture rises in the silhouette from below. */
+  fill(): void {
+    if (this.isFound) return;
+    this.mark(true);
+    const { picture, scene } = this;
+    const { width, height, scale } = picture;
+    const level = { height: 0 };
+    picture.setVisible(true).setCrop(0, height, width, 0);
+    scene.tweens.add({
+      targets: level, height, duration: FILL_MS, ease: 'Sine.easeInOut',
+      onUpdate: () => picture.setCrop(0, height - Math.round(level.height), width, Math.round(level.height)),
+      onComplete: () => {
+        picture.setCrop();
+        scene.tweens.add({ targets: picture, scale: scale * POP.scale, duration: POP.ms, yoyo: true, ease: 'Quad.easeOut' });
+      },
+    });
+  }
+
+  private mark(found: boolean): void {
+    this.picture.setState(found ? IconState.Found : IconState.Missing);
+    this.slot.setStrokeStyle(1, found ? EDGE.found : EDGE.missing);
+  }
+}

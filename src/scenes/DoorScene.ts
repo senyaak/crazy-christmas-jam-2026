@@ -3,12 +3,13 @@ import { Asset } from '../assets';
 import { Talk } from '../dialogue/Talk';
 import { DoorLock, Entry } from '../door/DoorLock';
 import { FULL_HP } from '../health';
-import { Checkpoint, passDoor, reach } from '../save';
+import { Checkpoint, Collectable, passDoor, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { countOf, doorDialogue, DoorPassage } from '../text/dialogue/door';
 import { onLanguageChange, texts } from '../text/language';
 import { DoorPanel, Mood } from '../ui/DoorPanel';
+import { CollectableIcon } from '../ui/CollectableIcon';
 import { HealthBar } from '../ui/HealthBar';
 import { Note, NotePlace } from '../ui/Note';
 import { KeyName, onDigit, onKey } from '../ui/onKey';
@@ -95,6 +96,7 @@ export class DoorScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private remembered!: Note;
   private found!: Note;
+  private icon!: CollectableIcon;
   private joined = false;
   private poseLeft = 0;
 
@@ -131,6 +133,7 @@ export class DoorScene extends Phaser.Scene {
     this.elfos = this.add.sprite(ELFOS.x, ELFOS.y, Asset.Elfos, Pose.Stand).setOrigin(0.5, SOLES).setScale(ELFOS.scale);
 
     this.health = new HealthBar(this, FULL_HP);
+    this.icon = new CollectableIcon(this, Collectable.Dr47);
     this.hint = this.add.text(HINT.x, HINT.y, '', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
     this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
     this.remembered = new Note(this, NotePlace.Corner, () => texts().door.remembered);
@@ -276,8 +279,12 @@ export class DoorScene extends Phaser.Scene {
       ease: 'Quad.easeIn',
       onComplete: () => {
         body.setVisible(false);
-        this.found.show();
-        playEffect(this, Asset.Won);
+        // Whoever has him already does not find him again
+        if (!this.icon.isFound) {
+          this.found.show();
+          this.icon.fill();
+          playEffect(this, Asset.Won);
+        }
         this.swing();
       },
     });

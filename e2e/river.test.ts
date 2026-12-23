@@ -139,9 +139,9 @@ test('wonderland/river:r7s1#j23e6 wonderland/river:r7s2#y2s5y the shoe of Alice 
   const state = await steer(game, (river) => overRamps(river, river.detour), (river) => river.shoe !== null);
   expect(riverOf(state).shoe).toBeNull();
   expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
-  expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"shoe":true');
+  expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"found":["shoe"]');
 
-  expect(riverOf(await game.toActTwo('river', 3000, { shoe: true })).shoe).toBeNull();
+  expect(riverOf(await game.toActTwo('river', 3000, { found: ['shoe'] })).shoe).toBeNull();
 });
 
 /** Numbers that look random, and are the same in every run. */

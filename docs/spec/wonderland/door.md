@@ -35,7 +35,7 @@ With the digits of the keyboard or by clicking the keys of the panel. A code has
 ## R4. 0000 and 1234 reset the door
 
 The panel MUST fall off the door, get small and go into the pocket of Elfos, as DR-47. "Collectable found" stands at the top for a while;
-it does not say what.
+it does not say what ([collectables.md](collectables.md)).
 
 - **S1.** `#a3vgq` WHEN the player enters 0000 THEN the door asks whether he is its master, opens, and the save remembers that DR-47 comes along.
 - **S2.** `#f4vvk` WHEN the player enters 1234 THEN the same happens.

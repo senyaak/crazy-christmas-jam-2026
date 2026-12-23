@@ -79,7 +79,7 @@ Acorns MUST hang over the uppermost branches, so high that Elfos has to jump for
 ## R9. A hidden way leads through the crowns
 
 Over the uppermost branches there are more floors, and the picture MUST go up with Elfos, until the table is not to be seen any more. The way goes round two stretches of bones. Bunches of
-leaves hang before everything and hide parts of it until Elfos has jumped into them; the ladder up is behind such leaves too, and they hang on the other trees as well, so that nobody who goes by sees it. Behind leaves is a golden acorn, a collectable.
+leaves hang before everything and hide parts of it until Elfos has jumped into them; the ladder up is behind such leaves too, and they hang on the other trees as well, so that nobody who goes by sees it. Behind leaves is a golden acorn, a collectable ([collectables.md](collectables.md)).
 
 - **S1.** `#f8dsw` WHEN Elfos climbs up from the first of the upper branches THEN he comes through the crowns to the last stretch of bones, and has not touched the table.
 - **S2.** `#kbt4w` WHEN Elfos touches the golden acorn THEN a note says that a collectable is found, the save keeps it, and it is not there the next time.

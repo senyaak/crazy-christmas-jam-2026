@@ -13,6 +13,7 @@ import { PitScene, type PitSnapshot } from '../scenes/PitScene';
 import { RaceScene, type RaceSnapshot } from '../scenes/RaceScene';
 import { BeachScene, type BeachSnapshot } from '../scenes/BeachScene';
 import { TableScene, type TableSnapshot } from '../scenes/TableScene';
+import { ICON_NAME } from '../ui/CollectableIcon';
 import { WoodScene, type WoodSnapshot } from '../scenes/WoodScene';
 import { PartyScene, type TeaSnapshot } from '../scenes/PartyScene';
 import { RiverScene, type RiverSnapshot } from '../scenes/RiverScene';
@@ -52,6 +53,8 @@ export interface GameSnapshot {
   beach: BeachSnapshot | null;
   table: TableSnapshot | null;
   wood: WoodSnapshot | null;
+  /** The icon of the collectable of this stage: missing or found. */
+  collectable: string | null;
   /** The tea party, and the fight after it. */
   tea: TeaSnapshot | null;
   /** What is set for the whole game, from 0 to 1. The browser itself tells it only a moment later. */
@@ -135,6 +138,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const river = scenes.find((scene) => scene instanceof RiverScene);
     const beach = scenes.find((scene) => scene instanceof BeachScene);
     const table = scenes.find((scene) => scene instanceof TableScene);
+    const icon = scenes.map((scene) => scene.children.getByName(ICON_NAME)).find((object) => object !== null);
     const wood = scenes.find((scene) => scene instanceof WoodScene);
     const tea = scenes.find((scene) => scene instanceof PartyScene);
     const booth = scenes.find((scene) => scene instanceof BoothScene);
@@ -161,6 +165,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       beach: beach === undefined ? null : beach.snapshot(),
       table: table === undefined ? null : table.snapshot(),
       wood: wood === undefined ? null : wood.snapshot(),
+      collectable: icon === undefined ? null : String(icon.state),
       tea: tea === undefined ? null : tea.snapshot(),
       volume: volume(),
       volumeSteps: buttons.volumeSteps(),

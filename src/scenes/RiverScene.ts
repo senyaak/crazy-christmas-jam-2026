@@ -3,11 +3,12 @@ import { Asset } from '../assets';
 import { FULL_HP } from '../health';
 import { type Obstacle, ObstacleKind, type Place, RAFT } from '../river/Course';
 import { RideEvent, River } from '../river/River';
-import { Checkpoint, reach, readSave, takeShoe } from '../save';
+import { Checkpoint, Collectable, hasFound, keep, reach, readSave } from '../save';
 import { playAmbience, playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble, Tail } from '../ui/Bubble';
+import { CollectableIcon } from '../ui/CollectableIcon';
 import { HealthBar } from '../ui/HealthBar';
 import { Note, NotePlace } from '../ui/Note';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
@@ -111,6 +112,7 @@ export class RiverScene extends Phaser.Scene {
   private lived = 0;
   private speech!: Bubble;
   private found!: Note;
+  private icon!: CollectableIcon;
   private shadow!: Phaser.GameObjects.Rectangle;
   private raft!: Phaser.GameObjects.Container;
   private rider!: Phaser.GameObjects.Sprite;
@@ -139,7 +141,7 @@ export class RiverScene extends Phaser.Scene {
     this.lived = 0;
     const save = readSave();
     this.pocketed = save !== null && save.dr47;
-    this.river = new River(Phaser.Math.RND, save === null || !save.shoe);
+    this.river = new River(Phaser.Math.RND, !hasFound(Collectable.Shoe));
     this.cameras.main.fadeIn(600, 29, 95, 160);
     playMusic(this, Asset.SurfMusic);
     playAmbience(this, Asset.River);
@@ -161,6 +163,7 @@ export class RiverScene extends Phaser.Scene {
     this.speech = new Bubble(this, this.pocketed ? Tail.Up : Tail.Down, 5);
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.health = new HealthBar(this, FULL_HP);
+    this.icon = new CollectableIcon(this, Collectable.Shoe);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4);
     onLanguageChange(this, () => this.showHint());
     this.draw(0);
@@ -320,7 +323,8 @@ export class RiverScene extends Phaser.Scene {
   }
 
   private pickUpShoe(): void {
-    takeShoe();
+    keep(Collectable.Shoe);
+    this.icon.fill();
     playEffect(this, Asset.Good);
     this.found.show();
     if (this.shoe === null || this.shine === null) return;

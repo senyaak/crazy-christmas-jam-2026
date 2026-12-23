@@ -16,6 +16,15 @@ export enum Checkpoint {
   End = 'after-host',
 }
 
+/** What is hidden in the game. */
+export enum Collectable {
+  Dr47 = 'dr47',
+  /** Of Alice, in the river. */
+  Shoe = 'shoe',
+  /** The golden one, in the crowns. */
+  Acorn = 'acorn',
+}
+
 export interface Save {
   /** When the game was started, in ms since 1970. */
   startedAt: number;
@@ -24,10 +33,8 @@ export interface Save {
   chaptersDone: number;
   /** Whether the panel of the door goes with Elfos. */
   dr47: boolean;
-  /** Whether Elfos has found the shoe of Alice. */
-  shoe: boolean;
-  /** Whether he has found the golden acorn in the crowns. */
-  acorn: boolean;
+  /** What Elfos has found since the new game; when he plays an act again he still has it. */
+  found: readonly Collectable[];
 }
 
 /** What stood in the save when there was no more of the game yet: these go on now. */
@@ -41,6 +48,15 @@ function parseCheckpoint(value: unknown): Checkpoint {
   return checkpoint;
 }
 
+function parseFound(data: object): Collectable[] {
+  if ('found' in data && Array.isArray(data.found)) {
+    const found: readonly unknown[] = data.found;
+    return Object.values(Collectable).filter((one) => found.includes(one));
+  }
+  // Older saves have a line for each
+  return Object.values(Collectable).filter((one) => Object.entries(data).some(([key, value]) => key === one && value === true));
+}
+
 function parseSave(data: unknown): Save {
   if (typeof data !== 'object' || data === null || !('startedAt' in data) || typeof data.startedAt !== 'number') {
     throw new Error('it is not a save of this game');
@@ -51,8 +67,7 @@ function parseSave(data: unknown): Save {
     checkpoint: 'checkpoint' in data ? parseCheckpoint(data.checkpoint) : Checkpoint.Booth,
     chaptersDone: 'chaptersDone' in data && typeof data.chaptersDone === 'number' ? data.chaptersDone : 0,
     dr47: 'dr47' in data && data.dr47 === true,
-    shoe: 'shoe' in data && data.shoe === true,
-    acorn: 'acorn' in data && data.acorn === true,
+    found: parseFound(data),
   };
 }
 
@@ -66,7 +81,7 @@ function writeSave(save: Save): void {
 }
 
 function newSave(chaptersDone: number): Save {
-  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false, shoe: false, acorn: false };
+  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false, found: [] };
 }
 
 export function startNewGame(): void {
@@ -90,20 +105,23 @@ export function finishActOne(): void {
 export function startActTwo(): void {
   finishActOne();
   const save = readSave();
-  if (save !== null) writeSave({ ...save, dr47: false, shoe: false, acorn: false });
+  if (save !== null) writeSave({ ...save, dr47: false });
 }
 
 export function passDoor(dr47: boolean): void {
   const save = readSave();
   writeSave({ ...(save === null ? newSave(1) : save), checkpoint: Checkpoint.River, dr47 });
+  if (dr47) keep(Collectable.Dr47);
 }
 
-export function takeShoe(): void {
+export function hasFound(what: Collectable): boolean {
   const save = readSave();
-  writeSave({ ...(save === null ? newSave(1) : save), shoe: true });
+  return save !== null && save.found.includes(what);
 }
 
-export function takeAcorn(): void {
+export function keep(what: Collectable): void {
+  if (hasFound(what)) return;
   const save = readSave();
-  writeSave({ ...(save === null ? newSave(1) : save), acorn: true });
+  const old = save === null ? newSave(1) : save;
+  writeSave({ ...old, found: [...old.found, what] });
 }

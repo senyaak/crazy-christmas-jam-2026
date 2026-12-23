@@ -1,11 +1,12 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Checkpoint, reach, readSave, takeAcorn } from '../save';
+import { Checkpoint, Collectable, hasFound, keep, reach } from '../save';
 import { playMusic } from '../sound/music';
 import { HOST, HOST_X, TABLE_TOP, TEA_PARTY } from '../tea/layout';
 import { playEffect } from '../sound/effects';
 import { texts } from '../text/language';
 import { TeaEvent, TeaParty } from '../tea/TeaParty';
+import { CollectableIcon } from '../ui/CollectableIcon';
 import { Note, NotePlace } from '../ui/Note';
 import { showStage } from '../ui/StageTitle';
 import { GAME_WIDTH } from '../view';
@@ -23,6 +24,7 @@ const ARRIVES_MS = 900;
 /** A tea party that has gone on for years: Elfos runs over the tables to the one in the hat. */
 export class TeaScene extends PartyScene<TeaParty> {
   private found!: Note;
+  private icon!: CollectableIcon;
 
   constructor() {
     super(SceneKey.Tea, TEA_PARTY, 0);
@@ -30,8 +32,7 @@ export class TeaScene extends PartyScene<TeaParty> {
 
   protected makeParty(): TeaParty {
     const party = new TeaParty(Phaser.Math.RND);
-    const save = readSave();
-    if (save !== null && save.acorn) party.golden = null;
+    if (hasFound(Collectable.Acorn)) party.golden = null;
     return party;
   }
 
@@ -42,6 +43,7 @@ export class TeaScene extends PartyScene<TeaParty> {
     if (!goesOn) this.cameras.main.fadeIn(700);
     playMusic(this, Asset.TeaMusic);
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
+    this.icon = new CollectableIcon(this, Collectable.Acorn);
     addHost(this, HOST_X, HOST.foot);
     showStage(this, 2, 2);
   }
@@ -51,7 +53,8 @@ export class TeaScene extends PartyScene<TeaParty> {
       this.arrive();
       return;
     }
-    takeAcorn();
+    keep(Collectable.Acorn);
+    this.icon.fill();
     this.stopGlitter();
     this.found.show();
     playEffect(this, Asset.Won);

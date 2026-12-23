@@ -1,0 +1,17 @@
+# Collectables
+
+DR-47 at the door ([door.md](door.md)), the shoe of Alice in the river ([river.md](river.md)) and the golden acorn in the crowns ([tea.md](tea.md)).
+
+## R1. A stage shows whether its collectable is found
+
+In each of these stages an icon MUST stand at the top left under the health: a silhouette of the collectable as long as it is not found, its picture afterwards.
+
+- **S1.** `#gdf3f` WHEN a stage with a collectable begins THEN its silhouette is there, or its picture if it is in the save.
+- **S2.** `#yv47f` WHEN Elfos finds the collectable THEN the silhouette fills with its picture.
+
+## R2. Everything is found only once
+
+The save MUST keep what is found, also when act two is started again; a new game forgets it.
+
+- **S1.** `#wade9` WHEN Elfos takes DR-47 along who has had him before THEN DR-47 comes along, but no note says that a collectable is found.
+- **S2.** `#n5erd` WHEN act two is started again THEN what was found is still in the save; WHEN a new game is started THEN it is not.

@@ -49,7 +49,7 @@ Whether he comes along is settled at the door ([door.md](door.md)).
 ## R7. The shoe of Alice can be found
 
 It floats once in the river, beside one of the ramps, but far from it at the other side: Elfos cannot have both. There MUST be a way to
-it as well. The save MUST remember that it was found; a new act two forgets it.
+it as well. The save MUST remember that it was found ([collectables.md](collectables.md)).
 
 - **S1.** `#j23e6` WHEN Elfos comes over the shoe THEN it goes into his pocket, "Collectable found" stands at the top for a while, and the save remembers it.
 - **S2.** `#y2s5y` WHEN Elfos has the shoe already THEN it is not in the river.

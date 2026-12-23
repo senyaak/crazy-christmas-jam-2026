@@ -440,8 +440,8 @@ test('wonderland/tea:r9s2#kbt4w the golden acorn behind the leaves is kept', asy
   }
   expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
   const save = await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'));
-  expect(save).toContain('"acorn":true');
-  expect(teaOf(await game.toActTwo('tea', 1500, { acorn: true })).golden).toBe(null);
+  expect(save).toContain('"found":["acorn"]');
+  expect(teaOf(await game.toActTwo('tea', 1500, { found: ['acorn'] })).golden).toBe(null);
 });
 
 test('wonderland/tea:r8s1#aj7z7 wonderland/tea:r8s2#t4zv4 an acorn gives him back a cell, if he has lost one', () => {
