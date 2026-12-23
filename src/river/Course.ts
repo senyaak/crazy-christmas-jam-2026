@@ -67,14 +67,14 @@ const BEND = 0.4;
 const DETOUR_BEND = 0.7;
 const LANE_MARGIN = 45;
 /** From the beginning to the end: the free water beside the door in a lane, and the free water between two obstacles. */
-const SLACK = { from: 62, to: 38 };
-const APART = { from: 80, to: 52 };
+const SLACK = { from: 50, to: 32 };
+const APART = { from: 48, to: 30 };
 /** Narrow paths beside the lane: the free water beside the door, and how far from a ramp they pass it by. Of so many places the one furthest from the other paths is taken. */
-const PATHS = { count: 2, slack: { from: 30, to: 20 }, away: 100, picks: 5 };
+const PATHS = { count: 2, slack: { from: 24, to: 16 }, away: 100, picks: 5 };
 /** A reef goes from boulder to boulder, and turns by so much at each (in radians); half of them turn back in the middle. */
 const REEF = { least: 5, most: 11, step: 17, turns: { from: 0.16, to: 0.42 } };
 /** Reefs come first, and are so many times further from each other. */
-const LONELY = 2;
+const LONELY = 1.6;
 const TRIES = { reefs: 700, small: 2200, dodo: 30 };
 /** From one dodo to the next: never two in one picture. */
 const DODOS = { from: 420, to: 1000 };
