@@ -17,7 +17,7 @@ import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { addDrowning } from './drowning';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
-import { WATER, waterTexture } from './riverTextures';
+import { SWELL, swellTexture, waterTexture } from './riverTextures';
 
 /** The leaf of the door in the picture. It hangs on its right side. */
 const LEAF = { x: 445, y: 29, width: 116, height: 208 };
@@ -47,9 +47,13 @@ const DARK_MS = 1300;
 const OPEN_MS = 1200;
 /** It rumbles, and Elfos looks where it comes from; then the wave runs across the room. */
 const RUMBLE_MS = 1300;
-const FLOOD_MS = 1500;
+const FLOOD_MS = 1800;
 const WAVE_SCALE = 3;
 const WAVE = { from: -20, to: 1100 };
+/** It heaves up and down so many times on its way, and so far; at its highest it is also so much taller. */
+const HEAVE = { times: 3, y: 16, taller: 0.09, tilt: 4 };
+/** So far its foot stays below the picture even at its highest, or one would see under it. */
+const FOOT = 12;
 const FLOOD_DEPTH = 40;
 /** The pocket of Elfos, from his feet; DR-47 gets as small as it. */
 const POCKET = { x: 8, y: -34, scale: 0.08 };
@@ -296,12 +300,8 @@ export class DoorScene extends Phaser.Scene {
     playEffect(this, Asset.Wave);
     const wave = this.add.image(0, GAME_HEIGHT, Asset.FloodWave).setOrigin(1, 1).setScale(WAVE_SCALE).setDepth(FLOOD_DEPTH);
     const top = GAME_HEIGHT - wave.displayHeight * 0.42;
-    const behind = [
-      this.add.tileSprite(0, top, GAME_WIDTH * 2, GAME_HEIGHT, waterTexture(this)),
-      this.add.rectangle(0, top, GAME_WIDTH * 2, 8, WATER.pale),
-      this.add.rectangle(0, top - 6, GAME_WIDTH * 2, 8, WATER.foam),
-    ];
-    for (const part of behind) part.setOrigin(1, 0).setDepth(FLOOD_DEPTH);
+    const water = this.add.tileSprite(0, top, GAME_WIDTH * 2, GAME_HEIGHT, waterTexture(this)).setOrigin(1, 0).setDepth(FLOOD_DEPTH);
+    const swell = this.add.tileSprite(0, top, GAME_WIDTH * 2, SWELL.height, swellTexture(this)).setOrigin(1, 0).setDepth(FLOOD_DEPTH);
     wave.setDepth(FLOOD_DEPTH);
     this.children.bringToTop(wave);
     const swimmer = addDrowning(this, 0, 0, ELFOS.scale).setDepth(FLOOD_DEPTH + 1).setVisible(false);
@@ -312,13 +312,18 @@ export class DoorScene extends Phaser.Scene {
       duration: FLOOD_MS,
       onUpdate: () => {
         const crest = flow.x - wave.displayWidth * 0.4;
-        wave.setX(flow.x);
-        for (const part of behind) part.setX(flow.x - wave.displayWidth * 0.6);
+        const beat = ((flow.x - WAVE.from) / (WAVE.to - WAVE.from)) * HEAVE.times * Math.PI * 2;
+        const heave = Math.sin(beat);
+        wave.setPosition(flow.x, GAME_HEIGHT + FOOT + HEAVE.y - heave * HEAVE.y).setScale(WAVE_SCALE, WAVE_SCALE * (1 + heave * HEAVE.taller)).setAngle(Math.cos(beat) * HEAVE.tilt);
+        // The water behind follows a little later
+        const surface = top - Math.sin(beat - 0.9) * HEAVE.y;
+        swell.setPosition(flow.x - wave.displayWidth * 0.6, surface - SWELL.high);
+        water.setPosition(swell.x, surface - SWELL.high + SWELL.height);
         if (crest < ELFOS.x) return;
         this.elfos.setVisible(false);
-        swimmer.setVisible(true).setPosition(crest, 200 + Math.sin(flow.x / 40) * 10);
+        swimmer.setVisible(true).setPosition(crest, 200 - heave * HEAVE.y * 1.6).setAngle(Math.cos(beat) * -14);
         if (crest < LEAF.x) return;
-        this.leaf.setDepth(FLOOD_DEPTH).setOrigin(0.5).setScale(1).setPosition(crest + 90, 170).setAngle(flow.x / 4);
+        this.leaf.setDepth(FLOOD_DEPTH).setOrigin(0.5).setScale(1).setPosition(crest + 90, 170 - heave * HEAVE.y * 1.6).setAngle(flow.x / 4);
         if (!this.joined) this.panel.body.setVisible(false);
       },
     });

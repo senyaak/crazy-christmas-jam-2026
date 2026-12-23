@@ -16,6 +16,21 @@ export function waterTexture(scene: Phaser.Scene): string {
   });
 }
 
+/** The surface of high water from the side; it can be laid side by side. The crests are `SWELL.high` over the hollows. */
+export const SWELL = { length: 128, high: 20, height: 44 };
+
+export function swellTexture(scene: Phaser.Scene): string {
+  return paintTexture(scene, 'flood-swell', SWELL.length, SWELL.height, (rect) => {
+    for (let x = 0; x < SWELL.length; x += 4) {
+      const top = Math.round(((1 - Math.cos((x / SWELL.length) * Math.PI * 2)) * SWELL.high) / 2 / 2) * 2;
+      rect(WATER.foam, x, top, 4, 6);
+      rect(WATER.pale, x, top + 6, 4, 6);
+      rect(WATER.light, x, top + 12, 4, 4);
+      rect(WATER.deep, x, top + 16, 4, SWELL.height - top - 16);
+    }
+  });
+}
+
 /** A ramp of planks, higher towards the top of the picture, with an arrow on it. */
 export function rampTexture(scene: Phaser.Scene): string {
   return paintTexture(scene, 'river-ramp', 48, 40, (rect) => {
