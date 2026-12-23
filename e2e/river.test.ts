@@ -1,4 +1,5 @@
-import { Course, reachOf, RIVER_LENGTH, SIDES } from '../src/river/Course';
+import { Course, ObstacleKind, reachOf, RIVER_LENGTH, SIDES } from '../src/river/Course';
+import { River } from '../src/river/River';
 import type { RiverSnapshot } from '../src/scenes/RiverScene';
 import type { GameSnapshot } from '../src/testing/testHook';
 import { expect, type Game, hasText, test } from './game';
@@ -32,9 +33,9 @@ async function steer(game: Game, to: (river: RiverSnapshot) => number, on: (rive
   return state;
 }
 
-/** Along the lane, and a little aside for the arrows in it. */
-function overArrows({ at, boost }: RiverSnapshot, lane: number): number {
-  return boost !== null && boost.at - at < 100 && Math.abs(boost.x - lane) < 60 ? boost.x : lane;
+/** Along the lane, and a little aside for the ramps in it. */
+function overRamps({ at, ramp }: RiverSnapshot, lane: number): number {
+  return ramp !== null && ramp.at - at < 100 && Math.abs(ramp.x - lane) < 60 ? ramp.x : lane;
 }
 
 test('wonderland/river:r1s1#petj8 Elfos splashes about until the door comes by', async ({ game }) => {
@@ -60,13 +61,27 @@ test('wonderland/river:r2s1#j7xr4 wonderland/river:r2s2#k2txc the keys and the m
   expect(left.x).toBeLessThan(right.x - 60);
 });
 
+test('wonderland/river:r2s3#s3wyx he goes ahead and falls back', async ({ game, page }) => {
+  const start = await toRiding(game);
+  await page.keyboard.down('w');
+  const up = riverOf(await game.advance(1000));
+  await page.keyboard.up('w');
+  expect(up.y).toBeLessThan(start.y - 80);
+  expect(up.ahead).toBeGreaterThan(start.ahead + 50);
+  await page.keyboard.down('s');
+  const down = riverOf(await game.advance(2200));
+  await page.keyboard.up('s');
+  expect(down.y).toBeGreaterThan(start.y + 20);
+  expect(down.y).toBeLessThan(360);
+});
+
 test('wonderland/river:r3s1#prfw2 wonderland/river:r3s2#xr2jz fires hurt, and in the end he drowns', async ({ game }) => {
   await toRiding(game);
   const hit = riverOf(await steer(game, ({ rock }) => rock, ({ hp }) => hp === 4));
   expect(hit).toMatchObject({ hp: 3 });
   expect(hit.speed).toBeLessThan(90);
   // Only far from the wave, or it would have him first
-  const end = await steer(game, (river) => (river.ahead > 110 ? river.rock : overArrows(river, river.way)), () => true);
+  const end = await steer(game, (river) => (river.ahead > 110 ? river.rock : overRamps(river, river.way)), () => true);
   expect(riverOf(end)).toMatchObject({ phase: 'drowning', hp: 0 });
   expect(hasText(await game.advance(9000), 'GAME OVER')).toBe(true);
   expect((await game.press('Space')).scenes).toEqual(['River']);
@@ -77,7 +92,7 @@ test('wonderland/river:r4s1#m8yx9 wonderland/river:r5s1#dmsd3 on the way through
   let fastest = 0;
   let hp = 4;
   let away = 0;
-  await steer(game, (river) => overArrows(river, river.way), (river) => {
+  await steer(game, (river) => overRamps(river, river.way), (river) => {
     fastest = Math.max(fastest, river.speed);
     ({ hp } = river);
     away = Math.max(away, river.ahead);
@@ -91,11 +106,11 @@ test('wonderland/river:r4s1#m8yx9 wonderland/river:r5s1#dmsd3 on the way through
   expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"end"');
 });
 
-test('wonderland/river:r4s2#gcx8y without the arrows the wave gets him', async ({ game }) => {
+test('wonderland/river:r4s2#gcx8y without the ramps the wave gets him', async ({ game }) => {
   await toRiding(game);
   let ahead = 0;
   let hp = 4;
-  const end = await steer(game, ({ way, at, boost }) => (boost === null || boost.at - at > 100 ? way : boost.x + (boost.x < 320 ? 45 : -45)), (river) => {
+  const end = await steer(game, ({ way, at, ramp }) => (ramp === null || ramp.at - at > 100 ? way : ramp.x + (ramp.x < 320 ? 45 : -45)), (river) => {
     ({ ahead, hp } = river);
     return true;
   });
@@ -121,7 +136,7 @@ test('wonderland/river:r6s2#y78e9 the wave takes DR-47 off the door', async ({ g
 test('wonderland/river:r7s1#j23e6 wonderland/river:r7s2#y2s5y the shoe of Alice is found once', async ({ game }) => {
   const { shoe } = await toRiding(game);
   if (shoe === null) throw new Error('there is no shoe');
-  const state = await steer(game, (river) => overArrows(river, river.detour), (river) => river.shoe !== null);
+  const state = await steer(game, (river) => overRamps(river, river.detour), (river) => river.shoe !== null);
   expect(riverOf(state).shoe).toBeNull();
   expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
   expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"shoe":true');
@@ -146,7 +161,7 @@ function canPass({ obstacles }: Course): boolean {
   let places = new Set([320]);
   for (let at = 0; at < RIVER_LENGTH && places.size > 0; at += step) {
     const near = obstacles.filter((obstacle) => Math.abs(obstacle.at - at) < reachOf(obstacle.kind).at);
-    // With the arrows he gets aside not quite as fast as ahead
+    // With the ramps he gets aside not quite as fast as ahead
     const aside = (at / step) % 4 === 0 ? [0] : [-step, 0, step];
     const next = [...places].flatMap((x) => aside.map((by) => x + by));
     places = new Set(next.filter((x) => x >= SIDES.left && x <= SIDES.right && !near.some((obstacle) => Math.abs(obstacle.x - x) < reachOf(obstacle.kind).x)));
@@ -158,8 +173,19 @@ test('wonderland/river:r3s3#zy9b6 every ride is another one, and can be ridden',
   const courses = Array.from({ length: 200 }, (_, i) => new Course(randomFrom(i + 1), true));
   expect(new Set(courses.map(({ obstacles }) => JSON.stringify(obstacles))).size).toBe(courses.length);
   expect(courses.filter((course) => !canPass(course))).toEqual([]);
-  for (const { shoe, boosts } of courses) {
+  for (const { shoe, ramps } of courses) {
     if (shoe === null) throw new Error('there is no shoe');
-    expect(boosts.some(({ at, x }) => at === shoe.at && Math.abs(x - shoe.x) > 180)).toBe(true);
+    expect(ramps.some(({ at, x }) => at === shoe.at && Math.abs(x - shoe.x) > 180)).toBe(true);
+  }
+});
+
+test('wonderland/river:r4s3#b5p8f from a ramp the door flies over a fire', () => {
+  for (const withRamp of [true, false]) {
+    const river = new River(randomFrom(1), false);
+    const { ramps, obstacles } = river.course;
+    ramps.splice(0, ramps.length, ...(withRamp ? [{ at: 100, x: river.x, taken: false }] : []));
+    obstacles.splice(0, obstacles.length, { at: 180, x: river.x, kind: ObstacleKind.Fire });
+    while (river.at < 400) river.step(1 / 60, 0, 0);
+    expect(river.hp).toBe(withRamp ? 4 : 3);
   }
 });

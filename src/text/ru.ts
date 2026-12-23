@@ -120,7 +120,7 @@ export const ru: Texts = {
   landingHint: 'Стрелки или WASD: идти',
   collectableFound: 'Коллектабл найден',
   river: {
-    hint: 'A / D: рулить   Esc: пауза',
+    hint: 'WASD или стрелки: рулить   Esc: пауза',
     fromPocket: 'Сообщение: шансы выжить\nпадают.\nВывод: мне нравится.',
     lost: 'Мастерша!!!',
   },

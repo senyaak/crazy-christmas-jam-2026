@@ -56,8 +56,10 @@ const FIRST_AT = 480;
 /** Some empty water before the end. */
 const CALM = 260;
 const NODE = 90;
-/** So far aside for each pixel ahead a lane goes; with the arrows Elfos can still do more. */
+/** So far aside for each pixel ahead a lane goes; with the ramps Elfos can still do more. */
 const BEND = 0.4;
+/** The way to the shoe is steeper, or the wave would have him on it. */
+const DETOUR_BEND = 0.7;
 const LANE_MARGIN = 45;
 /** From the beginning to the end: the free water beside the door in a lane, and the distance between two obstacles. */
 const SLACK = { from: 62, to: 38 };
@@ -65,10 +67,10 @@ const APART = { from: 105, to: 74 };
 const TRIES = 2600;
 const TREES = 0.4;
 const DODOS = 0.2;
-const BOOSTS = { first: 640, every: 620, aside: 24 };
-/** So far behind the shoe are arrows of its own. */
+const RAMPS = { first: 640, every: 620, aside: 24 };
+/** So far behind the shoe is a ramp of its own. */
 const BACK = 90;
-/** The shoe is beside one of the arrows in this part of the way, this far from the lane if it can be. */
+/** The shoe is beside one of the ramps in this part of the way, this far from the lane if it can be. */
 const SHOE = { from: 0.25, to: 0.8, away: 220 };
 
 function pickKind(random: Random): ObstacleKind {
@@ -92,9 +94,9 @@ function follow(lane: readonly Place[], at: number): number {
 }
 
 export class Course {
-  /** Sorted by `at`, as the boosts are. */
+  /** Sorted by `at`, as the ramps are. */
   readonly obstacles: Obstacle[] = [];
-  readonly boosts: Pickup[] = [];
+  readonly ramps: Pickup[] = [];
   /** The shoe of Alice, or null when Elfos has it already. */
   readonly shoe: Pickup | null;
   private readonly lane: Place[];
@@ -103,8 +105,8 @@ export class Course {
 
   constructor(random: Random, withShoe: boolean) {
     this.lane = Course.wind(random);
-    for (let at = BOOSTS.first; at < RIVER_LENGTH - CALM; at += BOOSTS.every) {
-      this.boosts.push({ at, x: this.laneAt(at) + random.realInRange(-BOOSTS.aside, BOOSTS.aside), taken: false });
+    for (let at = RAMPS.first; at < RIVER_LENGTH - CALM; at += RAMPS.every) {
+      this.ramps.push({ at, x: this.laneAt(at) + random.realInRange(-RAMPS.aside, RAMPS.aside), taken: false });
     }
     this.shoe = null;
     if (withShoe) {
@@ -112,8 +114,8 @@ export class Course {
       const { at, x } = this.shoe;
       this.detour = this.wayTo(at, x);
       // The way back costs time
-      this.boosts.push({ at: at + BACK, x: this.detourAt(at + BACK), taken: false });
-      this.boosts.sort((a, b) => a.at - b.at);
+      this.ramps.push({ at: at + BACK, x: this.detourAt(at + BACK), taken: false });
+      this.ramps.sort((a, b) => a.at - b.at);
     }
     this.strew(random);
   }
@@ -141,9 +143,9 @@ export class Course {
     return lane;
   }
 
-  /** A fork: the arrows lie on the lane, the shoe at the side with more room, and nobody gets both. */
+  /** A fork: the ramp is on the lane, the shoe at the side with more room, and nobody gets both. */
   private hideShoe(random: Random): Pickup {
-    const places = this.boosts
+    const places = this.ramps
       .filter(({ at }) => at > SHOE.from * RIVER_LENGTH && at < SHOE.to * RIVER_LENGTH)
       .map(({ at }) => {
         const lane = this.laneAt(at);
@@ -157,11 +159,10 @@ export class Course {
     return { at, x, taken: false };
   }
 
-  /** Bends no more than the lane does. */
   private wayTo(at: number, x: number): Place[] {
     const meet = (direction: number): Place => {
       let away = 0;
-      while (Math.abs(this.laneAt(at + direction * away) - x) > away * BEND) away += 10;
+      while (Math.abs(this.laneAt(at + direction * away) - x) > away * DETOUR_BEND) away += 10;
       return { at: at + direction * away, x: this.laneAt(at + direction * away) };
     };
     return [meet(-1), { at, x }, meet(1)];

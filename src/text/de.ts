@@ -120,7 +120,7 @@ export const de: Texts = {
   landingHint: 'Pfeile oder WASD: gehen',
   collectableFound: 'Sammelstück gefunden',
   river: {
-    hint: 'A / D: lenken   Esc: Pause',
+    hint: 'WASD oder Pfeile: lenken   Esc: Pause',
     fromPocket: 'Mitteilung: Überlebenschancen\nsinken.\nFazit: Gefällt mir.',
     lost: 'Meisterin!!!',
   },

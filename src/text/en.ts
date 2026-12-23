@@ -120,7 +120,7 @@ export const en: Texts = {
   landingHint: 'Arrows or WASD: walk',
   collectableFound: 'Collectable found',
   river: {
-    hint: 'A / D: steer   Esc: pause',
+    hint: 'WASD or arrows: steer   Esc: pause',
     fromPocket: 'Statement: survival chances\nare dropping.\nConclusion: I like it.',
     lost: 'Mistress!!!',
   },

@@ -27,14 +27,23 @@ export function waterTexture(scene: Phaser.Scene): string {
   });
 }
 
-/** Two arrows ahead: here the water is faster. */
-export function boostTexture(scene: Phaser.Scene): string {
-  return draw(scene, 'river-boost', 24, 24, (rect) => {
-    for (const [colour, grow] of [[0x0b1026, 1], [0xffd23f, 0]]) {
-      for (const top of [2, 12]) {
-        for (let i = 0; i < 9; i++) {
-          for (const x of [11 - i, 12 + i]) rect(colour, x - grow, top + i - grow, 1 + grow * 2, 4 + grow * 2);
-        }
+/** A ramp of planks, higher towards the top of the picture, with an arrow on it. */
+export function rampTexture(scene: Phaser.Scene): string {
+  return draw(scene, 'river-ramp', 48, 40, (rect) => {
+    // Its shadow and the foam around its lower end
+    rect(0x0b1026, 4, 1, 40, 6);
+    rect(WATER.pale, 0, 32, 48, 6);
+    rect(WATER.foam, 2, 31, 44, 5);
+    rect(0x0b1026, 3, 4, 42, 32);
+    for (let i = 0; i < 6; i++) {
+      rect([0xe0a868, 0xd49a5a, 0xc68c4e, 0xb87e44, 0xa8703a, 0x986432][i], 4, 5 + i * 5, 40, 4);
+      rect(0x5f3b1f, 4, 9 + i * 5, 40, 1);
+    }
+    rect(0xffe2b0, 4, 5, 40, 1);
+    for (const x of [6, 41]) for (let i = 0; i < 6; i++) rect(0x3c2414, x, 6 + i * 5, 1, 1);
+    for (const top of [8, 18]) {
+      for (let i = 0; i < 9; i++) {
+        for (const x of [23 - i, 24 + i]) rect(0xfff3c4, x, top + i, 1, 4);
       }
     }
   });
