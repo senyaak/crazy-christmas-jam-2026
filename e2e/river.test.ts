@@ -1,4 +1,4 @@
-import { Course, ObstacleKind, reachOf, RIVER_LENGTH, SIDES } from '../src/river/Course';
+import { Course, ObstacleKind, type Place, reachOf, RIVER_LENGTH, SIDES } from '../src/river/Course';
 import { River } from '../src/river/River';
 import type { RiverSnapshot } from '../src/scenes/RiverScene';
 import type { GameSnapshot } from '../src/testing/testHook';
@@ -75,7 +75,7 @@ test('wonderland/river:r2s3#s3wyx he goes ahead and falls back', async ({ game, 
   expect(down.y).toBeLessThan(360);
 });
 
-test('wonderland/river:r3s1#prfw2 wonderland/river:r3s2#xr2jz fires hurt, and in the end he drowns', async ({ game }) => {
+test('wonderland/river:r3s1#prfw2 wonderland/river:r3s2#xr2jz rocks hurt, and in the end he drowns', async ({ game }) => {
   await toRiding(game);
   const hit = riverOf(await steer(game, ({ rock }) => rock, ({ hp }) => hp === 4));
   expect(hit).toMatchObject({ hp: 3 });
@@ -179,12 +179,47 @@ test('wonderland/river:r3s3#zy9b6 every ride is another one, and can be ridden',
   }
 });
 
-test('wonderland/river:r4s3#b5p8f from a ramp the door flies over a fire', () => {
+test('wonderland/river:r3s4#hjm44 narrow paths pass the ramps by', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    // The shoe has a ramp of its own, which is not on the wide way
+    const course = new Course(randomFrom(seed), false);
+    expect(course.paths).toHaveLength(2);
+    course.paths.forEach((_, path) => {
+      const from = (place: Place): number => Math.abs(course.pathAt(path, place.at) - place.x);
+      expect(Math.min(...course.ramps.map(from))).toBeGreaterThan(40);
+      const hit = course.obstacles.filter(({ at, x, kind }) => {
+        const reach = reachOf(kind);
+        return [-reach.at, 0, reach.at].some((by) => Math.abs(course.pathAt(path, at + by) - x) <= reach.x);
+      });
+      expect(hit).toEqual([]);
+    });
+  }
+});
+
+/** How far a reef gets from the straight line between its ends. */
+function bendOf(reef: readonly Place[]): number {
+  const [a, b] = [reef[0], reef[reef.length - 1]];
+  const length = Math.hypot(b.at - a.at, b.x - a.x);
+  return Math.max(...reef.map(({ at, x }) => Math.abs((b.x - a.x) * (at - a.at) - (b.at - a.at) * (x - a.x)) / length));
+}
+
+test('wonderland/river:r3s5#mfe5s there are reefs, and never two dodos in one picture', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const { obstacles, reefs } = new Course(randomFrom(seed), true);
+    expect(reefs.length).toBeGreaterThan(5);
+    expect(Math.min(...reefs.map(bendOf))).toBeGreaterThan(2);
+    const dodos = obstacles.filter(({ kind }) => kind === ObstacleKind.Dodo);
+    expect(dodos.length).toBeGreaterThan(0);
+    for (let i = 1; i < dodos.length; i++) expect(dodos[i].at - dodos[i - 1].at).toBeGreaterThan(360);
+  }
+});
+
+test('wonderland/river:r4s3#b5p8f from a ramp the door flies over a rock', () => {
   for (const withRamp of [true, false]) {
     const river = new River(randomFrom(1), false);
     const { ramps, obstacles } = river.course;
     ramps.splice(0, ramps.length, ...(withRamp ? [{ at: 100, x: river.x, taken: false }] : []));
-    obstacles.splice(0, obstacles.length, { at: 180, x: river.x, kind: ObstacleKind.Fire });
+    obstacles.splice(0, obstacles.length, { at: 180, x: river.x, kind: ObstacleKind.Rock });
     while (river.at < 400) river.step(1 / 60, 0, 0);
     expect(river.hp).toBe(withRamp ? 4 : 3);
   }

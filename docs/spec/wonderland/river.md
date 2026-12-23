@@ -15,14 +15,17 @@ mouse button steers him to where it is. Further ahead he is further from the wav
 - **S2.** `#k2txc` WHEN the player holds the mouse button to the left of Elfos THEN he goes to the left.
 - **S3.** `#s3wyx` WHEN the player holds W, and then S THEN Elfos goes up in the picture and away from the wave, and then down and back to it, but not out of the picture.
 
-## R3. Fires on rocks, the tops of trees and dodos hurt
+## R3. Reefs, rocks and dodos hurt
 
-The water is laid out anew for every ride, and there MUST always be a way through unhurt. The door is hit as soon as it touches what is
+Crooked reefs of many boulders lie in the water, each of another shape; between them are single rocks, some with a crab or a gull. A dodo dances by his fire now and then, and there
+MUST NOT be two of them in one picture. The water is laid out anew for every ride, and there MUST always be a way through unhurt, with the ramps on it. Beside it there MUST be two narrower paths, which pass these ramps by. The door is hit as soon as it touches what is
 seen of them. For a moment after a hit nothing can hurt him.
 
-- **S1.** `#prfw2` WHEN Elfos hits a fire, a tree or a dodo THEN he loses one cell of his health ([health.md](health.md)) and is slowed down.
+- **S1.** `#prfw2` WHEN Elfos hits a reef, a rock or a dodo THEN he loses one cell of his health ([health.md](health.md)) and is slowed down.
 - **S2.** `#xr2jz` WHEN Elfos has lost his last cell THEN he drowns, and the game is over.
 - **S3.** `#zy9b6` WHEN hundreds of rides are laid out THEN no two are the same, and each can be ridden to the end unhurt.
+- **S4.** `#hjm44` WHEN hundreds of rides are laid out THEN nothing stands on the narrow paths, and none of the ramps of the wide way is on them.
+- **S5.** `#mfe5s` WHEN hundreds of rides are laid out THEN there are reefs and dodos in each, no reef is straight, and two dodos are never nearer to each other than a picture is high.
 
 ## R4. The wave is faster than Elfos without the ramps
 
@@ -30,7 +33,7 @@ The wave MUST come nearer all the time; only the ramps on the water take Elfos a
 
 - **S1.** `#m8yx9` WHEN Elfos comes onto a ramp THEN the door flies up, is faster for a while and gets away from the wave.
 - **S2.** `#gcx8y` WHEN the wave has come up to Elfos THEN he drowns, and the game is over.
-- **S3.** `#b5p8f` WHEN the door flies over a fire, a tree or a dodo THEN nothing happens to Elfos.
+- **S3.** `#b5p8f` WHEN the door flies over a reef, a rock or a dodo THEN nothing happens to Elfos.
 
 ## R5. At the end of the river act two goes on
 

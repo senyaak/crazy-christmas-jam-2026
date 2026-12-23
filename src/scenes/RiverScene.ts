@@ -48,6 +48,15 @@ const WASHED = { aside: 130, ms: 3400, scale: 2 };
 const ON_DOOR_Y = -15;
 /** Seen from above, what flies up gets bigger and leaves its shadow. */
 const JUMP = { rises: 22, grows: 0.6 };
+const PICTURE: Record<ObstacleKind, Asset> = {
+  [ObstacleKind.Rock]: Asset.RiverRock,
+  [ObstacleKind.Crab]: Asset.RiverCrab,
+  [ObstacleKind.Gull]: Asset.RiverGull,
+  [ObstacleKind.Boulder]: Asset.RiverBoulders,
+  [ObstacleKind.Dodo]: Asset.RiverDodo,
+};
+/** There are so many different boulders. */
+const BOULDERS = 5;
 const DANCE = { squash: 0.9, ms: 240 };
 
 export enum RiverPhase {
@@ -179,25 +188,30 @@ export class RiverScene extends Phaser.Scene {
   private layCourse(): Phaser.GameObjects.GameObject[] {
     const ramps = this.river.course.ramps.map(({ at, x }) => this.add.image(x, -at, rampTexture(this)));
     // What is further off lies behind
-    const things = [...this.river.course.obstacles].reverse().map((obstacle) => ({ at: obstacle.at, parts: this.addObstacle(obstacle) }));
-    this.obstacles = things;
-    return [...ramps, ...this.addShoe(), ...things.flatMap(({ parts }) => parts)];
+    const things = [...this.river.course.obstacles].reverse().map((obstacle, i) => ({ at: obstacle.at, ...this.addObstacle(obstacle, i) }));
+    this.obstacles = things.map(({ at, foam, parts }) => ({ at, parts: [...foam, ...parts] }));
+    // All foam lies under all rocks, so that the boulders of a reef grow together
+    const foamOf = (colour: number): Phaser.GameObjects.Ellipse[] => things.flatMap(({ foam }) => foam.filter(({ fillColor }) => fillColor === colour));
+    return [...ramps, ...this.addShoe(), ...foamOf(WATER.pale), ...foamOf(WATER.foam), ...things.flatMap(({ parts }) => parts)];
   }
 
   /** The middle of the picture is the middle of the obstacle. */
-  private addObstacle({ at, x, kind }: Obstacle): (Phaser.GameObjects.Ellipse | Phaser.GameObjects.Image)[] {
-    const picture = kind === ObstacleKind.Tree ? Asset.RiverTree : kind === ObstacleKind.Dodo ? Asset.RiverDodo : Asset.RiverFire;
-    const image = this.add.image(x, -at, picture);
+  private addObstacle({ at, x, kind }: Obstacle, i: number): { foam: Phaser.GameObjects.Ellipse[]; parts: Phaser.GameObjects.Image[] } {
+    const image = this.add.image(x, -at, PICTURE[kind]);
+    if (kind === ObstacleKind.Boulder) {
+      image.setFrame(i % BOULDERS).setFlipX(i % 3 === 0);
+      return { foam: [this.add.ellipse(x, 2 - at, 36, 36, WATER.pale), this.add.ellipse(x, 2 - at, 30, 30, WATER.foam)], parts: [image] };
+    }
     const bottom = Math.round(-at + image.height / 2);
     image.setOrigin(0.5, 1).setY(bottom);
     const isDodo = kind === ObstacleKind.Dodo;
     const foam = [[WATER.pale, 8, 14], [WATER.foam, 4, 11]].map(([colour, wider, height]) => this.add.ellipse(x, bottom - 5, image.width + (isDodo ? 18 : 0) + wider, height, colour));
-    if (!isDodo) return [...foam, image];
+    if (!isDodo) return { foam, parts: [image] };
     // The bird dances by his fire
     image.setX(x - 9);
     const fire = this.add.image(x + 15, bottom + 1, Asset.RiverFire).setOrigin(0.5, 1);
     this.tweens.add({ targets: image, scaleY: DANCE.squash, duration: DANCE.ms, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onRepeat: () => image.toggleFlipX() });
-    return [...foam, image, fire];
+    return { foam, parts: [image, fire] };
   }
 
   private addShoe(): Phaser.GameObjects.GameObject[] {
