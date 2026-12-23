@@ -1,10 +1,10 @@
 # Through the wood
 
-Pictures between the beach and the tea party: Elfos walks, and Santa tells on. What is said stays on screen long enough to be read.
+Pictures between the beach and the table ([table.md](table.md)): Elfos walks, and Santa tells on. What is said stays on screen long enough to be read.
 
 ## R1. Santa tells how Elfos looks for the way home
 
-- **S1.** `#c7ec5` WHEN Elfos leaves the beach without DR-47 THEN Santa says that he did not know where he was and went to look for the way home, then that the forest was the only way, and then the tea party begins ([tea.md](tea.md)).
+- **S1.** `#c7ec5` WHEN Elfos leaves the beach without DR-47 THEN Santa says that he did not know where he was and went to look for the way home, then that the forest was the only way, and then he finds the table.
 
 ## R2. DR-47 talks into the story
 
@@ -13,4 +13,4 @@ Pictures between the beach and the tea party: Elfos walks, and Santa tells on. W
 ## R3. The player can hurry it
 
 - **S1.** `#ts33g` WHEN the player presses Space or clicks THEN the next words come.
-- **S2.** `#dvg66` WHEN the player presses Escape THEN the tea party begins.
+- **S2.** `#dvg66` WHEN the player presses Escape THEN Elfos finds the table.

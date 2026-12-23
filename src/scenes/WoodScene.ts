@@ -90,7 +90,7 @@ export class WoodScene extends Phaser.Scene {
   }
 
   private leave(): void {
-    fadeTo(this, SceneKey.Tea, { ms: FADE_MS });
+    fadeTo(this, SceneKey.Table, { ms: FADE_MS });
   }
 
   private show(index: number): void {

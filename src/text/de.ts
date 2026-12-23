@@ -130,6 +130,7 @@ export const de: Texts = {
     answer: 'Bitte stör mich nicht. Sonst mache ich aus dir Kohle für die Geschenke.',
     onlyWay: 'Vor ihm lag ein Wald, und es war der einzige Weg.',
   },
+  shrunk: 'Beobachtung: Die Bedrohung ist um 70% geschrumpft.',
   teaHint: 'A/D: laufen   W: springen   Leertaste: nehmen, werfen   W+Leer: hoch',
   door: {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',

@@ -130,6 +130,7 @@ export const en: Texts = {
     answer: 'Please do not interrupt. Or I will turn you into coal for the presents.',
     onlyWay: 'Before him lay a forest, and it was the only way.',
   },
+  shrunk: 'Observation: the threat has shrunk by 70%.',
   teaHint: 'A/D: run   W: jump   Space: take, throw   W+Space: throw up',
   door: {
     hint: 'Space: slap the door   0-9: code   Enter: say',

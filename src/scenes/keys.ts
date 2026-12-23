@@ -13,6 +13,7 @@ export enum SceneKey {
   River = 'River',
   Beach = 'Beach',
   Wood = 'Wood',
+  Table = 'Table',
   Tea = 'Tea',
   Host = 'Host',
   GameOver = 'GameOver',

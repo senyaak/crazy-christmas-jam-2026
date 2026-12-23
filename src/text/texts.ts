@@ -82,6 +82,8 @@ export interface Texts {
     /** Santa, when nobody disturbs him. */
     onlyWay: string;
   };
+  /** DR-47, when Elfos has become small. */
+  shrunk: string;
   teaHint: string;
   door: {
     hint: string;

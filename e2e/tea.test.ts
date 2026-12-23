@@ -74,7 +74,7 @@ async function listen(game: Game, first: GameSnapshot): Promise<string[]> {
 
 test('wonderland/wood:r1s1#c7ec5 Santa tells of the only way', async ({ game }) => {
   expect(await listen(game, await toWood(game, false))).toEqual(['find the way home', 'the only way']);
-  expect((await game.advance()).scenes).toEqual(['Tea']);
+  expect((await game.advance()).scenes).toEqual(['Table']);
 });
 
 test('wonderland/wood:r2s1#sqe6j DR-47 talks into the story', async ({ game }) => {
@@ -84,6 +84,53 @@ test('wonderland/wood:r2s1#sqe6j DR-47 talks into the story', async ({ game }) =
 test('wonderland/wood:r3s1#ts33g wonderland/wood:r3s2#dvg66 the player can hurry it', async ({ game }) => {
   await toWood(game, false);
   expect(hasText(await game.press('Space'), 'the only way')).toBe(true);
+  await game.press('Escape');
+  expect((await game.advance(1000)).scenes).toEqual(['Table']);
+});
+
+/** Past the wood to the table. */
+async function toTable(game: Game, dr47: boolean): Promise<GameSnapshot> {
+  await toWood(game, dr47);
+  await game.press('Escape');
+  return game.advance(1000);
+}
+
+/** What happens at the table until the tea party, in its order. */
+async function watch(game: Game, first: GameSnapshot): Promise<{ beats: string[]; sizes: number[]; remarked: boolean }> {
+  const beats: string[] = [];
+  const sizes: number[] = [];
+  let remarked = false;
+  let state = first;
+  for (; state.table !== null; state = await game.advance(200)) {
+    if (!beats.includes(state.table.beat)) beats.push(state.table.beat);
+    sizes.push(state.table.size);
+    remarked = remarked || hasText(state, 'shrunk by 70%');
+  }
+  expect(state.scenes).toEqual(['Tea']);
+  return { beats, sizes, remarked };
+}
+
+test('wonderland/table:r1s1#kq2ja he drinks the juice and shrinks', async ({ game }) => {
+  const { beats, sizes, remarked } = await watch(game, await toTable(game, false));
+  expect(beats).toEqual(['sees', 'juice', 'climbs', 'drinks', 'shrinks', 'goes']);
+  expect(sizes[sizes.length - 1] / sizes[0]).toBeCloseTo(0.3);
+  expect(remarked).toBe(false);
+});
+
+test('wonderland/table:r2s1#z3nj2 DR-47 remarks on it', async ({ game }) => {
+  const { beats, remarked } = await watch(game, await toTable(game, true));
+  expect(beats).toEqual(['sees', 'juice', 'climbs', 'drinks', 'shrinks', 'says', 'goes']);
+  expect(remarked).toBe(true);
+});
+
+test('wonderland/table:r3s1#c7vtn wonderland/table:r3s2#heb6t the player can hurry it', async ({ game }) => {
+  await toTable(game, false);
+  expect((await game.press('Space')).table).toMatchObject({ beat: 'juice' });
+  for (let i = 0; i < 4; i++) await game.press('Space');
+  const small = (await game.advance()).table;
+  if (small === null) throw new Error('the table is gone');
+  expect(small.beat).toBe('goes');
+  expect(small.size).toBeCloseTo(1.2);
   await game.press('Escape');
   expect((await game.advance(1000)).scenes).toEqual(['Tea']);
 });
