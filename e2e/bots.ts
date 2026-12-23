@@ -1,6 +1,6 @@
 import type { TeaSnapshot } from '../src/scenes/PartyScene';
-import { Dish, PUDDLES, SOLIDS, TABLE_TOP, TABLES } from '../src/tea/layout';
-import { FoeKind } from '../src/tea/TeaParty';
+import { BONES, CHEESES, Dish, FLAME, Furniture, PUDDLES, SOLIDS, TABLE_TOP, TEA_PARTY } from '../src/tea/layout';
+import { FoeKind, groundAt } from '../src/tea/TeaParty';
 
 export interface Hands {
   run: -1 | 0 | 1;
@@ -34,14 +34,23 @@ function dangers({ foes, nuts, host }: TeaSnapshot): Danger[] {
   ];
 }
 
-/** How soon he is hurt if he goes on like this, in seconds. */
-function safeFor(tea: TeaSnapshot, run: number, jump: boolean): number {
+/** So long he keeps to the first thing he does, in seconds. */
+const FIRST = 0.1;
+
+/** How soon he is hurt if he does this first and then goes on like that, in seconds. */
+function safeWith(tea: TeaSnapshot, first: number, jump: boolean, then: number, jumpThen: boolean): number {
   let { x, y } = tea;
   const edges = tea.host === null ? { left: 18, right: Number.POSITIVE_INFINITY } : EDGES;
   const inAir = y < TABLE_TOP - 1;
   let vy = inAir ? tea.vy : jump ? -400 : 0;
   const flying = dangers(tea);
+  let jumps = jumpThen;
   for (let t = 0; t < LOOKS_AHEAD; t += STEP) {
+    const run = t < FIRST ? first : then;
+    if (t >= FIRST && jumps && y === TABLE_TOP) {
+      vy = -400;
+      jumps = false;
+    }
     x = Math.min(Math.max(x + run * 150 * STEP, edges.left), edges.right);
     vy += 1150 * STEP;
     y = Math.min(y + vy * STEP, TABLE_TOP);
@@ -55,6 +64,11 @@ function safeFor(tea: TeaSnapshot, run: number, jump: boolean): number {
     }
   }
   return LOOKS_AHEAD;
+}
+
+/** How long he can stay unhurt if he does this first. */
+function safeFor(tea: TeaSnapshot, run: number, jump: boolean): number {
+  return Math.max(...[0, 1, -1].flatMap((then) => [false, true].map((jumpThen) => safeWith(tea, run, jump, then, jumpThen))));
 }
 
 /** Where he wants to be: at the head, or where a throw reaches the host. */
@@ -76,22 +90,96 @@ export function fight(tea: TeaSnapshot): Hands {
   return { run: way.run, jump: way.jump, use };
 }
 
-/** A player who runs over the tables to the right, throws at whom he meets, and jumps in time. */
+/** How far ahead he thinks, in steps, how many more jumps he thinks of after the next, and how long he keeps to what he does. */
+const PLAN = { steps: 42, jumps: 2, every: 3, waits: 8, holds: 3 };
+
+interface Body {
+  x: number;
+  y: number;
+  vy: number;
+  stands: boolean;
+}
+
+/** Thinks out the way to the right over the tables and the branches, from one picture of the game. */
+class Planner {
+  private readonly dangers: { x: number; y: number; size: number }[][] = [];
+
+  constructor(private readonly tea: TeaSnapshot) {
+    const flying = dangers(tea);
+    for (let i = 0; i <= PLAN.steps; i++) {
+      for (const one of flying) {
+        one.vy += one.gravity * STEP;
+        one.x += one.vx * STEP;
+        one.y += one.vy * STEP;
+        // Whoever runs keeps to the height where it is
+        if (one.rolls) one.y = Math.min(one.y, this.floor(one.x, one.y - 8));
+      }
+      this.dangers.push(flying.map(({ x, y, size }) => ({ x, y, size })));
+    }
+  }
+
+  private floor(x: number, y: number): number {
+    const ground = groundAt(TEA_PARTY, this.tea.boughs, x, y, 18);
+    return ground === null ? Number.POSITIVE_INFINITY : ground;
+  }
+
+  start(): Body {
+    const { x, y, vy } = this.tea;
+    return { x, y, vy, stands: vy === 0 && this.floor(x, y) === y };
+  }
+
+  move(body: Body, run: number, jump: boolean): Body {
+    let { x, vy } = body;
+    const sticks = body.stands && body.y === TABLE_TOP && CHEESES.some(({ from, to }) => x >= from && x <= to);
+    if (jump && body.stands) vy = sticks ? -320 : -400;
+    const to = x + run * (sticks ? 67 : 150) * STEP;
+    if (!SOLIDS.some((solid) => body.y > solid.y - solid.height + 1 && body.y - 44 < solid.y && Math.abs(to - solid.x) < (solid.width + 18) / 2)) x = Math.max(to, 18);
+    vy += 1150 * STEP;
+    const y = body.y + vy * STEP;
+    const ground = this.floor(x, body.y);
+    return vy >= 0 && y >= ground ? { x, y: ground, vy: 0, stands: true } : { x, y, vy, stands: false };
+  }
+
+  hurts({ x, y }: Body, at: number): boolean {
+    if (y > TABLE_TOP + 6) return true;
+    if (SOLIDS.some((one) => one.kind === Furniture.Candle && Math.abs(one.x - x) < 17 && y > one.y - one.height - FLAME - 2 && y <= one.y - one.height + 2)) return true;
+    if (y > TABLE_TOP - 16 && BONES.some(({ from, to }) => x > from - 10 && x < to + 10)) return true;
+    if (y > TABLE_TOP - 2 && PUDDLES.some(({ from, to }) => x > from - 6 && x < to + 6)) return true;
+    return this.dangers[Math.min(at, PLAN.steps)].some((one) => Math.abs(one.x - x) < (one.size + 22) / 2 && one.y > y - 46 && y > one.y - one.size - 2);
+  }
+
+  /** How good it is to run on from here, with jumps in between: first how long he stays unhurt, then how far he gets. */
+  explore(from: Body, at: number, jumps: number): number {
+    let body = from;
+    let best = 0;
+    for (let i = at; i < PLAN.steps; i++) {
+      if (body.stands && jumps > 0 && (i - at) % PLAN.every === 0) best = Math.max(best, this.after(body, 1, true, i, jumps - 1));
+      body = this.move(body, 1, false);
+      if (this.hurts(body, i)) return Math.max(best, i * 1000 + (body.x - this.tea.x));
+    }
+    return Math.max(best, PLAN.steps * 1000 + (body.x - this.tea.x));
+  }
+
+  after(body: Body, run: number, jump: boolean, at: number, jumps: number): number {
+    let next = this.move(body, run, jump);
+    for (let i = at; i < at + (run === 1 ? PLAN.holds : PLAN.waits); i++) {
+      if (this.hurts(next, i)) return i * 1000;
+      if (i > at) next = this.move(next, run, false);
+    }
+    return this.explore(next, at + (run === 1 ? PLAN.holds : PLAN.waits), jumps);
+  }
+}
+
+/** A player who runs to the right, throws at whom he meets, and takes to the branches where the table is full of bones. */
 export function runParty(tea: TeaSnapshot): Hands {
   const { x, y, carries, foes, lying } = tea;
-  const ahead = x + 26;
-  const gap = !TABLES.some(({ from, to }) => ahead + 6 > from && ahead < to);
-  const wall = SOLIDS.some((solid) => ahead + 14 > solid.x - solid.width / 2 && x < solid.x && y > solid.y - solid.height + 1);
-  const spilled = PUDDLES.some(({ from, to }) => ahead > from - 4 && x < to);
-  const target = foes.some((foe) => foe.awake && foe.x > x && foe.x - x < 200 && Math.abs(foe.y - y) < 40);
+  const planner = new Planner(tea);
+  const body = planner.start();
+  const ways: Omit<Hands, 'use'>[] = [{ run: 1, jump: false }, { run: 0, jump: false }, { run: -1, jump: false }];
+  if (body.stands) ways.push({ run: 1, jump: true });
+  const scored = ways.map((way) => ({ way, score: planner.after(body, way.run, way.jump, 0, PLAN.jumps) }));
+  const [{ way }] = scored.sort((a, b) => b.score - a.score);
+  const target = foes.some((foe) => foe.awake && foe.x > x && foe.x - x < 200 && Math.abs(foe.y - y) < 30);
   const dish = lying.some((one) => Math.abs(one.x - x) < 28 && Math.abs(one.y - y) < 28);
-  const use = carries === null ? dish : target;
-  if (gap || wall || spilled) return { run: 1, jump: true, use };
-  // In the air over a gap or the tea he must not turn round
-  if (y < TABLE_TOP - 1) return { run: 1, jump: false, use };
-  const jumps = safeFor(tea, 1, true);
-  const runs = safeFor(tea, 1, false);
-  const waits = safeFor(tea, 0, false);
-  if (runs >= 0.45 || (runs >= jumps && runs >= waits)) return { run: 1, jump: false, use };
-  return jumps >= waits ? { run: 1, jump: true, use } : { run: 0, jump: false, use };
+  return { ...way, use: carries === null ? dish : target && way.run === 1 };
 }

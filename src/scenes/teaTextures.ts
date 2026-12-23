@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { type Span } from '../tea/layout';
+import { type Branch, type Span } from '../tea/layout';
 import { paintTexture, type Rect } from './paintTexture';
 
 /** The cloth from its far edge to the bottom of the picture; feet stand `SURFACE.feet` below the far edge. */
@@ -88,5 +88,105 @@ export function plumTexture(scene: Phaser.Scene): string {
     rect(0x6d2c96, 1, 3, 5, 4);
     rect(0xb476dc, 2, 3, 1, 2);
     rect(0x2f7a34, 3, 0, 2, 2);
+  });
+}
+
+/** Feet stand so far below the upper end of the picture of a branch. */
+export const BRANCH = { feet: 8, height: 40 };
+const BARK = { edge: 0x170d18, dark: 0x3c2433, body: 0x5f3b3c, light: 0x8d5f45, moss: 0x4f9a4a, mossLight: 0x8fd06a };
+const DRY = { edge: 0x241a14, dark: 0x6e5638, body: 0xa5865a, light: 0xd8bd88 };
+
+/** A mossy branch, thicker in the middle, or a dry one that hangs by two threads. */
+export function branchTexture(scene: Phaser.Scene, { from, to, brittle }: Branch): string {
+  const width = to - from;
+  return paintTexture(scene, `tea-branch-${from}`, width, BRANCH.height, (rect) => {
+    const bark = brittle ? DRY : BARK;
+    for (let x = 0; x < width; x += 2) {
+      const end = Math.min(x, width - 2 - x);
+      const thick = 6 + Math.round(((Math.min(end, 60) / 60) * (brittle ? 2 : 8) + Math.sin((x + from) / 13)) / 2) * 2;
+      rect(bark.edge, x, 6, 2, thick + 4);
+      if (end < 2) continue;
+      rect(bark.dark, x, 8, 2, thick);
+      rect(bark.body, x, 8, 2, Math.max(2, thick - 4));
+      rect(bark.light, x, 8, 2, 2);
+      if (brittle && hash(x + from) > 0.86) rect(bark.edge, x, 8, 2, thick - 2);
+      if (!brittle && hash(x + from) > 0.8) rect(bark.dark, x, 12, 2, 2);
+    }
+    if (brittle) return;
+    for (let x = 4; x < width - 4; x += 2) {
+      if (Math.sin((x + from) / 17) < -0.5) continue;
+      rect(BARK.moss, x, 6, 2, 4 + Math.round(hash(x * 3 + from)) * 2);
+      rect(BARK.mossLight, x, 6, 2, 2);
+    }
+    for (let i = 0; i < width / 46; i++) leaf(rect, 10 + hash(from + i * 7) * (width - 24), 20 + hash(from + i) * 6);
+  });
+}
+
+function leaf(rect: Rect, x: number, y: number): void {
+  const at = Math.round(x / 2) * 2;
+  const top = Math.round(y / 2) * 2;
+  rect(BARK.edge, at, top - 6, 2, 6);
+  rect(BARK.edge, at - 4, top, 10, 8);
+  rect(BARK.moss, at - 2, top, 6, 6);
+  rect(BARK.mossLight, at - 2, top, 4, 2);
+}
+
+/** The trunk behind the table, from the top of the picture to the bottom. */
+export function trunkTexture(scene: Phaser.Scene): string {
+  const width = 72;
+  return paintTexture(scene, 'tea-trunk', width, 360, (rect) => {
+    for (let y = 0; y < 360; y += 2) {
+      const left = 10 + Math.round((Math.sin(y / 31) * 4 - Math.max(0, y - 240) / 14) / 2) * 2;
+      const right = width - 10 + Math.round((Math.sin(y / 37 + 2) * 4 + Math.max(0, y - 240) / 14) / 2) * 2;
+      rect(BARK.edge, left - 2, y, right - left + 4, 2);
+      rect(0x2c1a2a, left, y, right - left, 2);
+      rect(0x44293a, left + 6, y, Math.round((right - left) * 0.24) * 2, 2);
+      for (let line = 0; line < 4; line++) {
+        const x = left + 8 + line * 11 + Math.round(Math.sin(y / 23 + line * 2) * 1.5) * 2;
+        if (hash(line * 40 + Math.floor(y / 16)) > 0.35) rect(0x1f1220, x, y, 2, 2);
+      }
+      if (hash(Math.floor(y / 10) + 9) > 0.7) rect(0x6b4348, left + 4, y, 2, 2);
+    }
+  });
+}
+
+/** A stump of a candle on a small plate, with the wax running down. */
+export function candleTexture(scene: Phaser.Scene): string {
+  return paintTexture(scene, 'tea-candle', 24, 34, (rect) => {
+    const edge = 0x2a1626;
+    rect(edge, 0, 26, 24, 8);
+    rect(0xb98a2e, 2, 28, 20, 4);
+    rect(0xf2cc62, 2, 28, 20, 2);
+    rect(edge, 4, 4, 16, 24);
+    rect(0xd23b46, 6, 6, 12, 22);
+    rect(0x932838, 14, 6, 4, 22);
+    rect(0xf0767a, 6, 6, 2, 20);
+    rect(0xffe9d0, 6, 6, 12, 2);
+    rect(0xffe9d0, 8, 8, 2, 8);
+    rect(0xffe9d0, 14, 8, 2, 4);
+    rect(edge, 11, 0, 2, 6);
+  });
+}
+
+export function flameTexture(scene: Phaser.Scene): string {
+  return paintTexture(scene, 'tea-flame', 10, 16, (rect) => {
+    rect(0xf0641e, 4, 0, 2, 16);
+    rect(0xf0641e, 2, 4, 6, 12);
+    rect(0xf0641e, 0, 8, 10, 6);
+    rect(0xffc23c, 2, 8, 6, 6);
+    rect(0xfff6c0, 4, 10, 2, 4);
+  });
+}
+
+/** The dark under a cup, and two eyes in it. */
+export function peepTexture(scene: Phaser.Scene, open = true): string {
+  return paintTexture(scene, open ? 'tea-peep' : 'tea-peep-shut', 30, 12, (rect) => {
+    rect(0x140a14, 0, 0, 30, 12);
+    for (const x of [6, 18]) {
+      if (open) {
+        rect(0xffffff, x, 2, 6, 6);
+        rect(0x140a14, x + 2, 4, 2, 4);
+      } else rect(0xc98a68, x, 6, 6, 2);
+    }
   });
 }

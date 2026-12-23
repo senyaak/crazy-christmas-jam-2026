@@ -6,7 +6,7 @@ import type { GameSnapshot } from '../src/testing/testHook';
 import { fight } from './bots';
 import { expect, type Game, hasText, test } from './game';
 
-const STILL: Controls = { run: 0, up: false, jump: false, use: false };
+const STILL: Controls = { run: 0, up: false, down: false, hide: false, jump: false, use: false };
 const middle = { realInRange: (min: number, max: number): number => (min + max) / 2 };
 const KEYS = { [-1]: 'a', [1]: 'd' };
 const FRAME = 100;

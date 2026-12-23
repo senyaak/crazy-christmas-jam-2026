@@ -1,6 +1,9 @@
 /** What stands on the tables of the tea party. All places are the middle of the foot of a thing, in game pixels from the left end. */
 
 export const TABLE_TOP = 286;
+/** One gets up to the lower branches from the table, and to the upper ones from the lower ones. */
+export const LOW = TABLE_TOP - 60;
+export const HIGH = TABLE_TOP - 120;
 
 export interface Span {
   from: number;
@@ -18,6 +21,8 @@ export interface Box {
 export enum Furniture {
   Pot = 'pot',
   Cake = 'cake',
+  /** It burns: he can jump over it, but not stand on it. */
+  Candle = 'candle',
 }
 
 export interface Solid extends Box {
@@ -52,55 +57,84 @@ export const GOAL_X = 4310;
 const SIZE: Record<Furniture, { width: number; height: number }> = {
   [Furniture.Pot]: { width: 50, height: 52 },
   [Furniture.Cake]: { width: 64, height: 49 },
+  [Furniture.Candle]: { width: 12, height: 26 },
 };
 
-const stand = (kind: Furniture, x: number): Solid => ({ kind, x, y: TABLE_TOP, ...SIZE[kind] });
+/** How far the flame of a candle reaches above it. */
+export const FLAME = 12;
+
+const stand = (kind: Furniture, x: number, y = TABLE_TOP): Solid => ({ kind, x, y, ...SIZE[kind] });
 
 export const SOLIDS: readonly Solid[] = [
-  stand(Furniture.Pot, 760),
-  stand(Furniture.Cake, 1420),
-  stand(Furniture.Pot, 1492),
-  stand(Furniture.Cake, 2330),
-  stand(Furniture.Pot, 3060),
-  stand(Furniture.Cake, 3420),
-  stand(Furniture.Pot, 4010),
+  stand(Furniture.Cake, 1410),
+  stand(Furniture.Pot, 1490),
+  stand(Furniture.Cake, 2320),
+  stand(Furniture.Pot, 3070),
+  stand(Furniture.Pot, 3950),
+  stand(Furniture.Candle, 460),
+  stand(Furniture.Candle, 800, LOW),
+  stand(Furniture.Candle, 1960, LOW),
+  stand(Furniture.Candle, 3765, LOW),
 ];
 
 /** Hot tea that was spilled. */
 export const PUDDLES: readonly Span[] = [
-  { from: 570, to: 620 },
   { from: 1220, to: 1275 },
-  { from: 1735, to: 1785 },
   { from: 2160, to: 2210 },
-  { from: 2530, to: 2590 },
-  { from: 3210, to: 3265 },
-  { from: 3570, to: 3625 },
-  { from: 4110, to: 4165 },
+  { from: 3180, to: 3235 },
 ];
 
 /** Rotten cheese has run over the cloth, and sticks. */
 export const CHEESES: readonly Span[] = [
-  { from: 860, to: 940 },
-  { from: 1590, to: 1670 },
-  { from: 2660, to: 2740 },
-  { from: 2930, to: 3000 },
-  { from: 3660, to: 3730 },
+  { from: 1100, to: 1160 },
+  { from: 2940, to: 3010 },
 ];
 
-export const DISHES: readonly { dish: Dish; x: number }[] = [
-  { dish: Dish.Cup, x: 260 }, { dish: Dish.Plate, x: 420 }, { dish: Dish.Cup, x: 500 }, { dish: Dish.Plate, x: 690 }, { dish: Dish.Cup, x: 830 },
-  { dish: Dish.Cup, x: 1110 }, { dish: Dish.Plate, x: 1170 }, { dish: Dish.Cup, x: 1340 }, { dish: Dish.Plate, x: 1575 }, { dish: Dish.Cup, x: 1690 }, { dish: Dish.Plate, x: 1860 },
-  { dish: Dish.Cup, x: 2080 }, { dish: Dish.Plate, x: 2120 }, { dish: Dish.Cup, x: 2260 }, { dish: Dish.Cup, x: 2440 }, { dish: Dish.Plate, x: 2630 },
-  { dish: Dish.Plate, x: 2900 }, { dish: Dish.Cup, x: 3140 }, { dish: Dish.Plate, x: 3180 }, { dish: Dish.Cup, x: 3330 }, { dish: Dish.Plate, x: 3500 }, { dish: Dish.Cup, x: 3645 },
-  { dish: Dish.Cup, x: 3880 }, { dish: Dish.Plate, x: 3930 }, { dish: Dish.Cup, x: 4090 },
+/** Eaten chickens lie here so close together that nobody jumps over all their sharp bones: the way goes over the branches. */
+export const BONES: readonly Span[] = [
+  { from: 610, to: 890 },
+  { from: 1560, to: 1930 },
+  { from: 2470, to: 2790 },
+  { from: 3290, to: 3750 },
 ];
 
-export const CRITTERS: readonly { critter: Critter; x: number }[] = [
-  { critter: Critter.Squirrel, x: 640 }, { critter: Critter.Chipmunk, x: 880 },
-  { critter: Critter.Squirrel, x: 1330 }, { critter: Critter.Squirrel, x: 1700 }, { critter: Critter.Chipmunk, x: 1880 },
-  { critter: Critter.Squirrel, x: 2260 }, { critter: Critter.Chipmunk, x: 2690 },
-  { critter: Critter.Squirrel, x: 3160 }, { critter: Critter.Squirrel, x: 3530 }, { critter: Critter.Chipmunk, x: 3650 },
-  { critter: Critter.Squirrel, x: 3950 }, { critter: Critter.Chipmunk, x: 4215 },
+/** A branch he can stand on, and jump onto from below. */
+export interface Branch extends Span {
+  y: number;
+  /** Dry: it breaks off under him, and grows again. */
+  brittle: boolean;
+}
+
+const branch = (from: number, to: number, y: number): Branch => ({ from, to, y, brittle: false });
+const twig = (from: number, to: number, y: number): Branch => ({ from, to, y, brittle: true });
+
+export const BRANCHES: readonly Branch[] = [
+  branch(560, 920, LOW),
+  branch(1540, 1690, LOW), branch(1650, 1830, HIGH), branch(1810, 2090, LOW),
+  branch(2430, 2580, LOW), twig(2612, 2690, LOW), branch(2540, 2770, HIGH), branch(2740, 2930, LOW),
+  branch(3250, 3400, LOW), branch(3370, 3510, HIGH), twig(3550, 3630, HIGH), branch(3650, 3870, LOW),
+];
+/** The trunks these branches grow from; the dry ones hang by themselves. */
+export const TREES: readonly number[] = [740, 1672, 1960, 2562, 2830, 3386, 3760];
+
+const dish = (kind: Dish, x: number, y = TABLE_TOP): { dish: Dish; x: number; y: number } => ({ dish: kind, x, y });
+
+export const DISHES = [
+  dish(Dish.Cup, 260), dish(Dish.Plate, 420), dish(Dish.Cup, 500), dish(Dish.Plate, 700, LOW),
+  dish(Dish.Cup, 1180), dish(Dish.Cup, 1340), dish(Dish.Cup, 1590, LOW), dish(Dish.Plate, 1690, HIGH), dish(Dish.Cup, 1850, LOW),
+  dish(Dish.Cup, 2110), dish(Dish.Plate, 2250), dish(Dish.Cup, 2400), dish(Dish.Plate, 2480, LOW), dish(Dish.Cup, 2580, HIGH), dish(Dish.Plate, 2790, LOW),
+  dish(Dish.Plate, 2900), dish(Dish.Cup, 3130), dish(Dish.Plate, 3300, LOW), dish(Dish.Cup, 3410, HIGH), dish(Dish.Plate, 3680, LOW),
+  dish(Dish.Cup, 3890), dish(Dish.Plate, 4030),
+];
+
+const critter = (kind: Critter, x: number, y = TABLE_TOP): { critter: Critter; x: number; y: number } => ({ critter: kind, x, y });
+
+export const CRITTERS = [
+  critter(Critter.Squirrel, 860, LOW),
+  critter(Critter.Squirrel, 1330), critter(Critter.Chipmunk, 1800, HIGH), critter(Critter.Squirrel, 2050, LOW),
+  critter(Critter.Squirrel, 2260), critter(Critter.Chipmunk, 2740, HIGH), critter(Critter.Squirrel, 2880, LOW),
+  critter(Critter.Squirrel, 3150), critter(Critter.Squirrel, 3480, HIGH), critter(Critter.Chipmunk, 3840, LOW),
+  critter(Critter.Squirrel, 4150), critter(Critter.Chipmunk, 4215),
 ];
 
 /** All that the rules have to know of a place. */
@@ -110,8 +144,11 @@ export interface Layout {
   solids: readonly Solid[];
   puddles: readonly Span[];
   cheeses: readonly Span[];
-  dishes: readonly { dish: Dish; x: number }[];
-  critters: readonly { critter: Critter; x: number }[];
+  bones: readonly Span[];
+  branches: readonly Branch[];
+  trees: readonly number[];
+  dishes: readonly { dish: Dish; x: number; y: number }[];
+  critters: readonly { critter: Critter; x: number; y: number }[];
   /** When the first bee comes, and how long it is from one to the next. */
   bees: { first: number; from: number; to: number };
   /** Where Elfos has come to the end; without one something else must end it. */
@@ -119,10 +156,10 @@ export interface Layout {
 }
 
 export const TEA_PARTY: Layout = {
-  width: WORLD_WIDTH, tables: TABLES, solids: SOLIDS, puddles: PUDDLES, cheeses: CHEESES, dishes: DISHES, critters: CRITTERS, bees: { first: 7, from: 7, to: 11 }, goal: GOAL_X,
+  width: WORLD_WIDTH, tables: TABLES, solids: SOLIDS, puddles: PUDDLES, cheeses: CHEESES, bones: BONES, branches: BRANCHES, trees: TREES, dishes: DISHES, critters: CRITTERS, bees: { first: 7, from: 7, to: 11 }, goal: GOAL_X,
 };
 
 /** The end of the last table as one screen; it goes on to the left, where squirrels come from. */
-export const HOSTS_TABLE: Layout = { width: 440, tables: [{ from: -80, to: 440 }], solids: [], puddles: [], cheeses: [], dishes: [], critters: [], bees: { first: 14, from: 16, to: 24 }, goal: null };
+export const HOSTS_TABLE: Layout = { width: 440, tables: [{ from: -80, to: 440 }], solids: [], puddles: [], cheeses: [], bones: [], branches: [], trees: [], dishes: [], critters: [], bees: { first: 14, from: 16, to: 24 }, goal: null };
 /** The host from the left end of that screen, and from the left end of the tea party. */
 export const HOST = { x: HOST_X - (WORLD_WIDTH - 640), foot: 366 };

@@ -6,7 +6,7 @@ as high as he is.
 ## R1. He runs and jumps
 
 A and D or the left and right arrow keys MUST move him, W or up MUST make him jump. A held mouse button leads him to where it is, a click high above his head makes
-him jump. Teapots and cakes stand in the way, and he can stand on them.
+him jump. Teapots and cakes stand in the way, and he can stand on them. Burning candles stand in the way too, on the tables and on the branches.
 
 - **S1.** `#ss85f` WHEN the player holds D THEN Elfos runs to the right.
 - **S2.** `#m6vs7` WHEN the player presses W THEN Elfos jumps, and comes down again.
@@ -14,7 +14,7 @@ him jump. Teapots and cakes stand in the way, and he can stand on them.
 
 ## R2. He throws cups and plates
 
-Space MUST take the dish he stands at, and then throw it the way he looks; with W held it flies up. A click on Elfos or on the dish takes it, a click on an animal
+Space MUST take the dish he stands at, and then throw it level the way he looks; with W held it flies up. A click on Elfos or on the dish takes it, a click on an animal
 throws at it. A dish breaks on whatever it hits.
 
 - **S1.** `#dxdy8` WHEN the player presses Space at a cup THEN Elfos holds it over his head; WHEN they press Space again THEN it flies off.
@@ -32,15 +32,35 @@ first, to where Elfos stands at that moment. For a moment after he is hurt nothi
 
 ## R4. The table itself is dangerous
 
-Hot tea is spilled on it, and rotten cheese has run over the cloth.
+Hot tea is spilled on it, rotten cheese has run over the cloth, and eaten chickens lie on it, with sharp bones. The bones MUST lie in stretches so long that no jump
+goes over them: the way goes over the branches (R6).
 
 - **S1.** `#tmx8w` WHEN Elfos steps into the tea THEN he loses one cell.
 - **S2.** `#fcq6a` WHEN Elfos runs over the cheese THEN he is slower there.
-- **S3.** `#d6jh4` WHEN Elfos falls down between two tables THEN he loses one cell and is back on the table before the gap.
+- **S3.** `#d6jh4` WHEN Elfos falls down between two tables THEN he loses one cell and is back where he last stood firmly.
 - **S4.** `#c5jf8` WHEN Elfos has lost his last cell THEN the game is over.
+- **S5.** `#fm8zb` WHEN Elfos steps onto the bones THEN he loses one cell.
+- **S6.** `#eyy94` WHEN Elfos comes down on a candle THEN he burns himself and loses one cell; WHEN he jumps over it THEN nothing happens to him.
 
 ## R5. At the end sits a skeleton with a hat
 
 He sits at the end of the last table, seen from the side, and looks towards Elfos. There MUST be a way to him.
 
 - **S1.** `#vyb4a` WHEN Elfos has come to him THEN the fight with him begins ([host.md](host.md)), and the save says so.
+
+## R6. Branches are a second and a third floor
+
+Trees stand behind the tables. Elfos MUST be able to jump from the table onto the lower branches, and from these onto the upper ones. Squirrels and chipmunks are on
+them too, and dishes. S or down, or a click below his feet, takes him down through a branch.
+
+- **S1.** `#ck635` WHEN Elfos jumps under a branch THEN he comes through it from below, and stands on it.
+- **S2.** `#dw83g` WHEN the player presses S on a branch THEN Elfos drops to what is below it.
+- **S3.** `#w4a66` WHEN Elfos stands on a dry branch for a moment THEN it breaks off under him, and later it has grown again.
+- **S4.** `#xsfm7` WHEN Elfos runs over a stretch of bones without a pause THEN he is hurt; over the branches he comes to the other side unhurt.
+
+## R7. Under a cup he is safe
+
+With a cup in his hands S or down, held, or the mouse button held below his feet, MUST put the cup over him. He crouches, only his eyes are seen, and he stays where he is.
+
+- **S1.** `#mhp7w` WHEN the player holds S with a cup THEN Elfos sits under it, and bees, nuts and squirrels do not hurt him; WHEN they let go THEN he has the cup in his hands again.
+- **S2.** `#nk9d5` WHEN the player presses S with a plate in his hands THEN he does not hide.

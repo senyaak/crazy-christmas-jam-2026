@@ -11,7 +11,7 @@ import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
-import { nutTexture, poolTexture, SURFACE, tableTexture } from './teaTextures';
+import { BRANCH, branchTexture, candleTexture, flameTexture, nutTexture, peepTexture, poolTexture, SURFACE, tableTexture, trunkTexture } from './teaTextures';
 import { SOLES, STILL } from './Walker';
 
 const ELFOS_SCALE = 2;
@@ -33,11 +33,14 @@ const TAIL_DOWN = Phaser.Math.DegToRad(30);
 const NEAR_CLICK = 40;
 /** A click so far above his head means a jump. */
 const ABOVE = 90;
+/** So big the cup is drawn over him, or nobody would believe that he is under it. */
+const HIDES = 1.25;
+const BELOW = 30;
 export const DEPTH = { behind: 1, table: 2, host: 2.5, lying: 3, foes: 4, elfos: 5, flying: 6, screen: 20 };
 
 const DISH_PICTURE: Record<Dish, Asset> = { [Dish.Cup]: Asset.TeaCup, [Dish.Plate]: Asset.TeaPlate, [Dish.Head]: Asset.TeaHead };
 const FOE_PICTURE: Record<FoeKind, Asset> = { [FoeKind.Squirrel]: Asset.TeaSquirrel, [FoeKind.Chipmunk]: Asset.TeaChipmunk, [FoeKind.Bee]: Asset.TeaBee };
-const FURNITURE_PICTURE: Record<Furniture, Asset> = { [Furniture.Pot]: Asset.TeaPot, [Furniture.Cake]: Asset.TeaCake };
+const FURNITURE_PICTURE: Record<Exclude<Furniture, Furniture.Candle>, Asset> = { [Furniture.Pot]: Asset.TeaPot, [Furniture.Cake]: Asset.TeaCake };
 
 export enum TeaPhase {
   Playing = 'playing',
@@ -55,10 +58,13 @@ export interface TeaSnapshot {
   vy: number;
   hp: number;
   carries: Dish | null;
+  hidden: boolean;
   foes: { kind: FoeKind; x: number; y: number; vx: number; vy: number; awake: boolean }[];
   lying: { dish: Dish; x: number; y: number }[];
   flying: number;
   nuts: { x: number; y: number; vx: number; vy: number }[];
+  /** The branches; one that has broken off has a time until it is there again. */
+  boughs: { from: number; to: number; y: number; brittle: boolean; gone: number }[];
   /** The one with the hat, when he fights. */
   host: HostSnapshot | null;
 }
@@ -76,7 +82,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   protected phase = TeaPhase.Playing;
   protected party!: P;
   private rest = 0;
-  private pressed = { jump: false, use: false };
+  private pressed = { jump: false, down: false, use: false };
   /** Whom a click has pointed at: he turns there, and throws upwards if it is above him. */
   private aim: { run: number; up: boolean } | null = null;
   private wood!: Phaser.GameObjects.TileSprite;
@@ -87,9 +93,12 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   private flying: Shown = new Map();
   private foes: Shown = new Map();
   private nuts: Shown = new Map();
+  private boughs: Shown = new Map();
   protected health!: HealthBar;
   private hint!: Phaser.GameObjects.Text;
-  private held!: Record<'left' | 'right' | 'up', () => boolean>;
+  /** What is seen of him under the cup. */
+  private peep!: Phaser.GameObjects.Image;
+  private held!: Record<'left' | 'right' | 'up' | 'down', () => boolean>;
 
   constructor(key: SceneKey, protected readonly layout: Layout, private readonly startsAt: number) {
     super(key);
@@ -110,14 +119,16 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   }
 
   snapshot(): TeaSnapshot {
-    const { x, y, vy, hp, carries, foes, lying, flying, nuts } = this.party;
+    const { x, y, vy, hp, carries, hidden, foes, lying, flying, nuts, boughs } = this.party;
     return {
       phase: this.phase, x, y, vy, hp,
       carries: carries === null ? null : carries.dish,
+      hidden,
       foes: foes.map((foe) => ({ kind: foe.kind, x: foe.x, y: foe.y, vx: foe.vx, vy: foe.vy, awake: foe.awake })),
       lying: lying.map(({ dish: kind, ...dish }) => ({ dish: kind, x: dish.x, y: dish.y })),
       flying: flying.length,
       nuts: nuts.map((nut) => ({ x: nut.x, y: nut.y, vx: nut.vx, vy: nut.vy })),
+      boughs: boughs.map(({ from, to, y: height, brittle, gone }) => ({ from, to, y: height, brittle, gone })),
       host: this.hostSnapshot(),
     };
   }
@@ -126,15 +137,16 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.phase = TeaPhase.Playing;
     this.party = this.makeParty();
     this.rest = 0;
-    this.pressed = { jump: false, use: false };
+    this.pressed = { jump: false, down: false, use: false };
     this.aim = null;
-    for (const shown of [this.lying, this.flying, this.foes, this.nuts]) shown.clear();
+    for (const shown of [this.lying, this.flying, this.foes, this.nuts, this.boughs]) shown.clear();
     this.cameras.main.setBounds(0, 0, Math.max(this.layout.width, GAME_WIDTH), GAME_HEIGHT);
 
     this.wood = this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, this.mirroredWood()).setOrigin(0).setScrollFactor(0);
     this.layTables();
     this.shadow = this.add.ellipse(0, 0, 40, 8, 0x000000, 0.35).setDepth(DEPTH.lying);
     this.elfos = this.add.sprite(this.party.x, this.party.y, Asset.Elfos, STILL[Walk.Right]).setOrigin(0.5, SOLES).setScale(ELFOS_SCALE).setDepth(DEPTH.elfos);
+    this.peep = this.add.image(0, 0, peepTexture(this)).setOrigin(0.5, 1).setDepth(DEPTH.elfos).setVisible(false);
     this.carried = this.add.image(0, 0, Asset.TeaCup).setDepth(DEPTH.elfos).setVisible(false);
     this.cameras.main.startFollow(this.elfos, true, 0.15, 0, -60, 0);
     this.health = new HealthBar(this, FULL_HP);
@@ -146,9 +158,13 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       left: holdKeys(this, [KeyName.Left, KeyName.A]),
       right: holdKeys(this, [KeyName.Right, KeyName.D]),
       up: holdKeys(this, [KeyName.Up, KeyName.W]),
+      down: holdKeys(this, [KeyName.Down, KeyName.S]),
     };
     onKey(this, [KeyName.Up, KeyName.W], () => {
       this.pressed.jump = true;
+    });
+    onKey(this, [KeyName.Down, KeyName.S], () => {
+      this.pressed.down = true;
     });
     onKey(this, [KeyName.Space, KeyName.Enter], () => {
       this.pressed.use = true;
@@ -164,7 +180,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       while (this.rest >= STEP && this.phase === TeaPhase.Playing) {
         this.rest -= STEP;
         this.show(this.party.step(STEP, this.controls()));
-        this.pressed = { jump: false, use: false };
+        this.pressed = { jump: false, down: false, use: false };
         this.aim = null;
       }
       this.draw(time);
@@ -173,15 +189,25 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   }
 
   protected showHint(): void {
-    this.hint.setText(this.phase === TeaPhase.Playing ? texts().teaHint : '');
+    const { teaHint, branchHint, cupHint } = texts();
+    const { carries } = this.party;
+    const hint = carries !== null && carries.dish === Dish.Cup ? cupHint : this.layout.branches.length > 0 ? `${teaHint}   ${branchHint}` : teaHint;
+    this.hint.setText(this.phase === TeaPhase.Playing ? hint : '');
   }
 
   private controls(): Controls {
     const { aim, pressed } = this;
     const up = this.held.up();
-    if (aim !== null) return { ...aim, ...pressed };
+    const hide = this.held.down() || this.holdsBelow();
+    if (aim !== null) return { ...aim, ...pressed, hide };
     const run = Number(this.held.right()) - Number(this.held.left());
-    return { run: run === 0 ? this.towardsPointer() : run, up, ...pressed };
+    return { run: run === 0 ? this.towardsPointer() : run, up, hide, ...pressed };
+  }
+
+  /** The button is held under his feet. */
+  private holdsBelow(): boolean {
+    const { isDown, x, y } = this.input.activePointer;
+    return isDown && y > this.party.y + BELOW && Math.abs(x + this.cameras.main.scrollX - this.party.x) < NEAR_CLICK;
   }
 
   private towardsPointer(): number {
@@ -191,7 +217,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     return Math.abs(away) < NEAR_CLICK ? 0 : Math.sign(away);
   }
 
-  /** On a dish within reach he takes it, on somebody he throws at them, above his head he jumps. */
+  /** On a dish within reach he takes it, on somebody he throws at them, above his head he jumps, below his feet he drops from a branch. */
   private click(pointer: Phaser.Input.Pointer): void {
     const x = pointer.x + this.cameras.main.scrollX;
     const { party } = this;
@@ -204,10 +230,12 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       if (!near(party)) this.aim = { run: Math.sign(away), up: Math.abs(away) < party.y - pointer.y - 40 };
     }
     if (!this.pressed.use && pointer.y < party.y - ABOVE) this.pressed.jump = true;
+    if (!this.pressed.use && pointer.y > party.y + BELOW) this.pressed.down = true;
   }
 
   private layTables(): void {
-    const { tables, cheeses, puddles, solids } = this.layout;
+    const { tables, cheeses, puddles, solids, bones, trees } = this.layout;
+    for (const x of trees) this.add.image(x, 0, trunkTexture(this)).setOrigin(0.5, 0);
     for (const table of tables) this.add.image(table.from, TABLE_TOP - SURFACE.feet, tableTexture(this, table)).setOrigin(0).setDepth(DEPTH.table);
     for (const { from, to } of cheeses) {
       this.add.image((from + to) / 2, TABLE_TOP - 4, Asset.TeaCheese).setOrigin(0.5, 0.9).setDepth(DEPTH.table);
@@ -218,7 +246,31 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       this.add.image(from, TABLE_TOP, poolTexture(this, 'tea-puddle', to - from, { rim: 0x5a2a10, body: 0xb8601e, shine: 0xffc878 })).setOrigin(0, 0.5).setDepth(DEPTH.table);
       this.rise((from + to) / 2, TABLE_TOP - 6, STEAM, 420);
     }
-    for (const { kind, x, y } of solids) this.add.image(x, y + 6, FURNITURE_PICTURE[kind]).setOrigin(0.5, 1).setDepth(DEPTH.table);
+    for (const { from, to } of bones) this.layBones(from, to);
+    for (const { kind, x, y, height } of solids) {
+      if (kind === Furniture.Candle) this.lightCandle(x, y, height);
+      else this.add.image(x, y + 6, FURNITURE_PICTURE[kind]).setOrigin(0.5, 1).setDepth(DEPTH.table);
+    }
+  }
+
+  private lightCandle(x: number, y: number, height: number): void {
+    this.add.image(x, y + 4, candleTexture(this)).setOrigin(0.5, 1).setDepth(DEPTH.lying);
+    const top = y - height;
+    const glow = this.add.circle(x, top - 6, 22, 0xffb040, 0.22).setDepth(DEPTH.lying);
+    const flame = this.add.image(x, top + 2, flameTexture(this)).setOrigin(0.5, 1).setDepth(DEPTH.lying);
+    this.tweens.add({ targets: flame, scaleY: 1.25, scaleX: 0.85, duration: 170, yoyo: true, repeat: -1 });
+    this.tweens.add({ targets: glow, scale: 1.2, duration: 310, yoyo: true, repeat: -1 });
+  }
+
+  /** So close together that nobody thinks he could step between them. */
+  private layBones(from: number, to: number): void {
+    const count = Math.round((to - from) / 46);
+    const wide = (to - from) / count;
+    for (let i = 0; i < count; i++) {
+      const x = from + (i + 0.5) * wide;
+      if (i % 3 === 1) this.add.image(x, TABLE_TOP + 4, Asset.TeaChicken).setOrigin(0.5, 1).setFlipX(i % 2 === 0).setDepth(DEPTH.table);
+      else this.add.image(x, TABLE_TOP + 5, Asset.TeaBones).setOrigin(0.5, 1).setFlipX(i % 2 === 0).setDepth(DEPTH.table);
+    }
   }
 
   /** Steam over the hot tea, or the stink of the cheese. */
@@ -247,10 +299,16 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
 
   private show(events: readonly TeaEvent[]): void {
     for (const event of events) {
+      if (event === TeaEvent.Throw || event === TeaEvent.Fall) this.showHint();
       if (event === TeaEvent.Jump) playEffect(this, Asset.Hop);
       else if (event === TeaEvent.Throw || event === TeaEvent.Nut || event === TeaEvent.Mug) playEffect(this, Asset.Whoosh);
-      else if (event === TeaEvent.Take) playEffect(this, Asset.Key);
+      else if (event === TeaEvent.Take) {
+        playEffect(this, Asset.Key);
+        this.showHint();
+      } else if (event === TeaEvent.Hide || event === TeaEvent.Clink) playEffect(this, Asset.Clank);
       else if (event === TeaEvent.Break) playEffect(this, Asset.Smash);
+      else if (event === TeaEvent.Crack) playEffect(this, Asset.Key);
+      else if (event === TeaEvent.Snap) playBump(this);
       else if (event === TeaEvent.Bee || event === TeaEvent.Dive) playEffect(this, Asset.Buzz);
       else if (event === TeaEvent.Hit) playEffect(this, Asset.Squeak);
       else if (event === TeaEvent.Hurt || event === TeaEvent.Scald || event === TeaEvent.Fall) this.hurt(event);
@@ -272,7 +330,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.carried.setVisible(false);
     this.elfos.stop();
     this.elfos.setFrame('lie/0').setAlpha(1);
-    this.tweens.add({ targets: this.elfos, y: TABLE_TOP, duration: 250, ease: 'Quad.easeIn' });
+    this.tweens.add({ targets: this.elfos, y: this.party.groundBelow, duration: 250, ease: 'Quad.easeIn' });
     this.showHint();
     playEffect(this, Asset.Fall);
     fadeTo(this, SceneKey.GameOver, { ms: DIES_MS });
@@ -281,6 +339,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   protected draw(time = 0): void {
     const { party } = this;
     this.drawElfos(time);
+    this.sync(this.boughs, party.boughs.filter(({ gone }) => gone === 0), DEPTH.table, (bough) => branchTexture(this, bough), (image, { from, y, strain }) => image.setOrigin(0, 0).setPosition(from + (strain > 0 ? Math.sin(time / 18) * 2 : 0), y - BRANCH.feet), (image) => this.dropBough(image));
     this.sync(this.lying, party.lying, DEPTH.lying, ({ dish }) => DISH_PICTURE[dish], (image, { dish, x, y }) => image.setOrigin(0.5, 1).setPosition(x, y + 4).setScale(dish === Dish.Head ? HOST_SCALE : 1), null);
     this.sync(this.flying, party.flying, DEPTH.flying, ({ dish }) => DISH_PICTURE[dish], (image, { dish, x, y, vx }) => image.setScale(dish === Dish.Head ? HOST_SCALE : 1).setPosition(x, y - 10).setAngle(dish === Dish.Plate ? Math.sin(time / 40) * 12 : (time * (vx < 0 ? -0.7 : 0.7)) % 360), (image) => this.shatter(image));
     this.sync(this.foes, party.foes, DEPTH.foes, ({ kind }) => FOE_PICTURE[kind], (image, foe) => this.drawFoe(image, foe, time), (image) => this.knockOut(image));
@@ -301,10 +360,24 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       elfos.stop();
       elfos.setFrame(STILL[way]);
     }
-    this.shadow.setPosition(party.x, TABLE_TOP + 1).setVisible(this.layout.tables.some(({ from, to }) => party.x > from && party.x < to) && party.y <= TABLE_TOP).setScale(party.onGround ? 1 : 0.6);
+    const ground = party.groundUnder;
+    this.shadow.setPosition(party.x, (ground === null ? TABLE_TOP : ground) + 1).setVisible(ground !== null).setScale(party.onGround ? 1 : 0.6);
     const { carries } = party;
     this.carried.setVisible(carries !== null);
     if (carries !== null) this.carried.setTexture(DISH_PICTURE[carries.dish]).setScale(carries.dish === Dish.Head ? HOST_SCALE : 1).setOrigin(0.5, 1).setPosition(party.x, party.y - (party.onGround ? 43 : 40) + (party.running ? Math.round(Math.sin(time / 60)) : 0));
+    this.elfos.setVisible(!party.hidden);
+    this.peep.setVisible(party.hidden);
+    this.carried.setFlipY(party.hidden);
+    if (party.hidden) this.drawHidden(time);
+  }
+
+  /** The cup stands upside down over him, a little lifted, and he looks out below. */
+  private drawHidden(time: number): void {
+    const { x, y } = this.party;
+    const blinks = time % 2600 < 130;
+    const looks = Math.round(Math.sin(time / 700)) * 2;
+    this.peep.setPosition(x + looks, y + 3).setTexture(peepTexture(this, !blinks));
+    this.carried.setScale(HIDES).setPosition(x + 3, y - 9 + (time % 1900 < 90 ? -2 : 0));
   }
 
   private drawFoe(image: Phaser.GameObjects.Image, { kind, x, y, vx, vy, diving }: Foe, time: number): void {
@@ -351,16 +424,30 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     return x > left && x < left + GAME_WIDTH && y > 0 && y < GAME_HEIGHT;
   }
 
+  /** Whoever is hit flashes, sees stars, and tumbles towards the player and out of the picture. */
   private knockOut(image: Phaser.GameObjects.Image): void {
-    image.setOrigin(0.5).setDepth(DEPTH.flying);
-    this.tweens.add({ targets: image, x: image.x + 90, angle: 540, duration: 800 });
+    const { x, y } = image;
+    const middle = y - image.displayHeight / 2;
+    const away = x < this.party.x ? -1 : 1;
+    image.setOrigin(0.5).setPosition(x, middle).setDepth(DEPTH.screen - 1).setScale(1).setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    this.time.delayedCall(80, () => image.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+    for (let i = 0; i < 7; i++) {
+      const way = (i / 7) * Math.PI * 2;
+      const star = this.add.star(x, middle, 5, 3, 8, i % 2 === 0 ? 0xffe36e : 0xffffff).setDepth(DEPTH.flying);
+      this.tweens.add({ targets: star, x: x + Math.cos(way) * 58, y: middle + Math.sin(way) * 46, angle: 200, scale: 0, duration: 480, ease: 'Quad.easeOut', onComplete: () => star.destroy() });
+    }
+    this.tweens.add({ targets: image, x: x + away * 130, angle: away * 900, scale: 2.4, delay: 80, duration: 1050 });
     this.tweens.chain({
       targets: image,
       tweens: [
-        { y: image.y - 90, duration: 260, ease: 'Quad.easeOut' },
-        { y: GAME_HEIGHT + 60, duration: 540, ease: 'Quad.easeIn', onComplete: () => image.destroy() },
+        { y: middle - 110, delay: 80, duration: 400, ease: 'Quad.easeOut' },
+        { y: GAME_HEIGHT + 90, duration: 650, ease: 'Quad.easeIn', onComplete: () => image.destroy() },
       ],
     });
+  }
+
+  private dropBough(image: Phaser.GameObjects.Image): void {
+    this.tweens.add({ targets: image, y: GAME_HEIGHT + 40, angle: 12, duration: 600, ease: 'Quad.easeIn', onComplete: () => image.destroy() });
   }
 
   /** A dish breaks into pieces, a head stays whole. */

@@ -1,4 +1,4 @@
-import { SOLIDS, TABLE_TOP, TABLES, PUDDLES, CHEESES, Dish } from '../src/tea/layout';
+import { BONES, BRANCHES, SOLIDS, TABLE_TOP, TABLES, PUDDLES, CHEESES, Dish, Furniture, HIGH, LOW } from '../src/tea/layout';
 import { type Controls, FoeKind, TeaEvent, TeaParty } from '../src/tea/TeaParty';
 import type { BeachSnapshot } from '../src/scenes/BeachScene';
 import type { TeaSnapshot } from '../src/scenes/PartyScene';
@@ -6,7 +6,7 @@ import type { GameSnapshot } from '../src/testing/testHook';
 import { runParty } from './bots';
 import { expect, type Game, hasText, test } from './game';
 
-const STILL: Controls = { run: 0, up: false, jump: false, use: false };
+const STILL: Controls = { run: 0, up: false, down: false, hide: false, jump: false, use: false };
 const middle = { realInRange: (min: number, max: number): number => (min + max) / 2 };
 
 function teaOf(state: GameSnapshot): TeaSnapshot {
@@ -30,7 +30,7 @@ function emptyParty(x: number): TeaParty {
 /** Runs the rules, with a press only in the first step. */
 function run(party: TeaParty, seconds: number, controls: Partial<Controls>): TeaEvent[] {
   const events: TeaEvent[] = [];
-  for (let i = 0; i < seconds * 60; i++) events.push(...party.step(1 / 60, { ...STILL, ...controls, ...(i > 0 ? { jump: false, use: false } : {}) }));
+  for (let i = 0; i < seconds * 60; i++) events.push(...party.step(1 / 60, { ...STILL, ...controls, ...(i > 0 ? { jump: false, down: false, use: false } : {}) }));
   return events;
 }
 
@@ -147,8 +147,10 @@ test('wonderland/tea:r1s1#ss85f wonderland/tea:r1s2#m6vs7 he runs and jumps', as
 });
 
 test('wonderland/tea:r1s3#q4npq a teapot stops him, until he jumps', () => {
-  const [pot] = SOLIDS;
-  const party = emptyParty(pot.x - 100);
+  // The last one stands alone
+  const pots = SOLIDS.filter(({ kind }) => kind === Furniture.Pot);
+  const pot = pots[pots.length - 1];
+  const party = emptyParty(pot.x - 60);
   run(party, 1.5, { run: 1 });
   expect(party.x).toBeLessThan(pot.x - pot.width / 2);
   run(party, 0.62, { run: 1, jump: true });
@@ -242,15 +244,126 @@ test('wonderland/tea:r4s2#fcq6a cheese sticks', () => {
   expect(onCheese.x - CHEESES[0].from - 5).toBeLessThan((onCloth.x - 300) * 0.6);
 });
 
-test('wonderland/tea:r4s3#d6jh4 between the tables he falls, and is back before the gap', () => {
-  const party = emptyParty(TABLES[0].to - 20);
-  expect(run(party, 1, { run: 1 })).toContain(TeaEvent.Fall);
+test('wonderland/tea:r4s3#d6jh4 between the tables he falls, and is back where he stood', () => {
+  const party = emptyParty(TABLES[0].to - 60);
+  while (!run(party, 1 / 60, { run: 1 }).includes(TeaEvent.Fall)) expect(party.x).toBeLessThan(TABLES[1].to);
   expect(party.hp).toBe(3);
-  const back = emptyParty(TABLES[1].to + 30);
-  run(back, 1, {});
-  expect(back.x).toBeLessThan(TABLES[1].to);
-  expect(back.x).toBeGreaterThan(TABLES[1].from);
-  expect(back.y).toBe(TABLE_TOP);
+  expect(party.x).toBeLessThan(TABLES[0].to);
+  expect(party.x).toBeGreaterThan(TABLES[0].to - 100);
+  expect(party.y).toBe(TABLE_TOP);
+});
+
+test('wonderland/tea:r4s5#fm8zb the bones prick', () => {
+  const party = emptyParty(BONES[0].from - 30);
+  expect(run(party, 0.4, { run: 1 })).toContain(TeaEvent.Hurt);
+  expect(party.hp).toBe(3);
+});
+
+test('wonderland/tea:r4s6#eyy94 a candle burns him who comes down on it', () => {
+  const candle = SOLIDS.find(({ kind }) => kind === Furniture.Candle);
+  if (candle === undefined) throw new Error('there is no candle');
+  const over = emptyParty(candle.x - 45);
+  run(over, 0.7, { run: 1, jump: true });
+  expect(over.hp).toBe(4);
+  expect(over.x).toBeGreaterThan(candle.x + candle.width);
+
+  const onto = emptyParty(candle.x);
+  onto.y = candle.y - 80;
+  expect(run(onto, 0.5, {})).toContain(TeaEvent.Scald);
+  expect(onto.hp).toBe(3);
+});
+
+test('wonderland/tea:r7s1#mhp7w wonderland/tea:r7s2#nk9d5 under a cup nobody hurts him', async ({ game, page }) => {
+  for (const kind of Object.values(FoeKind)) {
+    const party = emptyParty(300);
+    party.carries = { id: 901, dish: Dish.Cup, x: 0, y: 0 };
+    party.foes = [{ id: 900, kind, x: 420, y: kind === FoeKind.Bee ? 96 : TABLE_TOP, vx: 0, vy: 0, awake: true, wait: 0, diving: false }];
+    const events = run(party, 2.5, { hide: true });
+    expect(party.hidden).toBe(true);
+    expect(party.hp).toBe(4);
+    expect(events.includes(TeaEvent.Clink)).toBe(kind !== FoeKind.Squirrel);
+  }
+  const withPlate = emptyParty(300);
+  withPlate.carries = { id: 901, dish: Dish.Plate, x: 0, y: 0 };
+  run(withPlate, 0.5, { hide: true });
+  expect(withPlate.hidden).toBe(false);
+
+  await toTea(game);
+  await page.keyboard.down('d');
+  let state = teaOf(await game.advance());
+  while (state.x < 250) state = teaOf(await game.advance());
+  await page.keyboard.up('d');
+  expect(teaOf(await game.press('Space')).carries).toBe('cup');
+  await page.keyboard.down('s');
+  expect(teaOf(await game.advance(200)).hidden).toBe(true);
+  await page.keyboard.up('s');
+  expect(teaOf(await game.advance(200))).toMatchObject({ hidden: false, carries: 'cup' });
+  const canvas = await page.locator('canvas').boundingBox();
+  if (canvas === null) throw new Error('there is no canvas');
+  await page.mouse.move(canvas.x + (state.x / 640) * canvas.width, canvas.y + ((TABLE_TOP + 45) / 360) * canvas.height);
+  await page.mouse.down();
+  expect(teaOf(await game.advance(200)).hidden).toBe(true);
+  await page.mouse.up();
+  expect(teaOf(await game.advance(200)).hidden).toBe(false);
+});
+
+test('wonderland/tea:r6s1#ck635 wonderland/tea:r6s2#dw83g up through the branches, and down again', async ({ game, page }) => {
+  const branch = BRANCHES.find(({ y }) => y === HIGH);
+  const lower = BRANCHES.find(({ y, brittle }) => y === LOW && !brittle);
+  if (branch === undefined || lower === undefined) throw new Error('there are no branches');
+  const party = emptyParty(lower.from + 20);
+  run(party, 1, { jump: true });
+  expect(party.y).toBe(LOW);
+  party.x = branch.from + 15;
+  run(party, 1, { jump: true });
+  expect(party.y).toBe(HIGH);
+  run(party, 1, { down: true });
+  expect(party.y).toBe(LOW);
+
+  // With the keys and with the mouse
+  await toTea(game);
+  await page.keyboard.down('d');
+  let state = teaOf(await game.advance());
+  while (state.x < 425) state = teaOf(await game.advance());
+  await page.keyboard.press('w');
+  while (state.x < 575) state = teaOf(await game.advance());
+  await page.keyboard.up('d');
+  await page.keyboard.press('w');
+  expect(teaOf(await game.advance(1000)).y).toBe(LOW);
+  await page.keyboard.press('s');
+  expect(teaOf(await game.advance(1000)).y).toBe(TABLE_TOP);
+  await page.keyboard.press('w');
+  await game.advance(1000);
+  const canvas = await page.locator('canvas').boundingBox();
+  if (canvas === null) throw new Error('there is no canvas');
+  await page.mouse.click(canvas.x + canvas.width / 2, canvas.y + ((LOW + 50) / 360) * canvas.height);
+  expect(teaOf(await game.advance(1000)).y).toBe(TABLE_TOP);
+});
+
+test('wonderland/tea:r6s3#w4a66 a dry branch breaks off, and grows again', () => {
+  const twig = BRANCHES.find(({ brittle }) => brittle);
+  if (twig === undefined) throw new Error('there is no dry branch');
+  const party = emptyParty((twig.from + twig.to) / 2);
+  party.y = twig.y;
+  const events = run(party, 0.8, {});
+  expect(events).toContain(TeaEvent.Crack);
+  expect(events).toContain(TeaEvent.Snap);
+  expect(party.y).toBeGreaterThan(twig.y);
+  const isThere = (): boolean => party.boughs.some(({ from, gone }) => from === twig.from && gone === 0);
+  expect(isThere()).toBe(false);
+  run(party, 3, {});
+  expect(isThere()).toBe(true);
+});
+
+test('wonderland/tea:r6s4#xsfm7 no jump goes over the bones', () => {
+  for (const { from, to } of BONES) {
+    for (const before of [4, 10, 20, 40]) {
+      const party = emptyParty(from - before);
+      party.boughs = [];
+      const events = run(party, (to - from + 80) / 150, { run: 1, jump: true });
+      expect(events).toContain(TeaEvent.Hurt);
+    }
+  }
 });
 
 test('wonderland/tea:r4s4#c5jf8 without health the game is over', async ({ game, page }) => {
@@ -266,16 +379,20 @@ test('wonderland/tea:r4s4#c5jf8 without health the game is over', async ({ game,
 
 test('wonderland/tea:r5s1#vyb4a over all the tables to the one in the hat', async ({ game, page }) => {
   let state = await game.toActTwo('tea', 1500);
-  let runs = false;
+  let held: 'a' | 'd' | null = null;
   while (state.tea !== null && state.tea.phase === 'playing') {
     const { run, jump, use } = runParty(state.tea);
-    if (runs !== (run === 1)) await (run === 1 ? page.keyboard.down('d') : page.keyboard.up('d'));
-    runs = run === 1;
+    const key = run === 0 ? null : run === 1 ? 'd' : 'a';
+    if (key !== held) {
+      if (held !== null) await page.keyboard.up(held);
+      if (key !== null) await page.keyboard.down(key);
+      held = key;
+    }
     if (jump) await page.keyboard.press('w');
     if (use) await page.keyboard.press('Space');
-    state = await game.advance(50);
+    state = await game.advance(100);
   }
-  if (runs) await page.keyboard.up('d');
+  if (held !== null) await page.keyboard.up(held);
   expect(teaOf(state).phase).toBe('arriving');
   expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"host"');
   expect((await game.advance(5000)).scenes).toEqual(['Host']);

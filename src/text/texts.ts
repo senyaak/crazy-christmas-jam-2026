@@ -85,6 +85,10 @@ export interface Texts {
   /** DR-47, when Elfos has become small. */
   shrunk: string;
   teaHint: string;
+  /** Added to it where there are branches. */
+  branchHint: string;
+  /** In place of both, when he has a cup in his hands. */
+  cupHint: string;
   door: {
     hint: string;
     next: string;

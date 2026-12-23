@@ -131,6 +131,8 @@ export const en: Texts = {
     onlyWay: 'Before him lay a forest, and it was the only way.',
   },
   shrunk: 'Observation: the threat has shrunk by 70%.',
+  cupHint: 'A/D: run   W: jump   Space: throw   S: hide under the cup',
+  branchHint: 'S: down',
   teaHint: 'A/D: run   W: jump   Space: take, throw   W+Space: throw up',
   door: {
     hint: 'Space: slap the door   0-9: code   Enter: say',

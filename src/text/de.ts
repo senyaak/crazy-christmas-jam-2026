@@ -131,6 +131,8 @@ export const de: Texts = {
     onlyWay: 'Vor ihm lag ein Wald, und es war der einzige Weg.',
   },
   shrunk: 'Beobachtung: Die Bedrohung ist um 70% geschrumpft.',
+  cupHint: 'A/D: laufen   W: springen   Leertaste: werfen   S: unter die Tasse',
+  branchHint: 'S: runter',
   teaHint: 'A/D: laufen   W: springen   Leertaste: nehmen, werfen   W+Leer: hoch',
   door: {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',

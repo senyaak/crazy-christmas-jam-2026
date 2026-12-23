@@ -30,6 +30,8 @@ export enum Asset {
   TeaCheese = 'tea-cheese',
   TeaPot = 'tea-pot',
   TeaCake = 'tea-cake',
+  TeaChicken = 'tea-chicken',
+  TeaBones = 'tea-bones',
   TeaBody = 'tea-body',
   TeaHead = 'tea-head',
   ElfosDrowning = 'elfos-drowning',

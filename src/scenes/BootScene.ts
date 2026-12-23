@@ -7,7 +7,7 @@ import { FONT } from '../view';
 import { SceneKey } from './keys';
 
 const BEYOND_THE_RIVER = [
-  Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaSquirrel, Asset.TeaChipmunk, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaBody, Asset.TeaHead,
+  Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaSquirrel, Asset.TeaChipmunk, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaChicken, Asset.TeaBones, Asset.TeaBody, Asset.TeaHead,
 ];
 
 /** Loads everything, then opens the menu. */
