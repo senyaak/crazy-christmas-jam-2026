@@ -1,26 +1,22 @@
-import type { GameSnapshot } from '../src/testing/testHook';
-import { expect, type Game, soundButton, test } from './game';
-
-/** Lets the game be heard, as the first key press of a player does. */
-async function unlockSound(game: Game): Promise<GameSnapshot> {
-  await game.page.keyboard.press('a');
-  await game.page.evaluate(() => window.gameTest.soundOn());
-  return game.advance();
-}
+import { expect, soundButton, test } from './game';
 
 test('sound:r1s1#j9fwe sound:r1s2#j2kk6 the music button works on the music alone', async ({ game }) => {
   await game.open();
-  expect((await unlockSound(game)).music).toMatchObject({ playing: true, mute: false });
+  expect((await game.unlockSound()).music).toMatchObject({ playing: true, mute: false });
 
   const off = await game.clickSoundButton('music');
   expect(off.music.mute).toBe(true);
   expect(soundButton(off, 'effects').on).toBe(true);
-  expect((await game.clickSoundButton('music')).music).toMatchObject({ playing: true, mute: false });
+  await game.advance(3000);
+  const on = await game.clickSoundButton('music');
+  expect(on.music).toMatchObject({ playing: true, mute: false });
+  expect(on.music.volume).toBeLessThan(0.05);
+  expect((await game.advance(3000)).music.volume).toBeCloseTo(0.3);
 });
 
 test('sound:r2s1#aak4f without effects a bump is silent', async ({ game }) => {
   await game.open();
-  await unlockSound(game);
+  await game.unlockSound();
   const off = await game.clickSoundButton('effects');
   expect(off.music.mute).toBe(false);
   // Long enough for a bump into each wall
@@ -29,7 +25,7 @@ test('sound:r2s1#aak4f without effects a bump is silent', async ({ game }) => {
 
 test('sound:r2s2#em8wk with effects a bump is heard', async ({ game }) => {
   await game.open();
-  const before = await unlockSound(game);
+  const before = await game.unlockSound();
   expect((await game.advance(10_000)).effects).toBeGreaterThan(before.effects);
 });
 
@@ -65,4 +61,22 @@ test('sound:r5s1#sp2fr the buttons are on every screen', async ({ game }) => {
   const playing = await game.advance(2500);
   expect(playing.scenes).toEqual(['Play']);
   expect(soundButton(await game.clickSoundButton('music'), 'music').on).toBe(true);
+});
+
+test('sound:r6s1#a5gws with both off nothing is heard anywhere', async ({ game }) => {
+  await game.open();
+  expect((await game.unlockSound()).audible).not.toEqual([]);
+  await game.clickSoundButton('music');
+  await game.clickSoundButton('effects');
+
+  const listen = async (ms: number): Promise<void> => {
+    for (let t = 0; t < ms; t += 250) expect((await game.advance(250)).audible).toEqual([]);
+  };
+  await listen(6000);
+  await game.click('Credits');
+  await listen(6000);
+  await game.press('Escape');
+  await game.click('New game');
+  await listen(3000);
+  expect((await game.advance()).scenes).toEqual(['Play']);
 });

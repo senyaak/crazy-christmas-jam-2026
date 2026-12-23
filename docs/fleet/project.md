@@ -18,6 +18,8 @@ it once from `.claude/fleet/base-template.md` and never touches it again.
 - Something a test has to wait for is a milestone in `src/milestones.ts`. Tests run the game on a virtual clock through
   `window.gameTest` (`src/testing/testHook.ts`), which exists only in Vite's `test` mode.
 - Randomness goes through `Phaser.Math.RND`, never `Math.random`, so that tests can seed it.
+- Every sound is music or an effect, and is played only from `src/sound/`, where its button is asked: a scene never calls
+  `this.sound` itself ([the spec](../spec/sound/sound.md)).
 - Asset URLs are relative: itch.io serves the game from a subfolder.
 
 ## Verify

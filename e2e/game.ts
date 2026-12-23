@@ -36,6 +36,13 @@ export class Game {
     return this.advance();
   }
 
+  /** Lets the game be heard, as the first key press of a player does. */
+  async unlockSound(): Promise<GameSnapshot> {
+    await this.page.keyboard.press('a');
+    await this.page.evaluate(() => window.gameTest.soundOn());
+    return this.advance();
+  }
+
   /** Clicks the middle of a text. */
   async click(label: string): Promise<GameSnapshot> {
     const { x, y } = await this.locate(label);

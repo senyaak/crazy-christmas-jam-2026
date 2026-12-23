@@ -21,7 +21,9 @@ export interface GameSnapshot {
   /** The selected item of the menu or of the credits. */
   selected: string | null;
   pit: PitSnapshot | null;
-  music: { playing: boolean; loop: boolean; seek: number; mute: boolean };
+  music: { playing: boolean; loop: boolean; seek: number; mute: boolean; volume: number };
+  /** The keys of all sounds that play and are not muted. */
+  audible: string[];
   soundButtons: SoundButton[];
   /** How many effects have been played. */
   effects: number;
@@ -93,13 +95,14 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const pit = scenes.find((scene) => scene instanceof PitScene);
     const music = game.sound.get<Phaser.Sound.WebAudioSound>(Asset.MenuMusic);
     return {
+      audible: game.sound.getAllPlaying().filter((sound) => sound.currentConfig.mute !== true).map((sound) => sound.key),
       scenes: scenes.map((scene) => scene.scene.key),
       texts,
       selected: list === undefined ? null : list.selected,
       pit: pit === undefined ? null : pit.snapshot(),
       music: music === null
-        ? { playing: false, loop: false, seek: 0, mute: false }
-        : { playing: music.isPlaying, loop: music.loop, seek: music.seek, mute: music.mute },
+        ? { playing: false, loop: false, seek: 0, mute: false, volume: 0 }
+        : { playing: music.isPlaying, loop: music.loop, seek: music.seek, mute: music.currentConfig.mute === true, volume: music.currentConfig.volume ?? 1 },
       soundButtons: buttons === undefined ? [] : buttons.snapshot(),
       effects,
     };

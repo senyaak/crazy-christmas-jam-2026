@@ -1,14 +1,14 @@
 # Sound
 
 Two buttons stand in the top left corner of every screen: music, and effects to the right of it. Music is what plays
-on and on; effects are the short sounds of things that happen.
+on and on; effects are the short sounds of things that happen, voices too.
 
 ## R1. The music button turns the music off and on
 
 It MUST NOT change the effects.
 
 - **S1.** `#j9fwe` WHEN the music is on and the player clicks the music button THEN the music is silent and the effects are still on.
-- **S2.** `#j2kk6` WHEN the music is off and the player clicks the music button THEN the music is heard again.
+- **S2.** `#j2kk6` WHEN the music is off and the player clicks the music button THEN the music is heard again, and comes in from silence as in the menu ([../menu/music.md](../menu/music.md)).
 
 ## R2. The effects button turns the effects off and on
 
@@ -32,3 +32,9 @@ Both sounds MUST be on at the first visit.
 ## R5. The buttons are there on every screen
 
 - **S1.** `#sp2fr` WHEN the menu, the credits or the game is open THEN both buttons are on screen.
+
+## R6. Every sound is either music or an effect
+
+There MUST NOT be a sound that neither button turns off.
+
+- **S1.** `#a5gws` WHEN the music and the effects are off THEN nothing is heard in the menu, in the credits, on the way into the game or in it.
