@@ -6,8 +6,6 @@ export enum BigElfos {
   Stand = 0,
   /** The first of the frames of a step with each leg. */
   Walk = 1,
-  Lie = 9,
-  Sit = 10,
   Slap = 11,
   Shock = 12,
 }

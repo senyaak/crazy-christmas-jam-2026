@@ -1,12 +1,11 @@
 import * as Phaser from 'phaser';
-import { Asset } from '../assets';
+import { Asset, Walk } from '../assets';
 import { Checkpoint, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
-import { BIG_WALK, BigElfos, createBigWalk } from './elfosBig';
 import { SceneKey } from './keys';
 import { fadeTo, open } from './open';
 
@@ -16,7 +15,16 @@ const FLOOR = { left: 50, right: 1080, far: 196, near: 340 };
 /** The door in the far wall. Elfos goes up to it by himself once he is near. */
 const DOOR = { x: 1010, near: 940 };
 const TO_DOOR_MS = 900;
-const FAR_SCALE = 0.72;
+/** The Elfos of the cellar, as big as there; further off he is smaller. */
+const SCALE = { far: 2.2, near: 3 };
+/** Where his soles are in a frame. */
+const SOLES = 30 / 32;
+/** So much of the standing picture is left when he sits: all but the legs. */
+const SITTING_ROWS = 26;
+/** He goes faster than in the cellar, so his legs do too. */
+const STEPS = 1.7;
+/** Standing still, the way he went last. */
+const STILL: Record<Walk, string> = { [Walk.Down]: 'down/1', [Walk.Left]: 'left/1', [Walk.Right]: 'right/1', [Walk.Up]: 'up/1' };
 const LANDING = { x: 170, y: 300 };
 const FALL_MS = 1000;
 const LIE_MS = 1100;
@@ -44,6 +52,7 @@ export interface LandingSnapshot {
 export class LandingScene extends Phaser.Scene {
   private phase = LandingPhase.Falling;
   private left = 0;
+  private facing = Walk.Down;
   private falling!: Phaser.GameObjects.Sprite;
   private elfos!: Phaser.GameObjects.Sprite;
   private shadow!: Phaser.GameObjects.Ellipse;
@@ -61,14 +70,14 @@ export class LandingScene extends Phaser.Scene {
   create(): void {
     reach(Checkpoint.Landing);
     this.phase = LandingPhase.Falling;
+    this.facing = Walk.Down;
     this.cameras.main.setBounds(0, 0, LEVEL_WIDTH, GAME_HEIGHT).fadeIn(700, 255, 255, 255);
     playMusic(this, Asset.WonderlandMusic);
-    createBigWalk(this);
 
     this.add.image(0, 0, Asset.Landing).setOrigin(0);
-    this.shadow = this.add.ellipse(LANDING.x, LANDING.y, 70, 12, 0x000000, 0.35).setScale(0.2);
-    this.elfos = this.add.sprite(LANDING.x, LANDING.y, Asset.ElfosBig, BigElfos.Lie).setOrigin(0.5, 1).setVisible(false);
-    this.falling = this.add.sprite(LANDING.x, -80, Asset.ElfosFalling);
+    this.shadow = this.add.ellipse(LANDING.x, LANDING.y, 60, 12, 0x000000, 0.35).setScale(0.2);
+    this.elfos = this.add.sprite(LANDING.x, LANDING.y, Asset.Elfos, 'lie/0').setOrigin(0.5, SOLES).setVisible(false);
+    this.falling = this.add.sprite(LANDING.x, -80, Asset.Elfos, 'cheer/0').setScale(SCALE.near);
     this.tweens.add({ targets: this.falling, y: LANDING.y - 40, angle: 560, duration: FALL_MS, ease: 'Quad.easeIn', onComplete: () => this.land() });
     this.tweens.add({ targets: this.shadow, scale: 1, duration: FALL_MS, ease: 'Quad.easeIn' });
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setScrollFactor(0);
@@ -94,10 +103,10 @@ export class LandingScene extends Phaser.Scene {
     if (this.phase === LandingPhase.Lying) {
       this.phase = LandingPhase.Sitting;
       this.left = SIT_MS;
-      this.elfos.setFrame(BigElfos.Sit);
+      this.elfos.setFrame(STILL[Walk.Down]).setCrop(0, 0, 32, SITTING_ROWS).setOrigin(0.5, SITTING_ROWS / 32);
     } else {
       this.phase = LandingPhase.Walking;
-      this.elfos.setFrame(BigElfos.Stand);
+      this.elfos.setCrop().setOrigin(0.5, SOLES);
       this.cameras.main.startFollow(this.elfos, true, 0.1, 0.1);
       this.showHint();
     }
@@ -111,8 +120,8 @@ export class LandingScene extends Phaser.Scene {
     this.phase = LandingPhase.Lying;
     this.left = LIE_MS;
     this.falling.destroy();
-    this.elfos.setVisible(true).setScale(1.25, 0.6);
-    this.tweens.add({ targets: this.elfos, scaleX: 1, scaleY: 1, duration: 260, ease: 'Back.easeOut' });
+    this.elfos.setVisible(true).setScale(SCALE.near * 1.25, SCALE.near * 0.6);
+    this.tweens.add({ targets: this.elfos, scaleX: SCALE.near, scaleY: SCALE.near, duration: 260, ease: 'Back.easeOut' });
     this.cameras.main.shake(260, 0.014);
     playBump(this);
     playEffect(this, Asset.Clank);
@@ -145,27 +154,32 @@ export class LandingScene extends Phaser.Scene {
     }
     if (x === 0 && y === 0) {
       this.elfos.stop();
-      this.elfos.setFrame(BigElfos.Stand);
+      this.elfos.setFrame(STILL[this.facing]);
       return;
     }
-    this.elfos.play(BIG_WALK, true);
-    if (x !== 0) this.elfos.setFlipX(x < 0);
+    if (x !== 0) this.go(x < 0 ? Walk.Left : Walk.Right);
+    else this.go(y < 0 ? Walk.Up : Walk.Down);
     this.elfos.y = Phaser.Math.Clamp(this.elfos.y + y * SPEED.y * seconds, FLOOR.far, FLOOR.near);
     this.elfos.x = Phaser.Math.Clamp(this.elfos.x + x * SPEED.x * seconds, FLOOR.left, FLOOR.right);
     this.stand();
     if (this.elfos.x >= DOOR.near) this.leave();
   }
 
-  /** Further off he is smaller. */
+  private go(way: Walk): void {
+    this.facing = way;
+    this.elfos.play(way, true);
+    this.elfos.anims.timeScale = STEPS;
+  }
+
   private stand(): void {
-    const scale = Phaser.Math.Linear(FAR_SCALE, 1, (this.elfos.y - FLOOR.far) / (LANDING.y - FLOOR.far));
+    const scale = Phaser.Math.Linear(SCALE.far, SCALE.near, (this.elfos.y - FLOOR.far) / (LANDING.y - FLOOR.far));
     this.elfos.setScale(scale);
-    this.shadow.setPosition(this.elfos.x, this.elfos.y).setScale(scale);
+    this.shadow.setPosition(this.elfos.x, this.elfos.y).setScale(scale / SCALE.near);
   }
 
   private leave(): void {
     this.phase = LandingPhase.Leaving;
-    this.elfos.play(BIG_WALK, true);
+    this.go(Walk.Right);
     this.tweens.add({ targets: this.elfos, x: DOOR.x, y: FLOOR.far, duration: TO_DOOR_MS, onUpdate: () => this.stand() });
     this.showHint();
     fadeTo(this, SceneKey.Door, { ms: TO_DOOR_MS });
