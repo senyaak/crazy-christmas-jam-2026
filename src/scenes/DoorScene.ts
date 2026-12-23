@@ -13,6 +13,7 @@ import { TalkBox } from '../ui/TalkBox';
 import { Colour, FontSize, textStyle } from '../view';
 import { BIG_WALK, BigElfos, createBigWalk } from './elfosBig';
 import { SceneKey } from './keys';
+import { fadeTo, open } from './open';
 
 /** The leaf of the door in the picture. It hangs on its right side. */
 const LEAF = { x: 445, y: 29, width: 116, height: 208 };
@@ -107,7 +108,7 @@ export class DoorScene extends Phaser.Scene {
     });
     onDigit(this, (digit) => this.type(digit));
     onKey(this, KeyName.Space, () => this.slap());
-    onKey(this, KeyName.Escape, () => this.scene.start(SceneKey.Menu));
+    onKey(this, KeyName.Escape, () => open(this, SceneKey.Menu));
   }
 
   override update(_time: number, delta: number): void {
@@ -236,8 +237,6 @@ export class DoorScene extends Phaser.Scene {
     this.elfos.play(BIG_WALK);
     this.tweens.add({ targets: this.elfos, x: MIDDLE.x, duration: WALK_MS });
     if (this.joined) this.tweens.add({ targets: this.panel.body, x: MIDDLE.x + BACK.x, duration: WALK_MS });
-    const camera = this.cameras.main;
-    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(SceneKey.ToBeContinued));
-    this.time.delayedCall(WALK_MS - 200, () => camera.fadeOut(600, 255, 240, 180));
+    this.time.delayedCall(WALK_MS - 200, () => fadeTo(this, SceneKey.ToBeContinued, { ms: 600, colour: [255, 240, 180] }));
   }
 }

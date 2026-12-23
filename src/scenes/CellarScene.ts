@@ -11,6 +11,7 @@ import { Panel } from '../ui/Panel';
 import { Subtitle } from '../ui/Subtitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
+import { fadeTo, open } from './open';
 import { glowTexture, peaTexture } from './peaTextures';
 
 /** The barrel in the picture: it is drawn once more in front of all that goes behind it. */
@@ -99,12 +100,12 @@ export class CellarScene extends Phaser.Scene {
 
     onLanguageChange(this, () => {
       this.showTexts();
-      if (this.told !== null) this.tell(this.told);
+      if (this.told !== null) this.subtitle.show(texts().santa[this.told]);
     });
     onKey(this, [KeyName.A, KeyName.Left], () => this.sort(Bowl.Good));
     onKey(this, [KeyName.D, KeyName.Right], () => this.sort(Bowl.Bad));
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.begin());
-    onKey(this, KeyName.Escape, () => this.scene.start(SceneKey.Menu));
+    onKey(this, KeyName.Escape, () => open(this, SceneKey.Menu));
     this.goesRight = holdKeys(this, [KeyName.D, KeyName.Right]);
     this.goesLeft = holdKeys(this, [KeyName.A, KeyName.Left]);
     this.input.on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
@@ -246,9 +247,7 @@ export class CellarScene extends Phaser.Scene {
     this.tweens.add({ targets: this.elfos, y: '+=60', alpha: 0, duration: 400, ease: 'Quad.easeIn' });
     this.tweens.killTweensOf(this.glow);
     this.tweens.add({ targets: this.glow, scale: 5, alpha: 1, duration: FALL_MS, ease: 'Quad.easeIn' });
-    const camera = this.cameras.main;
-    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(SceneKey.ChapterEnd));
-    camera.fadeOut(FALL_MS, 255, 255, 255);
+    fadeTo(this, SceneKey.ChapterEnd, { ms: FALL_MS, colour: [255, 255, 255] });
   }
 
   private tell(line: Line): void {

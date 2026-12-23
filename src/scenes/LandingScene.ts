@@ -8,6 +8,7 @@ import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { BIG_WALK, BigElfos, createBigWalk } from './elfosBig';
 import { SceneKey } from './keys';
+import { fadeTo, open } from './open';
 
 const LEVEL_WIDTH = 1120;
 /** Where the feet of Elfos may go: the floor has depth. */
@@ -79,7 +80,7 @@ export class LandingScene extends Phaser.Scene {
       up: holdKeys(this, [KeyName.Up, KeyName.W]),
       down: holdKeys(this, [KeyName.Down, KeyName.S]),
     };
-    onKey(this, KeyName.Escape, () => this.scene.start(SceneKey.Menu));
+    onKey(this, KeyName.Escape, () => open(this, SceneKey.Menu));
   }
 
   override update(_time: number, delta: number): void {
@@ -167,8 +168,6 @@ export class LandingScene extends Phaser.Scene {
     this.elfos.play(BIG_WALK, true);
     this.tweens.add({ targets: this.elfos, x: DOOR.x, y: FLOOR.far, duration: TO_DOOR_MS, onUpdate: () => this.stand() });
     this.showHint();
-    const camera = this.cameras.main;
-    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(SceneKey.Door));
-    camera.fadeOut(TO_DOOR_MS);
+    fadeTo(this, SceneKey.Door, { ms: TO_DOOR_MS });
   }
 }

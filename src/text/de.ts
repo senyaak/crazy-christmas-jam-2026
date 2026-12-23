@@ -1,6 +1,6 @@
 import { Complaint } from '../race/Race';
 import { Line } from '../story/stories';
-import type { Texts } from './texts';
+import { MenuItem, type Texts } from './texts';
 
 export const de: Texts = {
   santa: {
@@ -22,6 +22,42 @@ export const de: Texts = {
     [Line.Boss]: 'Und der Wirt der Taverne sagte: „Das arbeitest du ab, bis auf den letzten Cent!“',
     [Line.Cellar]: 'Und sie steckten ihn in den Keller, zum Erbsensortieren.',
     [Line.Pea]: 'Aber eine Erbse fiel herunter und rollte davon. Und Elfos ging ihr nach.',
+  },
+  menu: {
+    items: {
+      [MenuItem.NewGame]: 'Neues Spiel',
+      [MenuItem.Continue]: 'Weiter',
+      [MenuItem.Chapters]: 'Kapitel',
+      [MenuItem.Credits]: 'Credits',
+      [MenuItem.Exit]: 'Beenden',
+      [MenuItem.ChapterOne]: '1. Zahltag',
+      [MenuItem.ChapterTwo]: '2. Fleischsack',
+      [MenuItem.Back]: 'Zurück',
+    },
+    technicalInfo: 'Technische Infos',
+    cannotExit: 'Der Browser lässt Elfos nicht gehen.\nSchließ den Tab selbst.',
+    credits: [
+      'Dieses Spiel hat eine KI gemacht.',
+      '',
+      'Code, Spezifikationen und Tests',
+      'Claude Opus 5.6 von Anthropic, in Claude Code',
+      '',
+      'Pixel-Art, Stimme des Weihnachtsmanns, Musik',
+      'FLUX.2 klein von Black Forest Labs, mit',
+      'Pixel-Art-LoRAs von svntax und Limbicnation;',
+      'Kokoro, Piper, Chatterbox, Qwen3-TTS; ACE-Step 1.5',
+      '',
+      'Fleischsack dazwischen, der nur die Prompts tippte',
+      'Senyaak',
+      '',
+      'Von Menschen gemacht',
+      'Menümusik: „Fun Crazy Circus“, Gamemaster Audio',
+      'Geräusche: Pro Sound Collection, Gamemaster Audio,',
+      'und zwei Pakete vom GameDev Market',
+      'Schrift: Press Start 2P, CodeMan38. Engine: Phaser',
+      '',
+      'Christmas Jam 2026 von Cat Studios',
+    ],
   },
   storyHint: 'Leertaste: weiter   Esc: überspringen',
   booth: {

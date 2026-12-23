@@ -8,6 +8,7 @@ import { KeyName, onKey } from '../ui/onKey';
 import { Subtitle } from '../ui/Subtitle';
 import { Colour, FontSize, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
+import { fadeTo, isBeingLeft } from './open';
 
 const FADE_MS = 500;
 /** How long a frame stays after its line. */
@@ -37,7 +38,6 @@ export class StoryScene extends Phaser.Scene {
   private story = StoryKey.Intro;
   private index = 0;
   private left = 0;
-  private leaving = false;
   private picture: Phaser.GameObjects.Image | null = null;
   private subtitle!: Subtitle;
   private hint!: Phaser.GameObjects.Text;
@@ -53,7 +53,6 @@ export class StoryScene extends Phaser.Scene {
 
   create({ story }: StoryStart): void {
     this.story = story;
-    this.leaving = false;
     this.picture = null;
     // The first story opens out of the white light of the pit
     const from = story === StoryKey.Intro ? 255 : 0;
@@ -70,8 +69,8 @@ export class StoryScene extends Phaser.Scene {
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.next());
     this.input.on(Phaser.Input.Events.POINTER_UP, () => this.next());
     onKey(this, KeyName.Escape, () => this.leave());
-    // The line is told anew in the other language
-    onLanguageChange(this, () => this.tell());
+    // Santa ends the line in the language he has begun it in
+    onLanguageChange(this, () => this.write());
   }
 
   override update(_time: number, delta: number): void {
@@ -89,17 +88,13 @@ export class StoryScene extends Phaser.Scene {
   }
 
   private leave(): void {
-    if (this.leaving) return;
-    this.leaving = true;
+    if (!fadeTo(this, STORIES[this.story].next, { ms: FADE_MS })) return;
     this.stopLine();
     fadeOutMusic(this, FADE_MS);
-    const camera = this.cameras.main;
-    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(STORIES[this.story].next));
-    camera.fadeOut(FADE_MS);
   }
 
   private show(index: number): void {
-    if (this.leaving) return;
+    if (isBeingLeft(this)) return;
     this.index = index;
     const old = this.picture;
     const { line, picture } = this.frames[index];
@@ -125,13 +120,17 @@ export class StoryScene extends Phaser.Scene {
     });
   }
 
-  private tell(): void {
-    if (this.leaving) return;
+  private write(): void {
     const { line, picture } = this.frames[this.index];
     this.hint.setText(texts().storyHint);
     this.subtitle.show(texts().santa[line], picture === null);
+  }
+
+  private tell(): void {
+    if (isBeingLeft(this)) return;
+    this.write();
     this.stopLine();
-    const sound = spoken(line, language());
+    const sound = spoken(this.frames[this.index].line, language());
     this.stopLine = speak(this, sound);
     this.left = lineLength(this, sound) + REST_MS;
   }

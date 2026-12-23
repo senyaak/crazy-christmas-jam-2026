@@ -94,7 +94,7 @@ test('wonderland/door:r1s5#aj5t8 the talk goes on in another language', async ({
   expect(russian.choices).not.toEqual(english.choices);
 });
 
-test('wonderland/door:r2s1#wkm8e wonderland/door:r2s2#jb45x wonderland/door:r4s2#sytv3 save:r2s4#vn6j3 slaps open the door, and DR-47 stays', async ({ game }) => {
+test('wonderland/door:r2s1#wkm8e wonderland/door:r2s2#jb45x wonderland/door:r4s3#sytv3 save:r2s4#vn6j3 slaps open the door, and DR-47 stays', async ({ game }) => {
   await game.toChapterTwo('door');
   expect(doorOf(await game.press('Space'))).toMatchObject({ phase: 'talking', passage: 'Slap 1', slaps: 1 });
   await game.advance(600);
@@ -119,18 +119,26 @@ test('wonderland/door:r2s3#geyx8 wonderland/door:r3s2#e5v6n a click beside the k
 
 test('wonderland/door:r3s1#tz8c9 a wrong code costs half of the health', async ({ game }) => {
   await game.toChapterTwo('door');
-  expect(doorOf(await enter(game, '1234'))).toMatchObject({ passage: 'Shock 1', hp: 50 });
+  expect(doorOf(await enter(game, '1111'))).toMatchObject({ passage: 'Shock 1', hp: 50 });
   await game.advance(1200);
-  expect(doorOf(await enter(game, '4321'))).toMatchObject({ passage: 'Shock 2', hp: 25 });
+  expect(doorOf(await enter(game, '1112'))).toMatchObject({ passage: 'Shock 2', hp: 25 });
 });
 
-test('wonderland/door:r4s1#a3vgq the code of the owner takes DR-47 along', async ({ game }) => {
+async function takeAlong(game: Game, code: string): Promise<void> {
   await game.toChapterTwo('door');
-  expect(doorOf(await enter(game, '0000'))).toMatchObject({ phase: 'unlocked', passage: 'Owner', joined: true });
+  expect(doorOf(await enter(game, code))).toMatchObject({ phase: 'unlocked', passage: 'Owner', joined: true });
   await game.press('Enter');
   await game.press('Enter');
   expect((await game.advance(6000)).scenes).toEqual(['ToBeContinued']);
   expect(await saved(game)).toMatchObject({ checkpoint: 'end', dr47: true });
+}
+
+test('wonderland/door:r4s1#a3vgq the code of the owner takes DR-47 along', async ({ game }) => {
+  await takeAlong(game, '0000');
+});
+
+test('wonderland/door:r4s2#f4vvk so does 1234', async ({ game }) => {
+  await takeAlong(game, '1234');
 });
 
 test('save:r2s3#tta88 "Continue" goes on at the door', async ({ game }) => {

@@ -1,6 +1,6 @@
 import { Complaint } from '../race/Race';
 import { Line } from '../story/stories';
-import type { Texts } from './texts';
+import { MenuItem, type Texts } from './texts';
 
 export const en: Texts = {
   santa: {
@@ -22,6 +22,42 @@ export const en: Texts = {
     [Line.Boss]: 'And the owner of the tavern said: "You will work off every last penny!"',
     [Line.Cellar]: 'And they put him in the cellar, to sort peas.',
     [Line.Pea]: 'But one pea fell down and rolled away. And Elfos went to pick it up.',
+  },
+  menu: {
+    items: {
+      [MenuItem.NewGame]: 'New game',
+      [MenuItem.Continue]: 'Continue',
+      [MenuItem.Chapters]: 'Chapters',
+      [MenuItem.Credits]: 'Credits',
+      [MenuItem.Exit]: 'Exit',
+      [MenuItem.ChapterOne]: '1. Payday',
+      [MenuItem.ChapterTwo]: '2. Meatbag',
+      [MenuItem.Back]: 'Back',
+    },
+    technicalInfo: 'Technical Info',
+    cannotExit: 'Your browser will not let Elfos go.\nClose this tab yourself.',
+    credits: [
+      'This game was made by an AI.',
+      '',
+      'Code, design notes and tests',
+      'Claude Opus 5.6 by Anthropic, in Claude Code',
+      '',
+      'Pixel art, voice of Santa, music of the game',
+      'FLUX.2 klein by Black Forest Labs, with',
+      'pixel-art LoRAs by svntax and Limbicnation;',
+      'Kokoro, Piper, Chatterbox, Qwen3-TTS; ACE-Step 1.5',
+      '',
+      'Meatbag in between, who only typed the prompts',
+      'Senyaak',
+      '',
+      'Made by people',
+      'Menu music: "Fun Crazy Circus" by Gamemaster Audio',
+      'Sounds: Pro Sound Collection by Gamemaster Audio',
+      'and two packs from GameDev Market',
+      'Font: Press Start 2P by CodeMan38. Engine: Phaser',
+      '',
+      'Christmas Jam 2026 by Cat Studios',
+    ],
   },
   storyHint: 'Space: next   Esc: skip',
   booth: {

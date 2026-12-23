@@ -3,6 +3,7 @@ import { onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
+import { open } from './open';
 
 /** The end of what there is of the game so far. */
 export class ToBeContinuedScene extends Phaser.Scene {
@@ -21,7 +22,7 @@ export class ToBeContinuedScene extends Phaser.Scene {
     show();
     onLanguageChange(this, show);
     const leave = (): void => {
-      this.scene.start(SceneKey.Menu);
+      open(this, SceneKey.Menu);
     };
     onKey(this, [KeyName.Space, KeyName.Enter, KeyName.Escape], leave);
     this.input.on(Phaser.Input.Events.POINTER_UP, leave);

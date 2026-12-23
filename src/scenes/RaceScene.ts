@@ -10,6 +10,7 @@ import { KeyName, onKey } from '../ui/onKey';
 import { Panel } from '../ui/Panel';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
+import { open } from './open';
 import type { StoryStart } from './StoryScene';
 import { drawTrack, LANE_HEIGHT, TRACK_TOP, TRACK_WIDTH } from './track';
 
@@ -111,7 +112,7 @@ export class RaceScene extends Phaser.Scene {
     onKey(this, [KeyName.A, KeyName.Left], () => this.shout(Side.Left));
     onKey(this, [KeyName.D, KeyName.Right], () => this.shout(Side.Right));
     onKey(this, KeyName.Space, () => this.pressMain());
-    onKey(this, KeyName.Escape, () => this.scene.start(SceneKey.Menu));
+    onKey(this, KeyName.Escape, () => open(this, SceneKey.Menu));
     // With the mouse: the answers are buttons, and a click anywhere else is the main key
     this.input.on(Phaser.Input.Events.POINTER_UP, (_pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (over.length === 0) this.pressMain();
@@ -272,7 +273,7 @@ export class RaceScene extends Phaser.Scene {
     if (this.phase === RacePhase.Over) {
       if (this.lockedFor > 0) return;
       const start: StoryStart = { story: this.race.winner === this.race.own ? StoryKey.Won : StoryKey.Lost };
-      this.scene.start(SceneKey.Story, start);
+      open(this, SceneKey.Story, start);
       return;
     }
     if (this.phase === RacePhase.HowTo) {

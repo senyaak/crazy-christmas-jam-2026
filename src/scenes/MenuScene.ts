@@ -4,21 +4,15 @@ import { Milestone, milestones } from '../milestones';
 import { Checkpoint, readSave, startNewGame } from '../save';
 import { playMusic } from '../sound/music';
 import { StoryKey } from '../story/stories';
+import { onLanguageChange, texts } from '../text/language';
+import { MenuItem } from '../text/texts';
 import { ItemList, type ListItem } from '../ui/ItemList';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
-import { leaveThroughPit } from './leaveThroughPit';
+import { open, openThroughPit } from './open';
 import type { StoryStart } from './StoryScene';
 
 const TECHNICAL_INFO_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-
-export enum MenuLabel {
-  NewGame = 'New game',
-  Continue = 'Continue',
-  Chapters = 'Chapters',
-  Credits = 'Credits',
-  Exit = 'Exit',
-}
 
 const CONTINUE_AT: Record<Exclude<Checkpoint, Checkpoint.End>, SceneKey> = {
   [Checkpoint.Booth]: SceneKey.Booth,
@@ -32,15 +26,17 @@ const LIST_TOP = 116;
 const NOTICE_Y = 246;
 
 export class MenuScene extends Phaser.Scene {
-  private list!: ItemList<MenuLabel>;
+  private list!: ItemList;
   private technicalInfo!: Phaser.GameObjects.Text;
   private notice!: Phaser.GameObjects.Text;
+  /** The browser has not closed the tab. */
+  private refused = false;
 
   constructor() {
     super(SceneKey.Menu);
   }
 
-  get selected(): MenuLabel {
+  get selected(): MenuItem {
     return this.list.selected;
   }
 
@@ -60,7 +56,7 @@ export class MenuScene extends Phaser.Scene {
 
     this.list = new ItemList(this, GAME_WIDTH / 2, LIST_TOP, this.items());
     this.technicalInfo = this.add
-      .text(8, GAME_HEIGHT - 16, 'Technical Info', textStyle(FontSize.Small, Colour.Text))
+      .text(8, GAME_HEIGHT - 16, '', textStyle(FontSize.Small, Colour.Text))
       .setShadow(1, 1, '#000000', 0)
       .setInteractive({ useHandCursor: true });
     this.technicalInfo.on(Phaser.Input.Events.POINTER_OVER, () => this.technicalInfo.setColor(Colour.Selected));
@@ -71,13 +67,16 @@ export class MenuScene extends Phaser.Scene {
       .text(GAME_WIDTH / 2, NOTICE_Y, '', { ...textStyle(FontSize.Small, Colour.Selected), align: 'center', lineSpacing: 4 })
       .setOrigin(0.5, 0)
       .setShadow(1, 1, '#000000', 0);
+    this.refused = false;
+    this.showTexts();
+    onLanguageChange(this, () => this.showTexts());
     milestones.emit(Milestone.Ready, undefined);
   }
 
-  private items(): ListItem<MenuLabel>[] {
-    const items: ListItem<MenuLabel>[] = [
+  private items(): ListItem[] {
+    const items: ListItem[] = [
       {
-        label: MenuLabel.NewGame,
+        item: MenuItem.NewGame,
         press: () => {
           startNewGame();
           const start: StoryStart = { story: StoryKey.Intro };
@@ -88,12 +87,12 @@ export class MenuScene extends Phaser.Scene {
     const save = readSave();
     if (save !== null && save.checkpoint !== Checkpoint.End) {
       const scene = CONTINUE_AT[save.checkpoint];
-      items.push({ label: MenuLabel.Continue, press: () => this.fallInto(scene) });
+      items.push({ item: MenuItem.Continue, press: () => this.fallInto(scene) });
     }
-    if (save !== null && save.chaptersDone > 0) items.push({ label: MenuLabel.Chapters, press: () => this.scene.start(SceneKey.Chapters) });
+    if (save !== null && save.chaptersDone > 0) items.push({ item: MenuItem.Chapters, press: () => open(this, SceneKey.Chapters) });
     items.push(
-      { label: MenuLabel.Credits, press: () => this.scene.start(SceneKey.Credits) },
-      { label: MenuLabel.Exit, press: () => this.exit() },
+      { item: MenuItem.Credits, press: () => open(this, SceneKey.Credits) },
+      { item: MenuItem.Exit, press: () => this.exit() },
     );
     return items;
   }
@@ -101,12 +100,19 @@ export class MenuScene extends Phaser.Scene {
   private fallInto(scene: SceneKey, data?: object): void {
     this.list.close();
     this.technicalInfo.disableInteractive();
-    leaveThroughPit(this, scene, data);
+    openThroughPit(this, scene, data);
   }
 
   private exit(): void {
     window.close();
     // A page that is still here was refused: browsers close only the tabs a script has opened
-    this.notice.setText('Your browser will not let Elfos go.\nClose this tab yourself.');
+    this.refused = true;
+    this.showTexts();
+  }
+
+  private showTexts(): void {
+    const { technicalInfo, cannotExit } = texts().menu;
+    this.technicalInfo.setText(technicalInfo);
+    this.notice.setText(this.refused ? cannotExit : '');
   }
 }

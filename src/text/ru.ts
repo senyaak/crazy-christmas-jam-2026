@@ -1,6 +1,6 @@
 import { Complaint } from '../race/Race';
 import { Line } from '../story/stories';
-import type { Texts } from './texts';
+import { MenuItem, type Texts } from './texts';
 
 export const ru: Texts = {
   santa: {
@@ -22,6 +22,42 @@ export const ru: Texts = {
     [Line.Boss]: 'И сказал хозяин таверны: «Всё до копейки отработаешь!»',
     [Line.Cellar]: 'И посадили его в подвал, перебирать горох.',
     [Line.Pea]: 'Но одна горошина упала и покатилась. И Эльфос пошёл её поднять.',
+  },
+  menu: {
+    items: {
+      [MenuItem.NewGame]: 'Новая игра',
+      [MenuItem.Continue]: 'Продолжить',
+      [MenuItem.Chapters]: 'Главы',
+      [MenuItem.Credits]: 'Титры',
+      [MenuItem.Exit]: 'Выход',
+      [MenuItem.ChapterOne]: '1. Зарплата',
+      [MenuItem.ChapterTwo]: '2. Мясной мешок',
+      [MenuItem.Back]: 'Назад',
+    },
+    technicalInfo: 'Тех. информация',
+    cannotExit: 'Браузер не отпускает Эльфоса.\nЗакрой вкладку сам.',
+    credits: [
+      'Эту игру сделал ИИ.',
+      '',
+      'Код, спецификации и тесты',
+      'Claude Opus 5.6 от Anthropic, в Claude Code',
+      '',
+      'Пиксель-арт, голос Санты, музыка игры',
+      'FLUX.2 klein от Black Forest Labs, с LoRA',
+      'для пиксель-арта от svntax и Limbicnation;',
+      'Kokoro, Piper, Chatterbox, Qwen3-TTS; ACE-Step 1.5',
+      '',
+      'Мясной мешок посередине, который только писал промты',
+      'Senyaak',
+      '',
+      'Сделано людьми',
+      'Музыка меню: «Fun Crazy Circus», Gamemaster Audio',
+      'Звуки: Pro Sound Collection, Gamemaster Audio,',
+      'и два набора с GameDev Market',
+      'Шрифт: Press Start 2P, CodeMan38. Движок: Phaser',
+      '',
+      'Christmas Jam 2026 от Cat Studios',
+    ],
   },
   storyHint: 'Пробел: дальше   Esc: пропустить',
   booth: {

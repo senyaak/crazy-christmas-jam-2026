@@ -14,4 +14,4 @@ Cards of the door that the game itself opens; the others can have any name:
 | `Start` | Elfos has come to the door |
 | `Slap 1`, `Slap 2`, ... | he slaps the door; the last one opens it: as many cards, as many slaps |
 | `Shock 1`, `Shock 2`, ... | a wrong code; after the last one it stays the last |
-| `Owner` | the code 0000: the panel falls off and comes along |
+| `Owner` | the code 0000 or 1234: the panel falls off and comes along |

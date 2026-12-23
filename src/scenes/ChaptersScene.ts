@@ -1,58 +1,55 @@
 import * as Phaser from 'phaser';
 import { startChapterTwo, startNewGame } from '../save';
 import { StoryKey } from '../story/stories';
+import { onLanguageChange, texts } from '../text/language';
+import { MenuItem } from '../text/texts';
 import { ItemList } from '../ui/ItemList';
 import { KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
-import { leaveThroughPit } from './leaveThroughPit';
+import { open, openThroughPit } from './open';
 import type { StoryStart } from './StoryScene';
-
-export enum ChapterLabel {
-  One = '1. Payday',
-  Two = '2. Meatbag',
-  Back = 'Back',
-}
 
 /** The chapters the player has come to; the scene is there once the first is finished. */
 export class ChaptersScene extends Phaser.Scene {
-  private list!: ItemList<ChapterLabel>;
+  private list!: ItemList;
 
   constructor() {
     super(SceneKey.Chapters);
   }
 
-  get selected(): ChapterLabel {
+  get selected(): MenuItem {
     return this.list.selected;
   }
 
   create(): void {
-    this.add
-      .text(GAME_WIDTH / 2, 60, 'Chapters', textStyle(FontSize.Normal, Colour.Selected))
+    const title = this.add
+      .text(GAME_WIDTH / 2, 60, texts().menu.items[MenuItem.Chapters], textStyle(FontSize.Normal, Colour.Selected))
       .setOrigin(0.5, 0)
       .setShadow(2, 2, '#000000', 0);
+    onLanguageChange(this, () => title.setText(texts().menu.items[MenuItem.Chapters]));
     const back = (): void => {
-      this.scene.start(SceneKey.Menu);
+      open(this, SceneKey.Menu);
     };
     const start: StoryStart = { story: StoryKey.Intro };
     this.list = new ItemList(this, GAME_WIDTH / 2, 116, [
       {
-        label: ChapterLabel.One,
+        item: MenuItem.ChapterOne,
         press: () => {
           startNewGame();
           this.list.close();
-          leaveThroughPit(this, SceneKey.Story, start);
+          openThroughPit(this, SceneKey.Story, start);
         },
       },
       {
-        label: ChapterLabel.Two,
+        item: MenuItem.ChapterTwo,
         press: () => {
           startChapterTwo();
           this.list.close();
-          leaveThroughPit(this, SceneKey.Landing);
+          openThroughPit(this, SceneKey.Landing);
         },
       },
-      { label: ChapterLabel.Back, press: back },
+      { item: MenuItem.Back, press: back },
     ]);
     onKey(this, KeyName.Escape, back);
   }

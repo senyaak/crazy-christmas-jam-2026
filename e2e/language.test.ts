@@ -1,6 +1,6 @@
 import { expect, hasText, languages, test } from './game';
 
-test('language:r1s1#vkd2r language:r2s1#w944m a flag chooses its language, and Santa tells the line anew', async ({ game }) => {
+test('language:r1s1#vkd2r language:r2s1#w944m language:r2s2#wfw6h a flag chooses its language; Santa ends his line in the old one', async ({ game }) => {
   await game.open();
   expect(languages(await game.advance())).toEqual(['en']);
   await game.click('New game');
@@ -10,13 +10,27 @@ test('language:r1s1#vkd2r language:r2s1#w944m a flag chooses its language, and S
   expect(russian.story).toEqual({ story: 'intro', frame: 1 });
   expect(languages(russian)).toEqual(['ru']);
   expect(hasText(russian, 'Давным-давно')).toBe(true);
-  expect(russian.audible).toContain('intro-1-ru');
-  expect(russian.audible).not.toContain('intro-1-en');
+  expect(russian.audible).toContain('intro-1-en');
+  expect(russian.audible).not.toContain('intro-1-ru');
 
-  const german = await game.clickFlag('de');
-  expect(hasText(german, 'Es war einmal')).toBe(true);
-  expect(german.audible).toContain('intro-1-de');
-  expect(languages(await game.clickFlag('en'))).toEqual(['en']);
+  const next = await game.press('Space');
+  expect(next.audible).toContain('intro-2-ru');
+  expect(next.audible).not.toContain('intro-1-en');
+  expect(languages(await game.clickFlag('de'))).toEqual(['de']);
+});
+
+test('language:r1s3#ss357 the menu, the chapters and the credits change with the flag', async ({ game }) => {
+  await game.toChapterTwo('landing');
+  await game.press('Escape');
+  const menu = await game.clickFlag('ru');
+  for (const words of ['Новая игра', 'Продолжить', 'Главы', 'Титры', 'Выход', 'Тех. информация']) expect(hasText(menu, words)).toBe(true);
+  expect(hasText(menu, 'Credits')).toBe(false);
+  await game.click('Титры');
+  expect(hasText(await game.advance(), 'Эту игру сделал ИИ.')).toBe(true);
+  expect(hasText(await game.clickFlag('de'), 'Dieses Spiel hat eine KI gemacht.')).toBe(true);
+  await game.press('Escape');
+  await game.click('Kapitel');
+  expect(hasText(await game.advance(), '2. Fleischsack')).toBe(true);
 });
 
 test('language:r1s2#n9xge the booth and the race speak the language', async ({ game }) => {

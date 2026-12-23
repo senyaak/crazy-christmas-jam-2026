@@ -66,7 +66,8 @@ export class Game {
 
   /** From the menu through the skipped story to the betting booth. */
   async toBooth(): Promise<GameSnapshot> {
-    await this.click('New game');
+    // It is the first item in every language
+    await this.press('Enter');
     await this.advance(2500);
     await this.press('Escape');
     return this.advance(1000);

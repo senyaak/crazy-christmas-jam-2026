@@ -32,7 +32,7 @@ export function holdKeys(scene: Phaser.Scene, keys: readonly KeyName[]): () => b
   const letGo = (): void => held.clear();
   scene.game.events.on('blur', letGo);
   scene.events.once('shutdown', () => scene.game.events.off('blur', letGo));
-  return () => held.size > 0;
+  return () => scene.input.enabled && held.size > 0;
 }
 
 /** Calls back on every press of any of the keys, but not on the repeats of a held one. */
@@ -44,7 +44,8 @@ export function onKey(scene: Phaser.Scene, keys: KeyName | readonly KeyName[], p
     return;
   }
   keyboard.on('keydown', (event: KeyboardEvent) => {
-    if (!event.repeat && names.includes(event.code)) pressed();
+    // Another listener of the same press may have taken the controls away
+    if (scene.input.enabled && !event.repeat && names.includes(event.code)) pressed();
   });
 }
 
@@ -57,6 +58,6 @@ export function onDigit(scene: Phaser.Scene, pressed: (digit: number) => void): 
   }
   keyboard.on('keydown', (event: KeyboardEvent) => {
     const match = /^(?:Digit|Numpad)(\d)$/.exec(event.code);
-    if (match !== null && !event.repeat) pressed(Number(match[1]));
+    if (scene.input.enabled && match !== null && !event.repeat) pressed(Number(match[1]));
   });
 }

@@ -1,24 +1,26 @@
 import * as Phaser from 'phaser';
+import { onLanguageChange, texts } from '../text/language';
+import type { MenuItem } from '../text/texts';
 import { Colour, FontSize, textStyle } from '../view';
 import { KeyName, onKey } from './onKey';
 
-export interface ListItem<Label extends string> {
-  label: Label;
+export interface ListItem {
+  item: MenuItem;
   press(): void;
 }
 
 const LINE = 24;
 
 /** A column of items worked with the mouse or with the arrow keys and Enter. */
-export class ItemList<Label extends string> {
+export class ItemList {
   private readonly texts: Phaser.GameObjects.Text[];
   private index = 0;
   private enabled = true;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, private readonly items: readonly ListItem<Label>[]) {
-    this.texts = items.map((item, i) => {
+  constructor(scene: Phaser.Scene, x: number, y: number, private readonly items: readonly ListItem[]) {
+    this.texts = items.map((_item, i) => {
       const text = scene.add
-        .text(x, y + i * LINE, item.label, textStyle(FontSize.Normal, Colour.Text))
+        .text(x, y + i * LINE, '', textStyle(FontSize.Normal, Colour.Text))
         .setOrigin(0.5, 0)
         .setShadow(2, 2, '#000000', 0)
         .setInteractive({ useHandCursor: true });
@@ -30,14 +32,15 @@ export class ItemList<Label extends string> {
       return text;
     });
     this.select(0);
+    onLanguageChange(scene, () => this.select(this.index));
 
     onKey(scene, KeyName.Up, () => this.select(this.index - 1));
     onKey(scene, KeyName.Down, () => this.select(this.index + 1));
     onKey(scene, KeyName.Enter, () => this.press());
   }
 
-  get selected(): Label {
-    return this.items[this.index].label;
+  get selected(): MenuItem {
+    return this.items[this.index].item;
   }
 
   /** Hides the items and stops them from being pressed. */
@@ -51,7 +54,8 @@ export class ItemList<Label extends string> {
     this.index = Phaser.Math.Wrap(index, 0, this.items.length);
     this.texts.forEach((text, i) => {
       text.setColor(i === this.index ? Colour.Selected : Colour.Text);
-      text.setText(i === this.index ? `> ${this.items[i].label} <` : this.items[i].label);
+      const words = texts().menu.items[this.items[i].item];
+      text.setText(i === this.index ? `> ${words} <` : words);
     });
   }
 

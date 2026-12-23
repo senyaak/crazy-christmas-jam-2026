@@ -30,9 +30,10 @@ With the digits of the keyboard or by clicking the keys of the panel. A code has
 - **S1.** `#tz8c9` WHEN the player enters a wrong code THEN Elfos gets an electric shock and loses half of the health he has.
 - **S2.** `#e5v6n` WHEN the player clicks a key of the panel THEN its digit is on the display and the door is not slapped.
 
-## R4. 0000 is the code of the owner
+## R4. 0000 and 1234 are the codes of the owner
 
 The panel MUST fall off the door and come along with Elfos, as DR-47.
 
 - **S1.** `#a3vgq` WHEN the player enters 0000 THEN the door takes him for its owner, opens, and the save remembers that DR-47 comes along.
-- **S2.** `#sytv3` WHEN the door was opened by slaps THEN DR-47 does not come along.
+- **S2.** `#f4vvk` WHEN the player enters 1234 THEN the same happens.
+- **S3.** `#sytv3` WHEN the door was opened by slaps THEN DR-47 does not come along.

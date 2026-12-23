@@ -19,11 +19,11 @@ test('menu/items:r2s1#yhz5q a click presses the item', async ({ game }) => {
 
 test('menu/items:r2s2#p76dq menu/items:r2s3#xc9g5 the arrows move the selection and go round', async ({ game }) => {
   await game.open();
-  expect((await game.advance()).selected).toBe('New game');
-  expect((await game.press('ArrowDown')).selected).toBe('Credits');
-  expect((await game.press('ArrowDown')).selected).toBe('Exit');
-  expect((await game.press('ArrowDown')).selected).toBe('New game');
-  expect((await game.press('ArrowUp')).selected).toBe('Exit');
+  expect((await game.advance()).selected).toBe('newGame');
+  expect((await game.press('ArrowDown')).selected).toBe('credits');
+  expect((await game.press('ArrowDown')).selected).toBe('exit');
+  expect((await game.press('ArrowDown')).selected).toBe('newGame');
+  expect((await game.press('ArrowUp')).selected).toBe('exit');
 });
 
 test('menu/items:r2s4#zg37j Enter presses the selected item', async ({ game }) => {

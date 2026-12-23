@@ -1,6 +1,18 @@
 import type { Complaint } from '../race/Race';
 import type { Line } from '../story/stories';
 
+/** What can be chosen in the menu, the chapters and the credits. */
+export enum MenuItem {
+  NewGame = 'newGame',
+  Continue = 'continue',
+  Chapters = 'chapters',
+  Credits = 'credits',
+  Exit = 'exit',
+  ChapterOne = 'chapterOne',
+  ChapterTwo = 'chapterTwo',
+  Back = 'back',
+}
+
 export interface Answers {
   /** What the reindeer says. */
   says: string;
@@ -12,6 +24,13 @@ export interface Answers {
 /** All that the game says in the player's language. */
 export interface Texts {
   santa: Record<Line, string>;
+  menu: {
+    items: Record<MenuItem, string>;
+    technicalInfo: string;
+    cannotExit: string;
+    /** Also the AI disclosure that rule 7 of the jam asks for. */
+    credits: readonly string[];
+  };
   storyHint: string;
   booth: {
     question: string;

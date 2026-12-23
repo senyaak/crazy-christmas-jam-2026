@@ -5,12 +5,12 @@ export enum Entry {
   Typing = 'typing',
   Wrong = 'wrong',
   Right = 'right',
-  /** The code of the owner. */
+  /** One of the codes of the owner. */
   Owner = 'owner',
 }
 
 export const CODE_LENGTH = 4;
-const OWNER_CODE = '0000';
+const OWNER_CODES: readonly string[] = ['0000', '1234'];
 export const FULL_HP = 100;
 
 export interface Random {
@@ -29,7 +29,8 @@ export class DoorLock {
   private slapped = false;
 
   constructor(random: Random, private readonly slapsToOpen: number) {
-    this.code = String(random.between(1, 9999)).padStart(CODE_LENGTH, '0');
+    // Above the codes of the owner: a slap must not enter one of them
+    this.code = String(random.between(1235, 9999));
   }
 
   /** A wrong code costs half of what Elfos has left: it hurts, but it does not kill. */
@@ -38,7 +39,7 @@ export class DoorLock {
     this.slapped = false;
     this.typed += String(digit);
     if (this.typed.length < CODE_LENGTH) return Entry.Typing;
-    if (this.typed === OWNER_CODE) return Entry.Owner;
+    if (OWNER_CODES.includes(this.typed)) return Entry.Owner;
     if (this.typed === this.code) return Entry.Right;
     this.shocks += 1;
     this.hp = Math.ceil(this.hp / 2);

@@ -6,7 +6,7 @@ import { onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
-import { leaveThroughPit } from './leaveThroughPit';
+import { open, openThroughPit } from './open';
 
 /** The keys of the game before do not skip the end. */
 const LOCK_MS = 1500;
@@ -16,7 +16,6 @@ export class ChapterEndScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
   private lockedFor = 0;
-  private leaving = false;
 
   constructor() {
     super(SceneKey.ChapterEnd);
@@ -24,7 +23,6 @@ export class ChapterEndScene extends Phaser.Scene {
 
   create(): void {
     finishChapterOne();
-    this.leaving = false;
     this.lockedFor = LOCK_MS;
     this.scene.launch(SceneKey.Pit);
     this.scene.sendToBack(SceneKey.Pit);
@@ -39,7 +37,7 @@ export class ChapterEndScene extends Phaser.Scene {
     onLanguageChange(this, () => this.showTexts());
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.goOn());
     onKey(this, KeyName.Escape, () => {
-      if (this.lockedFor <= 0 && !this.leaving) this.scene.start(SceneKey.Menu);
+      if (this.lockedFor <= 0) open(this, SceneKey.Menu);
     });
     this.input.on(Phaser.Input.Events.POINTER_UP, () => this.goOn());
   }
@@ -58,8 +56,6 @@ export class ChapterEndScene extends Phaser.Scene {
 
   /** Elfos reaches the bottom of the pit. */
   private goOn(): void {
-    if (this.lockedFor > 0 || this.leaving) return;
-    this.leaving = true;
-    leaveThroughPit(this, SceneKey.Landing);
+    if (this.lockedFor <= 0) openThroughPit(this, SceneKey.Landing);
   }
 }

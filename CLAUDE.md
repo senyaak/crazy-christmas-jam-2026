@@ -5,7 +5,7 @@ The game for the Christmas Jam 2026: a browser game, theme "Crazy Christmas".
 - The game is **Elfos in Wonderland**; what it does is in [docs/spec](docs/spec/README.md).
 - **Submission closes 2026-12-25 05:59 Berlin time.** A small playable game beats an unfinished large one.
 - The concept is the owner's: do not propose or invent one, ask what is missing.
-- All text in the game is in English.
+- The game speaks English, Russian and German: every text is in `src/text/`, none in a scene.
 - Project rules and checks: [docs/fleet/project.md](docs/fleet/project.md). Shared rules: [.claude/fleet/base.md](.claude/fleet/base.md).
 
 ## Assets

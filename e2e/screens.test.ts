@@ -1,0 +1,59 @@
+import type { GameSnapshot } from '../src/testing/testHook';
+import { expect, test } from './game';
+
+const KEYS = ['Escape', 'Escape', 'Enter', 'Enter', 'Space', 'Space', 'ArrowDown', 'ArrowUp', 'd', 'a', '1', '0'];
+const PRESSES = 40;
+
+/** The pit is a picture behind a screen. */
+function screens(state: GameSnapshot): string[] {
+  return state.scenes.filter((scene) => scene !== 'Pit');
+}
+
+/** The same numbers in every run. */
+function numbers(seed: number): (below: number) => number {
+  let last = seed;
+  return (below) => {
+    last = (last * 48271) % 2147483647;
+    return last % below;
+  };
+}
+
+for (const checkpoint of ['landing', 'door'] as const) {
+  for (const seed of [11, 47, 1951]) {
+    test(`screens:r1s1#k22gz any keys in any order leave one screen, from ${checkpoint}, ${seed}`, async ({ game }) => {
+      await game.toChapterTwo(checkpoint);
+      const next = numbers(seed);
+      const seen = new Set<string>();
+      for (let i = 0; i < PRESSES; i++) {
+        const key = KEYS[next(KEYS.length)];
+        await game.page.keyboard.press(key);
+        const open = screens(await game.advance([17, 50, 200, 600][next(4)]));
+        expect(open, `after press ${i}, ${key}`).toHaveLength(1);
+        seen.add(open[0]);
+      }
+      expect(seen.size).toBeGreaterThan(1);
+      // Wherever that has led, there is a way back
+      for (let i = 0; i < 6 && screens(await game.advance(2500))[0] !== 'Menu'; i++) await game.press('Escape');
+      expect(screens(await game.advance())).toEqual(['Menu']);
+    });
+  }
+}
+
+test('screens:r2s1#a3m34 Escape does nothing while Elfos falls into a chapter', async ({ game }) => {
+  await game.toChapterTwo('landing');
+  await game.press('Escape');
+  await game.click('Chapters');
+  await game.click('2. Meatbag');
+  await game.advance(300);
+  expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Chapters']);
+  expect((await game.advance(3000)).scenes).toEqual(['Landing']);
+});
+
+test('screens:r3s1#ty5er Escape skips the story while it is still fading in', async ({ game }) => {
+  await game.open();
+  await game.click('New game');
+  let state = await game.advance();
+  for (let i = 0; i < 40 && screens(state)[0] !== 'Story'; i++) state = await game.advance();
+  await game.press('Escape');
+  expect((await game.advance(1000)).scenes).toEqual(['Booth']);
+});
