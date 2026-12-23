@@ -1,5 +1,5 @@
 import type { TeaSnapshot } from '../src/scenes/PartyScene';
-import { BONES, CHEESES, Dish, FLAME, Furniture, PUDDLES, SOLIDS, TABLE_TOP, TEA_PARTY } from '../src/tea/layout';
+import { BONES, type Branch, CHEESES, Dish, FLAME, Furniture, PUDDLES, SOLIDS, TABLE_TOP, TEA_PARTY } from '../src/tea/layout';
 import { FoeKind, groundAt, solidsOf } from '../src/tea/TeaParty';
 
 export interface Hands {
@@ -27,7 +27,7 @@ const EDGES = { left: 18, right: 422 };
 function dangers({ foes, nuts, host }: TeaSnapshot): Danger[] {
   const shots = host === null ? [] : host.shots;
   return [
-    ...nuts.map((nut) => ({ ...nut, gravity: 620, size: 12, rolls: false })),
+    ...nuts.filter(({ spent }) => !spent).map((nut) => ({ ...nut, gravity: 620, size: 12, rolls: false })),
     ...shots.filter(({ rolling, vx }) => !rolling || Math.abs(vx) > 40)
       .map(({ kind, x, y, vx, vy, rolling }) => ({ x, y, vx, vy, gravity: rolling && y >= TABLE_TOP ? 0 : 700, size: kind === 'head' ? 34 : 18, rolls: kind === 'head' })),
     ...foes.map(({ kind, x, y, vx, vy }) => ({ x, y, vx, vy, gravity: kind === FoeKind.Bee ? 0 : 1150, size: 32, rolls: kind !== FoeKind.Bee })),
@@ -185,4 +185,30 @@ export function runParty(tea: TeaSnapshot): Hands {
   const target = foes.some((foe) => foe.awake && foe.x > x && foe.x - x < 200 && Math.abs(foe.y - y) < 30);
   const dish = lying.some((one) => Math.abs(one.x - x) < 28 && Math.abs(one.y - y) < 28);
   return { ...way, use: carries === null ? dish : target && way.run === 1 };
+}
+
+/** A player who goes from branch to branch, along a way that he knows. */
+export class Climber {
+  private next = 0;
+  private before = { x: Number.NaN, run: 0 };
+
+  constructor(private readonly way: readonly Pick<Branch, 'from' | 'to' | 'y'>[]) {}
+
+  get isThere(): boolean {
+    return this.next >= this.way.length;
+  }
+
+  hands({ x, y, vy }: Pick<TeaSnapshot, 'x' | 'y' | 'vy'>): Hands {
+    const to = this.way[this.next];
+    if (vy === 0 && y === to.y && x > to.from && x < to.to) this.next += 1;
+    if (this.isThere) return { run: 0, jump: false, use: false };
+    const { from, to: end, y: height } = this.way[this.next];
+    const aim = Math.min(Math.max(x, from + 14), end - 14);
+    const away = aim - x;
+    const run = away > 2 ? 1 : away < -2 ? -1 : 0;
+    // Something stands in his way
+    const blocked = run !== 0 && run === this.before.run && x === this.before.x;
+    this.before = { x, run };
+    return { run, jump: vy === 0 && (blocked || (y >= height && Math.abs(away) < 50)), use: false };
+  }
 }

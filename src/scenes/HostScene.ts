@@ -11,7 +11,8 @@ import { GAME_WIDTH } from '../view';
 import { addHost, type Host } from './host';
 import { SceneKey } from './keys';
 import { fadeTo } from './open';
-import { DEPTH, HOST_SCALE, type HostSnapshot, PartyScene, type Shown, TeaPhase, FEET, LINE } from './PartyScene';
+import { HOST_SCALE, type HostSnapshot, PartyScene, type Shown, TeaPhase, FEET } from './PartyScene';
+import { DEPTH, LINE } from './tables';
 import { STILL } from './Walker';
 
 /** Elfos goes up to him, pokes him three times, and starts back from the head. */
@@ -163,7 +164,7 @@ export class HostScene extends PartyScene<Duel> {
     this.phase = TeaPhase.Won;
     reach(Checkpoint.End);
     playEffect(this, Asset.Won);
-    this.carried.setVisible(false);
+    this.dropDish();
     for (const image of this.shots.values()) image.destroy();
     this.shots.clear();
     const { head, body } = this.host;

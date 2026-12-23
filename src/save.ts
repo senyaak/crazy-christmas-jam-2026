@@ -26,6 +26,8 @@ export interface Save {
   dr47: boolean;
   /** Whether Elfos has found the shoe of Alice. */
   shoe: boolean;
+  /** Whether he has found the golden acorn in the crowns. */
+  acorn: boolean;
 }
 
 /** What stood in the save when there was no more of the game yet: these go on now. */
@@ -50,6 +52,7 @@ function parseSave(data: unknown): Save {
     chaptersDone: 'chaptersDone' in data && typeof data.chaptersDone === 'number' ? data.chaptersDone : 0,
     dr47: 'dr47' in data && data.dr47 === true,
     shoe: 'shoe' in data && data.shoe === true,
+    acorn: 'acorn' in data && data.acorn === true,
   };
 }
 
@@ -63,7 +66,7 @@ function writeSave(save: Save): void {
 }
 
 function newSave(chaptersDone: number): Save {
-  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false, shoe: false };
+  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false, shoe: false, acorn: false };
 }
 
 export function startNewGame(): void {
@@ -87,7 +90,7 @@ export function finishActOne(): void {
 export function startActTwo(): void {
   finishActOne();
   const save = readSave();
-  if (save !== null) writeSave({ ...save, dr47: false, shoe: false });
+  if (save !== null) writeSave({ ...save, dr47: false, shoe: false, acorn: false });
 }
 
 export function passDoor(dr47: boolean): void {
@@ -100,3 +103,7 @@ export function takeShoe(): void {
   writeSave({ ...(save === null ? newSave(1) : save), shoe: true });
 }
 
+export function takeAcorn(): void {
+  const save = readSave();
+  writeSave({ ...(save === null ? newSave(1) : save), acorn: true });
+}

@@ -1,9 +1,9 @@
 /** The rules of the tea party, without a picture: Elfos runs and jumps over the tables, and throws dishes at whom he meets. */
 
 import { FULL_HP } from '../health';
-import { type Box, type Branch, Critter, Dish, FLAME, Furniture, gapsOf, type Layout, type Span, SPLINTERS, TABLE_TOP, TEA_PARTY } from './layout';
+import { type Box, type Branch, Critter, Dish, FLAME, Furniture, gapsOf, type Layout, type Span, SPLINTERS, TABLE_TOP, TEA_PARTY, viewTop } from './layout';
 
-const ELFOS = { width: 18, height: 44, start: 90 };
+export const ELFOS = { width: 18, height: 44, start: 90 };
 const RUN = 150;
 /** On the cheese he can hardly lift his feet. */
 const STICKY = { run: 0.45, jump: 0.8 };
@@ -33,9 +33,15 @@ const THROW_UP = { speed: 520, gravity: 700 };
 const FAR = 560;
 
 const SQUIRREL = { width: 32, height: 26, run: 80, hop: 260, every: 2 };
-const CHIPMUNK = { width: 22, height: 34, first: 1.2, every: 3.8 };
+const CHIPMUNK = { width: 22, height: 34, first: 1.2, every: 3.8, reach: 170 };
 const NUT = { size: 9, seconds: 0.95, gravity: 620 };
-const BEE = { width: 28, height: 22, fly: 130, dive: 205, height0: 96 };
+const BEE = { width: 28, height: 22, fly: 130, dive: 205, height0: 96, turns: 60 };
+/** What strikes a cup or a plate flies off like this. */
+const BOUNCE = { x: 90, y: 190 };
+/** The plate over his head, from his feet. */
+const SHIELD = { width: 42, height: 16, foot: 38 };
+/** A squirrel hops only where nothing stands so near, and knows the floor under a thing of that height. */
+const HOPS = { clear: 90, over: 56 };
 /** The bones reach so high; so long a dry branch holds him, and so long it takes to grow again. */
 const BONES_HEIGHT = 14;
 const BRITTLE = { holds: 0.6, grows: 3 };
@@ -86,6 +92,8 @@ export enum TeaEvent {
   Clink = 'clink',
   /** An acorn has given him back a cell. */
   Heal = 'heal',
+  /** The golden one, to be kept. */
+  Golden = 'golden',
   Dead = 'dead',
   Goal = 'goal',
   /** The host throws a mug, or his head. */
@@ -130,6 +138,8 @@ export interface Foe {
 
 export interface Nut {
   id: number;
+  /** It has bounced off, and falls down past everything. */
+  spent: boolean;
   x: number;
   y: number;
   vx: number;
@@ -191,6 +201,7 @@ export class TeaParty {
   foes: Foe[] = [];
   nuts: Nut[] = [];
   acorns: Acorn[] = [];
+  golden: Acorn | null = null;
   boughs: Bough[] = [];
   private ids = 0;
   private safe = 0;
@@ -207,6 +218,7 @@ export class TeaParty {
     this.boughs = layout.branches.map((branch) => ({ ...branch, id: this.nextId(), strain: 0, gone: 0 }));
     this.lying = layout.dishes.map(({ dish, x, y }) => ({ id: this.nextId(), dish, x, y }));
     this.acorns = layout.acorns.map(({ x, y }) => ({ id: this.nextId(), x, y }));
+    if (layout.golden !== null) this.golden = { id: this.nextId(), ...layout.golden };
     this.foes = layout.critters.map(({ critter, x, y }) => ({
       id: this.nextId(), kind: critter === Critter.Squirrel ? FoeKind.Squirrel : FoeKind.Chipmunk, x, y, vx: 0, vy: 0, awake: false, wait: CHIPMUNK.first, diving: false,
     }));
@@ -274,8 +286,8 @@ export class TeaParty {
   }
 
   /** The branch at that height, there, or under the plate at that height. */
-  private boughAt(x: number, y: number): Bough | undefined {
-    return this.boughs.find((bough) => bough.gone === 0 && bough.y >= y && bough.y < y + CLIMBS && x >= bough.from - 6 && x <= bough.to + 6);
+  private boughAt(x: number, y: number, over = CLIMBS): Bough | undefined {
+    return this.boughs.find((bough) => bough.gone === 0 && bough.y >= y && bough.y < y + over && x >= bough.from - 6 && x <= bough.to + 6);
   }
 
   /** The dry branches bend under him, break off, and grow again. */
@@ -391,7 +403,7 @@ export class TeaParty {
     this.untilBee -= seconds;
     if (this.untilBee <= 0 && (this.layout.goal === null || this.x < this.layout.goal - 200)) {
       this.untilBee = this.random.realInRange(this.layout.bees.from, this.layout.bees.to);
-      this.foes.push({ id: this.nextId(), kind: FoeKind.Bee, x: this.x + 400, y: BEE.height0, vx: -BEE.fly, vy: 0, awake: true, wait: this.random.realInRange(1.4, 2.6), diving: false });
+      this.foes.push({ id: this.nextId(), kind: FoeKind.Bee, x: this.x + 400, y: viewTop(this.y) + BEE.height0, vx: -BEE.fly, vy: 0, awake: true, wait: this.random.realInRange(1.4, 2.6), diving: false });
       events.push(TeaEvent.Bee);
     }
     for (const foe of this.foes) {
@@ -402,7 +414,7 @@ export class TeaParty {
       else if (foe.kind === FoeKind.Chipmunk) this.throwNut(foe, events);
       else this.flyBee(foe, seconds, events);
     }
-    this.foes = this.foes.filter((foe) => foe.x > this.x - BEHIND && foe.y < DEEP && foe.y > -40);
+    this.foes = this.foes.filter((foe) => foe.x > this.x - BEHIND && foe.y < DEEP && (foe.kind !== FoeKind.Bee || foe.y > viewTop(this.y) - 40));
   }
 
   private runSquirrel(foe: Foe, seconds: number): void {
@@ -413,13 +425,13 @@ export class TeaParty {
       foe.y = ground;
       foe.vy = 0;
       const ahead = foe.x + Math.sign(foe.vx) * 34;
-      const bough = this.boughAt(foe.x, foe.y);
+      const bough = this.boughAt(foe.x, foe.y, HOPS.over);
       const floor = bough === undefined ? this.layout.tables : [bough];
       const blocked = this.solids.some((solid) => Math.abs(solid.x - ahead) < solid.width / 2 && foe.y > solid.y - solid.height + CLIMBS && foe.y <= solid.y + 1);
       const pricks = bough === undefined && within(ahead, this.layout.bones) && !within(foe.x, this.layout.bones);
       // It turns round at a gap, before a big thing or the bones, and hops now and then
       if (blocked || pricks || !within(ahead, floor)) foe.vx = -foe.vx;
-      else if (foe.wait <= 0 && within(foe.x + Math.sign(foe.vx) * 80, floor)) {
+      else if (foe.wait <= 0 && within(foe.x + Math.sign(foe.vx) * 80, floor) && this.isClear(foe)) {
         foe.wait = SQUIRREL.every;
         foe.vy = -SQUIRREL.hop;
       }
@@ -431,12 +443,20 @@ export class TeaParty {
     if (foe.vy >= 0 && landing !== null && foe.y > landing) foe.y = landing;
   }
 
+  /** Nothing before it that it could come down on. */
+  private isClear({ x, y, vx }: Foe): boolean {
+    return !this.solids.some((solid) => {
+      const ahead = (solid.x - x) * Math.sign(vx);
+      return solid.height > CLIMBS && Math.abs(solid.y - y) < HOPS.over && ahead > 0 && ahead - solid.width / 2 < HOPS.clear;
+    });
+  }
+
   /** The nut comes down where Elfos stands now. */
   private throwNut(foe: Foe, events: TeaEvent[]): void {
-    if (foe.wait > 0 || foe.x < this.x - 200) return;
+    if (foe.wait > 0 || foe.x < this.x - 200 || Math.abs(foe.y - this.y) > CHIPMUNK.reach) return;
     foe.wait = CHIPMUNK.every;
     const y = foe.y - CHIPMUNK.height;
-    this.nuts.push({ id: this.nextId(), x: foe.x, y, vx: (this.x - foe.x) / NUT.seconds, vy: (this.y - 20 - y) / NUT.seconds - (NUT.gravity * NUT.seconds) / 2 });
+    this.nuts.push({ id: this.nextId(), spent: false, x: foe.x, y, vx: (this.x - foe.x) / NUT.seconds, vy: (this.y - 20 - y) / NUT.seconds - (NUT.gravity * NUT.seconds) / 2 });
     events.push(TeaEvent.Nut);
   }
 
@@ -450,7 +470,7 @@ export class TeaParty {
       foe.diving = true;
       events.push(TeaEvent.Dive);
     }
-    if (foe.diving && foe.y >= TABLE_TOP - 12) {
+    if (foe.diving && foe.y >= Math.min(TABLE_TOP - 12, this.y + BEE.turns)) {
       foe.diving = false;
       foe.vy = -BEE.fly;
     }
@@ -463,9 +483,17 @@ export class TeaParty {
       nut.vy += NUT.gravity * seconds;
       nut.x += nut.vx * seconds;
       nut.y += nut.vy * seconds;
-      if (this.safe === 0 && overlap(this.box, { x: nut.x, y: nut.y, width: NUT.size, height: NUT.size })) {
-        if (this.hidden) events.push(TeaEvent.Clink);
-        else this.hurt(nut.x, events, TeaEvent.Hurt);
+      if (nut.spent) return nut.y < DEEP;
+      const box = { x: nut.x, y: nut.y, width: NUT.size, height: NUT.size };
+      if (this.isCovered(box, nut.vy)) {
+        nut.spent = true;
+        nut.vx = (nut.x < this.x ? -1 : 1) * BOUNCE.x;
+        nut.vy = -BOUNCE.y;
+        events.push(TeaEvent.Clink);
+        return true;
+      }
+      if (this.safe === 0 && overlap(this.box, box)) {
+        this.hurt(nut.x, events, TeaEvent.Hurt);
         return false;
       }
       const ground = this.groundAt(nut.x, nut.y - 10, 4);
@@ -473,17 +501,30 @@ export class TeaParty {
     });
   }
 
-  /** With all his health he leaves the acorns for later. */
   private eat(events: TeaEvent[]): void {
-    if (this.hp <= 0 || this.hp >= FULL_HP) return;
+    if (this.hp <= 0) return;
+    if (this.golden !== null && overlap(this.box, { ...this.golden, ...ACORN })) {
+      this.golden = null;
+      events.push(TeaEvent.Golden);
+    }
     const acorn = this.acorns.find(({ x, y }) => overlap(this.box, { x, y, ...ACORN }));
     if (acorn === undefined) return;
     this.acorns = this.acorns.filter((one) => one !== acorn);
-    this.hp += 1;
+    this.hp = Math.min(this.hp + 1, FULL_HP);
     events.push(TeaEvent.Heal);
   }
 
+  /** Under the cup he is covered on all sides; the plate over his head keeps off what comes from above. */
+  private isCovered(box: Box, vy: number): boolean {
+    if (this.hidden) return overlap(this.box, box);
+    const { carries } = this;
+    return carries !== null && carries.dish === Dish.Plate && vy > 0 && overlap({ x: this.x, y: this.y - SHIELD.foot, width: SHIELD.width, height: SHIELD.height }, box);
+  }
+
   private meet(events: TeaEvent[]): void {
+    for (const foe of this.foes) {
+      if (this.isCovered({ x: foe.x, y: foe.y, ...FOE_SIZE[foe.kind] }, foe.vy)) this.bounce(foe, events);
+    }
     if (this.safe > 0) return;
     if (this.onGround && this.y === SPLINTERS) {
       this.vy = -PRICKED.y;
@@ -497,17 +538,22 @@ export class TeaParty {
       return;
     }
     const foe = this.foes.find((one) => overlap(this.box, { x: one.x, y: one.y, width: FOE_SIZE[one.kind].width - 8, height: FOE_SIZE[one.kind].height - 6 }));
-    if (foe !== undefined && this.hidden) this.bounce(foe, events);
-    else if (foe !== undefined) this.hurt(foe.x, events, TeaEvent.Hurt);
+    if (foe !== undefined && !this.hidden) this.hurt(foe.x, events, TeaEvent.Hurt);
     else if (this.onGround && this.y === TABLE_TOP && within(this.x, this.layout.puddles)) this.hurt(this.x + this.facing, events, TeaEvent.Scald);
     else if (this.y > TABLE_TOP - BONES_HEIGHT && this.y <= TABLE_TOP && this.layout.bones.some(({ from, to }) => this.x > from - 4 && this.x < to + 4)) this.hurt(this.x + this.facing, events, TeaEvent.Hurt);
   }
 
-  /** A bee that strikes the cup flies off; squirrels just run on over it. */
+  /** A bee flies off, a squirrel runs back where it has come from. */
   private bounce(foe: Foe, events: TeaEvent[]): void {
-    if (!foe.diving) return;
-    foe.diving = false;
-    foe.vy = -BEE.fly;
+    const away = foe.x < this.x ? -1 : 1;
+    if (foe.kind === FoeKind.Squirrel) {
+      if (foe.vx * away >= 0) return;
+      foe.vx = away * SQUIRREL.run;
+    } else if (foe.diving) {
+      foe.diving = false;
+      foe.vx = away * BEE.fly;
+      foe.vy = -BEE.fly;
+    } else return;
     events.push(TeaEvent.Clink);
   }
 

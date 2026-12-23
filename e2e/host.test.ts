@@ -93,6 +93,8 @@ test('wonderland/host:r3s1#rz23e his own head hurts him, and nothing else', () =
 });
 
 test('wonderland/host:r3s2#fjdd3 the fight can be won', async ({ game, page }) => {
+  // A whole fight, move by move: with other tests beside it it takes nearly all the time that a test has
+  test.slow();
   let tea = await toFight(game);
   let held: 'a' | 'd' | null = null;
   while (tea.phase === 'playing') {

@@ -30,6 +30,7 @@ first, to where Elfos stands at that moment. For a moment after he is hurt nothi
 - **S1.** `#tc7yv` WHEN Elfos runs into a squirrel THEN he loses one cell of his health ([health.md](health.md)) and is thrown back.
 - **S2.** `#y3tgv` WHEN Elfos stands still THEN a bee flies in level, and then comes down to where he stands.
 - **S3.** `#xzg7m` WHEN Elfos stands before a chipmunk THEN it throws a nut that hits him.
+- **S4.** `#vp6hb` WHEN a squirrel comes to a candle, a teapot, a cake or a cup THEN it turns round, and does not hop onto it.
 
 ## R4. The table itself is dangerous
 
@@ -61,14 +62,24 @@ them too, and dishes. S or down, or a click below his feet, takes him down throu
 
 ## R7. Under a cup he is safe
 
-With a cup in his hands S or down, held, or the mouse button held below his feet, MUST put the cup over him. He crouches, only his eyes are seen, and he stays where he is.
+With a cup in his hands S or down, held, or the mouse button held below his feet, MUST put the cup over him. He crouches, only his eyes are seen in the middle of the cup, and he stays where he is. A plate that he carries over his head MUST keep off what comes from above.
 
-- **S1.** `#mhp7w` WHEN the player holds S with a cup THEN Elfos sits under it, and bees, nuts and squirrels do not hurt him; WHEN they let go THEN he has the cup in his hands again.
+- **S1.** `#mhp7w` WHEN the player holds S with a cup THEN Elfos sits under it, and bees, nuts and squirrels do not hurt him, and a bee or a squirrel goes back where it has come from; WHEN they let go THEN he has the cup in his hands again.
 - **S2.** `#nk9d5` WHEN the player presses S with a plate in his hands THEN he does not hide.
+- **S3.** `#xy8xc` WHEN a nut strikes the cup THEN it bounces off and falls down past the table.
+- **S4.** `#rg4wt` WHEN a nut comes down on the plate over his head THEN it bounces off too, and Elfos is not hurt.
 
 ## R8. Acorns give health back
 
 Acorns MUST hang over the uppermost branches, so high that Elfos has to jump for them.
 
 - **S1.** `#aj7z7` WHEN Elfos has lost a cell and touches an acorn THEN he has one cell more, and the acorn is gone.
-- **S2.** `#t4zv4` WHEN Elfos has all his health and touches an acorn THEN it stays where it is.
+- **S2.** `#t4zv4` WHEN Elfos has all his health and touches an acorn THEN it is gone, and he has no more than all his health.
+
+## R9. A hidden way leads through the crowns
+
+Over the uppermost branches there are more floors, and the picture MUST go up with Elfos, until the table is not to be seen any more. The way goes round two stretches of bones. Bunches of
+leaves hang before everything and hide parts of it until Elfos is behind them, and there is a golden acorn, a collectable.
+
+- **S1.** `#f8dsw` WHEN Elfos climbs up from the first of the upper branches THEN he comes through the crowns to the last stretch of bones, and has not touched the table.
+- **S2.** `#kbt4w` WHEN Elfos touches the golden acorn THEN a note says that a collectable is found, the save keeps it, and it is not there the next time.

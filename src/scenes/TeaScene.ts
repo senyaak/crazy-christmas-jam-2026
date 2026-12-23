@@ -1,9 +1,12 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Checkpoint, reach } from '../save';
+import { Checkpoint, reach, readSave, takeAcorn } from '../save';
 import { playMusic } from '../sound/music';
 import { HOST, HOST_X, TABLE_TOP, TEA_PARTY } from '../tea/layout';
-import { TeaParty } from '../tea/TeaParty';
+import { playEffect } from '../sound/effects';
+import { texts } from '../text/language';
+import { TeaEvent, TeaParty } from '../tea/TeaParty';
+import { Note, NotePlace } from '../ui/Note';
 import { showStage } from '../ui/StageTitle';
 import { GAME_WIDTH } from '../view';
 import { addHost } from './host';
@@ -19,27 +22,45 @@ const ARRIVES_MS = 900;
 
 /** A tea party that has gone on for years: Elfos runs over the tables to the one in the hat. */
 export class TeaScene extends PartyScene<TeaParty> {
+  private found!: Note;
+
   constructor() {
     super(SceneKey.Tea, TEA_PARTY, 0);
   }
 
   protected makeParty(): TeaParty {
-    return new TeaParty(Phaser.Math.RND);
+    const party = new TeaParty(Phaser.Math.RND);
+    const save = readSave();
+    if (save !== null && save.acorn) party.golden = null;
+    return party;
   }
 
-  override create(): void {
+  /** After the cutscene the picture is there already. */
+  override create({ goesOn = false }: { goesOn?: boolean } = {}): void {
     reach(Checkpoint.Tea);
     super.create();
-    this.cameras.main.fadeIn(700);
+    if (!goesOn) this.cameras.main.fadeIn(700);
     playMusic(this, Asset.TeaMusic);
+    this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     addHost(this, HOST_X, HOST.foot);
     showStage(this, 2, 2);
   }
 
+  protected handle(event: TeaEvent): void {
+    if (event !== TeaEvent.Golden) {
+      this.arrive();
+      return;
+    }
+    takeAcorn();
+    this.stopGlitter();
+    this.found.show();
+    playEffect(this, Asset.Won);
+  }
+
   /** The end: he stops before the host, and the picture comes to rest. */
-  protected handle(): void {
+  private arrive(): void {
     this.phase = TeaPhase.Arriving;
-    this.carried.setVisible(false);
+    this.dropDish();
     reach(Checkpoint.Host);
     this.elfos.setAlpha(1).play(Walk.Right, true);
     this.tweens.add({
@@ -52,7 +73,7 @@ export class TeaScene extends PartyScene<TeaParty> {
     this.tweens.add({ targets: this.elfos, y: TABLE_TOP + FEET.stands, duration: 150 });
     const camera = this.cameras.main;
     camera.stopFollow();
-    this.tweens.add({ targets: camera, scrollX: LAST_SCREEN, duration: ARRIVES_MS / 2 });
+    this.tweens.add({ targets: camera, scrollX: LAST_SCREEN, scrollY: 0, duration: ARRIVES_MS / 2 });
     this.showHint();
     this.time.delayedCall(ARRIVES_MS, () => open(this, SceneKey.Host));
   }

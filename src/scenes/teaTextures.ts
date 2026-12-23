@@ -12,7 +12,7 @@ const hash = (n: number): number => ((Math.sin(n * 127.1) * 43758.5) % 1 + 1) % 
 /** A long table with a chequered cloth that has seen better years. */
 export function tableTexture(scene: Phaser.Scene, { from, to }: Span, dark = true): string {
   const width = to - from;
-  return paintTexture(scene, `tea-table-${from}-${to}`, width, SURFACE.height, (rect) => {
+  return paintTexture(scene, `tea-table-${from}-${to}${dark ? '' : '-light'}`, width, SURFACE.height, (rect) => {
     paintTop(rect, width);
     paintFront(rect, width, dark);
     for (let i = 0; i < width / 130; i++) stain(rect, 20 + hash(from + i) * (width - 60), SURFACE.front + 3 + hash(from + i + 50) * 10);
@@ -81,28 +81,29 @@ export function nutTexture(scene: Phaser.Scene): string {
   });
 }
 
-/** Big and golden, with a green leaf: not to be taken for a nut that a chipmunk throws. */
-export function acornTexture(scene: Phaser.Scene): string {
-  return paintTexture(scene, 'tea-acorn', 22, 26, (rect) => {
+/** Big, with a green leaf: not to be taken for a nut that a chipmunk throws. The golden one is golden all over. */
+export function acornTexture(scene: Phaser.Scene, golden = false): string {
+  const [cap, capLight, capDark, body, light, dark] = golden ? [0xe09a1c, 0xffe27a, 0xb06a10, 0xffd23f, 0xffffff, 0xf0a020] : [0x7a4a26, 0xa8703c, 0x54301a, 0xd9803a, 0xffc890, 0xa85a22];
+  return paintTexture(scene, golden ? 'tea-acorn-golden' : 'tea-acorn', 22, 26, (rect) => {
     const edge = 0x3a1c08;
     rect(edge, 10, 0, 4, 6);
     rect(0x1d5a22, 12, 0, 10, 6);
     rect(0x5fc94a, 14, 2, 6, 2);
     rect(edge, 2, 4, 18, 10);
     rect(edge, 0, 6, 22, 6);
-    rect(0x9a5a26, 2, 6, 18, 6);
-    for (const x of [4, 10, 16]) rect(0xc98444, x, 6, 2, 2);
-    for (const x of [6, 12]) rect(0x6b3a16, x, 10, 2, 2);
+    rect(cap, 2, 6, 18, 6);
+    for (const x of [4, 10, 16]) rect(capLight, x, 6, 2, 2);
+    for (const x of [6, 12]) rect(capDark, x, 10, 2, 2);
     rect(edge, 2, 12, 18, 6);
     rect(edge, 4, 18, 14, 4);
     rect(edge, 8, 22, 6, 4);
-    rect(0xffb52e, 4, 14, 14, 4);
-    rect(0xffb52e, 6, 18, 10, 2);
-    rect(0xffb52e, 8, 20, 6, 2);
-    rect(0xffb52e, 10, 22, 2, 2);
-    rect(0xfff0a0, 6, 14, 2, 4);
-    rect(0xd97f12, 14, 14, 4, 4);
-    rect(0xd97f12, 12, 18, 4, 2);
+    rect(body, 4, 14, 14, 4);
+    rect(body, 6, 18, 10, 2);
+    rect(body, 8, 20, 6, 2);
+    rect(body, 10, 22, 2, 2);
+    rect(light, 6, 14, 2, 4);
+    rect(dark, 14, 14, 4, 4);
+    rect(dark, 12, 18, 4, 2);
   });
 }
 
@@ -124,7 +125,7 @@ const DRY = { edge: 0x241a14, dark: 0x6e5638, body: 0xa5865a, light: 0xd8bd88 };
 /** A mossy branch, thicker in the middle, or a dry one that hangs by two threads. */
 export function branchTexture(scene: Phaser.Scene, { from, to, brittle }: Branch): string {
   const width = to - from;
-  return paintTexture(scene, `tea-branch-${from}`, width, BRANCH.height, (rect) => {
+  return paintTexture(scene, `tea-branch-${from}-${to}`, width, BRANCH.height, (rect) => {
     const bark = brittle ? DRY : BARK;
     for (let x = 0; x < width; x += 2) {
       const end = Math.min(x, width - 2 - x);
@@ -203,15 +204,95 @@ export function flameTexture(scene: Phaser.Scene): string {
   });
 }
 
-/** The dark under a cup, and two eyes in it. */
+/** Two eyes, which look out of the middle of a cup. */
 export function peepTexture(scene: Phaser.Scene, open = true): string {
-  return paintTexture(scene, open ? 'tea-peep' : 'tea-peep-shut', 30, 12, (rect) => {
-    rect(0x140a14, 0, 0, 30, 12);
-    for (const x of [6, 18]) {
+  return paintTexture(scene, open ? 'tea-peep' : 'tea-peep-shut', 24, 12, (rect) => {
+    const dark = 0x140a14;
+    for (const x of [0, 14]) {
       if (open) {
-        rect(0xffffff, x, 2, 6, 6);
-        rect(0x140a14, x + 2, 4, 2, 4);
-      } else rect(0xc98a68, x, 6, 6, 2);
+        rect(dark, x + 2, 0, 6, 12);
+        rect(dark, x, 2, 10, 8);
+        rect(0xffffff, x + 2, 2, 6, 8);
+        rect(dark, x + 4, 4, 2, 4);
+      } else rect(dark, x, 6, 10, 2);
+    }
+  });
+}
+
+/** Both arms stretched up, from the shoulders to what he carries. */
+export function armsTexture(scene: Phaser.Scene): string {
+  return paintTexture(scene, 'tea-arms', 36, 28, (rect) => {
+    const [edge, sleeve, shade, skin] = [0x0c1410, 0x2f8a3c, 0x1f5f2c, 0xe8a27a];
+    for (const [x, inner] of [[2, 4], [26, -4]]) {
+      rect(edge, x, 0, 8, 20);
+      rect(edge, x + inner, 16, 8, 12);
+      rect(sleeve, x + 2, 8, 4, 12);
+      rect(sleeve, x + inner + 2, 18, 4, 8);
+      rect(shade, x + (inner > 0 ? 2 : 4), 8, 2, 12);
+      rect(skin, x + 2, 2, 4, 6);
+    }
+  });
+}
+
+export const FOLIAGE = { width: 190, height: 116, kinds: 3 };
+const LEAF = { edge: 0x0d1f18, colours: [0x1c4428, 0x28592f, 0x3a7a3a, 0x56a046], berry: 0xd8343f };
+
+/** A thick bunch of leaves and a few red berries, which hides what is behind it. */
+export function foliageTexture(scene: Phaser.Scene, kind: number): string {
+  const { width, height } = FOLIAGE;
+  return paintTexture(scene, `tea-foliage-${kind}`, width, height, (rect) => {
+    const count = 190;
+    for (let i = 0; i < count; i++) {
+      const seed = kind * 1000 + i;
+      const way = hash(seed) * Math.PI * 2;
+      // The dark ones first and all over, the light ones last and nearer to the light
+      const layer = Math.floor((i / count) * 4);
+      const far = Math.sqrt(hash(seed + 0.3)) * (1 - layer * 0.1);
+      const x = width / 2 + Math.cos(way) * far * (width / 2 - 14);
+      const y = height / 2 + Math.sin(way) * far * (height / 2 - 12) - layer * 4;
+      bigLeaf(rect, x, y, LEAF.colours[layer], LEAF.colours[Math.min(layer + 1, 3)], hash(seed + 0.7) > 0.5 ? 1 : -1);
+      if (i > count * 0.6 && hash(seed + 0.9) > 0.93) berry(rect, x, y);
+    }
+  });
+}
+
+const even = (n: number): number => Math.round(n / 2) * 2;
+
+/** It hangs aslant, with a light upper side. */
+function bigLeaf(rect: Rect, x: number, y: number, colour: number, light: number, way: number): void {
+  const rows = [[-6, 4], [-8, 8], [-8, 12], [-6, 14], [-4, 14], [0, 12], [4, 6]];
+  const [left, top] = [even(x), even(y) - 6];
+  const at = (from: number, long: number): number => (way > 0 ? left + from : left - from - long);
+  rows.forEach(([from, long], row) => rect(LEAF.edge, at(from - 2, long + 4), top + row * 2 - 2, long + 4, 6));
+  rows.forEach(([from, long], row) => {
+    rect(colour, at(from, long), top + row * 2, long, 2);
+    if (row < 3) rect(light, at(from, long), top + row * 2, Math.max(2, even(long / 2)), 2);
+  });
+}
+
+function berry(rect: Rect, x: number, y: number): void {
+  const [left, top] = [even(x), even(y)];
+  rect(LEAF.edge, left - 2, top, 12, 8);
+  rect(LEAF.edge, left, top - 2, 8, 12);
+  rect(LEAF.berry, left, top, 8, 8);
+  rect(0xff9a94, left + 2, top + 2, 2, 2);
+}
+
+export const CANOPY = { width: 256, height: 180, over: 26 };
+
+/** The crowns of the trees far behind, over the picture of the wood; it hangs a little into it. */
+export function canopyTexture(scene: Phaser.Scene): string {
+  const { width, height, over } = CANOPY;
+  return paintTexture(scene, 'tea-canopy', width, height, (rect) => {
+    rect(0x0b1122, 0, 0, width, height - over);
+    for (let i = 0; i < 420; i++) {
+      const [x, y] = [even(hash(i + 0.1) * width), even(hash(i + 0.5) * (height - 16))];
+      const colour = y > height - over - 6 ? 0x0b1122 : [0x0f1a30, 0x14233a, 0x1a3044][i % 3];
+      // Over the edge it goes on at the other side
+      for (const at of [x, x - width]) {
+        rect(colour, at, y, 14, 6);
+        rect(colour, at + 4, y - 2, 8, 10);
+      }
     }
   });
 }

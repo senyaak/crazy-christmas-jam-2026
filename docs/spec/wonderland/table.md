@@ -5,6 +5,7 @@ Pictures between the wood ([wood.md](wood.md)) and the tea party ([tea.md](tea.m
 ## R1. The juice makes Elfos small
 
 - **S1.** `#kq2ja` WHEN Elfos has come through the wood THEN he finds a table of the usual size, sees plum juice on it, climbs up and drinks it; he shrinks to three tenths of his size, and the tea party begins.
+- **S2.** `#zwy67` WHEN Elfos has shrunk THEN the camera comes up to him, and the tea party begins at the same place of the same table: the empty mug lies beside him, and all else stands where it stood.
 
 ## R2. DR-47 remarks on it
 

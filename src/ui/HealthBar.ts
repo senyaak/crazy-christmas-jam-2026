@@ -10,6 +10,8 @@ const GAP = 2;
 const FULL = 0xff4a4a;
 const EMPTY = 0x3a1626;
 const LOST_MS = 90;
+/** Before all that is in the game. */
+const DEPTH = 20;
 
 /** What Elfos or an enemy has left: a strip cut into cells. */
 export class HealthBar {
@@ -34,6 +36,7 @@ export class HealthBar {
         .setScrollFactor(0));
     this.colour = colour;
     this.parts = [title, back, ...this.cells];
+    for (const part of [title, back, ...this.cells]) part.setDepth(DEPTH);
   }
 
   setVisible(visible: boolean): this {

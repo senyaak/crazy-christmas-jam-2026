@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import { Asset } from '../assets';
-import { DEPTH, HOST_SCALE } from './PartyScene';
+import { HOST_SCALE } from './PartyScene';
+import { DEPTH } from './tables';
 
 /** Where the neck is in the picture of the body, and in that of the head, as a part of its size. */
 const NECK = { x: 42 / 99, y: 41 / 109 };
