@@ -14,6 +14,7 @@ export enum SceneKey {
   Beach = 'Beach',
   Wood = 'Wood',
   Tea = 'Tea',
+  Host = 'Host',
   GameOver = 'GameOver',
   ToBeContinued = 'ToBeContinued',
   Acts = 'Acts',

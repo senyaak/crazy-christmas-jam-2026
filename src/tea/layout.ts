@@ -27,6 +27,8 @@ export interface Solid extends Box {
 export enum Dish {
   Cup = 'cup',
   Plate = 'plate',
+  /** Of the one in the hat. */
+  Head = 'head',
 }
 
 export enum Critter {
@@ -44,7 +46,7 @@ export const TABLES: readonly Span[] = [
 ];
 export const WORLD_WIDTH = 4640;
 /** Here sits the one in the hat, and the stage is over. */
-export const HOST_X = 4500;
+export const HOST_X = 4485;
 export const GOAL_X = 4310;
 
 const SIZE: Record<Furniture, { width: number; height: number }> = {
@@ -100,3 +102,27 @@ export const CRITTERS: readonly { critter: Critter; x: number }[] = [
   { critter: Critter.Squirrel, x: 3160 }, { critter: Critter.Squirrel, x: 3530 }, { critter: Critter.Chipmunk, x: 3650 },
   { critter: Critter.Squirrel, x: 3950 }, { critter: Critter.Chipmunk, x: 4215 },
 ];
+
+/** All that the rules have to know of a place. */
+export interface Layout {
+  width: number;
+  tables: readonly Span[];
+  solids: readonly Solid[];
+  puddles: readonly Span[];
+  cheeses: readonly Span[];
+  dishes: readonly { dish: Dish; x: number }[];
+  critters: readonly { critter: Critter; x: number }[];
+  /** When the first bee comes, and how long it is from one to the next. */
+  bees: { first: number; from: number; to: number };
+  /** Where Elfos has come to the end; without one something else must end it. */
+  goal: number | null;
+}
+
+export const TEA_PARTY: Layout = {
+  width: WORLD_WIDTH, tables: TABLES, solids: SOLIDS, puddles: PUDDLES, cheeses: CHEESES, dishes: DISHES, critters: CRITTERS, bees: { first: 7, from: 7, to: 11 }, goal: GOAL_X,
+};
+
+/** The end of the last table as one screen; it goes on to the left, where squirrels come from. */
+export const HOSTS_TABLE: Layout = { width: 440, tables: [{ from: -80, to: 440 }], solids: [], puddles: [], cheeses: [], dishes: [], critters: [], bees: { first: 14, from: 16, to: 24 }, goal: null };
+/** The host from the left end of that screen, and from the left end of the tea party. */
+export const HOST = { x: HOST_X - (WORLD_WIDTH - 640), foot: 366 };

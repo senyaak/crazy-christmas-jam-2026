@@ -11,8 +11,9 @@ export enum Checkpoint {
   River = 'river',
   Beach = 'beach',
   Tea = 'tea',
+  Host = 'host',
   /** All there is has been played. */
-  End = 'after-tea',
+  End = 'after-host',
 }
 
 export interface Save {
@@ -27,11 +28,12 @@ export interface Save {
   shoe: boolean;
 }
 
-/** What stood in the save when the river was the last there was. */
-const AFTER_RIVER = 'end';
+/** What stood in the save when there was no more of the game yet: these go on now. */
+const OLD_ENDS: ReadonlyMap<unknown, Checkpoint> = new Map([['end', Checkpoint.Beach], ['after-tea', Checkpoint.Host]]);
 
 function parseCheckpoint(value: unknown): Checkpoint {
-  if (value === AFTER_RIVER) return Checkpoint.Beach;
+  const further = OLD_ENDS.get(value);
+  if (further !== undefined) return further;
   const checkpoint = Object.values(Checkpoint).find((known) => known === value);
   if (checkpoint === undefined) throw new Error(`there is no checkpoint ${String(value)}`);
   return checkpoint;
@@ -98,6 +100,3 @@ export function takeShoe(): void {
   writeSave({ ...(save === null ? newSave(1) : save), shoe: true });
 }
 
-export function finishTea(): void {
-  reach(Checkpoint.End);
-}

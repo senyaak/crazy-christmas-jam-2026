@@ -1,8 +1,9 @@
 import { SOLIDS, TABLE_TOP, TABLES, PUDDLES, CHEESES, Dish } from '../src/tea/layout';
 import { type Controls, FoeKind, TeaEvent, TeaParty } from '../src/tea/TeaParty';
 import type { BeachSnapshot } from '../src/scenes/BeachScene';
-import type { TeaSnapshot } from '../src/scenes/TeaScene';
+import type { TeaSnapshot } from '../src/scenes/PartyScene';
 import type { GameSnapshot } from '../src/testing/testHook';
+import { runParty } from './bots';
 import { expect, type Game, hasText, test } from './game';
 
 const STILL: Controls = { run: 0, up: false, jump: false, use: false };
@@ -31,19 +32,6 @@ function run(party: TeaParty, seconds: number, controls: Partial<Controls>): Tea
   const events: TeaEvent[] = [];
   for (let i = 0; i < seconds * 60; i++) events.push(...party.step(1 / 60, { ...STILL, ...controls, ...(i > 0 ? { jump: false, use: false } : {}) }));
   return events;
-}
-
-/** What a player does who looks a little ahead. */
-function play({ x, y, carries, foes, lying }: Pick<TeaSnapshot, 'x' | 'y' | 'foes' | 'lying'> & { carries: unknown }): { jump: boolean; use: boolean } {
-  const ahead = x + 26;
-  const gap = !TABLES.some(({ from, to }) => ahead + 6 > from && ahead < to);
-  const wall = SOLIDS.some((solid) => ahead + 14 > solid.x - solid.width / 2 && x < solid.x && y > solid.y - solid.height + 1);
-  const tea = PUDDLES.some(({ from, to }) => ahead > from - 4 && x < to);
-  const level = (foe: { y: number }, height: number): boolean => Math.abs(foe.y - y) < height;
-  const near = foes.some((foe) => foe.kind !== FoeKind.Bee && foe.x > x && foe.x - x < 75 && level(foe, 50));
-  const target = foes.some((foe) => foe.awake && foe.x > x && foe.x - x < 200 && level(foe, 40));
-  const dish = lying.some((one) => Math.abs(one.x - x) < 30 && Math.abs(one.y - y) < 30);
-  return { jump: gap || wall || tea || (near && carries === null), use: carries === null ? dish : target };
 }
 
 async function toTea(game: Game): Promise<TeaSnapshot> {
@@ -231,15 +219,17 @@ test('wonderland/tea:r4s4#c5jf8 without health the game is over', async ({ game,
 
 test('wonderland/tea:r5s1#vyb4a over all the tables to the one in the hat', async ({ game, page }) => {
   let state = await game.toActTwo('tea', 1500);
-  await page.keyboard.down('d');
+  let runs = false;
   while (state.tea !== null && state.tea.phase === 'playing') {
-    const { jump, use } = play(state.tea);
+    const { run, jump, use } = runParty(state.tea);
+    if (runs !== (run === 1)) await (run === 1 ? page.keyboard.down('d') : page.keyboard.up('d'));
+    runs = run === 1;
     if (jump) await page.keyboard.press('w');
     if (use) await page.keyboard.press('Space');
-    state = await game.advance(17);
+    state = await game.advance(50);
   }
-  await page.keyboard.up('d');
+  if (runs) await page.keyboard.up('d');
   expect(teaOf(state).phase).toBe('arriving');
-  expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"after-tea"');
-  expect((await game.advance(5000)).scenes).toEqual(['ToBeContinued']);
+  expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"host"');
+  expect((await game.advance(5000)).scenes).toEqual(['Host']);
 });

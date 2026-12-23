@@ -7,5 +7,6 @@ Act two: a mad wonderland at the bottom of the pit.
 - [beach.md](beach.md) — the beach behind the river
 - [wood.md](wood.md) — Santa tells how Elfos goes through the wood
 - [tea.md](tea.md) — over the tables of the tea party to the skeleton with the hat
+- [host.md](host.md) — the fight with the skeleton with the hat
 - [health.md](health.md) — the four cells of health, and the game over
 - [door.md](door.md) — the door DR-47: talking, slapping, the code

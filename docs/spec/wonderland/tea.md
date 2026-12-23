@@ -43,4 +43,4 @@ Hot tea is spilled on it, and rotten cheese has run over the cloth.
 
 He sits at the end of the last table, seen from the side, and looks towards Elfos. There MUST be a way to him.
 
-- **S1.** `#vyb4a` WHEN Elfos has come to him THEN the stage is over, and the save says so.
+- **S1.** `#vyb4a` WHEN Elfos has come to him THEN the fight with him begins ([host.md](host.md)), and the save says so.
