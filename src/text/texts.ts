@@ -25,6 +25,9 @@ export interface Texts {
     you: string;
     fans: string;
     cheer: string;
+    /** What Elfos shouts on the home stretch, one after another. */
+    cheers(number: number): readonly string[];
+    homeStretch: string;
     howTo: readonly string[];
     start: string;
     wins(number: number): string;

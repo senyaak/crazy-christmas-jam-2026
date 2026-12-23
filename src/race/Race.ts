@@ -14,14 +14,16 @@ export enum Side {
 export enum RaceEventKind {
   /** A reindeer got no answer in time. */
   Unanswered = 'unanswered',
-  /** The player or the other fans filled their bar first. */
+  /** The last part has begun: no more questions, only cheering. */
+  HomeStretch = 'homeStretch',
+  /** The other fans filled their bar first. */
   OutCheered = 'outCheered',
   Finished = 'finished',
 }
 
 export interface RaceEvent {
   kind: RaceEventKind;
-  /** The reindeer it happened to; for the finish, the winner. */
+  /** The reindeer it happened to; for the home stretch the leader, for the finish the winner. */
   racer: number;
 }
 
@@ -55,6 +57,8 @@ interface Racer {
 export const RACERS = 4;
 /** In pixels. */
 export const RACE_LENGTH = 5600;
+/** Where the questions end and the cheering begins. */
+const HOME_STRETCH = 4100;
 
 const PACE = 140;
 /** The others are a little faster by themselves: a race that is only watched is lost. */
@@ -62,16 +66,16 @@ const RIVAL_LEAD = { min: 1, max: 8 };
 const SPIRIT_WEARS_OFF_MS = 2000;
 const ANSWERED = 45;
 const UNANSWERED = -35;
-const OUT_CHEERED = 25;
+const OUT_CHEERED = 45;
 
 export const ANSWER_MS = 4500;
 const PAUSE_MS = { min: 700, max: 1700 };
 const FIRST_QUESTION_MS = 1500;
 
 /** Presses that fill the player's bar, and what it loses in a second. */
-const CHEERS_TO_FILL = 16;
+const CHEERS_TO_FILL = 12;
 const CHEER_LOSS = 0.06;
-const FANS_FILL_MS = { min: 5500, max: 8000 };
+const FANS_FILL_MS = { min: 2600, max: 3400 };
 
 export class Race {
   readonly racers: Racer[];
@@ -80,6 +84,7 @@ export class Race {
   cheer = 0;
   fans = 0;
   winner: number | null = null;
+  onHomeStretch = false;
   private pause = FIRST_QUESTION_MS;
   private fansFillMs: number;
 
@@ -99,9 +104,14 @@ export class Race {
       racer.progress += ((racer.pace + racer.spirit) * ms) / 1000;
       racer.spirit *= Math.exp(-ms / SPIRIT_WEARS_OFF_MS);
     }
-    const events = [...this.stepQuestion(ms), ...this.stepFans(ms)];
+    const events = this.onHomeStretch ? this.stepFans(ms) : this.stepQuestion(ms);
 
     const leader = this.leader(() => true);
+    if (!this.onHomeStretch && this.racers[leader].progress >= HOME_STRETCH) {
+      this.onHomeStretch = true;
+      this.question = null;
+      events.push({ kind: RaceEventKind.HomeStretch, racer: leader });
+    }
     if (this.racers[leader].progress >= RACE_LENGTH) {
       this.winner = leader;
       this.question = null;
@@ -120,9 +130,9 @@ export class Race {
     return { racer, helps, good: helps === (racer === this.own) };
   }
 
-  /** One press of the cheering key. True when it filled the bar. */
+  /** One press of the cheering key, which counts on the home stretch. True when it filled the bar. */
   cheerOn(): boolean {
-    if (this.winner !== null) return false;
+    if (this.winner !== null || !this.onHomeStretch) return false;
     this.cheer += 1 / CHEERS_TO_FILL;
     if (this.cheer < 1) return false;
     this.racers[this.own].spirit += OUT_CHEERED;

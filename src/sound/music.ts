@@ -9,7 +9,7 @@ export type Track = Asset.MenuMusic | Asset.IntroMusic | Asset.LobbyMusic | Asse
 /** The music of the story lies under a voice, that of the lobby under the talk of the crowd. */
 const VOLUME: Record<Track, number> = {
   [Asset.MenuMusic]: 0.3,
-  [Asset.IntroMusic]: 0.25,
+  [Asset.IntroMusic]: 0.1,
   [Asset.LobbyMusic]: 0.15,
   [Asset.RaceMusic]: 0.3,
 };

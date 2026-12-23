@@ -88,23 +88,34 @@ test('races/race:r2s6#jgb7n a click on an answer shouts it', async ({ game }) =>
   expect(after.question).toBeNull();
 });
 
-test('races/race:r3s1#wqn53 races/race:r3s2#sbm2b each press of Space fills the bar, holding it does not', async ({ game, page }) => {
-  await game.open();
+/** Runs the race to the home stretch without a word. */
+async function toHomeStretch(game: Game): Promise<RaceSnapshot> {
   await game.toRace();
-  const empty = raceOf(await game.advance(0)).cheer;
-  const once = raceOf(await game.press('Space')).cheer;
-  expect(once).toBeGreaterThan(empty);
+  for (let i = 0; i < 400; i++) {
+    const race = raceOf(await game.advance(100));
+    if (race.onHomeStretch) return race;
+  }
+  throw new Error('the home stretch never came');
+}
+
+test('races/race:r3s1#wqn53 races/race:r3s2#sbm2b races/race:r3s4#rnh38 on the home stretch each press of Space fills the bar, holding it does not', async ({ game, page }) => {
+  await game.open();
+  const empty = await toHomeStretch(game);
+  expect(empty).toMatchObject({ cheer: 0, question: null });
+  const pressed = await game.press('Space');
+  const once = raceOf(pressed).cheer;
+  expect(once).toBeGreaterThan(0);
+  expect(hasText(pressed, 'YES! YES!')).toBe(true);
   await page.keyboard.down('Space');
   for (let i = 0; i < 5; i++) await page.keyboard.down('Space');
-  const held = raceOf(await game.advance()).cheer;
   // One more press, not six
-  expect(held).toBeLessThan(once * 2.5);
+  expect(raceOf(await game.advance()).cheer).toBeLessThan(once * 2.5);
   await page.keyboard.up('Space');
 });
 
 test('races/race:r3s3#jesg2 the fans who fill their bar first empty both', async ({ game }) => {
   await game.open();
-  await game.toRace();
+  await toHomeStretch(game);
   let before = raceOf(await game.press('Space'));
   for (let i = 0; i < 100; i++) {
     const race = raceOf(await game.advance(100));
@@ -117,13 +128,22 @@ test('races/race:r3s3#jesg2 the fans who fill their bar first empty both', async
   throw new Error('the fans never filled their bar');
 });
 
-test('races/race:r4s1#t2a3w races/race:r5s1#q3aws a player who answers right and cheers wins, and can bet again', async ({ game, page }) => {
+test('races/race:r3s5#j96h8 before the home stretch Space does nothing', async ({ game }) => {
+  await game.open();
+  await game.toRace();
+  expect(raceOf(await game.press('Space'))).toMatchObject({ phase: 'running', onHomeStretch: false, cheer: 0 });
+});
+
+test('races/race:r4s1#t2a3w races/race:r5s1#q3aws races/race:r5s3#kv56e a player who answers right and cheers wins, and can bet again', async ({ game, page }) => {
   await game.open();
   await game.toRace(3);
   const end = await play(page, { answers: true, cheers: true });
   expect(end.race).toMatchObject({ phase: 'over', winner: 2 });
   expect(hasText(end, 'Number 3 wins!')).toBe(true);
   expect(hasText(end, 'Your bet is in the money!')).toBe(true);
+  // The key that was mashed at the finish must not skip the result
+  expect((await game.press('Space')).scenes).toEqual(['Race']);
+  await game.advance(2100);
   expect((await game.press('Space')).scenes).toEqual(['Booth']);
 });
 

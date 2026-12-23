@@ -31,18 +31,24 @@ const GALLOP_MS = 130;
 
 const RAIL_TOP = TRACK_TOP + LANE_HEIGHT * RACERS;
 const ELFOS = { x: 52, y: GAME_HEIGHT + 8 };
-const ANSWER = { y: RAIL_TOP + 8, width: 254, height: 26 };
+const ANSWER = { y: RAIL_TOP + 22, width: 254, height: 26 };
 const ANSWER_X: Record<Side, number> = { [Side.Left]: 114, [Side.Right]: 376 };
 const ANSWER_KEY: Record<Side, string> = { [Side.Left]: 'A', [Side.Right]: 'D' };
-const BAR = { x: 170, y: RAIL_TOP + 42, width: 380, height: 10, gap: 16 };
+const BAR = { x: 170, y: RAIL_TOP + 16, width: 370, height: 18, gap: 28 };
 const MAP = { x: 200, y: 14, width: 260 };
 const RACER_COLOURS = [0xde3034, 0x3470e2, 0x2ca64a, 0xf0b820];
 const SHOUT_MS = 1100;
+/** Presses until Elfos shouts the next thing. */
+const PRESSES_PER_SHOUT = 4;
+const BANNER_MS = 1600;
+/** The player still mashes the key at the finish: until this has passed it does nothing. */
+const RESULT_LOCK_MS = 2000;
 
 export interface RaceSnapshot {
   phase: RacePhase;
   own: number;
   progress: number[];
+  onHomeStretch: boolean;
   question: { racer: number; helps: 'left' | 'right'; left: number } | null;
   cheer: number;
   fans: number;
@@ -55,6 +61,9 @@ export class RaceScene extends Phaser.Scene {
   private phase = RacePhase.HowTo;
   private runFor = 0;
   private shoutFor = 0;
+  private presses = 0;
+  /** How long the result is still shown without reacting. */
+  private lockedFor = 0;
   private stand!: Phaser.GameObjects.TileSprite;
   private track!: Phaser.GameObjects.TileSprite;
   private finish!: Phaser.GameObjects.Image;
@@ -70,6 +79,9 @@ export class RaceScene extends Phaser.Scene {
   private bars!: Record<'you' | 'fans', { label: Phaser.GameObjects.Text; fill: Phaser.GameObjects.Rectangle }>;
   private cheerHint!: Phaser.GameObjects.Text;
   private panel!: Panel;
+  /** What is shown while the reindeer ask, and what on the home stretch. */
+  private answerParts: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text)[] = [];
+  private cheerParts: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text)[] = [];
 
   constructor() {
     super(SceneKey.Race);
@@ -80,6 +92,8 @@ export class RaceScene extends Phaser.Scene {
     this.phase = RacePhase.HowTo;
     this.runFor = 0;
     this.shoutFor = 0;
+    this.presses = 0;
+    this.lockedFor = 0;
     this.addField();
     this.addRail();
     this.complaint = new Bubble(this, Tail.Down, 5);
@@ -103,10 +117,15 @@ export class RaceScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     this.shoutFor -= delta;
     if (this.shoutFor <= 0) this.shouted.hide();
+    if (this.phase === RacePhase.Over && this.lockedFor > 0) {
+      this.lockedFor -= delta;
+      if (this.lockedFor <= 0) this.showPanel();
+    }
     if (this.phase !== RacePhase.Running) return;
     this.runFor += delta;
     for (const { kind, racer } of this.race.step(delta)) {
       if (kind === RaceEventKind.Finished) this.end();
+      else if (kind === RaceEventKind.HomeStretch) this.enterHomeStretch();
       else this.showMood(racer, kind === RaceEventKind.OutCheered);
       if (kind === RaceEventKind.Unanswered) playEffect(this, Asset.Bad);
     }
@@ -115,11 +134,12 @@ export class RaceScene extends Phaser.Scene {
   }
 
   snapshot(): RaceSnapshot {
-    const { own, racers, question, cheer, fans, winner } = this.race;
+    const { own, racers, question, cheer, fans, winner, onHomeStretch } = this.race;
     return {
       phase: this.phase,
       own,
       progress: racers.map((racer) => racer.progress),
+      onHomeStretch,
       question: question === null
         ? null
         : { racer: question.racer, helps: question.options[Side.Left].helps ? 'left' : 'right', left: question.left },
@@ -153,32 +173,38 @@ export class RaceScene extends Phaser.Scene {
     this.add.rectangle(0, RAIL_TOP, GAME_WIDTH, GAME_HEIGHT - RAIL_TOP, 0x4a2c20).setOrigin(0);
     this.add.rectangle(0, RAIL_TOP, GAME_WIDTH, 4, 0x8a5a3a).setOrigin(0);
     this.elfos = this.add.image(ELFOS.x, ELFOS.y, Asset.Shouting).setOrigin(0.5, 1).setDepth(4);
+    this.answerParts = [];
+    this.cheerParts = [];
     this.answers = { [Side.Left]: this.addAnswer(Side.Left), [Side.Right]: this.addAnswer(Side.Right) };
     this.patience = this.add.rectangle(ANSWER_X[Side.Left], ANSWER.y + ANSWER.height + 3, 0, 2, 0xffd23f).setOrigin(0);
     this.bars = { you: this.addBar(0, 0xffd23f), fans: this.addBar(1, 0xc05a4a) };
-    this.cheerHint = this.add.text(BAR.x + BAR.width + 8, BAR.y + 1, '', textStyle(FontSize.Small, Colour.Selected));
+    this.cheerHint = this.add.text(BAR.x + BAR.width + 8, BAR.y + 5, '', textStyle(FontSize.Small, Colour.Selected));
     this.tweens.add({ targets: this.cheerHint, alpha: 0.3, duration: 180, yoyo: true, repeat: -1 });
+    this.cheerParts.push(this.cheerHint);
+    for (const part of this.cheerParts) part.setVisible(false);
   }
 
   private addAnswer(side: Side): Phaser.GameObjects.Text {
     const x = ANSWER_X[side];
-    this.add
+    const box = this.add
       .rectangle(x, ANSWER.y, ANSWER.width, ANSWER.height, 0x2a1812)
       .setOrigin(0)
       .setStrokeStyle(2, 0x8a5a3a)
       .setInteractive({ useHandCursor: true })
       .on(Phaser.Input.Events.POINTER_UP, () => this.shout(side));
-    this.add.text(x + 8, ANSWER.y + 9, ANSWER_KEY[side], textStyle(FontSize.Small, Colour.Selected));
-    return this.add.text(x + 26, ANSWER.y + 9, '', textStyle(FontSize.Small, Colour.Text));
+    const key = this.add.text(x + 8, ANSWER.y + 9, ANSWER_KEY[side], textStyle(FontSize.Small, Colour.Selected));
+    const answer = this.add.text(x + 26, ANSWER.y + 9, '', textStyle(FontSize.Small, Colour.Text));
+    this.answerParts.push(box, key, answer);
+    return answer;
   }
 
   private addBar(row: number, colour: number): { label: Phaser.GameObjects.Text; fill: Phaser.GameObjects.Rectangle } {
     const y = BAR.y + row * BAR.gap;
-    this.add.rectangle(BAR.x, y, BAR.width, BAR.height, 0x2a1812).setOrigin(0).setStrokeStyle(1, 0x8a5a3a);
-    return {
-      label: this.add.text(BAR.x - 8, y + 1, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(1, 0),
-      fill: this.add.rectangle(BAR.x, y, 0, BAR.height, colour).setOrigin(0),
-    };
+    const box = this.add.rectangle(BAR.x, y, BAR.width, BAR.height, 0x2a1812).setOrigin(0).setStrokeStyle(1, 0x8a5a3a);
+    const label = this.add.text(BAR.x - 8, y + BAR.height / 2, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(1, 0.5);
+    const fill = this.add.rectangle(BAR.x, y, 0, BAR.height, colour).setOrigin(0);
+    this.cheerParts.push(box, label, fill);
+    return { label, fill };
   }
 
   private showTexts(): void {
@@ -195,7 +221,7 @@ export class RaceScene extends Phaser.Scene {
     const { howTo, start, wins, won, lost, again } = texts().race;
     const { winner, own } = this.race;
     if (this.phase === RacePhase.HowTo) this.panel.show('', howTo, start);
-    else if (winner !== null) this.panel.show(wins(winner + 1), [winner === own ? won : lost], again);
+    else if (winner !== null) this.panel.show(wins(winner + 1), [winner === own ? won : lost], this.lockedFor > 0 ? '' : again);
     else this.panel.hide();
   }
 
@@ -239,6 +265,7 @@ export class RaceScene extends Phaser.Scene {
 
   private pressMain(): void {
     if (this.phase === RacePhase.Over) {
+      if (this.lockedFor > 0) return;
       this.scene.start(SceneKey.Booth);
       return;
     }
@@ -249,8 +276,14 @@ export class RaceScene extends Phaser.Scene {
       this.showPanel();
       return;
     }
-    this.hop(3);
-    if (!this.race.cheerOn()) return;
+    if (!this.race.onHomeStretch) return;
+    const filled = this.race.cheerOn();
+    this.hop(6);
+    const cheers = texts().race.cheers(this.race.own + 1);
+    this.shouted.say(cheers[Math.floor(this.presses / PRESSES_PER_SHOUT) % cheers.length], ELFOS.x + 40, RAIL_TOP - 26);
+    this.shoutFor = SHOUT_MS;
+    this.presses += 1;
+    if (!filled) return;
     this.showMood(this.race.own, true);
     playEffect(this, Asset.Good);
   }
@@ -267,6 +300,19 @@ export class RaceScene extends Phaser.Scene {
     this.showMood(result.racer, result.helps);
     playEffect(this, result.good ? Asset.Good : Asset.Bad);
     this.showQuestion();
+  }
+
+  /** The answers give way to the bars. */
+  private enterHomeStretch(): void {
+    for (const part of this.answerParts) part.setVisible(false);
+    for (const part of this.cheerParts) part.setVisible(true);
+    this.showQuestion();
+    const banner = this.add
+      .text(GAME_WIDTH / 2, TRACK_TOP - 32, texts().race.homeStretch, textStyle(FontSize.Normal, Colour.Selected))
+      .setOrigin(0.5)
+      .setStroke(Colour.Night, 6)
+      .setDepth(7);
+    this.tweens.add({ targets: banner, alpha: 0, delay: BANNER_MS - 300, duration: 300, onComplete: () => banner.destroy() });
   }
 
   private hop(height: number): void {
@@ -288,6 +334,7 @@ export class RaceScene extends Phaser.Scene {
 
   private end(): void {
     this.phase = RacePhase.Over;
+    this.lockedFor = RESULT_LOCK_MS;
     playEffect(this, this.race.winner === this.race.own ? Asset.Won : Asset.Bad);
     this.showPanel();
   }

@@ -25,14 +25,17 @@ make the reindeer faster for a while, what throws it off slower, whoever it is.
 - **S5.** `#vd37k` WHEN the player's reindeer gets no answer in time THEN it runs slower.
 - **S6.** `#jgb7n` WHEN the player clicks an answer THEN it is shouted.
 
-## R3. The player cheers against the other fans
+## R3. On the home stretch the player cheers against the other fans
 
-There are two bars: one fills with each press of Space, the other by itself. Whoever fills theirs first MUST make a
-reindeer faster for a while, the player their own and the fans the best of the others, and both bars MUST start anew.
+In the last quarter nobody asks any more. Two bars take the place of the answers: one fills with each press of Space,
+the other by itself. Whoever fills theirs first MUST make a reindeer faster for a while, the player their own and the
+fans the best of the others, and both bars MUST start anew.
 
-- **S1.** `#wqn53` WHEN the player presses Space THEN their bar grows.
+- **S1.** `#wqn53` WHEN the player presses Space on the home stretch THEN their bar grows.
 - **S2.** `#sbm2b` WHEN the player holds Space down THEN their bar grows once.
 - **S3.** `#jesg2` WHEN the fans fill their bar first THEN both bars are empty.
+- **S4.** `#rnh38` WHEN the player presses Space on the home stretch THEN Elfos shouts at his reindeer.
+- **S5.** `#j96h8` WHEN the player presses Space before the home stretch THEN nothing happens.
 
 ## R4. The first over the line wins, and playing well decides it
 
@@ -43,3 +46,4 @@ reindeer faster for a while, the player their own and the fans the best of the o
 
 - **S1.** `#q3aws` WHEN the race is over and the player presses Space THEN the booth opens for another bet.
 - **S2.** `#jb9zn` WHEN the player presses Escape in a race THEN the menu opens.
+- **S3.** `#kv56e` WHEN the player still presses Space in the two seconds after the finish THEN the result stays on screen.
