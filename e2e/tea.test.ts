@@ -244,13 +244,24 @@ test('wonderland/tea:r4s2#fcq6a cheese sticks', () => {
   expect(onCheese.x - CHEESES[0].from - 5).toBeLessThan((onCloth.x - 300) * 0.6);
 });
 
-test('wonderland/tea:r4s3#d6jh4 between the tables he falls, and is back where he stood', () => {
-  const party = emptyParty(TABLES[0].to - 60);
-  while (!run(party, 1 / 60, { run: 1 }).includes(TeaEvent.Fall)) expect(party.x).toBeLessThan(TABLES[1].to);
+test('wonderland/tea:r4s3#d6jh4 the splinters prick, throw him up, and leave him alone for a second', () => {
+  const [first, second] = TABLES;
+  const party = emptyParty((first.to + second.from) / 2);
+  const events = run(party, 0.5, {});
+  expect(events.filter((event) => event === TeaEvent.Fall)).toHaveLength(1);
   expect(party.hp).toBe(3);
-  expect(party.x).toBeLessThan(TABLES[0].to);
-  expect(party.x).toBeGreaterThan(TABLES[0].to - 100);
-  expect(party.y).toBe(TABLE_TOP);
+  // Long enough to have come down again
+  run(party, 0.6, {});
+  expect(party.hp).toBe(3);
+  run(party, 0.8, {});
+  expect(party.hp).toBe(2);
+  expect(party.x).toBe((first.to + second.from) / 2);
+
+  const goesOn = emptyParty(first.to - 5);
+  run(goesOn, 1.6, { run: 1 });
+  expect(goesOn.hp).toBe(3);
+  expect(goesOn.x).toBeGreaterThan(second.from);
+  expect(goesOn.y).toBe(TABLE_TOP);
 });
 
 test('wonderland/tea:r4s5#fm8zb the bones prick', () => {

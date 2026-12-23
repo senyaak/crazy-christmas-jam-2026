@@ -41,7 +41,10 @@ export enum Critter {
   Chipmunk = 'chipmunk',
 }
 
-/** Between two tables one can fall down. */
+/** So deep lie the splinters where the table has broken apart. */
+export const SPLINTERS = TABLE_TOP + 40;
+
+/** Between two pieces the table is broken, and one can fall down. */
 export const TABLES: readonly Span[] = [
   { from: 0, to: 1000 },
   { from: 1066, to: 1960 },
@@ -158,6 +161,11 @@ export interface Layout {
 export const TEA_PARTY: Layout = {
   width: WORLD_WIDTH, tables: TABLES, solids: SOLIDS, puddles: PUDDLES, cheeses: CHEESES, bones: BONES, branches: BRANCHES, trees: TREES, dishes: DISHES, critters: CRITTERS, bees: { first: 7, from: 7, to: 11 }, goal: GOAL_X,
 };
+
+/** Where the table is broken, between two pieces of it. */
+export function gapsOf(tables: readonly Span[]): Span[] {
+  return tables.slice(1).map(({ from }, i) => ({ from: tables[i].to, to: from }));
+}
 
 /** The end of the last table as one screen; it goes on to the left, where squirrels come from. */
 export const HOSTS_TABLE: Layout = { width: 440, tables: [{ from: -80, to: 440 }], solids: [], puddles: [], cheeses: [], bones: [], branches: [], trees: [], dishes: [], critters: [], bees: { first: 14, from: 16, to: 24 }, goal: null };

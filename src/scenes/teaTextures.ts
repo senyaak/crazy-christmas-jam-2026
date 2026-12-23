@@ -190,3 +190,50 @@ export function peepTexture(scene: Phaser.Scene, open = true): string {
     }
   });
 }
+
+/** The boards of the broken table reach so far over its ends. */
+export const SPLINTER = { stub: 8 };
+const BOARD = { edge: 0x1f100c, dark: 0x64391f, body: 0x9a6233, light: 0xd09a58 };
+
+/** What is left of the table where it broke: boards that end in points, a row behind him and a lower one before him. */
+export function splinterTexture(scene: Phaser.Scene, gap: number, behind: boolean): string {
+  const width = gap + SPLINTER.stub * 2;
+  return paintTexture(scene, `tea-splinters-${gap}-${behind ? 'behind' : 'before'}`, width, SURFACE.height, (rect) => {
+    if (behind) {
+      rect(0x0c0610, SPLINTER.stub, 40, gap, SURFACE.height - 40);
+      for (const [y, long] of [[3, 14], [13, 20], [23, 12]]) {
+        stub(rect, 0, y, long + SPLINTER.stub, 1);
+        stub(rect, width, y + 1, long + SPLINTER.stub - 3, -1);
+      }
+    }
+    const step = behind ? 10 : 12;
+    for (let x = SPLINTER.stub + (behind ? 0 : 3); x < width - SPLINTER.stub - 6; x += step) {
+      spike(rect, x, (behind ? 38 : 58) + Math.round(hash(x + (behind ? 3 : 71)) * 6) * 2, hash(x * 5 + 1) > 0.5);
+    }
+  });
+}
+
+/** A board on end, 10 wide, whose point is at its left or right side. */
+function spike(rect: Rect, x: number, top: number, leansRight: boolean): void {
+  for (let i = 0; i < 5; i++) {
+    const from = leansRight ? 8 - i * 2 : i * 2;
+    rect(BOARD.edge, x + from - 1, top + i * 4 - 2, 4, SURFACE.height);
+  }
+  for (let i = 0; i < 4; i++) {
+    const at = leansRight ? 6 - i * 2 : 2 + i * 2;
+    const y = top + i * 4 + 2;
+    rect(i === 0 ? BOARD.light : i === 3 ? BOARD.dark : BOARD.body, x + at, y, 2, SURFACE.height - y);
+  }
+}
+
+/** A board that broke off and still sticks out from the end of the table. */
+function stub(rect: Rect, x: number, y: number, long: number, way: number): void {
+  for (let i = 0; i < 4; i++) {
+    const reach = long - Math.abs(i - 1) * 4;
+    rect(BOARD.edge, way > 0 ? x : x - reach - 2, y + i * 2 - 1, reach + 2, 4);
+  }
+  for (let i = 0; i < 3; i++) {
+    const reach = long - Math.abs(i - 1) * 4;
+    rect(i === 0 ? BOARD.light : i === 1 ? BOARD.body : BOARD.dark, way > 0 ? x : x - reach, y + i * 2, reach, 2);
+  }
+}

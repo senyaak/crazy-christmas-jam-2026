@@ -1,7 +1,7 @@
 /** The rules of the tea party, without a picture: Elfos runs and jumps over the tables, and throws dishes at whom he meets. */
 
 import { FULL_HP } from '../health';
-import { type Box, type Branch, Critter, Dish, FLAME, Furniture, type Layout, type Span, TABLE_TOP, TEA_PARTY } from './layout';
+import { type Box, type Branch, Critter, Dish, FLAME, Furniture, gapsOf, type Layout, type Span, SPLINTERS, TABLE_TOP, TEA_PARTY } from './layout';
 
 const ELFOS = { width: 18, height: 44, start: 90 };
 const RUN = 150;
@@ -15,7 +15,7 @@ const EARLY = 0.12;
 const SAFE = 1.8;
 /** What throws him back when he is hurt. */
 const RECOIL = { x: 130, y: 220, seconds: 0.25 };
-/** Below this he has fallen off the table. */
+/** What is below this is gone. */
 const DEEP = 430;
 
 const DISH_SIZE: Record<Dish, number> = { [Dish.Cup]: 20, [Dish.Plate]: 20, [Dish.Head]: 34 };
@@ -32,8 +32,8 @@ const BEE = { width: 28, height: 22, fly: 130, dive: 205, height0: 96 };
 /** The bones reach so high; so long a dry branch holds him, and so long it takes to grow again. */
 const BONES_HEIGHT = 14;
 const BRITTLE = { holds: 0.6, grows: 3 };
-/** Where he has so much room on both sides he stands firmly: from there he goes on after a fall. */
-const FIRM = 36;
+/** The splinters throw him up, high enough to get out, and leave him alone only for a moment. */
+const PRICKED = { y: 340, safe: 1 };
 /** They wake up when Elfos is so near. */
 const WAKES = 430;
 /** So far behind him nobody matters any more. */
@@ -66,6 +66,7 @@ export enum TeaEvent {
   Hit = 'hit',
   Hurt = 'hurt',
   Scald = 'scald',
+  /** Down between two pieces of the table, onto the splinters. */
   Fall = 'fall',
   Bee = 'bee',
   Dive = 'dive',
@@ -142,12 +143,13 @@ export function overlap(a: Box, b: Box): boolean {
   return Math.abs(a.x - b.x) < (a.width + b.width) / 2 && a.y > b.y - b.height && b.y > a.y - a.height;
 }
 
-/** The height of what is under the feet: a table, a thing on it, or a branch; `null` over a gap. */
+/** The height of what is under the feet: a table, a thing on it, a branch, or the splinters in a gap; `null` beyond the tables. */
 export function groundAt({ solids, tables }: Layout, boughs: readonly Pick<Bough, 'from' | 'to' | 'y' | 'gone'>[], x: number, y: number, width: number): number | null {
   const under = solids.filter((solid) => Math.abs(solid.x - x) < (solid.width + width) / 2 && y <= solid.y - solid.height + 1).map((solid) => solid.y - solid.height);
   under.push(...boughs.filter((bough) => bough.gone === 0 && y <= bough.y + 1 && x + width / 3 > bough.from && x - width / 3 < bough.to).map((bough) => bough.y));
   if (under.length > 0) return Math.min(...under);
-  return tables.some(({ from, to }) => x + width / 3 > from && x - width / 3 < to) ? TABLE_TOP : null;
+  if (tables.some(({ from, to }) => x + width / 3 > from && x - width / 3 < to)) return TABLE_TOP;
+  return within(x, gapsOf(tables)) ? SPLINTERS : null;
 }
 
 export class TeaParty {
@@ -166,8 +168,6 @@ export class TeaParty {
   foes: Foe[] = [];
   nuts: Nut[] = [];
   boughs: Bough[] = [];
-  /** Where he last stood firmly. */
-  private firm = { x: ELFOS.start, y: TABLE_TOP };
   private ids = 0;
   private safe = 0;
   private recoil = 0;
@@ -175,9 +175,11 @@ export class TeaParty {
   private sinceGround = 0;
   private sinceJump = Number.POSITIVE_INFINITY;
   private untilBee: number;
+  private readonly gaps: readonly Span[];
 
   constructor(protected readonly random: Random, protected readonly layout = TEA_PARTY) {
     this.untilBee = layout.bees.first;
+    this.gaps = gapsOf(layout.tables);
     this.boughs = layout.branches.map((branch) => ({ ...branch, id: this.nextId(), strain: 0, gone: 0 }));
     this.lying = layout.dishes.map(({ dish, x, y }) => ({ id: this.nextId(), dish, x, y }));
     this.foes = layout.critters.map(({ critter, x, y }) => ({
@@ -260,9 +262,6 @@ export class TeaParty {
       bough.gone = BRITTLE.grows;
       events.push(TeaEvent.Snap);
     }
-    const { x, y } = this;
-    const isFirm = (under === undefined || !under.brittle) && ![...this.layout.bones, ...this.layout.puddles].some(({ from, to }) => x > from - FIRM && x < to + FIRM && y === TABLE_TOP);
-    if (this.onGround && isFirm && this.groundAt(x - FIRM, y, 1) === y && this.groundAt(x + FIRM, y, 1) === y) this.firm = { x, y };
   }
 
   private move(seconds: number, { run, jump, down }: Controls, events: TeaEvent[]): void {
@@ -294,26 +293,18 @@ export class TeaParty {
       this.vy = 0;
       this.sinceGround = 0;
     } else this.sinceGround += seconds;
-    if (this.y > DEEP) this.climbBack(events);
   }
 
   private besideSolids(x: number): number {
+    // Down in a gap the broken ends of the table are walls
+    const gap = this.y > TABLE_TOP + 1 ? this.gaps.find(({ from, to }) => this.x > from - ELFOS.width && this.x < to + ELFOS.width) : undefined;
+    if (gap !== undefined) return Math.min(Math.max(x, gap.from + ELFOS.width / 2), gap.to - ELFOS.width / 2);
     for (const solid of this.layout.solids) {
       const near = (solid.width + ELFOS.width) / 2;
       if (this.y <= solid.y - solid.height + 1 || this.y - ELFOS.height >= solid.y || Math.abs(x - solid.x) >= near) continue;
       return this.x < solid.x ? Math.min(x, solid.x - near) : Math.max(x, solid.x + near);
     }
     return x;
-  }
-
-  /** Off the table: he is back where he last stood firmly, and it has cost him. */
-  private climbBack(events: TeaEvent[]): void {
-    this.x = this.firm.x;
-    this.y = this.firm.y;
-    this.vy = 0;
-    this.recoil = 0;
-    this.carries = null;
-    this.lose(events, TeaEvent.Fall);
   }
 
   private use({ up }: Controls, events: TeaEvent[]): void {
@@ -451,6 +442,12 @@ export class TeaParty {
 
   private meet(events: TeaEvent[]): void {
     if (this.safe > 0) return;
+    if (this.onGround && this.y === SPLINTERS) {
+      this.vy = -PRICKED.y;
+      this.sinceGround = LATE + 1;
+      this.lose(events, TeaEvent.Fall, PRICKED.safe);
+      return;
+    }
     const flame = this.layout.solids.find(({ kind, x, y, width, height }) => kind === Furniture.Candle && overlap(this.box, { x, y: y - height, width: width - 4, height: FLAME }));
     if (flame !== undefined) {
       this.hurt(flame.x, events, TeaEvent.Scald);
@@ -479,9 +476,9 @@ export class TeaParty {
     this.lose(events, how);
   }
 
-  private lose(events: TeaEvent[], how: TeaEvent): void {
+  private lose(events: TeaEvent[], how: TeaEvent, safe = SAFE): void {
     this.hp -= 1;
-    this.safe = SAFE;
+    this.safe = safe;
     events.push(how);
   }
 }

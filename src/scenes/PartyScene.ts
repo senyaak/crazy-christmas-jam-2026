@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { FULL_HP } from '../health';
 import { playBump, playEffect } from '../sound/effects';
-import { Dish, Furniture, type Layout, TABLE_TOP } from '../tea/layout';
+import { Dish, Furniture, gapsOf, type Layout, TABLE_TOP } from '../tea/layout';
 import type { HeadPlace } from '../tea/Duel';
 import { type Controls, type Foe, FoeKind, type Lying, TeaEvent, type TeaParty } from '../tea/TeaParty';
 import { onLanguageChange, texts } from '../text/language';
@@ -11,7 +11,7 @@ import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
-import { BRANCH, branchTexture, candleTexture, flameTexture, nutTexture, peepTexture, poolTexture, SURFACE, tableTexture, trunkTexture } from './teaTextures';
+import { BRANCH, branchTexture, candleTexture, flameTexture, nutTexture, peepTexture, poolTexture, SPLINTER, splinterTexture, SURFACE, tableTexture, trunkTexture } from './teaTextures';
 import { SOLES, STILL } from './Walker';
 
 const ELFOS_SCALE = 2;
@@ -246,6 +246,10 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       this.add.image(from, TABLE_TOP, poolTexture(this, 'tea-puddle', to - from, { rim: 0x5a2a10, body: 0xb8601e, shine: 0xffc878 })).setOrigin(0, 0.5).setDepth(DEPTH.table);
       this.rise((from + to) / 2, TABLE_TOP - 6, STEAM, 420);
     }
+    for (const { from, to } of gapsOf(tables)) {
+      this.add.image(from - SPLINTER.stub, TABLE_TOP - SURFACE.feet, splinterTexture(this, to - from, true)).setOrigin(0).setDepth(DEPTH.table);
+      this.add.image(from - SPLINTER.stub, TABLE_TOP - SURFACE.feet, splinterTexture(this, to - from, false)).setOrigin(0).setDepth(DEPTH.flying);
+    }
     for (const { from, to } of bones) this.layBones(from, to);
     for (const { kind, x, y, height } of solids) {
       if (kind === Furniture.Candle) this.lightCandle(x, y, height);
@@ -299,7 +303,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
 
   private show(events: readonly TeaEvent[]): void {
     for (const event of events) {
-      if (event === TeaEvent.Throw || event === TeaEvent.Fall) this.showHint();
+      if (event === TeaEvent.Throw) this.showHint();
       if (event === TeaEvent.Jump) playEffect(this, Asset.Hop);
       else if (event === TeaEvent.Throw || event === TeaEvent.Nut || event === TeaEvent.Mug) playEffect(this, Asset.Whoosh);
       else if (event === TeaEvent.Take) {

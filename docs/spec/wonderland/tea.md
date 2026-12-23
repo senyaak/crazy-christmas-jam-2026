@@ -32,12 +32,12 @@ first, to where Elfos stands at that moment. For a moment after he is hurt nothi
 
 ## R4. The table itself is dangerous
 
-Hot tea is spilled on it, rotten cheese has run over the cloth, and eaten chickens lie on it, with sharp bones. The bones MUST lie in stretches so long that no jump
+In four places it is broken apart. Hot tea is spilled on it, rotten cheese has run over the cloth, and eaten chickens lie on it, with sharp bones. The bones MUST lie in stretches so long that no jump
 goes over them: the way goes over the branches (R6).
 
 - **S1.** `#tmx8w` WHEN Elfos steps into the tea THEN he loses one cell.
 - **S2.** `#fcq6a` WHEN Elfos runs over the cheese THEN he is slower there.
-- **S3.** `#d6jh4` WHEN Elfos falls down between two tables THEN he loses one cell and is back where he last stood firmly.
+- **S3.** `#d6jh4` WHEN Elfos falls down where the table is broken THEN he comes down on sharp splinters, loses one cell, is thrown up, and for one second nothing can hurt him; he can get out by himself.
 - **S4.** `#c5jf8` WHEN Elfos has lost his last cell THEN the game is over.
 - **S5.** `#fm8zb` WHEN Elfos steps onto the bones THEN he loses one cell.
 - **S6.** `#eyy94` WHEN Elfos comes down on a candle THEN he burns himself and loses one cell; WHEN he jumps over it THEN nothing happens to him.
