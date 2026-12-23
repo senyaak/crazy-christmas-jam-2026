@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { RACERS } from '../race/Race';
+import { playAmbience } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble, Tail } from '../ui/Bubble';
@@ -33,7 +34,8 @@ export class BoothScene extends Phaser.Scene {
 
   create(): void {
     this.chosen = 0;
-    playMusic(this, Asset.MenuMusic);
+    playMusic(this, Asset.LobbyMusic);
+    playAmbience(this, Asset.Chatter);
     this.cameras.main.fadeIn(400);
     this.add.image(0, 0, Asset.Booth).setOrigin(0);
     this.cashier = new Bubble(this, Tail.Down);

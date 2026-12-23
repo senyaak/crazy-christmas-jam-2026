@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { ANSWER_MS, Race, RACE_LENGTH, RaceEventKind, RACERS, Side } from '../race/Race';
 import { playAmbience, playEffect } from '../sound/effects';
+import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble, Tail } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
@@ -244,6 +245,7 @@ export class RaceScene extends Phaser.Scene {
     if (this.phase === RacePhase.HowTo) {
       this.phase = RacePhase.Running;
       playAmbience(this, Asset.Gallop);
+      playMusic(this, Asset.RaceMusic);
       this.showPanel();
       return;
     }

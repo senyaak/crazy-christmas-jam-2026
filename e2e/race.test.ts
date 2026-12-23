@@ -142,3 +142,10 @@ test('races/race:r5s2#jb9zn Escape leads to the menu', async ({ game }) => {
   expect(menu.scenes).toEqual(['Pit', 'Menu']);
   expect(menu.audible).not.toContain('crowd');
 });
+
+test('races/race:r1s2#kyxa7 the race has rock of its own, and a crowd', async ({ game }) => {
+  await game.open();
+  const { audible } = await game.toRace();
+  expect(audible).toEqual(expect.arrayContaining(['race-music', 'crowd', 'gallop']));
+  expect(audible).not.toContain('lobby-music');
+});

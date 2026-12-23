@@ -20,6 +20,8 @@ after he has said it.
 - **S1.** `#ty63s` WHEN a new game opens and the player does nothing THEN the seven frames follow each other, each with its line, and the betting booth ([../races/booth.md](../races/booth.md)) opens after the last.
 - **S2.** `#vqw7m` WHEN the fifth frame is shown THEN there is nothing but the line on a black screen.
 
+- **S3.** `#m9e6z` WHEN the story is told THEN quiet Christmas music plays under it.
+
 ## R2. The player can hurry it
 
 - **S1.** `#cd88k` WHEN the player presses Space THEN the next frame comes and the line before it is cut short.

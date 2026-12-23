@@ -10,6 +10,12 @@ There MUST be four reindeer, numbers 1 to 4, each with a colour of its own.
 - **S2.** `#dsx5q` WHEN the player presses Space THEN the race opens with the bet on the chosen number.
 - **S3.** `#g8vs8` WHEN the player clicks a number THEN the race opens with the bet on it.
 
-## R2. Escape leads to the menu
+## R2. The place is crowded
+
+Quiet music plays, and people talk all around.
+
+- **S1.** `#f42md` WHEN the booth is open THEN the music of the lobby and the talk of a crowd are heard.
+
+## R3. Escape leads to the menu
 
 - **S1.** `#gbg2h` WHEN the player presses Escape THEN the menu opens.

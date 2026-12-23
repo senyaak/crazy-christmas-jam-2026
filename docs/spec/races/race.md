@@ -10,6 +10,8 @@ The rules MUST be on screen before the start.
 
 - **S1.** `#z5bks` WHEN the race has opened THEN no reindeer moves until the player presses Space or clicks.
 
+- **S2.** `#kyxa7` WHEN the race starts THEN hard rock plays in place of the music of the lobby, and the crowd is heard.
+
 ## R2. The reindeer doubt, and the player shouts an answer
 
 Now and then a bubble comes up over one of them: it is tired, does not know why it does this, or has forgotten what it is

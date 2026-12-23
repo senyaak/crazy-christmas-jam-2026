@@ -32,9 +32,9 @@ export class BootScene extends Phaser.Scene {
         this.load.audio(introLine(frame, language), `gen/voice/${introLine(frame, language)}.mp3`);
       }
     });
-    this.load.audio(Asset.IntroMusic, 'gen/intro-music.mp3');
+    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic]) this.load.audio(track, `gen/${track}.mp3`);
     this.load.audio(Asset.MenuMusic, ['bundle/menu-circus.ogg', 'bundle/menu-circus.mp3']);
-    for (const effect of [Asset.Bump1, Asset.Bump2, Asset.Bump3, Asset.Crowd, Asset.Gallop, Asset.Good, Asset.Bad, Asset.Won]) {
+    for (const effect of [Asset.Bump1, Asset.Bump2, Asset.Bump3, Asset.Crowd, Asset.Chatter, Asset.Gallop, Asset.Good, Asset.Bad, Asset.Won]) {
       this.load.audio(effect, [`bundle/${effect}.ogg`, `bundle/${effect}.mp3`]);
     }
   }

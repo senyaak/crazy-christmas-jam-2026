@@ -19,8 +19,15 @@ test('races/booth:r1s3#g8vs8 a click bets on the number under it', async ({ game
   expect((await game.click('2')).race).toMatchObject({ own: 1 });
 });
 
-test('races/booth:r2s1#gbg2h Escape leads to the menu', async ({ game }) => {
+test('races/booth:r3s1#gbg2h Escape leads to the menu', async ({ game }) => {
   await game.open();
   await game.toBooth();
   expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Menu']);
+});
+
+test('races/booth:r2s1#f42md the music of the lobby and the talk of a crowd are heard', async ({ game }) => {
+  await game.open();
+  const { audible } = await game.toBooth();
+  expect(audible).toEqual(expect.arrayContaining(['lobby-music', 'chatter']));
+  expect(audible).not.toContain('menu-music');
 });

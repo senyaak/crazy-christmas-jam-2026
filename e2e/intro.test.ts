@@ -1,12 +1,14 @@
 import { expect, hasText, test } from './game';
 
-test('intro:r1s1#ty63s Santa tells the story frame by frame, and the booth opens after it', async ({ game }) => {
+test('intro:r1s1#ty63s intro:r1s3#m9e6z Santa tells the story frame by frame, and the booth opens after it', async ({ game }) => {
   await game.open();
   await game.click('New game');
   const first = await game.advance(1500);
   expect(first.introFrame).toBe(1);
   expect(hasText(first, 'there lived Santa Claus')).toBe(true);
   expect(first.audible).toContain('intro-1-en');
+
+  expect(first.audible).toContain('intro-music');
 
   const seen = new Set<number>();
   let state = first;

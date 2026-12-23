@@ -4,12 +4,22 @@ import { Milestone, milestones } from '../milestones';
 import { SceneKey } from '../scenes/keys';
 import { isOn, SoundKind } from './settings';
 
-export type Track = Asset.MenuMusic | Asset.IntroMusic;
+export type Track = Asset.MenuMusic | Asset.IntroMusic | Asset.LobbyMusic | Asset.RaceMusic;
 
-/** The music of the story lies under a voice. */
-const VOLUME: Record<Track, number> = { [Asset.MenuMusic]: 0.3, [Asset.IntroMusic]: 0.16 };
-/** The music comes in slowly, so that nobody is startled. */
-const FADE_IN_MS = 2500;
+/** The music of the story lies under a voice, that of the lobby under the talk of the crowd. */
+const VOLUME: Record<Track, number> = {
+  [Asset.MenuMusic]: 0.3,
+  [Asset.IntroMusic]: 0.25,
+  [Asset.LobbyMusic]: 0.15,
+  [Asset.RaceMusic]: 0.3,
+};
+/** The music comes in slowly, so that nobody is startled; for a race it is wanted at once. */
+const FADE_IN_MS: Record<Track, number> = {
+  [Asset.MenuMusic]: 2500,
+  [Asset.IntroMusic]: 2500,
+  [Asset.LobbyMusic]: 1500,
+  [Asset.RaceMusic]: 400,
+};
 
 /** The track that plays; `leaving` while it fades out for good: nothing may bring it back then. */
 let current: { track: Track; leaving: boolean } | null = null;
@@ -29,7 +39,7 @@ function fade(scene: Phaser.Scene, music: Phaser.Sound.WebAudioSound, to: number
 
 function fadeIn(scene: Phaser.Scene, music: Phaser.Sound.WebAudioSound, track: Track): void {
   music.setVolume(0);
-  fade(scene, music, VOLUME[track], FADE_IN_MS);
+  fade(scene, music, VOLUME[track], FADE_IN_MS[track]);
 }
 
 function stop(scene: Phaser.Scene): void {
