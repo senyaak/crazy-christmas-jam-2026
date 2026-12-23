@@ -98,8 +98,12 @@ test('wonderland/wood:r1s2#z7tmk the beach passes into the wood without a cut', 
   let state = await toWood(game, true);
   let furthest = 0;
   let before: number | null = null;
+  let come = 0;
   while (state.wood !== null) {
-    const { scroll, wood } = state.wood;
+    const { scroll, wood, x } = state.wood;
+    // He never stops
+    expect(scroll + x).toBeGreaterThan(come);
+    come = scroll + x;
     if (before !== null) {
       expect(scroll).toBeGreaterThanOrEqual(before);
       expect(scroll - before).toBeLessThan(15);

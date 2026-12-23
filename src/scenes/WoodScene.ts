@@ -102,8 +102,8 @@ export class WoodScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const seconds = delta / 1000;
-    const wanted = this.isTalking() ? 0 : this.index === 0 ? SPEED.strolls : SPEED.walks;
-    // He stops at once, but does not start all at once
+    const wanted = this.index === 0 || this.isTalking() ? SPEED.strolls : SPEED.walks;
+    // He does not hurry all at once
     this.speed = Math.min(wanted, this.speed + SPEED.gains * seconds);
     this.elfos.anims.timeScale = Math.max(1, this.speed / SPEED.legs);
     const step = this.speed * seconds;
@@ -112,6 +112,7 @@ export class WoodScene extends Phaser.Scene {
     this.shadow.x = this.elfos.x;
     this.scroll += step - own;
     this.lay();
+    if (this.isTalking()) this.speak();
     this.left -= delta;
     if (this.left <= 0) this.next();
   }
@@ -169,15 +170,17 @@ export class WoodScene extends Phaser.Scene {
     if (isBeingLeft(this)) return;
     this.index = index;
     const words = this.beats[index];
-    if (this.isTalking()) {
-      playEffect(this, Asset.Robot);
-      this.elfos.stop();
-      this.elfos.setFrame(STILL[Walk.Down]);
-    } else this.elfos.play(Walk.Right, true);
+    if (this.isTalking()) playEffect(this, Asset.Robot);
+    this.elfos.play(Walk.Right, true);
     const reads = READING.least + texts().wood[words].length * READING.letter;
     const arrives = ((PICTURE - this.scroll + ELFOS.to - this.elfos.x) / SPEED.walks) * 1000 + IN_WOOD_MS;
     this.left = index + 1 === this.beats.length ? Math.max(reads, arrives) : reads;
     this.write();
+  }
+
+  /** The words of DR-47 go along with the pocket. */
+  private speak(): void {
+    this.speech.say(texts().wood.dr47, this.elfos.x, FEET - POCKET, NEON);
   }
 
   private write(): void {
@@ -186,7 +189,7 @@ export class WoodScene extends Phaser.Scene {
     this.hint.setText(texts().storyHint);
     if (words === 'dr47') {
       this.subtitle.hide();
-      this.speech.say(said, this.elfos.x, FEET - POCKET, NEON);
+      this.speak();
     } else {
       this.speech.hide();
       this.subtitle.show(said);

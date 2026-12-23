@@ -5,7 +5,7 @@ Pictures between the beach and the table ([table.md](table.md)): Elfos walks, an
 ## R1. Santa tells how Elfos looks for the way home
 
 - **S1.** `#c7ec5` WHEN Elfos leaves the beach without DR-47 THEN Santa says that he did not know where he was and went to look for the way home, then that the forest was the only way, and then he finds the table.
-- **S2.** `#z7tmk` WHEN Santa goes on after Elfos has left the beach THEN Elfos walks on, and the beach goes by and passes into the wood without a cut.
+- **S2.** `#z7tmk` WHEN Santa goes on after Elfos has left the beach THEN Elfos walks on without a stop, also while DR-47 speaks, and the beach goes by and passes into the wood without a cut.
 
 ## R2. DR-47 talks into the story
 
