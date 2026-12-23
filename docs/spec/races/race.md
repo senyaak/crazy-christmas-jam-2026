@@ -45,5 +45,5 @@ fans the best of the others, and both bars MUST start anew.
 ## R5. After the race
 
 - **S1.** `#q3aws` WHEN the race is over and the player presses Space THEN the story goes on ([../tavern/story.md](../tavern/story.md)).
-- **S2.** `#jb9zn` WHEN the player presses Escape in a race THEN the menu opens.
+- **S2.** `#jb9zn` WHEN the player presses Escape in a race THEN the pause opens, and from there the menu ([../screens/pause.md](../screens/pause.md)).
 - **S3.** `#kv56e` WHEN the player still presses Space in the two seconds after the finish THEN the result stays on screen.

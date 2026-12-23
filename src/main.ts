@@ -3,15 +3,17 @@ import { reportFailure, watchUncaught } from './failures';
 import { BoothScene } from './scenes/BoothScene';
 import { BootScene } from './scenes/BootScene';
 import { CellarScene } from './scenes/CellarScene';
-import { ChapterEndScene } from './scenes/ChapterEndScene';
-import { ChaptersScene } from './scenes/ChaptersScene';
+import { ActEndScene } from './scenes/ActEndScene';
+import { ActsScene } from './scenes/ActsScene';
 import { CreditsScene } from './scenes/CreditsScene';
 import { DoorScene } from './scenes/DoorScene';
 import { GameOverScene } from './scenes/GameOverScene';
 import { LandingScene } from './scenes/LandingScene';
 import { MenuScene } from './scenes/MenuScene';
+import { PauseScene } from './scenes/PauseScene';
 import { PitScene } from './scenes/PitScene';
 import { RaceScene } from './scenes/RaceScene';
+import { RiverScene } from './scenes/RiverScene';
 import { SoundButtonsScene } from './scenes/SoundButtonsScene';
 import { StoryScene } from './scenes/StoryScene';
 import { ToBeContinuedScene } from './scenes/ToBeContinuedScene';
@@ -30,9 +32,9 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
       height: GAME_HEIGHT,
     },
     scene: [
-      BootScene, PitScene, MenuScene, ChaptersScene, CreditsScene,
-      StoryScene, BoothScene, RaceScene, CellarScene, ChapterEndScene,
-      LandingScene, DoorScene, GameOverScene, ToBeContinuedScene, SoundButtonsScene,
+      BootScene, PitScene, MenuScene, ActsScene, CreditsScene,
+      StoryScene, BoothScene, RaceScene, CellarScene, ActEndScene,
+      LandingScene, DoorScene, RiverScene, GameOverScene, ToBeContinuedScene, PauseScene, SoundButtonsScene,
     ],
     ...(seed === undefined ? {} : { seed }),
   });

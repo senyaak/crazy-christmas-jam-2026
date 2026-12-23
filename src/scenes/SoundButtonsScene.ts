@@ -2,13 +2,33 @@ import * as Phaser from 'phaser';
 import { Asset, SOUND_BUTTON } from '../assets';
 import { applyEffectsSetting } from '../sound/effects';
 import { applyMusicSetting } from '../sound/music';
-import { isOn, setOn, SoundKind } from '../sound/settings';
+import { applyVolume, isOn, setOn, SoundKind } from '../sound/settings';
 import { type Flag, Flags } from '../ui/Flags';
+import { KeyName, onKey } from '../ui/onKey';
+import { VolumeBar } from '../ui/VolumeBar';
 import { SceneKey } from './keys';
+import { pause } from './open';
 
 const LEFT = 4;
 const TOP = 4;
 const GAP = 4;
+/** Where the volume begins, from the first button. */
+const BAR_AT = 82;
+
+/** The games: they can be paused, and the buttons are only in the pause. */
+const GAMES: readonly SceneKey[] = [SceneKey.Booth, SceneKey.Race, SceneKey.Cellar, SceneKey.Landing, SceneKey.Door, SceneKey.River];
+/** Where all is in the pause. */
+const IN_PAUSE = { left: 166, top: 142, flags: { right: 474, y: 149 } };
+const PAUSE_TEXTURE = 'pause-button';
+const PAUSE_SIZE = 24;
+
+enum Layout {
+  /** In the corners. */
+  Corners = 'corners',
+  InPause = 'inPause',
+  /** Only the button that pauses. */
+  Game = 'game',
+}
 
 /** Frames of the sheet of pictures. */
 const PICTURES: Record<SoundKind, { on: number; off: number }> = {
@@ -23,12 +43,16 @@ export interface SoundButton {
   /** The middle of the button, in game pixels. */
   x: number;
   y: number;
+  visible: boolean;
 }
 
-/** The buttons for the music and the effects, and the flags of the languages, on top of every other scene. */
+/** The buttons for the music and the effects, and the flags of the languages, on top of every other scene; during a game only a button for the pause. */
 export class SoundButtonsScene extends Phaser.Scene {
   private images!: Record<SoundKind, Phaser.GameObjects.Image>;
   private flags!: Flags;
+  private volumeBar!: VolumeBar;
+  private pauseButton!: Phaser.GameObjects.Image;
+  private placed = Layout.Corners;
 
   constructor() {
     super(SceneKey.SoundButtons);
@@ -40,6 +64,51 @@ export class SoundButtonsScene extends Phaser.Scene {
       [SoundKind.Effects]: this.addButton(SoundKind.Effects, LEFT + SOUND_BUTTON.frameWidth + GAP),
     };
     this.flags = new Flags(this);
+    this.volumeBar = new VolumeBar(this).place(LEFT + BAR_AT, TOP + 4);
+    applyVolume(this);
+    onKey(this, KeyName.Left, () => this.changeVolume(-1));
+    onKey(this, KeyName.Right, () => this.changeVolume(1));
+    this.pauseButton = this.add
+      .image(LEFT + 4, TOP + 4, pauseTexture(this))
+      .setOrigin(0)
+      .setVisible(false)
+      .setInteractive({ useHandCursor: true })
+      .on(Phaser.Input.Events.POINTER_UP, () => {
+        const game = this.running();
+        if (game !== undefined) pause(this.scene.get(game));
+      });
+    this.placed = Layout.Corners;
+  }
+
+  override update(): void {
+    const layout = this.scene.isActive(SceneKey.Pause) ? Layout.InPause : this.running() === undefined ? Layout.Corners : Layout.Game;
+    if (layout !== this.placed) this.place(layout);
+  }
+
+  /** With the arrow keys, where nothing else uses them. */
+  private changeVolume(steps: number): void {
+    if (this.placed === Layout.InPause || this.scene.isActive(SceneKey.Menu)) this.volumeBar.change(steps);
+  }
+
+  volumeSteps(): { x: number; y: number }[] {
+    return this.volumeBar.steps;
+  }
+
+  /** The game that runs. */
+  private running(): SceneKey | undefined {
+    return GAMES.find((key) => this.scene.isActive(key));
+  }
+
+  private place(layout: Layout): void {
+    this.placed = layout;
+    const { left, top } = layout === Layout.InPause ? IN_PAUSE : { left: LEFT, top: TOP };
+    this.images[SoundKind.Music].setPosition(left, top).setVisible(layout !== Layout.Game);
+    this.images[SoundKind.Effects].setPosition(left + SOUND_BUTTON.frameWidth + GAP, top).setVisible(layout !== Layout.Game);
+    this.volumeBar.place(left + BAR_AT, top + 4).setVisible(layout !== Layout.Game);
+    if (layout === Layout.InPause) this.flags.place(IN_PAUSE.flags);
+    else this.flags.place();
+    this.flags.setVisible(layout !== Layout.Game);
+    this.pauseButton.setVisible(layout === Layout.Game);
   }
 
   languageFlags(): Flag[] {
@@ -48,8 +117,8 @@ export class SoundButtonsScene extends Phaser.Scene {
 
   snapshot(): SoundButton[] {
     return [SoundKind.Music, SoundKind.Effects].map((kind) => {
-      const { x, y, width, height, frame } = this.images[kind];
-      return { kind, on: isOn(kind), picture: frame.name, x: x + width / 2, y: y + height / 2 };
+      const { x, y, width, height, frame, visible } = this.images[kind];
+      return { kind, on: isOn(kind), picture: frame.name, x: x + width / 2, y: y + height / 2, visible };
     });
   }
 
@@ -70,4 +139,16 @@ export class SoundButtonsScene extends Phaser.Scene {
   private picture(kind: SoundKind): number {
     return isOn(kind) ? PICTURES[kind].on : PICTURES[kind].off;
   }
+}
+
+function pauseTexture(scene: Phaser.Scene): string {
+  if (scene.textures.exists(PAUSE_TEXTURE)) return PAUSE_TEXTURE;
+  const canvas = scene.textures.createCanvas(PAUSE_TEXTURE, PAUSE_SIZE, PAUSE_SIZE);
+  if (canvas === null) throw new Error('cannot create the texture of the pause button');
+  for (const [colour, inset] of [['#0b1026', 0], ['#ffd23f', 2]] as const) {
+    canvas.context.fillStyle = colour;
+    for (const x of [3, 13]) canvas.context.fillRect(x + inset, 2 + inset, 8 - inset * 2, PAUSE_SIZE - 4 - inset * 2);
+  }
+  canvas.refresh();
+  return PAUSE_TEXTURE;
 }

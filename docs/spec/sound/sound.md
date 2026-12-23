@@ -1,6 +1,7 @@
 # Sound
 
-Two buttons stand in the top left corner of every screen: music, and effects to the right of it. Music is what plays
+Two buttons stand in the top left corner of the screen: music, and effects to the right of it, and then the volume. During a game
+they are in the pause ([../screens/pause.md](../screens/pause.md)). Music is what plays
 on and on; effects are the short sounds of things that happen, voices too.
 
 ## R1. The music button turns the music off and on
@@ -30,12 +31,20 @@ Both sounds MUST be on at the first visit.
 
 - **S1.** `#y52jj` WHEN the player has turned the music off and reloads the page THEN the music is still off and the effects are on.
 
-## R5. The buttons are there on every screen
+## R5. The buttons are there on every screen, or in its pause
 
-- **S1.** `#sp2fr` WHEN the menu, the credits or the game is open THEN both buttons are on screen.
+- **S1.** `#sp2fr` WHEN the menu, the credits or the game is open THEN both buttons are on screen, or in the pause of the game.
 
 ## R6. Every sound is either music or an effect
 
 There MUST NOT be a sound that neither button turns off.
 
 - **S1.** `#a5gws` WHEN the music and the effects are off THEN nothing is heard in the menu, in the credits, on the way into the game, in the story, at the booth or in a race.
+
+## R7. The volume can be set
+
+Ten bars show how loud everything is; a click on one of them sets it, and so do the left and right arrow keys in the menu and in the
+pause. At the first visit it MUST be half. It is remembered.
+
+- **S1.** `#ze8va` WHEN the game is opened for the first time THEN the volume is half.
+- **S2.** `#ht469` WHEN the player clicks a bar or presses the left or right arrow key in the menu THEN everything is as loud as the bars show, also after the page is reloaded.

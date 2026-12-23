@@ -1,16 +1,18 @@
 import type { Complaint } from '../race/Race';
 import type { Line } from '../story/stories';
 
-/** What can be chosen in the menu, the chapters and the credits. */
+/** What can be chosen in the menu, the acts and the credits. */
 export enum MenuItem {
   NewGame = 'newGame',
   Continue = 'continue',
-  Chapters = 'chapters',
+  Acts = 'acts',
   Credits = 'credits',
   Exit = 'exit',
-  ChapterOne = 'chapterOne',
-  ChapterTwo = 'chapterTwo',
+  ActOne = 'actOne',
+  ActTwo = 'actTwo',
   Back = 'back',
+  Resume = 'resume',
+  ToMenu = 'toMenu',
 }
 
 export interface Answers {
@@ -60,6 +62,7 @@ export interface Texts {
     chase: string;
   };
   landingHint: string;
+  riverHint: string;
   door: {
     hint: string;
     next: string;
@@ -68,14 +71,13 @@ export interface Texts {
     remembered: string;
   };
   gameOver: {
-    title: string;
     hint: string;
   };
   toBeContinued: {
     title: string;
     hint: string;
   };
-  chapterEnd: {
+  actEnd: {
     title: string;
     hint: string;
   };

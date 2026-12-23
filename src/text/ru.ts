@@ -27,12 +27,14 @@ export const ru: Texts = {
     items: {
       [MenuItem.NewGame]: 'Новая игра',
       [MenuItem.Continue]: 'Продолжить',
-      [MenuItem.Chapters]: 'Главы',
+      [MenuItem.Acts]: 'Акты',
       [MenuItem.Credits]: 'Титры',
       [MenuItem.Exit]: 'Выход',
-      [MenuItem.ChapterOne]: '1. Зарплата',
-      [MenuItem.ChapterTwo]: '2. В глубину',
+      [MenuItem.ActOne]: '1. Зарплата',
+      [MenuItem.ActTwo]: '2. В глубину',
       [MenuItem.Back]: 'Назад',
+      [MenuItem.Resume]: 'Вернуться к игре',
+      [MenuItem.ToMenu]: 'Выйти в меню',
     },
     technicalInfo: 'Тех. информация',
     cannotExit: 'Браузер не отпускает Эльфоса.\nЗакрой вкладку сам.',
@@ -116,6 +118,7 @@ export const ru: Texts = {
     chase: 'D: за горошиной!',
   },
   landingHint: 'Стрелки или WASD: идти',
+  riverHint: 'A / D: рулить   Esc: пауза',
   door: {
     hint: 'Пробел: шлёпнуть дверь   0-9: код   Enter: сказать',
     next: 'Enter: дальше',
@@ -123,15 +126,14 @@ export const ru: Texts = {
     remembered: 'DR-47 это запомнил.',
   },
   gameOver: {
-    title: 'ГЕЙМ ОВЕР',
     hint: 'Пробел: ещё раз   Esc: меню',
   },
   toBeContinued: {
     title: 'Продолжение следует...',
     hint: 'Пробел: меню',
   },
-  chapterEnd: {
-    title: 'Конец\nпервой главы',
+  actEnd: {
+    title: 'Конец\nпервого акта',
     hint: 'Пробел: дальше   Esc: меню',
   },
 };

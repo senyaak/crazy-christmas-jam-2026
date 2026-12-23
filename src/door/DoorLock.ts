@@ -1,5 +1,7 @@
 /** The rules of the lock with a code, without a picture. */
 
+import { FULL_HP } from '../health';
+
 export enum Entry {
   /** More digits are to come. */
   Typing = 'typing',
@@ -11,7 +13,6 @@ export enum Entry {
 
 export const CODE_LENGTH = 4;
 const OWNER_CODES: readonly string[] = ['0000', '1234'];
-export const FULL_HP = 4;
 
 export interface Random {
   /** A whole number between the two, both included. */

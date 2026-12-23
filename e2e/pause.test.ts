@@ -1,0 +1,56 @@
+import { expect, hasText, type Game, languages, test } from './game';
+
+const OPENS: readonly { stage: string; open: (game: Game) => Promise<unknown>; words: readonly string[] }[] = [
+  { stage: 'the booth', open: async (game) => { await game.open(); await game.toBooth(-1); }, words: ['ACT 1', 'STAGE 1'] },
+  { stage: 'the cellar', open: (game) => game.toCellar(-1), words: ['ACT 1', 'STAGE 2'] },
+  { stage: 'the bottom of the pit', open: (game) => game.toActTwo('landing', -1), words: ['ACT 2', 'STAGE 1'] },
+  { stage: 'the river', open: (game) => game.toActTwo('river', -1), words: ['ACT 2', 'STAGE 2'] },
+];
+
+for (const { stage, open, words } of OPENS) {
+  test(`screens/stages:r1s1#r63tb ${stage} announces itself`, async ({ game }) => {
+    await open(game);
+    let state = await game.advance();
+    for (let i = 0; i < 80 && !hasText(state, 'STAGE'); i++) state = await game.advance();
+    for (const word of words) expect(hasText(state, word)).toBe(true);
+    expect(hasText(await game.advance(3000), 'STAGE')).toBe(false);
+  });
+}
+
+test('screens/pause:r1s1#t4crr screens/pause:r2s1#q4jqy Escape stops a game, and lets it go on', async ({ game, page }) => {
+  await game.toActTwo('landing');
+  await game.advance(2000);
+  await page.keyboard.down('d');
+  const before = (await game.advance(500)).landing;
+  expect((await game.press('Escape')).scenes).toEqual(['Pause']);
+  await page.keyboard.up('d');
+  await game.advance(2000);
+  await game.press('Escape');
+  const after = (await game.advance(500)).landing;
+  if (before === null || after === null) throw new Error('this is not the landing');
+  // A key let go during the pause counts as let go
+  expect(after.x - before.x).toBeLessThan(15);
+
+  await game.press('Escape');
+  expect((await game.click('Back to the game')).scenes).toEqual(['Landing']);
+});
+
+test('screens/pause:r1s2#a2kwx screens/pause:r1s3#f7yys the pause button opens it, and the sound and the flags are in it', async ({ game, page }) => {
+  const playing = await game.toActTwo('door');
+  expect([...playing.soundButtons, ...playing.flags].some((button) => button.visible)).toBe(false);
+  const canvas = await page.locator('canvas').boundingBox();
+  if (canvas === null) throw new Error('there is no canvas');
+  await page.mouse.click(canvas.x + (canvas.width * 20) / 640, canvas.y + (canvas.height * 20) / 360);
+  const paused = await game.advance();
+  expect(paused.scenes).toEqual(['Pause']);
+  expect([...paused.soundButtons, ...paused.flags].every((button) => button.visible)).toBe(true);
+  expect(languages(await game.clickFlag('ru'))).toEqual(['ru']);
+  expect(hasText(await game.advance(), 'Выйти в меню')).toBe(true);
+});
+
+test('screens/pause:r2s2#p6brq the pause leads to the menu', async ({ game }) => {
+  await game.toActTwo('river');
+  await game.press('Escape');
+  expect((await game.click('Quit to the menu')).scenes).toEqual(['Pit', 'Menu']);
+  expect((await game.advance(3000)).scenes).toEqual(['Pit', 'Menu']);
+});

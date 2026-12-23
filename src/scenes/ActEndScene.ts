@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
-import { finishChapterOne } from '../save';
+import { finishActOne } from '../save';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
@@ -11,18 +11,18 @@ import { open, openThroughPit } from './open';
 /** The keys of the game before do not skip the end. */
 const LOCK_MS = 1500;
 
-/** The end of a chapter: Elfos falls down the pit of the menu. */
-export class ChapterEndScene extends Phaser.Scene {
+/** The end of an act: Elfos falls down the pit of the menu. */
+export class ActEndScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
   private lockedFor = 0;
 
   constructor() {
-    super(SceneKey.ChapterEnd);
+    super(SceneKey.ActEnd);
   }
 
   create(): void {
-    finishChapterOne();
+    finishActOne();
     this.lockedFor = LOCK_MS;
     this.scene.launch(SceneKey.Pit);
     this.scene.sendToBack(SceneKey.Pit);
@@ -49,7 +49,7 @@ export class ChapterEndScene extends Phaser.Scene {
   }
 
   private showTexts(): void {
-    const { title, hint } = texts().chapterEnd;
+    const { title, hint } = texts().actEnd;
     this.title.setText(title);
     this.hint.setText(this.lockedFor > 0 ? '' : hint);
   }

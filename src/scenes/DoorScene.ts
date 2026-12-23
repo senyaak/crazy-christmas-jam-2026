@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
-import { Asset, Walk } from '../assets';
+import { Asset } from '../assets';
 import { Talk } from '../dialogue/Talk';
-import { DoorLock, Entry, FULL_HP } from '../door/DoorLock';
+import { DoorLock, Entry } from '../door/DoorLock';
+import { FULL_HP } from '../health';
 import { Checkpoint, passDoor, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
@@ -12,9 +13,11 @@ import { HealthBar } from '../ui/HealthBar';
 import { KeyName, onDigit, onKey } from '../ui/onKey';
 import { Remembered } from '../ui/Remembered';
 import { TalkBox } from '../ui/TalkBox';
-import { Colour, FontSize, textStyle } from '../view';
+import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { addDrowning } from './drowning';
 import { SceneKey } from './keys';
-import { fadeTo, open } from './open';
+import { fadeTo, pause } from './open';
+import { WATER, waterTexture } from './riverTextures';
 
 /** The leaf of the door in the picture. It hangs on its right side. */
 const LEAF = { x: 445, y: 29, width: 116, height: 208 };
@@ -26,6 +29,7 @@ const SOLES = 30 / 32;
 /** The pictures of Elfos before the door. */
 enum Pose {
   Stand = 'right/1',
+  LookBack = 'left/1',
   Slap = 'jump_right/0',
   Shock = 'cheer/0',
   Lie = 'lie/0',
@@ -41,7 +45,12 @@ const HINT = { x: 8, y: 238 };
 /** He lies so long before the picture goes dark. */
 const DARK_MS = 1300;
 const OPEN_MS = 1200;
-const WALK_MS = 1300;
+/** It rumbles, and Elfos looks where it comes from; then the wave runs across the room. */
+const RUMBLE_MS = 1300;
+const FLOOD_MS = 1500;
+const WAVE_SCALE = 3;
+const WAVE = { from: -20, to: 1100 };
+const FLOOD_DEPTH = 40;
 /** Where DR-47 hangs on Elfos, from his feet. */
 const BACK = { x: -26, y: -46 };
 
@@ -125,7 +134,7 @@ export class DoorScene extends Phaser.Scene {
     });
     onDigit(this, (digit) => this.type(digit));
     onKey(this, KeyName.Space, () => this.slap());
-    onKey(this, KeyName.Escape, () => open(this, SceneKey.Menu));
+    onKey(this, KeyName.Escape, () => pause(this));
   }
 
   override update(_time: number, delta: number): void {
@@ -267,14 +276,50 @@ export class DoorScene extends Phaser.Scene {
   private swing(): void {
     playEffect(this, Asset.Hatch);
     const targets = this.joined ? [this.leaf] : [this.leaf, this.panel.body];
-    this.tweens.add({ targets, scaleX: 0.08, duration: OPEN_MS, ease: 'Sine.easeInOut', onComplete: () => this.goThrough() });
+    this.tweens.add({ targets, scaleX: 0.08, duration: OPEN_MS, ease: 'Sine.easeInOut', onComplete: () => this.rumble() });
     if (!this.joined) this.tweens.add({ targets: this.panel.body, x: LEAF.x + LEAF.width - 5, duration: OPEN_MS, ease: 'Sine.easeInOut' });
   }
 
-  private goThrough(): void {
-    this.elfos.play(Walk.Right);
-    this.tweens.add({ targets: this.elfos, x: MIDDLE.x, duration: WALK_MS });
-    if (this.joined) this.tweens.add({ targets: this.panel.body, x: MIDDLE.x + BACK.x, duration: WALK_MS });
-    this.time.delayedCall(WALK_MS - 200, () => fadeTo(this, SceneKey.ToBeContinued, { ms: 600, colour: [255, 240, 180] }));
+  private rumble(): void {
+    playEffect(this, Asset.Rumble);
+    this.hint.setText('');
+    this.cameras.main.shake(RUMBLE_MS + FLOOD_MS, 0.006);
+    this.elfos.setFrame(Pose.LookBack);
+    this.time.delayedCall(RUMBLE_MS, () => this.flood());
+  }
+
+  /** The wave comes from the left and carries off Elfos, and the door with him. */
+  private flood(): void {
+    playEffect(this, Asset.Wave);
+    const wave = this.add.image(0, GAME_HEIGHT, Asset.FloodWave).setOrigin(1, 1).setScale(WAVE_SCALE).setDepth(FLOOD_DEPTH);
+    const top = GAME_HEIGHT - wave.displayHeight * 0.42;
+    const behind = [
+      this.add.tileSprite(0, top, GAME_WIDTH * 2, GAME_HEIGHT, waterTexture(this)),
+      this.add.rectangle(0, top, GAME_WIDTH * 2, 8, WATER.pale),
+      this.add.rectangle(0, top - 6, GAME_WIDTH * 2, 8, WATER.foam),
+    ];
+    for (const part of behind) part.setOrigin(1, 0).setDepth(FLOOD_DEPTH);
+    wave.setDepth(FLOOD_DEPTH);
+    this.children.bringToTop(wave);
+    const swimmer = addDrowning(this, 0, 0, ELFOS.scale).setDepth(FLOOD_DEPTH + 1).setVisible(false);
+    const flow = { x: WAVE.from };
+    this.tweens.add({
+      targets: flow,
+      x: WAVE.to,
+      duration: FLOOD_MS,
+      onUpdate: () => {
+        const crest = flow.x - wave.displayWidth * 0.4;
+        wave.setX(flow.x);
+        for (const part of behind) part.setX(flow.x - wave.displayWidth * 0.8);
+        if (crest < ELFOS.x) return;
+        this.elfos.setVisible(false);
+        swimmer.setVisible(true).setPosition(crest, 200 + Math.sin(flow.x / 40) * 10);
+        if (this.joined) this.panel.body.setDepth(FLOOD_DEPTH + 1).setPosition(crest - 60, 210).setAngle(flow.x / 3);
+        if (crest < LEAF.x) return;
+        this.leaf.setDepth(FLOOD_DEPTH).setOrigin(0.5).setScale(1).setPosition(crest + 90, 170).setAngle(flow.x / 4);
+        if (!this.joined) this.panel.body.setVisible(false);
+      },
+    });
+    this.time.delayedCall(FLOOD_MS * 0.6, () => fadeTo(this, SceneKey.River, { ms: 600, colour: [29, 95, 160] }));
   }
 }

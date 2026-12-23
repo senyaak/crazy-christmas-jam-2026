@@ -27,12 +27,14 @@ export const de: Texts = {
     items: {
       [MenuItem.NewGame]: 'Neues Spiel',
       [MenuItem.Continue]: 'Weiter',
-      [MenuItem.Chapters]: 'Kapitel',
+      [MenuItem.Acts]: 'Akte',
       [MenuItem.Credits]: 'Credits',
       [MenuItem.Exit]: 'Beenden',
-      [MenuItem.ChapterOne]: '1. Zahltag',
-      [MenuItem.ChapterTwo]: '2. In die Tiefe',
+      [MenuItem.ActOne]: '1. Zahltag',
+      [MenuItem.ActTwo]: '2. In die Tiefe',
       [MenuItem.Back]: 'Zurück',
+      [MenuItem.Resume]: 'Zurück zum Spiel',
+      [MenuItem.ToMenu]: 'Zum Menü',
     },
     technicalInfo: 'Technische Infos',
     cannotExit: 'Der Browser lässt Elfos nicht gehen.\nSchließ den Tab selbst.',
@@ -116,6 +118,7 @@ export const de: Texts = {
     chase: 'D: der Erbse nach!',
   },
   landingHint: 'Pfeile oder WASD: gehen',
+  riverHint: 'A / D: lenken   Esc: Pause',
   door: {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',
     next: 'Enter: weiter',
@@ -123,15 +126,14 @@ export const de: Texts = {
     remembered: 'DR-47 wird sich das merken.',
   },
   gameOver: {
-    title: 'GAME OVER',
     hint: 'Leertaste: nochmal   Esc: Menü',
   },
   toBeContinued: {
     title: 'Fortsetzung folgt...',
     hint: 'Leertaste: Menü',
   },
-  chapterEnd: {
-    title: 'Ende des\nersten Kapitels',
+  actEnd: {
+    title: 'Ende des\nersten Akts',
     hint: 'Leertaste: weiter   Esc: Menü',
   },
 };

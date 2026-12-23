@@ -3,15 +3,18 @@ import { Asset, Walk } from '../assets';
 import { Milestone, milestones } from '../milestones';
 import { BoothScene } from '../scenes/BoothScene';
 import { CellarScene, type CellarSnapshot } from '../scenes/CellarScene';
-import { ChaptersScene } from '../scenes/ChaptersScene';
+import { ActsScene } from '../scenes/ActsScene';
 import { CreditsScene } from '../scenes/CreditsScene';
 import { DoorScene, type DoorSnapshot } from '../scenes/DoorScene';
 import { LandingScene, type LandingSnapshot } from '../scenes/LandingScene';
 import { MenuScene } from '../scenes/MenuScene';
+import { PauseScene } from '../scenes/PauseScene';
 import { PitScene, type PitSnapshot } from '../scenes/PitScene';
 import { RaceScene, type RaceSnapshot } from '../scenes/RaceScene';
+import { RiverScene, type RiverSnapshot } from '../scenes/RiverScene';
 import { type SoundButton, SoundButtonsScene } from '../scenes/SoundButtonsScene';
 import { StoryScene, type StorySnapshot } from '../scenes/StoryScene';
+import { volume } from '../sound/settings';
 import type { Flag } from '../ui/Flags';
 
 export interface TextSnapshot {
@@ -41,6 +44,11 @@ export interface GameSnapshot {
   cellar: CellarSnapshot | null;
   landing: LandingSnapshot | null;
   door: DoorSnapshot | null;
+  river: RiverSnapshot | null;
+  /** What is set for the whole game, from 0 to 1. The browser itself tells it only a moment later. */
+  volume: number;
+  /** Where to click for each step of the volume. */
+  volumeSteps: { x: number; y: number }[];
   /** How many effects have been played. */
   effects: number;
 }
@@ -108,13 +116,14 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
         const { centerX, centerY } = text.getBounds();
         return { text: text.text, x: centerX, y: centerY };
       });
-    const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof ChaptersScene || scene instanceof CreditsScene);
+    const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof ActsScene || scene instanceof CreditsScene || scene instanceof PauseScene);
     const pit = scenes.find((scene) => scene instanceof PitScene);
     const music = game.sound.get<Phaser.Sound.WebAudioSound>(Asset.MenuMusic);
     const story = scenes.find((scene) => scene instanceof StoryScene);
     const cellar = scenes.find((scene) => scene instanceof CellarScene);
     const landing = scenes.find((scene) => scene instanceof LandingScene);
     const door = scenes.find((scene) => scene instanceof DoorScene);
+    const river = scenes.find((scene) => scene instanceof RiverScene);
     const booth = scenes.find((scene) => scene instanceof BoothScene);
     const race = scenes.find((scene) => scene instanceof RaceScene);
     if (buttons === undefined) throw new Error('the buttons are not on screen');
@@ -135,6 +144,9 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       cellar: cellar === undefined ? null : cellar.snapshot(),
       landing: landing === undefined ? null : landing.snapshot(),
       door: door === undefined ? null : door.snapshot(),
+      river: river === undefined ? null : river.snapshot(),
+      volume: volume(),
+      volumeSteps: buttons.volumeSteps(),
       effects,
     };
   };

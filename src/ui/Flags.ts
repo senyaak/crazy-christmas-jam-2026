@@ -5,7 +5,9 @@ import { GAME_WIDTH } from '../view';
 const WIDTH = 27;
 const HEIGHT = 18;
 const GAP = 7;
+/** The top right corner of the row, from the edges of the screen. */
 const EDGE = 10;
+const CORNER = { right: GAME_WIDTH - EDGE, y: EDGE };
 const ORDER = [Language.English, Language.Russian, Language.German];
 
 export interface Flag {
@@ -14,36 +16,51 @@ export interface Flag {
   /** The middle of the flag, in game pixels. */
   x: number;
   y: number;
+  visible: boolean;
 }
 
-/** A flag for each language in the top right corner; the chosen one is bright and framed. */
+/** A flag for each language in a row; the chosen one is bright and framed. */
 export class Flags {
   private readonly frame: Phaser.GameObjects.Rectangle;
+  private readonly borders: Phaser.GameObjects.Rectangle[];
   private readonly images: Phaser.GameObjects.Image[];
 
   constructor(scene: Phaser.Scene) {
     this.frame = scene.add.rectangle(0, 0, WIDTH + 4, HEIGHT + 4, 0xffd23f).setOrigin(0);
-    this.images = ORDER.map((flag, i) => {
-      const x = GAME_WIDTH - EDGE - WIDTH - (ORDER.length - 1 - i) * (WIDTH + GAP);
-      scene.add.rectangle(x - 1, EDGE - 1, WIDTH + 2, HEIGHT + 2, 0x0b1026).setOrigin(0);
-      return scene.add
-        .image(x, EDGE, drawFlag(scene, flag))
+    this.borders = ORDER.map(() => scene.add.rectangle(0, 0, WIDTH + 2, HEIGHT + 2, 0x0b1026).setOrigin(0));
+    this.images = ORDER.map((flag) =>
+      scene.add
+        .image(0, 0, drawFlag(scene, flag))
         .setOrigin(0)
         .setInteractive({ useHandCursor: true })
         .on(Phaser.Input.Events.POINTER_UP, () => {
           chooseLanguage(scene.game, flag);
           this.show();
-        });
+        }));
+    this.place(CORNER);
+  }
+
+  /** Puts the top right corner of the row there. */
+  place({ right, y }: { right: number; y: number } = CORNER): void {
+    this.images.forEach((image, i) => {
+      const x = right - WIDTH - (ORDER.length - 1 - i) * (WIDTH + GAP);
+      image.setPosition(x, y);
+      this.borders[i].setPosition(x - 1, y - 1);
     });
     this.show();
   }
 
+  setVisible(visible: boolean): void {
+    for (const part of [this.frame, ...this.borders, ...this.images]) part.setVisible(visible);
+  }
+
   snapshot(): Flag[] {
-    return this.images.map(({ x, y }, i) => ({
+    return this.images.map(({ x, y, visible }, i) => ({
       language: ORDER[i],
       chosen: ORDER[i] === language(),
       x: x + WIDTH / 2,
       y: y + HEIGHT / 2,
+      visible,
     }));
   }
 

@@ -1,15 +1,16 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { FULL_HP } from '../door/DoorLock';
+import { FULL_HP } from '../health';
 import { Checkpoint, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
 import { HealthBar } from '../ui/HealthBar';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
+import { showStage } from '../ui/StageTitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
-import { fadeTo, open } from './open';
+import { fadeTo, pause } from './open';
 
 const LEVEL_WIDTH = 1120;
 /** Where the feet of Elfos may go: the floor has depth. */
@@ -93,7 +94,8 @@ export class LandingScene extends Phaser.Scene {
       up: holdKeys(this, [KeyName.Up, KeyName.W]),
       down: holdKeys(this, [KeyName.Down, KeyName.S]),
     };
-    onKey(this, KeyName.Escape, () => open(this, SceneKey.Menu));
+    onKey(this, KeyName.Escape, () => pause(this));
+    showStage(this, 2, 1);
   }
 
   override update(_time: number, delta: number): void {

@@ -16,6 +16,6 @@ Quiet music plays, and people talk all around.
 
 - **S1.** `#f42md` WHEN the booth is open THEN the music of the lobby and the talk of a crowd are heard.
 
-## R3. Escape leads to the menu
+## R3. Escape pauses
 
-- **S1.** `#gbg2h` WHEN the player presses Escape THEN the menu opens.
+- **S1.** `#gbg2h` WHEN the player presses Escape THEN the pause opens, and from there the menu ([../screens/pause.md](../screens/pause.md)).

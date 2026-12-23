@@ -94,3 +94,14 @@ test('sound:r2s3#k8xep turning the effects off cuts Santa short and turning them
   expect((await game.clickSoundButton('effects')).audible).not.toContain('intro-1-en');
   expect((await game.clickSoundButton('effects')).audible).toContain('intro-1-en');
 });
+
+test('sound:r7s1#ze8va sound:r7s2#ht469 the volume is half at first, can be set, and is remembered', async ({ game }) => {
+  await game.open();
+  expect((await game.advance()).volume).toBeCloseTo(0.5);
+  expect((await game.clickVolume(2)).volume).toBeCloseTo(0.2);
+  expect((await game.press('ArrowRight')).volume).toBeCloseTo(0.3);
+  await game.reload();
+  expect((await game.advance()).volume).toBeCloseTo(0.3);
+  for (let i = 0; i < 4; i++) await game.press('ArrowLeft');
+  expect((await game.advance()).volume).toBe(0);
+});

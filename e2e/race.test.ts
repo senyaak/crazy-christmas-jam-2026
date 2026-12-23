@@ -180,7 +180,7 @@ test('races/race:r4s2#k64g8 tavern/story:r1s2#pbk9z a player who only watches lo
 test('races/race:r5s2#jb9zn Escape leads to the menu', async ({ game }) => {
   await game.open();
   await game.toRace();
-  const menu = await game.press('Escape');
+  const menu = await game.toMenu();
   expect(menu.scenes).toEqual(['Pit', 'Menu']);
   expect(menu.audible).not.toContain('crowd');
 });

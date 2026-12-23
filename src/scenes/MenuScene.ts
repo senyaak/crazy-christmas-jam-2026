@@ -81,7 +81,7 @@ export class MenuScene extends Phaser.Scene {
     const save = readSave();
     const scene = continueAt(save);
     if (scene !== null) items.push({ item: MenuItem.Continue, press: () => this.fallInto(scene) });
-    if (save !== null && save.chaptersDone > 0) items.push({ item: MenuItem.Chapters, press: () => open(this, SceneKey.Chapters) });
+    if (save !== null && save.chaptersDone > 0) items.push({ item: MenuItem.Acts, press: () => open(this, SceneKey.Acts) });
     items.push(
       { item: MenuItem.Credits, press: () => open(this, SceneKey.Credits) },
       { item: MenuItem.Exit, press: () => this.exit() },

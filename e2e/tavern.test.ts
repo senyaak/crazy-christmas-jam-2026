@@ -77,34 +77,34 @@ test('tavern/cellar:r2s4#tzt25 a held mouse button leads Elfos', async ({ game, 
 
 test('tavern/cellar:r3s1#nhz2r Escape leads from the cellar to the menu', async ({ game }) => {
   await game.toCellar();
-  expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Menu']);
+  expect((await game.toMenu()).scenes).toEqual(['Pit', 'Menu']);
 });
 
-test('tavern/cellar:r2s2#e3jep tavern/end:r1s1#vagc4 tavern/end:r1s3#psyf9 menu/chapters:r1s1#v9p5k Elfos falls into the pit of the menu', async ({ game }) => {
-  const end = await game.toChapterEnd();
-  expect(end.scenes).toEqual(['Pit', 'ChapterEnd']);
+test('tavern/cellar:r2s2#e3jep tavern/end:r1s1#vagc4 tavern/end:r1s3#psyf9 menu/acts:r1s1#v9p5k Elfos falls into the pit of the menu', async ({ game }) => {
+  const end = await game.toActEnd();
+  expect(end.scenes).toEqual(['Pit', 'ActEnd']);
   expect(hasText(end, 'End of')).toBe(true);
   const menu = await game.press('Escape');
   expect(menu.scenes).toEqual(['Pit', 'Menu']);
-  expect(items(menu)).toEqual(['New game', 'Continue', 'Chapters', 'Credits', 'Exit']);
+  expect(items(menu)).toEqual(['New game', 'Continue', 'Acts', 'Credits', 'Exit']);
   await game.click('Continue');
   expect((await game.advance(2500)).scenes).toEqual(['Landing']);
 });
 
-test('tavern/end:r1s2#h4kvq after the end chapter two begins', async ({ game }) => {
-  await game.toChapterEnd();
+test('tavern/end:r1s2#h4kvq after the end act two begins', async ({ game }) => {
+  await game.toActEnd();
   await game.press('Space');
   expect((await game.advance(2500)).scenes).toEqual(['Landing']);
 });
 
-test('menu/chapters:r1s2#t6wre menu/chapters:r2s1#vxx57 menu/chapters:r2s2#e7vtb a finished chapter can be played again', async ({ game }) => {
-  await game.toChapterEnd();
+test('menu/acts:r1s2#t6wre menu/acts:r2s1#vxx57 menu/acts:r2s2#e7vtb a finished act can be played again', async ({ game }) => {
+  await game.toActEnd();
   await game.press('Escape');
-  await game.click('Chapters');
+  await game.click('Acts');
   expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Menu']);
-  await game.click('Chapters');
+  await game.click('Acts');
   await game.click('1. Payday');
   expect((await game.advance(2500)).story).toEqual({ story: 'intro', frame: 1 });
   await game.reload();
-  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Chapters', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Acts', 'Credits', 'Exit']);
 });

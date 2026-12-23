@@ -8,6 +8,7 @@ export enum Checkpoint {
   Cellar = 'cellar',
   Landing = 'landing',
   Door = 'door',
+  River = 'river',
   /** All there is has been played. */
   End = 'end',
 }
@@ -16,7 +17,7 @@ export interface Save {
   /** When the game was started, in ms since 1970. */
   startedAt: number;
   checkpoint: Checkpoint;
-  /** How many chapters were ever finished; a new game keeps it. */
+  /** How many acts were ever finished; a new game keeps it. */
   chaptersDone: number;
   /** Whether the panel of the door goes with Elfos. */
   dr47: boolean;
@@ -65,20 +66,24 @@ export function reach(checkpoint: Checkpoint): void {
   writeSave({ ...(save === null ? newSave(0) : save), checkpoint });
 }
 
-/** Chapter one is over, and the next one is there to go on with. */
-export function finishChapterOne(): void {
+/** Act one is over, and the next one is there to go on with. */
+export function finishActOne(): void {
   const save = readSave();
   const old = save === null ? newSave(0) : save;
   writeSave({ ...old, checkpoint: Checkpoint.Landing, chaptersDone: Math.max(old.chaptersDone, 1) });
 }
 
-export function startChapterTwo(): void {
-  finishChapterOne();
+export function startActTwo(): void {
+  finishActOne();
   const save = readSave();
   if (save !== null) writeSave({ ...save, dr47: false });
 }
 
 export function passDoor(dr47: boolean): void {
   const save = readSave();
-  writeSave({ ...(save === null ? newSave(1) : save), checkpoint: Checkpoint.End, dr47 });
+  writeSave({ ...(save === null ? newSave(1) : save), checkpoint: Checkpoint.River, dr47 });
+}
+
+export function finishRiver(): void {
+  reach(Checkpoint.End);
 }

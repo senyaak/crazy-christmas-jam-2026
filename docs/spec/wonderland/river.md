@@ -1,0 +1,32 @@
+# The flight from the wave
+
+Everything is under water. Seen from above: Elfos rides up the screen on the door DR-47, and a wave comes after him.
+
+## R1. Elfos gets onto the door
+
+- **S1.** `#petj8` WHEN the stage begins THEN Elfos splashes about in the water, then the door comes by, and he rides on it.
+
+## R2. He steers from side to side
+
+He goes ahead by himself. A and D, the arrow keys, or a held mouse button MUST steer him.
+
+- **S1.** `#j7xr4` WHEN the player holds D THEN Elfos goes to the right, but not out of the picture.
+- **S2.** `#k2txc` WHEN the player holds the mouse button to the left of Elfos THEN he goes to the left.
+
+## R3. Fires on rocks and the tops of trees hurt
+
+Every row of them MUST leave a way through. For a moment after a hit nothing can hurt him.
+
+- **S1.** `#prfw2` WHEN Elfos hits a fire or a tree THEN he loses one cell of his health ([health.md](health.md)) and is slowed down.
+- **S2.** `#xr2jz` WHEN Elfos has lost his last cell THEN he drowns, and the game is over.
+
+## R4. The wave is faster than Elfos without the arrows
+
+The wave MUST come nearer all the time; only the arrows on the water take Elfos away from it.
+
+- **S1.** `#m8yx9` WHEN Elfos comes over the arrows THEN he is faster for a while and gets away from the wave.
+- **S2.** `#gcx8y` WHEN the wave has come up to Elfos THEN he drowns, and the game is over.
+
+## R5. At the end of the river act two goes on
+
+- **S1.** `#dmsd3` WHEN Elfos has kept to the way through down to the end THEN the river is behind him, and the save says so.

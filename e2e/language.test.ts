@@ -19,17 +19,17 @@ test('language:r1s1#vkd2r language:r2s1#w944m language:r2s2#wfw6h a flag chooses
   expect(languages(await game.clickFlag('de'))).toEqual(['de']);
 });
 
-test('language:r1s3#ss357 the menu, the chapters and the credits change with the flag', async ({ game }) => {
-  await game.toChapterTwo('landing');
-  await game.press('Escape');
+test('language:r1s3#ss357 the menu, the acts and the credits change with the flag', async ({ game }) => {
+  await game.toActTwo('landing');
+  await game.toMenu();
   const menu = await game.clickFlag('ru');
-  for (const words of ['Новая игра', 'Продолжить', 'Главы', 'Титры', 'Выход', 'Тех. информация']) expect(hasText(menu, words)).toBe(true);
+  for (const words of ['Новая игра', 'Продолжить', 'Акты', 'Титры', 'Выход', 'Тех. информация']) expect(hasText(menu, words)).toBe(true);
   expect(hasText(menu, 'Credits')).toBe(false);
   await game.click('Титры');
   expect(hasText(await game.advance(), 'Эту игру сделал ИИ.')).toBe(true);
   expect(hasText(await game.clickFlag('de'), 'Dieses Spiel hat eine KI gemacht.')).toBe(true);
   await game.press('Escape');
-  await game.click('Kapitel');
+  await game.click('Akte');
   expect(hasText(await game.advance(), '2. In die Tiefe')).toBe(true);
 });
 

@@ -51,26 +51,46 @@ export class Game {
   }
 
   async clickSoundButton(kind: `${SoundButton['kind']}`): Promise<GameSnapshot> {
-    const { x, y } = await this.onPage(soundButton(await this.advance(), kind));
+    return this.clickInPause(() => this.advance().then((state) => soundButton(state, kind)));
+  }
+
+  async clickVolume(step: number): Promise<GameSnapshot> {
+    const { x, y } = await this.onPage((await this.advance()).volumeSteps[step - 1]);
     await this.page.mouse.click(x, y);
     return this.advance();
+  }
+
+  /** During a game the button is in the pause: opens it, and goes back into the game. */
+  private async clickInPause(button: () => Promise<{ x: number; y: number; visible: boolean }>): Promise<GameSnapshot> {
+    const inGame = !(await button()).visible;
+    if (inGame) await this.press('Escape');
+    const { x, y } = await this.onPage(await button());
+    await this.page.mouse.click(x, y);
+    await this.advance();
+    return inGame ? this.press('Escape') : this.advance();
+  }
+
+  /** Leaves with Escape, through the pause if it is a game. */
+  async toMenu(): Promise<GameSnapshot> {
+    const state = await this.press('Escape');
+    return state.scenes.includes('Pause') ? this.click('Quit to the menu') : state;
   }
 
   async clickFlag(language: 'en' | 'ru' | 'de'): Promise<GameSnapshot> {
-    const flag = (await this.advance()).flags.find((f) => f.language === language);
-    if (flag === undefined) throw new Error(`there is no flag for ${language}`);
-    const { x, y } = await this.onPage(flag);
-    await this.page.mouse.click(x, y);
-    return this.advance();
+    return this.clickInPause(async () => {
+      const flag = (await this.advance()).flags.find((f) => f.language === language);
+      if (flag === undefined) throw new Error(`there is no flag for ${language}`);
+      return flag;
+    });
   }
 
   /** From the menu through the skipped story to the betting booth. */
-  async toBooth(): Promise<GameSnapshot> {
+  async toBooth(ms = 1000): Promise<GameSnapshot> {
     // It is the first item in every language
     await this.press('Enter');
     await this.advance(2500);
     await this.press('Escape');
-    return this.advance(1000);
+    return this.advance(ms);
   }
 
   /** On to the start of a race with the bet on the given number. */
@@ -82,25 +102,25 @@ export class Game {
   }
 
   /** Opens the game and goes on in the cellar, as a player does who has been there. */
-  async toCellar(): Promise<GameSnapshot> {
+  async toCellar(ms = 2500): Promise<GameSnapshot> {
     await this.open();
     await this.page.evaluate(() => {
       localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: 'cellar', chaptersDone: 0 }));
     });
     await this.reload();
     await this.click('Continue');
-    return this.advance(2500);
+    return this.advance(ms);
   }
 
-  /** Opens the game and goes on where a player has been who has finished chapter one. */
-  async toChapterTwo(checkpoint: 'landing' | 'door'): Promise<GameSnapshot> {
+  /** Opens the game and goes on where a player has been who has finished act one. */
+  async toActTwo(checkpoint: 'landing' | 'door' | 'river', ms = 2500): Promise<GameSnapshot> {
     await this.open();
     await this.page.evaluate((reached) => {
       localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: reached, chaptersDone: 1, dr47: false }));
     }, checkpoint);
     await this.reload();
     await this.click('Continue');
-    return this.advance(2500);
+    return this.advance(ms);
   }
 
   /** On to the pea that has rolled away: all peas are sorted right. */
@@ -121,8 +141,8 @@ export class Game {
     throw new Error('the peas do not end');
   }
 
-  /** Leads Elfos behind the barrel, where the chapter ends. */
-  async toChapterEnd(): Promise<GameSnapshot> {
+  /** Leads Elfos behind the barrel, where the act ends. */
+  async toActEnd(): Promise<GameSnapshot> {
     await this.toChase();
     await this.page.keyboard.down('d');
     const state = await this.advance(6000);
@@ -167,7 +187,7 @@ const plain = (text: string): string => text.replace(/^> (.*) <$/, '$1');
 
 /** The menu items on screen, from top to bottom. */
 export function items(state: GameSnapshot): string[] {
-  const labels = ['New game', 'Continue', 'Chapters', 'Credits', 'Exit'];
+  const labels = ['New game', 'Continue', 'Acts', 'Credits', 'Exit'];
   return state.texts.map((t) => plain(t.text)).filter((text) => labels.includes(text));
 }
 

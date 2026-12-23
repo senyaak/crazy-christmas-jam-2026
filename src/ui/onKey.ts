@@ -28,10 +28,14 @@ export function holdKeys(scene: Phaser.Scene, keys: readonly KeyName[]): () => b
     if (names.includes(event.code)) held.add(event.code);
   });
   keyboard.on('keyup', (event: KeyboardEvent) => held.delete(event.code));
-  // The page does not hear of a key that is let go elsewhere
+  // The page does not hear of a key that is let go elsewhere, nor does a scene that stands still
   const letGo = (): void => held.clear();
   scene.game.events.on('blur', letGo);
-  scene.events.once('shutdown', () => scene.game.events.off('blur', letGo));
+  scene.events.on('pause', letGo);
+  scene.events.once('shutdown', () => {
+    scene.game.events.off('blur', letGo);
+    scene.events.off('pause', letGo);
+  });
   return () => scene.input.enabled && held.size > 0;
 }
 

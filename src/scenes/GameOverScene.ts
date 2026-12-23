@@ -48,13 +48,12 @@ export class GameOverScene extends Phaser.Scene {
     this.add.ellipse(GAME_WIDTH / 2, FEET.y, 420, 70, 0x1a2350);
     this.add.ellipse(GAME_WIDTH / 2, FEET.y, 330, 48, 0x27336b);
     this.title = this.add
-      .text(GAME_WIDTH / 2, 60, '', textStyle(FontSize.Title, Colour.Bad))
+      .text(GAME_WIDTH / 2, 60, 'GAME OVER', textStyle(FontSize.Title, Colour.Bad))
       .setOrigin(0.5)
       .setShadow(3, 3, '#000000', 0)
       .setVisible(false);
     this.hint = this.add.text(GAME_WIDTH / 2, 330, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setVisible(false);
     const write = (): void => {
-      this.title.setText(texts().gameOver.title);
       this.hint.setText(texts().gameOver.hint);
     };
     write();

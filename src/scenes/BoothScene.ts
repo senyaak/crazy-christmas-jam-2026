@@ -6,9 +6,10 @@ import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble, Tail } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
+import { showStage } from '../ui/StageTitle';
 import { Colour, FontSize, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
-import { open } from './open';
+import { open, pause } from './open';
 import type { RaceStart } from './RaceScene';
 
 const CASHIER_HAT = { x: 318, y: 118 };
@@ -71,7 +72,8 @@ export class BoothScene extends Phaser.Scene {
     onKey(this, [KeyName.A, KeyName.Left], () => this.choose(this.chosen - 1));
     onKey(this, [KeyName.D, KeyName.Right], () => this.choose(this.chosen + 1));
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.toRace());
-    onKey(this, KeyName.Escape, () => open(this, SceneKey.Menu));
+    onKey(this, KeyName.Escape, () => pause(this));
+    showStage(this, 1, 1);
   }
 
   private choose(index: number): void {

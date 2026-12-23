@@ -1,6 +1,6 @@
 # Menu — index
 
-- [chapters.md](chapters.md) — playing a finished chapter again
+- [acts.md](acts.md) — playing a finished act again
 - [items.md](items.md) — the items: new game, continue, credits, exit, technical info
 - [music.md](music.md) — the circus music
 - [pit.md](pit.md) — Elfos falling down the pit behind the items

@@ -1,5 +1,5 @@
 import type { GameSnapshot } from '../src/testing/testHook';
-import { expect, test } from './game';
+import { expect, type Game, test } from './game';
 
 const KEYS = ['Escape', 'Escape', 'Enter', 'Enter', 'Space', 'Space', 'ArrowDown', 'ArrowUp', 'd', 'a', '1', '0'];
 const PRESSES = 40;
@@ -18,10 +18,16 @@ function numbers(seed: number): (below: number) => number {
   };
 }
 
-for (const checkpoint of ['landing', 'door'] as const) {
+/** Escape closes the pause that it has opened. */
+async function leave(game: Game): Promise<void> {
+  if (screens(await game.advance())[0] === 'Pause') await game.click('Quit to the menu');
+  else await game.press('Escape');
+}
+
+for (const checkpoint of ['landing', 'door', 'river'] as const) {
   for (const seed of [11, 47, 1951]) {
     test(`screens:r1s1#k22gz any keys in any order leave one screen, from ${checkpoint}, ${seed}`, async ({ game }) => {
-      await game.toChapterTwo(checkpoint);
+      await game.toActTwo(checkpoint);
       const next = numbers(seed);
       const seen = new Set<string>();
       for (let i = 0; i < PRESSES; i++) {
@@ -33,19 +39,19 @@ for (const checkpoint of ['landing', 'door'] as const) {
       }
       expect(seen.size).toBeGreaterThan(1);
       // Wherever that has led, there is a way back
-      for (let i = 0; i < 6 && screens(await game.advance(2500))[0] !== 'Menu'; i++) await game.press('Escape');
+      for (let i = 0; i < 9 && screens(await game.advance(2500))[0] !== 'Menu'; i++) await leave(game);
       expect(screens(await game.advance())).toEqual(['Menu']);
     });
   }
 }
 
-test('screens:r2s1#a3m34 Escape does nothing while Elfos falls into a chapter', async ({ game }) => {
-  await game.toChapterTwo('landing');
-  await game.press('Escape');
-  await game.click('Chapters');
+test('screens:r2s1#a3m34 Escape does nothing while Elfos falls into an act', async ({ game }) => {
+  await game.toActTwo('landing');
+  await game.toMenu();
+  await game.click('Acts');
   await game.click('2. Into the Deep');
   await game.advance(300);
-  expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Chapters']);
+  expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Acts']);
   expect((await game.advance(3000)).scenes).toEqual(['Landing']);
 });
 

@@ -22,13 +22,14 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet(Asset.ElfosFalling, 'gen/elfos-falling.png', { frameWidth: 128, frameHeight: 128 });
     this.load.spritesheet(Asset.SoundButtons, 'gen/sound-buttons.png', SOUND_BUTTON);
     this.load.image(Asset.PitWall, 'gen/pit-wall.png');
+    this.load.spritesheet(Asset.ElfosDrowning, 'gen/elfos-drowning.png', { frameWidth: 32, frameHeight: 32 });
     this.load.image(Asset.PitBack, 'gen/pit-back.png');
     this.load.image(Asset.Booth, 'gen/booth.png');
     this.load.image(Asset.Stand, 'gen/race-stand.png');
     this.load.image(Asset.Shouting, 'gen/elfos-shouting.png');
     this.load.spritesheet(Asset.Reindeer, 'gen/reindeer.png', REINDEER);
     this.load.image(Asset.Cellar, 'gen/cellar.png');
-    for (const picture of [Asset.Landing, Asset.DoorOpen, Asset.DoorLeaf]) this.load.image(picture, `gen/${picture}.png`);
+    for (const picture of [Asset.Landing, Asset.DoorOpen, Asset.DoorLeaf, Asset.FloodWave, Asset.RiverFire, Asset.RiverTree]) this.load.image(picture, `gen/${picture}.png`);
     const pictures = Object.values(STORIES).flatMap((story) => story.frames.map((frame) => frame.picture));
     for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, `gen/${picture}.png`);
     for (const line of Object.values(Line)) {
@@ -38,7 +39,7 @@ export class BootScene extends Phaser.Scene {
     this.load.audio(Asset.MenuMusic, ['bundle/menu-circus.ogg', 'bundle/menu-circus.mp3']);
     for (const effect of [
       Asset.Bump1, Asset.Bump2, Asset.Bump3, Asset.Crowd, Asset.Chatter, Asset.Gallop, Asset.Good, Asset.Bad, Asset.Won, Asset.Fall,
-      Asset.Slap, Asset.Shock, Asset.Key, Asset.Robot, Asset.Hatch, Asset.Clank, Asset.Splash,
+      Asset.Slap, Asset.Shock, Asset.Key, Asset.Robot, Asset.Hatch, Asset.Clank, Asset.Splash, Asset.Rumble, Asset.Wave, Asset.River, Asset.Whoosh,
     ]) {
       this.load.audio(effect, [`bundle/${effect}.ogg`, `bundle/${effect}.mp3`]);
     }

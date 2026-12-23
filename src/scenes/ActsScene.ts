@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { startChapterTwo, startNewGame } from '../save';
+import { startActTwo, startNewGame } from '../save';
 import { StoryKey } from '../story/stories';
 import { onLanguageChange, texts } from '../text/language';
 import { MenuItem } from '../text/texts';
@@ -10,12 +10,12 @@ import { SceneKey } from './keys';
 import { open, openThroughPit } from './open';
 import type { StoryStart } from './StoryScene';
 
-/** The chapters the player has come to; the scene is there once the first is finished. */
-export class ChaptersScene extends Phaser.Scene {
+/** The acts the player has come to; the scene is there once the first is finished. */
+export class ActsScene extends Phaser.Scene {
   private list!: ItemList;
 
   constructor() {
-    super(SceneKey.Chapters);
+    super(SceneKey.Acts);
   }
 
   get selected(): MenuItem {
@@ -24,17 +24,17 @@ export class ChaptersScene extends Phaser.Scene {
 
   create(): void {
     const title = this.add
-      .text(GAME_WIDTH / 2, 60, texts().menu.items[MenuItem.Chapters], textStyle(FontSize.Normal, Colour.Selected))
+      .text(GAME_WIDTH / 2, 60, texts().menu.items[MenuItem.Acts], textStyle(FontSize.Normal, Colour.Selected))
       .setOrigin(0.5, 0)
       .setShadow(2, 2, '#000000', 0);
-    onLanguageChange(this, () => title.setText(texts().menu.items[MenuItem.Chapters]));
+    onLanguageChange(this, () => title.setText(texts().menu.items[MenuItem.Acts]));
     const back = (): void => {
       open(this, SceneKey.Menu);
     };
     const start: StoryStart = { story: StoryKey.Intro };
     this.list = new ItemList(this, GAME_WIDTH / 2, 116, [
       {
-        item: MenuItem.ChapterOne,
+        item: MenuItem.ActOne,
         press: () => {
           startNewGame();
           this.list.close();
@@ -42,9 +42,9 @@ export class ChaptersScene extends Phaser.Scene {
         },
       },
       {
-        item: MenuItem.ChapterTwo,
+        item: MenuItem.ActTwo,
         press: () => {
-          startChapterTwo();
+          startActTwo();
           this.list.close();
           openThroughPit(this, SceneKey.Landing);
         },

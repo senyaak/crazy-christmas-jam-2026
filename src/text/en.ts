@@ -27,12 +27,14 @@ export const en: Texts = {
     items: {
       [MenuItem.NewGame]: 'New game',
       [MenuItem.Continue]: 'Continue',
-      [MenuItem.Chapters]: 'Chapters',
+      [MenuItem.Acts]: 'Acts',
       [MenuItem.Credits]: 'Credits',
       [MenuItem.Exit]: 'Exit',
-      [MenuItem.ChapterOne]: '1. Payday',
-      [MenuItem.ChapterTwo]: '2. Into the Deep',
+      [MenuItem.ActOne]: '1. Payday',
+      [MenuItem.ActTwo]: '2. Into the Deep',
       [MenuItem.Back]: 'Back',
+      [MenuItem.Resume]: 'Back to the game',
+      [MenuItem.ToMenu]: 'Quit to the menu',
     },
     technicalInfo: 'Technical Info',
     cannotExit: 'Your browser will not let Elfos go.\nClose this tab yourself.',
@@ -116,6 +118,7 @@ export const en: Texts = {
     chase: 'D: after the pea!',
   },
   landingHint: 'Arrows or WASD: walk',
+  riverHint: 'A / D: steer   Esc: pause',
   door: {
     hint: 'Space: slap the door   0-9: code   Enter: say',
     next: 'Enter: next',
@@ -123,15 +126,14 @@ export const en: Texts = {
     remembered: 'DR-47 will remember that.',
   },
   gameOver: {
-    title: 'GAME OVER',
     hint: 'Space: again   Esc: menu',
   },
   toBeContinued: {
     title: 'To be continued...',
     hint: 'Space: menu',
   },
-  chapterEnd: {
-    title: 'End of\nchapter one',
+  actEnd: {
+    title: 'End of\nact one',
     hint: 'Space: next   Esc: menu',
   },
 };
