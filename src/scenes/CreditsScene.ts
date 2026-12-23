@@ -18,7 +18,7 @@ const CREDITS = [
   'Pixel art, voice of Santa, music of the game',
   'FLUX.2 klein by Black Forest Labs, with',
   'pixel-art LoRAs by svntax and Limbicnation;',
-  'Kokoro, Piper, Chatterbox by Resemble AI; ACE-Step',
+  'Kokoro, Piper, Chatterbox, Qwen3-TTS; ACE-Step 1.5',
   '',
   'Meatbag in between, who only typed the prompts',
   'Senyaak',
