@@ -2,12 +2,14 @@ import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { Milestone, milestones } from '../milestones';
 import { BoothScene } from '../scenes/BoothScene';
+import { CellarScene, type CellarSnapshot } from '../scenes/CellarScene';
+import { ChaptersScene } from '../scenes/ChaptersScene';
 import { CreditsScene } from '../scenes/CreditsScene';
-import { IntroScene } from '../scenes/IntroScene';
 import { MenuScene } from '../scenes/MenuScene';
 import { PitScene, type PitSnapshot } from '../scenes/PitScene';
 import { RaceScene, type RaceSnapshot } from '../scenes/RaceScene';
 import { type SoundButton, SoundButtonsScene } from '../scenes/SoundButtonsScene';
+import { StoryScene, type StorySnapshot } from '../scenes/StoryScene';
 import type { Flag } from '../ui/Flags';
 
 export interface TextSnapshot {
@@ -30,11 +32,11 @@ export interface GameSnapshot {
   audible: string[];
   soundButtons: SoundButton[];
   flags: Flag[];
-  /** The frame of the story, from 1. */
-  introFrame: number | null;
+  story: StorySnapshot | null;
   /** The number chosen at the booth. */
   bet: number | null;
   race: RaceSnapshot | null;
+  cellar: CellarSnapshot | null;
   /** How many effects have been played. */
   effects: number;
 }
@@ -101,10 +103,11 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
         const { centerX, centerY } = text.getBounds();
         return { text: text.text, x: centerX, y: centerY };
       });
-    const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof CreditsScene);
+    const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof ChaptersScene || scene instanceof CreditsScene);
     const pit = scenes.find((scene) => scene instanceof PitScene);
     const music = game.sound.get<Phaser.Sound.WebAudioSound>(Asset.MenuMusic);
-    const intro = scenes.find((scene) => scene instanceof IntroScene);
+    const story = scenes.find((scene) => scene instanceof StoryScene);
+    const cellar = scenes.find((scene) => scene instanceof CellarScene);
     const booth = scenes.find((scene) => scene instanceof BoothScene);
     const race = scenes.find((scene) => scene instanceof RaceScene);
     if (buttons === undefined) throw new Error('the buttons are not on screen');
@@ -119,9 +122,10 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
         : { playing: music.isPlaying, loop: music.loop, seek: music.seek, mute: music.currentConfig.mute === true, volume: music.currentConfig.volume ?? 1 },
       soundButtons: buttons.snapshot(),
       flags: buttons.languageFlags(),
-      introFrame: intro === undefined ? null : intro.frameNumber,
+      story: story === undefined ? null : story.snapshot(),
       bet: booth === undefined ? null : booth.number,
       race: race === undefined ? null : race.snapshot(),
+      cellar: cellar === undefined ? null : cellar.snapshot(),
       effects,
     };
   };

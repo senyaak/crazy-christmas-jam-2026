@@ -1,7 +1,5 @@
 # The race
 
-> **Incomplete.** What a won or a lost bet leads to in the story.
-
 Four reindeer run, and Elfos shouts from the stand. The one he has bet on is marked.
 
 ## R1. The race waits for the player
@@ -46,6 +44,6 @@ fans the best of the others, and both bars MUST start anew.
 
 ## R5. After the race
 
-- **S1.** `#q3aws` WHEN the race is over and the player presses Space THEN the booth opens for another bet.
+- **S1.** `#q3aws` WHEN the race is over and the player presses Space THEN the story goes on ([../tavern/story.md](../tavern/story.md)).
 - **S2.** `#jb9zn` WHEN the player presses Escape in a race THEN the menu opens.
 - **S3.** `#kv56e` WHEN the player still presses Space in the two seconds after the finish THEN the result stays on screen.

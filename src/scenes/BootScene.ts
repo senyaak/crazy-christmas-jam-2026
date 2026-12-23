@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
-import { Asset, INTRO_PICTURES, introLine, REINDEER, SOUND_BUTTON } from '../assets';
+import { Asset, REINDEER, SOUND_BUTTON } from '../assets';
 import { reportFailure } from '../failures';
+import { Line, spoken, STORIES } from '../story/stories';
 import { Language } from '../text/language';
 import { FONT } from '../view';
 import { SceneKey } from './keys';
@@ -26,15 +27,15 @@ export class BootScene extends Phaser.Scene {
     this.load.image(Asset.Stand, 'gen/race-stand.png');
     this.load.image(Asset.Shouting, 'gen/elfos-shouting.png');
     this.load.spritesheet(Asset.Reindeer, 'gen/reindeer.png', REINDEER);
-    INTRO_PICTURES.forEach((picture, frame) => {
-      if (picture !== null) this.load.image(picture, `gen/${picture}.png`);
-      for (const language of Object.values(Language)) {
-        this.load.audio(introLine(frame, language), `gen/voice/${introLine(frame, language)}.mp3`);
-      }
-    });
-    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic]) this.load.audio(track, `gen/${track}.mp3`);
+    this.load.image(Asset.Cellar, 'gen/cellar.png');
+    const pictures = Object.values(STORIES).flatMap((story) => story.frames.map((frame) => frame.picture));
+    for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, `gen/${picture}.png`);
+    for (const line of Object.values(Line)) {
+      for (const language of Object.values(Language)) this.load.audio(spoken(line, language), `gen/voice/${spoken(line, language)}.mp3`);
+    }
+    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic]) this.load.audio(track, `gen/${track}.mp3`);
     this.load.audio(Asset.MenuMusic, ['bundle/menu-circus.ogg', 'bundle/menu-circus.mp3']);
-    for (const effect of [Asset.Bump1, Asset.Bump2, Asset.Bump3, Asset.Crowd, Asset.Chatter, Asset.Gallop, Asset.Good, Asset.Bad, Asset.Won]) {
+    for (const effect of [Asset.Bump1, Asset.Bump2, Asset.Bump3, Asset.Crowd, Asset.Chatter, Asset.Gallop, Asset.Good, Asset.Bad, Asset.Won, Asset.Fall]) {
       this.load.audio(effect, [`bundle/${effect}.ogg`, `bundle/${effect}.mp3`]);
     }
   }

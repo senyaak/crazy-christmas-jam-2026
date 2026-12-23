@@ -13,6 +13,26 @@ export enum KeyName {
   Escape = 'Escape',
 }
 
+/** Tells whether any of the keys is held down. */
+export function holdKeys(scene: Phaser.Scene, keys: readonly KeyName[]): () => boolean {
+  const { keyboard } = scene.input;
+  const names: readonly string[] = keys;
+  const held = new Set<string>();
+  if (keyboard === null) {
+    console.warn(`No keyboard input: ${names.join(', ')} does nothing in ${scene.scene.key}`);
+    return () => false;
+  }
+  keyboard.on('keydown', (event: KeyboardEvent) => {
+    if (names.includes(event.code)) held.add(event.code);
+  });
+  keyboard.on('keyup', (event: KeyboardEvent) => held.delete(event.code));
+  // The page does not hear of a key that is let go elsewhere
+  const letGo = (): void => held.clear();
+  scene.game.events.on('blur', letGo);
+  scene.events.once('shutdown', () => scene.game.events.off('blur', letGo));
+  return () => held.size > 0;
+}
+
 /** Calls back on every press of any of the keys, but not on the repeats of a held one. */
 export function onKey(scene: Phaser.Scene, keys: KeyName | readonly KeyName[], pressed: () => void): void {
   const { keyboard } = scene.input;

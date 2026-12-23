@@ -10,7 +10,7 @@ test('menu/start:r1s1#g2sxx "New game" drops Elfos into the light and opens the 
   expect(await page.evaluate(() => window.gameTest.brightness(0, 360))).toBeGreaterThan(180);
 
   const playing = await game.advance(1500);
-  expect(playing.scenes).toEqual(['Intro']);
+  expect(playing.scenes).toEqual(['Story']);
 });
 
 test('menu/start:r1s2#m3c2h the items do not react during the fall', async ({ game, page }) => {
@@ -21,13 +21,13 @@ test('menu/start:r1s2#m3c2h the items do not react during the fall', async ({ ga
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   expect((await game.advance(100)).scenes).toEqual(['Pit', 'Menu']);
-  expect((await game.advance(2000)).scenes).toEqual(['Intro']);
+  expect((await game.advance(2000)).scenes).toEqual(['Story']);
 });
 
 test('menu/start:r2s1#r3zbx "New game" opens the story, "Continue" the booth', async ({ game }) => {
   await game.open();
   await game.click('New game');
-  expect((await game.advance(2500)).scenes).toEqual(['Intro']);
+  expect((await game.advance(2500)).scenes).toEqual(['Story']);
   await game.reload();
   await game.click('Continue');
   expect((await game.advance(2500)).scenes).toEqual(['Booth']);

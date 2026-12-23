@@ -7,6 +7,8 @@ The menu opens as soon as the game has loaded; there is no screen before it. The
 
 ## R1. "Continue" is there only with a save
 
+Once a chapter is finished there is "Chapters" too ([chapters.md](chapters.md)).
+
 - **S1.** `#xsp3f` WHEN there is no save THEN the items are "New game", "Credits" and "Exit".
 - **S2.** `#w647j` WHEN there is a save THEN the items are "New game", "Continue", "Credits" and "Exit".
 

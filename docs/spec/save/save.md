@@ -1,18 +1,17 @@
 # The save
 
-> **Incomplete.** What of the game is saved: so far only that one was started.
-
 There is one save, kept in the player's browser.
 
 ## R1. Starting a new game makes a save
 
-A new game MUST replace the save that is there.
+A new game MUST replace the save that is there. The chapters that were finished stay so.
 
 - **S1.** `#yb9mb` WHEN the player starts a new game and then reloads the page THEN the menu has "Continue".
 
 ## R2. "Continue" keeps the save
 
 - **S1.** `#xaa46` WHEN the player continues THEN the save is the same as before.
+- **S2.** `#n7rpr` WHEN the player has come to the cellar ([../tavern/cellar.md](../tavern/cellar.md)), reloads the page and continues THEN the cellar opens.
 
 ## R3. A save that cannot be read is reported and counts as none
 

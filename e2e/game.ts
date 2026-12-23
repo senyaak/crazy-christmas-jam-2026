@@ -80,6 +80,44 @@ export class Game {
     return this.press('Space');
   }
 
+  /** Opens the game and goes on in the cellar, as a player does who has been there. */
+  async toCellar(): Promise<GameSnapshot> {
+    await this.open();
+    await this.page.evaluate(() => {
+      localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: 'cellar', chaptersDone: 0 }));
+    });
+    await this.reload();
+    await this.click('Continue');
+    return this.advance(2500);
+  }
+
+  /** On to the pea that has rolled away: all peas are sorted right. */
+  async toChase(): Promise<GameSnapshot> {
+    await this.toCellar();
+    await this.press('Space');
+    await this.sortAll();
+    return this.advance(4000);
+  }
+
+  async sortAll(): Promise<GameSnapshot> {
+    for (let i = 0; i < 40; i++) {
+      const state = await this.advance(17);
+      if (state.cellar === null) throw new Error('this is not the cellar');
+      if (state.cellar.phase !== 'sorting') return state;
+      await this.page.keyboard.press(state.cellar.pea === 'good' ? 'a' : 'd');
+    }
+    throw new Error('the peas do not end');
+  }
+
+  /** Leads Elfos behind the barrel, where the chapter ends. */
+  async toChapterEnd(): Promise<GameSnapshot> {
+    await this.toChase();
+    await this.page.keyboard.down('d');
+    const state = await this.advance(6000);
+    await this.page.keyboard.up('d');
+    return state;
+  }
+
   async locate(label: string): Promise<{ x: number; y: number }> {
     const state = await this.page.evaluate(() => window.gameTest.state());
     const text = state.texts.find((t) => plain(t.text) === label);
@@ -117,7 +155,7 @@ const plain = (text: string): string => text.replace(/^> (.*) <$/, '$1');
 
 /** The menu items on screen, from top to bottom. */
 export function items(state: GameSnapshot): string[] {
-  const labels = ['New game', 'Continue', 'Credits', 'Exit'];
+  const labels = ['New game', 'Continue', 'Chapters', 'Credits', 'Exit'];
   return state.texts.map((t) => plain(t.text)).filter((text) => labels.includes(text));
 }
 

@@ -13,7 +13,7 @@ test('menu/music:r2s1#me5db the music is silent once the game has opened', async
   await game.open();
   await game.click('New game');
   const state = await game.advance(2500);
-  expect(state.scenes).toEqual(['Intro']);
+  expect(state.scenes).toEqual(['Story']);
   expect(state.music.playing).toBe(false);
 });
 
@@ -35,6 +35,6 @@ test('menu/music:r2s1#me5db turning the music on during the fall does not keep i
   await game.click('New game');
   await game.clickSoundButton('music');
   const state = await game.advance(2500);
-  expect(state.scenes).toEqual(['Intro']);
+  expect(state.scenes).toEqual(['Story']);
   expect(state.music.playing).toBe(false);
 });

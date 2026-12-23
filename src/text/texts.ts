@@ -1,4 +1,5 @@
 import type { Complaint } from '../race/Race';
+import type { Line } from '../story/stories';
 
 export interface Answers {
   /** What the reindeer says. */
@@ -10,11 +11,8 @@ export interface Answers {
 
 /** All that the game says in the player's language. */
 export interface Texts {
-  intro: {
-    /** What Santa tells, a line for each frame. */
-    lines: readonly [string, string, string, string, string, string, string];
-    hint: string;
-  };
+  santa: Record<Line, string>;
+  storyHint: string;
   booth: {
     question: string;
     bet(number: number): string;
@@ -33,6 +31,17 @@ export interface Texts {
     wins(number: number): string;
     won: string;
     lost: string;
-    again: string;
+    next: string;
+  };
+  cellar: {
+    howTo: readonly string[];
+    start: string;
+    good: string;
+    bad: string;
+    chase: string;
+  };
+  chapterEnd: {
+    title: string;
+    hint: string;
   };
 }

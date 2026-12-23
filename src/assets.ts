@@ -1,5 +1,3 @@
-import type { Language } from './text/language';
-
 /** Keys of loaded files. */
 export enum Asset {
   Elfos = 'elfos',
@@ -12,16 +10,19 @@ export enum Asset {
   Stand = 'race-stand',
   Reindeer = 'reindeer',
   Shouting = 'elfos-shouting',
+  Cellar = 'cellar-room',
   MenuMusic = 'menu-music',
   IntroMusic = 'intro-music',
   LobbyMusic = 'lobby-music',
   RaceMusic = 'race-music',
+  CellarMusic = 'cellar-music',
   Crowd = 'crowd',
   Chatter = 'chatter',
   Gallop = 'gallop',
   Good = 'good',
   Bad = 'bad',
   Won = 'won',
+  Fall = 'fall',
   Bump1 = 'bump-1',
   Bump2 = 'bump-2',
   Bump3 = 'bump-3',
@@ -32,13 +33,6 @@ export const SOUND_BUTTON = { frameWidth: 36, frameHeight: 32 };
 
 /** The size of one reindeer in its sheet: a row for each number, two steps of the gallop. */
 export const REINDEER = { frameWidth: 64, frameHeight: 60 };
-
-/** The frames of the story, one for each line of Santa; the fifth stays dark. */
-export const INTRO_PICTURES = ['intro-1', 'intro-2', 'intro-3', 'intro-4', null, 'intro-6', 'intro-7'] as const;
-
-export function introLine(frame: number, language: Language): string {
-  return `intro-${frame + 1}-${language}`;
-}
 
 export enum Walk {
   Down = 'elfos/down',

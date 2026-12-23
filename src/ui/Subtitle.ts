@@ -1,0 +1,40 @@
+import type * as Phaser from 'phaser';
+import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+
+const BAR_HEIGHT = 66;
+
+/** What Santa says, on a dark bar at the bottom. */
+export class Subtitle {
+  private readonly bar: Phaser.GameObjects.Rectangle;
+  private readonly text: Phaser.GameObjects.Text;
+
+  constructor(scene: Phaser.Scene, depth: number) {
+    this.bar = scene.add.rectangle(0, GAME_HEIGHT - BAR_HEIGHT, GAME_WIDTH, BAR_HEIGHT, 0x000000, 0.78).setOrigin(0).setDepth(depth);
+    this.text = scene.add
+      .text(GAME_WIDTH / 2, 0, '', { ...textStyle(FontSize.Normal, Colour.Text), align: 'center', lineSpacing: 4 })
+      .setOrigin(0.5)
+      .setDepth(depth);
+    this.hide();
+  }
+
+  /** In the dark there is nothing to look at but the words: they stand in the middle. */
+  show(words: string, dark = false): void {
+    this.bar.setVisible(!dark);
+    this.text.setVisible(true).setY(dark ? GAME_HEIGHT / 2 : GAME_HEIGHT - BAR_HEIGHT / 2);
+    this.breakEvenly(words);
+  }
+
+  hide(): void {
+    this.bar.setVisible(false);
+    this.text.setVisible(false);
+  }
+
+  /** Breaks the words into as few lines as they need, and those as even as can be. */
+  private breakEvenly(words: string): void {
+    const linesAt = (width: number): string[] => this.text.setWordWrapWidth(width).getWrappedText(words);
+    let width = GAME_WIDTH - 24;
+    const fewest = linesAt(width).length;
+    while (linesAt(width - FontSize.Normal).length === fewest && width > GAME_WIDTH / 3) width -= FontSize.Normal;
+    this.text.setWordWrapWidth(width).setText(words);
+  }
+}

@@ -4,7 +4,7 @@ test('intro:r1s1#ty63s intro:r1s3#m9e6z Santa tells the story frame by frame, an
   await game.open();
   await game.click('New game');
   const first = await game.advance(1500);
-  expect(first.introFrame).toBe(1);
+  expect(first.story).toEqual({ story: 'intro', frame: 1 });
   expect(hasText(first, 'there lived Santa Claus')).toBe(true);
   expect(first.audible).toContain('intro-1-en');
 
@@ -12,8 +12,8 @@ test('intro:r1s1#ty63s intro:r1s3#m9e6z Santa tells the story frame by frame, an
 
   const seen = new Set<number>();
   let state = first;
-  for (let i = 0; i < 90 && state.introFrame !== null; i++) {
-    seen.add(state.introFrame);
+  for (let i = 0; i < 90 && state.story !== null; i++) {
+    seen.add(state.story.frame);
     state = await game.advance(1000);
   }
   expect([...seen]).toEqual([1, 2, 3, 4, 5, 6, 7]);
@@ -25,7 +25,7 @@ test('intro:r1s2#vqw7m the fifth frame is dark', async ({ game, page }) => {
   await game.click('New game');
   await game.advance(2500);
   for (let i = 0; i < 4; i++) await game.press('Space');
-  expect((await game.advance(700)).introFrame).toBe(5);
+  expect((await game.advance(700)).story).toEqual({ story: 'intro', frame: 5 });
   // Below the buttons and the hint, above the words
   expect(await page.evaluate(() => window.gameTest.brightness(50, 90))).toBeLessThan(1);
 });
@@ -35,11 +35,11 @@ test('intro:r2s1#cd88k intro:r2s2#q5mxn Space and a click go to the next frame, 
   await game.click('New game');
   await game.advance(2500);
   const second = await game.press('Space');
-  expect(second.introFrame).toBe(2);
+  expect(second.story).toEqual({ story: 'intro', frame: 2 });
   expect(second.audible).toContain('intro-2-en');
   expect(second.audible).not.toContain('intro-1-en');
   await page.mouse.click(700, 300);
-  expect((await game.advance()).introFrame).toBe(3);
+  expect((await game.advance()).story).toEqual({ story: 'intro', frame: 3 });
 });
 
 test('intro:r2s3#jtqv6 Escape skips the story', async ({ game }) => {

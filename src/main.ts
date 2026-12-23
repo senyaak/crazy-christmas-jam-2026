@@ -2,12 +2,15 @@ import * as Phaser from 'phaser';
 import { reportFailure, watchUncaught } from './failures';
 import { BoothScene } from './scenes/BoothScene';
 import { BootScene } from './scenes/BootScene';
+import { CellarScene } from './scenes/CellarScene';
+import { ChapterEndScene } from './scenes/ChapterEndScene';
+import { ChaptersScene } from './scenes/ChaptersScene';
 import { CreditsScene } from './scenes/CreditsScene';
-import { IntroScene } from './scenes/IntroScene';
 import { MenuScene } from './scenes/MenuScene';
 import { PitScene } from './scenes/PitScene';
 import { RaceScene } from './scenes/RaceScene';
 import { SoundButtonsScene } from './scenes/SoundButtonsScene';
+import { StoryScene } from './scenes/StoryScene';
 import { Colour, GAME_HEIGHT, GAME_WIDTH } from './view';
 
 function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
@@ -22,7 +25,10 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
       width: GAME_WIDTH,
       height: GAME_HEIGHT,
     },
-    scene: [BootScene, PitScene, MenuScene, CreditsScene, IntroScene, BoothScene, RaceScene, SoundButtonsScene],
+    scene: [
+      BootScene, PitScene, MenuScene, ChaptersScene, CreditsScene,
+      StoryScene, BoothScene, RaceScene, CellarScene, ChapterEndScene, SoundButtonsScene,
+    ],
     ...(seed === undefined ? {} : { seed }),
   });
 }

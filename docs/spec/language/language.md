@@ -7,7 +7,7 @@ corner of every screen, and the chosen one stands out.
 
 ## R1. A click on a flag chooses its language
 
-The story, the booth and the race MUST be in the language.
+All but the menu and the credits MUST be in the language.
 
 - **S1.** `#vkd2r` WHEN the player clicks a flag THEN the language is that of the flag, and only this flag stands out.
 - **S2.** `#n9xge` WHEN the language is Russian THEN the cashier asks and the race explains itself in Russian.

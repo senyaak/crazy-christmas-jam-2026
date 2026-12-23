@@ -1,21 +1,28 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { Milestone, milestones } from '../milestones';
-import { readSave, writeSave } from '../save';
-import { fadeOutMusic, playMusic } from '../sound/music';
+import { Checkpoint, readSave, startNewGame } from '../save';
+import { playMusic } from '../sound/music';
+import { StoryKey } from '../story/stories';
 import { ItemList, type ListItem } from '../ui/ItemList';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
-import { DROP_MS, PitScene } from './PitScene';
+import { leaveThroughPit } from './leaveThroughPit';
+import type { StoryStart } from './StoryScene';
 
 const TECHNICAL_INFO_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 
 export enum MenuLabel {
   NewGame = 'New game',
   Continue = 'Continue',
+  Chapters = 'Chapters',
   Credits = 'Credits',
   Exit = 'Exit',
 }
+
+const LIST_TOP = 116;
+/** Under the longest list. */
+const NOTICE_Y = 246;
 
 export class MenuScene extends Phaser.Scene {
   private list!: ItemList<MenuLabel>;
@@ -44,7 +51,7 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setShadow(2, 2, '#000000', 0);
 
-    this.list = new ItemList(this, GAME_WIDTH / 2, 116, this.items());
+    this.list = new ItemList(this, GAME_WIDTH / 2, LIST_TOP, this.items());
     this.technicalInfo = this.add
       .text(8, GAME_HEIGHT - 16, 'Technical Info', textStyle(FontSize.Small, Colour.Text))
       .setShadow(1, 1, '#000000', 0)
@@ -54,7 +61,7 @@ export class MenuScene extends Phaser.Scene {
     this.technicalInfo.on(Phaser.Input.Events.POINTER_UP, () => window.open(TECHNICAL_INFO_URL, '_blank', 'noopener'));
 
     this.notice = this.add
-      .text(GAME_WIDTH / 2, 222, '', { ...textStyle(FontSize.Small, Colour.Selected), align: 'center', lineSpacing: 4 })
+      .text(GAME_WIDTH / 2, NOTICE_Y, '', { ...textStyle(FontSize.Small, Colour.Selected), align: 'center', lineSpacing: 4 })
       .setOrigin(0.5, 0)
       .setShadow(1, 1, '#000000', 0);
     milestones.emit(Milestone.Ready, undefined);
@@ -65,12 +72,18 @@ export class MenuScene extends Phaser.Scene {
       {
         label: MenuLabel.NewGame,
         press: () => {
-          writeSave({ startedAt: Date.now() });
-          this.fallInto(SceneKey.Intro);
+          startNewGame();
+          const start: StoryStart = { story: StoryKey.Intro };
+          this.fallInto(SceneKey.Story, start);
         },
       },
     ];
-    if (readSave() !== null) items.push({ label: MenuLabel.Continue, press: () => this.fallInto(SceneKey.Booth) });
+    const save = readSave();
+    if (save !== null && save.checkpoint !== Checkpoint.End) {
+      const scene = save.checkpoint === Checkpoint.Cellar ? SceneKey.Cellar : SceneKey.Booth;
+      items.push({ label: MenuLabel.Continue, press: () => this.fallInto(scene) });
+    }
+    if (save !== null && save.chaptersDone > 0) items.push({ label: MenuLabel.Chapters, press: () => this.scene.start(SceneKey.Chapters) });
     items.push(
       { label: MenuLabel.Credits, press: () => this.scene.start(SceneKey.Credits) },
       { label: MenuLabel.Exit, press: () => this.exit() },
@@ -78,16 +91,10 @@ export class MenuScene extends Phaser.Scene {
     return items;
   }
 
-  private fallInto(scene: SceneKey): void {
+  private fallInto(scene: SceneKey, data?: object): void {
     this.list.close();
     this.technicalInfo.disableInteractive();
-    fadeOutMusic(this, DROP_MS);
-    this.tweens.add({ targets: this.children.getAll(), alpha: 0, duration: DROP_MS / 2 });
-    const pit = this.scene.get<PitScene>(SceneKey.Pit);
-    pit.dropIntoLight(() => {
-      this.scene.stop(SceneKey.Pit);
-      this.scene.start(scene);
-    });
+    leaveThroughPit(this, scene, data);
   }
 
   private exit(): void {

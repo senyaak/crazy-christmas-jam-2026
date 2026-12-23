@@ -154,7 +154,7 @@ test('races/race:r3s5#j96h8 before the home stretch Space does nothing', async (
   expect(raceOf(await game.press('Space'))).toMatchObject({ phase: 'running', onHomeStretch: false, cheer: 0 });
 });
 
-test('races/race:r4s1#t2a3w races/race:r5s1#q3aws races/race:r5s3#kv56e a player who answers right and cheers wins, and can bet again', async ({ game, page }) => {
+test('races/race:r4s1#t2a3w races/race:r5s1#q3aws races/race:r5s3#kv56e tavern/story:r1s1#b5k5f a player who answers right and cheers wins, and the story goes on', async ({ game, page }) => {
   await game.open();
   await game.toRace(3);
   const end = await play(page, { answers: true, cheers: true });
@@ -164,15 +164,17 @@ test('races/race:r4s1#t2a3w races/race:r5s1#q3aws races/race:r5s3#kv56e a player
   // The key that was mashed at the finish must not skip the result
   expect((await game.press('Space')).scenes).toEqual(['Race']);
   await game.advance(2100);
-  expect((await game.press('Space')).scenes).toEqual(['Booth']);
+  expect((await game.press('Space')).story).toEqual({ story: 'won', frame: 1 });
 });
 
-test('races/race:r4s2#k64g8 a player who only watches loses', async ({ game, page }) => {
+test('races/race:r4s2#k64g8 tavern/story:r1s2#pbk9z a player who only watches loses, and the story goes on the other way', async ({ game, page }) => {
   await game.open();
   await game.toRace(3);
   const end = await play(page, { answers: false, cheers: false });
   expect(raceOf(end).winner).not.toBe(2);
   expect(hasText(end, 'There goes the pay...')).toBe(true);
+  await game.advance(2100);
+  expect((await game.press('Space')).story).toEqual({ story: 'lost', frame: 1 });
 });
 
 test('races/race:r5s2#jb9zn Escape leads to the menu', async ({ game }) => {

@@ -7,7 +7,7 @@ test('language:r1s1#vkd2r language:r2s1#w944m a flag chooses its language, and S
   await game.advance(2500);
 
   const russian = await game.clickFlag('ru');
-  expect(russian.introFrame).toBe(1);
+  expect(russian.story).toEqual({ story: 'intro', frame: 1 });
   expect(languages(russian)).toEqual(['ru']);
   expect(hasText(russian, 'Давным-давно')).toBe(true);
   expect(russian.audible).toContain('intro-1-ru');

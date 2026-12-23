@@ -18,6 +18,13 @@ test('save:r2s1#xaa46 "Continue" keeps the save', async ({ game, page }) => {
   expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe('{"startedAt":12345}');
 });
 
+test('save:r2s2#n7rpr "Continue" goes on in the cellar', async ({ game }) => {
+  await game.toCellar();
+  await game.reload();
+  await game.click('Continue');
+  expect((await game.advance(2500)).scenes).toEqual(['Cellar']);
+});
+
 test('save:r3s1#exnb2 a damaged save is reported and counts as none', async ({ game, page }) => {
   await game.open();
   await page.evaluate((key) => localStorage.setItem(key, '{broken'), KEY);

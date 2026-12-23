@@ -3,12 +3,14 @@ import { Asset } from '../assets';
 import { ANSWER_MS, Race, RACE_LENGTH, RaceEventKind, RACERS, Side } from '../race/Race';
 import { playAmbience, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
+import { StoryKey } from '../story/stories';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble, Tail } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
 import { Panel } from '../ui/Panel';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
+import type { StoryStart } from './StoryScene';
 import { drawTrack, LANE_HEIGHT, TRACK_TOP, TRACK_WIDTH } from './track';
 
 export interface RaceStart {
@@ -221,10 +223,10 @@ export class RaceScene extends Phaser.Scene {
   }
 
   private showPanel(): void {
-    const { howTo, start, wins, won, lost, again } = texts().race;
+    const { howTo, start, wins, won, lost, next } = texts().race;
     const { winner, own } = this.race;
     if (this.phase === RacePhase.HowTo) this.panel.show('', howTo, start);
-    else if (winner !== null) this.panel.show(wins(winner + 1), [winner === own ? won : lost], this.lockedFor > 0 ? '' : again);
+    else if (winner !== null) this.panel.show(wins(winner + 1), [winner === own ? won : lost], this.lockedFor > 0 ? '' : next);
     else this.panel.hide();
   }
 
@@ -269,7 +271,8 @@ export class RaceScene extends Phaser.Scene {
   private pressMain(): void {
     if (this.phase === RacePhase.Over) {
       if (this.lockedFor > 0) return;
-      this.scene.start(SceneKey.Booth);
+      const start: StoryStart = { story: this.race.winner === this.race.own ? StoryKey.Won : StoryKey.Lost };
+      this.scene.start(SceneKey.Story, start);
       return;
     }
     if (this.phase === RacePhase.HowTo) {

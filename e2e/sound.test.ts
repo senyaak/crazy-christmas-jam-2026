@@ -59,7 +59,7 @@ test('sound:r5s1#sp2fr the buttons are on every screen', async ({ game }) => {
   await game.press('Escape');
   await game.click('New game');
   const playing = await game.advance(2500);
-  expect(playing.scenes).toEqual(['Intro']);
+  expect(playing.scenes).toEqual(['Story']);
   expect(soundButton(await game.clickSoundButton('music'), 'music').on).toBe(true);
 });
 
@@ -78,7 +78,7 @@ test('sound:r6s1#a5gws with both off nothing is heard anywhere', async ({ game }
   await game.press('Escape');
   await game.click('New game');
   await listen(4000);
-  expect((await game.advance()).scenes).toEqual(['Intro']);
+  expect((await game.advance()).scenes).toEqual(['Story']);
   await game.press('Escape');
   await listen(1000);
   await game.press('Space');
