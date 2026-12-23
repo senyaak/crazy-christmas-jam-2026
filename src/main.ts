@@ -6,11 +6,14 @@ import { CellarScene } from './scenes/CellarScene';
 import { ChapterEndScene } from './scenes/ChapterEndScene';
 import { ChaptersScene } from './scenes/ChaptersScene';
 import { CreditsScene } from './scenes/CreditsScene';
+import { DoorScene } from './scenes/DoorScene';
+import { LandingScene } from './scenes/LandingScene';
 import { MenuScene } from './scenes/MenuScene';
 import { PitScene } from './scenes/PitScene';
 import { RaceScene } from './scenes/RaceScene';
 import { SoundButtonsScene } from './scenes/SoundButtonsScene';
 import { StoryScene } from './scenes/StoryScene';
+import { ToBeContinuedScene } from './scenes/ToBeContinuedScene';
 import { Colour, GAME_HEIGHT, GAME_WIDTH } from './view';
 
 function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
@@ -27,7 +30,8 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
     },
     scene: [
       BootScene, PitScene, MenuScene, ChaptersScene, CreditsScene,
-      StoryScene, BoothScene, RaceScene, CellarScene, ChapterEndScene, SoundButtonsScene,
+      StoryScene, BoothScene, RaceScene, CellarScene, ChapterEndScene,
+      LandingScene, DoorScene, ToBeContinuedScene, SoundButtonsScene,
     ],
     ...(seed === undefined ? {} : { seed }),
   });

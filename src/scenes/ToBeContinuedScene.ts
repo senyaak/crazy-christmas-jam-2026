@@ -1,0 +1,29 @@
+import * as Phaser from 'phaser';
+import { onLanguageChange, texts } from '../text/language';
+import { KeyName, onKey } from '../ui/onKey';
+import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { SceneKey } from './keys';
+
+/** The end of what there is of the game so far. */
+export class ToBeContinuedScene extends Phaser.Scene {
+  constructor() {
+    super(SceneKey.ToBeContinued);
+  }
+
+  create(): void {
+    this.cameras.main.fadeIn(900, 255, 240, 180);
+    const title = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 20, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5);
+    const hint = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 20, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5);
+    const show = (): void => {
+      title.setText(texts().toBeContinued.title);
+      hint.setText(texts().toBeContinued.hint);
+    };
+    show();
+    onLanguageChange(this, show);
+    const leave = (): void => {
+      this.scene.start(SceneKey.Menu);
+    };
+    onKey(this, [KeyName.Space, KeyName.Enter, KeyName.Escape], leave);
+    this.input.on(Phaser.Input.Events.POINTER_UP, leave);
+  }
+}

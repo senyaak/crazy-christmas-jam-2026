@@ -5,6 +5,8 @@ import { BoothScene } from '../scenes/BoothScene';
 import { CellarScene, type CellarSnapshot } from '../scenes/CellarScene';
 import { ChaptersScene } from '../scenes/ChaptersScene';
 import { CreditsScene } from '../scenes/CreditsScene';
+import { DoorScene, type DoorSnapshot } from '../scenes/DoorScene';
+import { LandingScene, type LandingSnapshot } from '../scenes/LandingScene';
 import { MenuScene } from '../scenes/MenuScene';
 import { PitScene, type PitSnapshot } from '../scenes/PitScene';
 import { RaceScene, type RaceSnapshot } from '../scenes/RaceScene';
@@ -37,6 +39,8 @@ export interface GameSnapshot {
   bet: number | null;
   race: RaceSnapshot | null;
   cellar: CellarSnapshot | null;
+  landing: LandingSnapshot | null;
+  door: DoorSnapshot | null;
   /** How many effects have been played. */
   effects: number;
 }
@@ -97,6 +101,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const scenes = all.filter((scene) => scene !== buttons);
     const texts = scenes
       .flatMap((scene) => scene.children.getAll())
+      .flatMap((child) => (child instanceof Phaser.GameObjects.Container ? child.list : [child]))
       .filter((child) => child instanceof Phaser.GameObjects.Text)
       .filter((text) => text.visible && text.alpha > 0 && text.text !== '')
       .map((text) => {
@@ -108,6 +113,8 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const music = game.sound.get<Phaser.Sound.WebAudioSound>(Asset.MenuMusic);
     const story = scenes.find((scene) => scene instanceof StoryScene);
     const cellar = scenes.find((scene) => scene instanceof CellarScene);
+    const landing = scenes.find((scene) => scene instanceof LandingScene);
+    const door = scenes.find((scene) => scene instanceof DoorScene);
     const booth = scenes.find((scene) => scene instanceof BoothScene);
     const race = scenes.find((scene) => scene instanceof RaceScene);
     if (buttons === undefined) throw new Error('the buttons are not on screen');
@@ -126,6 +133,8 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       bet: booth === undefined ? null : booth.number,
       race: race === undefined ? null : race.snapshot(),
       cellar: cellar === undefined ? null : cellar.snapshot(),
+      landing: landing === undefined ? null : landing.snapshot(),
+      door: door === undefined ? null : door.snapshot(),
       effects,
     };
   };

@@ -8,6 +8,8 @@ export enum KeyName {
   Right = 'ArrowRight',
   A = 'KeyA',
   D = 'KeyD',
+  W = 'KeyW',
+  S = 'KeyS',
   Enter = 'Enter',
   Space = 'Space',
   Escape = 'Escape',
@@ -43,5 +45,18 @@ export function onKey(scene: Phaser.Scene, keys: KeyName | readonly KeyName[], p
   }
   keyboard.on('keydown', (event: KeyboardEvent) => {
     if (!event.repeat && names.includes(event.code)) pressed();
+  });
+}
+
+/** Calls back on every digit, of the row above the letters and of the number pad. */
+export function onDigit(scene: Phaser.Scene, pressed: (digit: number) => void): void {
+  const { keyboard } = scene.input;
+  if (keyboard === null) {
+    console.warn(`No keyboard input: digits do nothing in ${scene.scene.key}`);
+    return;
+  }
+  keyboard.on('keydown', (event: KeyboardEvent) => {
+    const match = /^(?:Digit|Numpad)(\d)$/.exec(event.code);
+    if (match !== null && !event.repeat) pressed(Number(match[1]));
   });
 }

@@ -79,8 +79,18 @@ export const de: Texts = {
     bad: 'SCHLECHT: D',
     chase: 'D: der Erbse nach!',
   },
+  landingHint: 'Pfeile oder WASD: gehen',
+  door: {
+    hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',
+    next: 'Enter: weiter',
+    joined: 'DR-47 kommt mit!',
+  },
+  toBeContinued: {
+    title: 'Fortsetzung folgt...',
+    hint: 'Leertaste: Menü',
+  },
   chapterEnd: {
     title: 'Ende des\nersten Kapitels',
-    hint: 'Leertaste: Menü',
+    hint: 'Leertaste: weiter   Esc: Menü',
   },
 };

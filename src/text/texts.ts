@@ -40,6 +40,16 @@ export interface Texts {
     bad: string;
     chase: string;
   };
+  landingHint: string;
+  door: {
+    hint: string;
+    next: string;
+    joined: string;
+  };
+  toBeContinued: {
+    title: string;
+    hint: string;
+  };
   chapterEnd: {
     title: string;
     hint: string;

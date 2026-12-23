@@ -12,6 +12,8 @@ A new game MUST replace the save that is there. The chapters that were finished 
 
 - **S1.** `#xaa46` WHEN the player continues THEN the save is the same as before.
 - **S2.** `#n7rpr` WHEN the player has come to the cellar ([../tavern/cellar.md](../tavern/cellar.md)), reloads the page and continues THEN the cellar opens.
+- **S3.** `#tta88` WHEN the player has come to the door ([../wonderland/door.md](../wonderland/door.md)), reloads the page and continues THEN the door is there.
+- **S4.** `#vn6j3` WHEN all there is of the game has been played THEN the menu has no "Continue".
 
 ## R3. A save that cannot be read is reported and counts as none
 

@@ -80,18 +80,26 @@ test('tavern/cellar:r3s1#nhz2r Escape leads from the cellar to the menu', async 
   expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Menu']);
 });
 
-test('tavern/cellar:r2s2#e3jep tavern/end:r1s1#vagc4 tavern/end:r1s2#h4kvq menu/chapters:r1s1#v9p5k Elfos falls into the pit of the menu', async ({ game }) => {
+test('tavern/cellar:r2s2#e3jep tavern/end:r1s1#vagc4 tavern/end:r1s3#psyf9 menu/chapters:r1s1#v9p5k Elfos falls into the pit of the menu', async ({ game }) => {
   const end = await game.toChapterEnd();
   expect(end.scenes).toEqual(['Pit', 'ChapterEnd']);
   expect(hasText(end, 'End of')).toBe(true);
-  const menu = await game.press('Space');
+  const menu = await game.press('Escape');
   expect(menu.scenes).toEqual(['Pit', 'Menu']);
-  expect(items(menu)).toEqual(['New game', 'Chapters', 'Credits', 'Exit']);
+  expect(items(menu)).toEqual(['New game', 'Continue', 'Chapters', 'Credits', 'Exit']);
+  await game.click('Continue');
+  expect((await game.advance(2500)).scenes).toEqual(['Landing']);
+});
+
+test('tavern/end:r1s2#h4kvq after the end chapter two begins', async ({ game }) => {
+  await game.toChapterEnd();
+  await game.press('Space');
+  expect((await game.advance(2500)).scenes).toEqual(['Landing']);
 });
 
 test('menu/chapters:r1s2#t6wre menu/chapters:r2s1#vxx57 menu/chapters:r2s2#e7vtb a finished chapter can be played again', async ({ game }) => {
   await game.toChapterEnd();
-  await game.press('Space');
+  await game.press('Escape');
   await game.click('Chapters');
   expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Menu']);
   await game.click('Chapters');

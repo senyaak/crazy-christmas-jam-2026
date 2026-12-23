@@ -8,6 +8,9 @@ export enum SceneKey {
   Race = 'Race',
   Cellar = 'Cellar',
   ChapterEnd = 'ChapterEnd',
+  Landing = 'Landing',
+  Door = 'Door',
+  ToBeContinued = 'ToBeContinued',
   Chapters = 'Chapters',
   SoundButtons = 'SoundButtons',
 }

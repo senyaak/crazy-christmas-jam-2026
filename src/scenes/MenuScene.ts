@@ -20,6 +20,13 @@ export enum MenuLabel {
   Exit = 'Exit',
 }
 
+const CONTINUE_AT: Record<Exclude<Checkpoint, Checkpoint.End>, SceneKey> = {
+  [Checkpoint.Booth]: SceneKey.Booth,
+  [Checkpoint.Cellar]: SceneKey.Cellar,
+  [Checkpoint.Landing]: SceneKey.Landing,
+  [Checkpoint.Door]: SceneKey.Door,
+};
+
 const LIST_TOP = 116;
 /** Under the longest list. */
 const NOTICE_Y = 246;
@@ -80,7 +87,7 @@ export class MenuScene extends Phaser.Scene {
     ];
     const save = readSave();
     if (save !== null && save.checkpoint !== Checkpoint.End) {
-      const scene = save.checkpoint === Checkpoint.Cellar ? SceneKey.Cellar : SceneKey.Booth;
+      const scene = CONTINUE_AT[save.checkpoint];
       items.push({ label: MenuLabel.Continue, press: () => this.fallInto(scene) });
     }
     if (save !== null && save.chaptersDone > 0) items.push({ label: MenuLabel.Chapters, press: () => this.scene.start(SceneKey.Chapters) });

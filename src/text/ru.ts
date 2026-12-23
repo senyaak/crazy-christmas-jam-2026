@@ -79,8 +79,18 @@ export const ru: Texts = {
     bad: 'ПЛОХИЕ: D',
     chase: 'D: за горошиной!',
   },
+  landingHint: 'Стрелки или WASD: идти',
+  door: {
+    hint: 'Пробел: шлёпнуть дверь   0-9: код   Enter: сказать',
+    next: 'Enter: дальше',
+    joined: 'DR-47 идёт с тобой!',
+  },
+  toBeContinued: {
+    title: 'Продолжение следует...',
+    hint: 'Пробел: меню',
+  },
   chapterEnd: {
     title: 'Конец\nпервой главы',
-    hint: 'Пробел: меню',
+    hint: 'Пробел: дальше   Esc: меню',
   },
 };

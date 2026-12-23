@@ -79,8 +79,18 @@ export const en: Texts = {
     bad: 'BAD: D',
     chase: 'D: after the pea!',
   },
+  landingHint: 'Arrows or WASD: walk',
+  door: {
+    hint: 'Space: slap the door   0-9: code   Enter: say',
+    next: 'Enter: next',
+    joined: 'DR-47 comes with you!',
+  },
+  toBeContinued: {
+    title: 'To be continued...',
+    hint: 'Space: menu',
+  },
   chapterEnd: {
     title: 'End of\nchapter one',
-    hint: 'Space: menu',
+    hint: 'Space: next   Esc: menu',
   },
 };

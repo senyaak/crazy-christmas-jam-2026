@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { startNewGame } from '../save';
+import { startChapterTwo, startNewGame } from '../save';
 import { StoryKey } from '../story/stories';
 import { ItemList } from '../ui/ItemList';
 import { KeyName, onKey } from '../ui/onKey';
@@ -10,10 +10,11 @@ import type { StoryStart } from './StoryScene';
 
 export enum ChapterLabel {
   One = '1. Payday',
+  Two = '2. Meatbag',
   Back = 'Back',
 }
 
-/** The chapters that were finished, to be played again. */
+/** The chapters the player has come to; the scene is there once the first is finished. */
 export class ChaptersScene extends Phaser.Scene {
   private list!: ItemList<ChapterLabel>;
 
@@ -41,6 +42,14 @@ export class ChaptersScene extends Phaser.Scene {
           startNewGame();
           this.list.close();
           leaveThroughPit(this, SceneKey.Story, start);
+        },
+      },
+      {
+        label: ChapterLabel.Two,
+        press: () => {
+          startChapterTwo();
+          this.list.close();
+          leaveThroughPit(this, SceneKey.Landing);
         },
       },
       { label: ChapterLabel.Back, press: back },

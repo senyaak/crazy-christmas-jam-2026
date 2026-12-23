@@ -10,4 +10,5 @@ What the game does, seen from outside. One area per folder.
 - [races/README.md](races/README.md) — the reindeer races: the bet and the race
 - [save/README.md](save/README.md) — what is kept between visits
 - [tavern/README.md](tavern/README.md) — after the bet: the tavern, the cellar, the end of chapter one
+- [wonderland/README.md](wonderland/README.md) — chapter two: the bottom of the pit, the door
 - [sound/README.md](sound/README.md) — turning the music and the effects off

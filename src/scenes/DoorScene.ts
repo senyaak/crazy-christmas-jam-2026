@@ -1,0 +1,243 @@
+import * as Phaser from 'phaser';
+import { Asset } from '../assets';
+import { Talk } from '../dialogue/Talk';
+import { DoorLock, Entry, FULL_HP } from '../door/DoorLock';
+import { Checkpoint, passDoor, reach } from '../save';
+import { playEffect } from '../sound/effects';
+import { playMusic } from '../sound/music';
+import { countOf, doorDialogue, DoorPassage } from '../text/dialogue/door';
+import { onLanguageChange, texts } from '../text/language';
+import { DoorPanel, Mood } from '../ui/DoorPanel';
+import { KeyName, onDigit, onKey } from '../ui/onKey';
+import { TalkBox } from '../ui/TalkBox';
+import { Colour, FontSize, textStyle } from '../view';
+import { BIG_WALK, BigElfos, createBigWalk } from './elfosBig';
+import { SceneKey } from './keys';
+
+/** The leaf of the door in the picture. It hangs on its right side. */
+const LEAF = { x: 445, y: 29, width: 116, height: 208 };
+const MIDDLE = { x: LEAF.x + LEAF.width / 2, y: LEAF.y + LEAF.height / 2 - 14 };
+const ELFOS = { x: 250, y: 246 };
+/** Where he stands to slap the door. */
+const AT_DOOR = { x: 396, y: 246 };
+const POSE_MS = 420;
+const SHOCK_MS = 900;
+const HP = { x: 8, y: 52, width: 100, height: 8 };
+const OPEN_MS = 1200;
+const WALK_MS = 1300;
+/** Where DR-47 hangs on Elfos, from his feet. */
+const BACK = { x: -26, y: -46 };
+
+export enum DoorPhase {
+  Talking = 'talking',
+  /** The code was right: what the door has to say, then it opens. */
+  Unlocked = 'unlocked',
+  Opening = 'opening',
+}
+
+export interface DoorSnapshot {
+  phase: DoorPhase;
+  passage: string;
+  choices: readonly string[];
+  typed: string;
+  hp: number;
+  slaps: number;
+  /** Whether DR-47 comes along. */
+  joined: boolean;
+}
+
+/** The door DR-47: it can be talked to, slapped, or opened with a code. */
+export class DoorScene extends Phaser.Scene {
+  private phase = DoorPhase.Talking;
+  private talk!: Talk;
+  private lock!: DoorLock;
+  private box!: TalkBox;
+  private panel!: DoorPanel;
+  private leaf!: Phaser.GameObjects.Image;
+  private elfos!: Phaser.GameObjects.Sprite;
+  private hpBar!: Phaser.GameObjects.Rectangle;
+  private hint!: Phaser.GameObjects.Text;
+  private joined = false;
+  private poseLeft = 0;
+
+  constructor() {
+    super(SceneKey.Door);
+  }
+
+  snapshot(): DoorSnapshot {
+    return {
+      phase: this.phase,
+      passage: this.talk.passage,
+      choices: this.choices().map((choice) => choice.words),
+      typed: this.lock.typed,
+      hp: this.lock.hp,
+      slaps: this.lock.slaps,
+      joined: this.joined,
+    };
+  }
+
+  create(): void {
+    reach(Checkpoint.Door);
+    this.phase = DoorPhase.Talking;
+    this.joined = false;
+    this.poseLeft = 0;
+    this.talk = new Talk(DoorPassage.Start);
+    this.lock = new DoorLock(Phaser.Math.RND, countOf(DoorPassage.Slap));
+    this.cameras.main.fadeIn(500);
+    playMusic(this, Asset.WonderlandMusic);
+
+    this.add.image(0, 0, Asset.DoorOpen).setOrigin(0);
+    this.leaf = this.add.image(LEAF.x + LEAF.width, LEAF.y, Asset.DoorLeaf).setOrigin(1, 0).setInteractive({ useHandCursor: true });
+    this.leaf.on(Phaser.Input.Events.POINTER_UP, () => this.slap());
+    createBigWalk(this);
+    this.panel = new DoorPanel(this, MIDDLE.x, MIDDLE.y, (digit) => this.type(digit));
+    this.elfos = this.add.sprite(ELFOS.x, ELFOS.y, Asset.ElfosBig, BigElfos.Stand).setOrigin(0.5, 1);
+
+    this.add.text(HP.x, HP.y - 12, 'HP', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
+    this.add.rectangle(HP.x, HP.y, HP.width, HP.height, 0x2a1020).setOrigin(0).setStrokeStyle(2, 0x0b1026);
+    this.hpBar = this.add.rectangle(HP.x, HP.y, HP.width, HP.height, 0xff4a4a).setOrigin(0);
+    this.hint = this.add.text(HP.x, 238, '', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
+    this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
+    this.showHint();
+    this.say();
+
+    onLanguageChange(this, () => {
+      this.showHint();
+      this.say();
+    });
+    onDigit(this, (digit) => this.type(digit));
+    onKey(this, KeyName.Space, () => this.slap());
+    onKey(this, KeyName.Escape, () => this.scene.start(SceneKey.Menu));
+  }
+
+  override update(_time: number, delta: number): void {
+    this.box.update(delta);
+    this.panel.update(delta, this.box.speaking);
+    if (this.poseLeft <= 0) return;
+    this.poseLeft -= delta;
+    if (this.poseLeft <= 0 && this.phase !== DoorPhase.Opening) this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(BigElfos.Stand).clearTint();
+  }
+
+  private choices(): ReturnType<Talk['choices']> {
+    return this.phase === DoorPhase.Talking ? this.talk.choices(doorDialogue()) : [];
+  }
+
+  private showHint(): void {
+    this.hint.setText(this.phase === DoorPhase.Talking ? texts().door.hint : '');
+  }
+
+  private say(): void {
+    const choices = this.choices().map((choice) => choice.words);
+    this.box.say(this.talk.at(doorDialogue()).words, choices, choices.length === 0 ? texts().door.next : '');
+  }
+
+  private goTo(passage: string): void {
+    this.talk.goTo(passage, doorDialogue());
+    playEffect(this, Asset.Robot);
+    this.say();
+  }
+
+  private answer(choice: number | null): void {
+    if (this.phase === DoorPhase.Unlocked) this.open();
+    else if (this.phase === DoorPhase.Talking && choice !== null) this.goTo(this.choices()[choice].to);
+  }
+
+  private slap(): void {
+    if (this.phase === DoorPhase.Unlocked) this.box.confirm();
+    if (this.phase !== DoorPhase.Talking || this.poseLeft > 0) return;
+    this.pose(BigElfos.Slap, POSE_MS);
+    this.elfos.setPosition(AT_DOOR.x, AT_DOOR.y);
+    playEffect(this, Asset.Slap);
+    this.cameras.main.shake(100, 0.008);
+    this.tweens.add({ targets: [this.leaf, this.panel.body], x: '+=4', duration: 50, yoyo: true });
+    const entry = this.lock.slap(Phaser.Math.RND);
+    if (entry === Entry.Right) this.unlock(`${DoorPassage.Slap} ${this.lock.slaps}`);
+    else {
+      this.panel.show(this.lock.typed, Mood.Annoyed);
+      this.goTo(`${DoorPassage.Slap} ${this.lock.slaps}`);
+    }
+  }
+
+  private type(digit: number): void {
+    if (this.phase !== DoorPhase.Talking || this.poseLeft > 0) return;
+    playEffect(this, Asset.Key);
+    const entry = this.lock.type(digit);
+    this.panel.show(this.lock.typed, entry === Entry.Wrong ? Mood.Furious : Mood.Calm);
+    if (entry === Entry.Owner) {
+      this.joined = true;
+      this.unlock(DoorPassage.Owner);
+    } else if (entry === Entry.Right) this.unlock(`${DoorPassage.Slap} ${countOf(DoorPassage.Slap)}`);
+    else if (entry === Entry.Wrong) this.shock();
+  }
+
+  private shock(): void {
+    this.pose(BigElfos.Shock, SHOCK_MS);
+    playEffect(this, Asset.Shock);
+    this.cameras.main.shake(300, 0.012).flash(200, 255, 255, 160);
+    this.tweens.add({ targets: this.elfos, x: ELFOS.x + 4, duration: 40, yoyo: true, repeat: 8 });
+    this.tweens.add({ targets: this.hpBar, width: (HP.width * this.lock.hp) / FULL_HP, duration: 300 });
+    this.goTo(`${DoorPassage.Shock} ${Math.min(this.lock.shocks, countOf(DoorPassage.Shock))}`);
+  }
+
+  private pose(frame: BigElfos, ms: number): void {
+    this.poseLeft = ms;
+    this.elfos.setFrame(frame);
+  }
+
+  private unlock(passage: string): void {
+    this.phase = DoorPhase.Unlocked;
+    this.panel.lock();
+    this.panel.show(this.lock.typed, passage === DoorPassage.Owner ? Mood.Pleased : Mood.Annoyed);
+    playEffect(this, Asset.Good);
+    this.showHint();
+    this.goTo(passage);
+  }
+
+  private open(): void {
+    this.phase = DoorPhase.Opening;
+    this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(BigElfos.Stand);
+    passDoor(this.joined);
+    this.box.end();
+    if (this.joined) this.dropPanel();
+    else this.swing();
+  }
+
+  /** The panel comes off the door, and Elfos takes it with him. */
+  private dropPanel(): void {
+    const { body } = this.panel;
+    playEffect(this, Asset.Clank);
+    this.tweens.add({ targets: body, y: ELFOS.y - 30, angle: 78, duration: 600, ease: 'Bounce.easeOut' });
+    this.tweens.add({
+      targets: body,
+      x: ELFOS.x + BACK.x,
+      y: ELFOS.y + BACK.y,
+      angle: -12,
+      scale: 0.6,
+      delay: 900,
+      duration: 600,
+      ease: 'Quad.easeInOut',
+      onComplete: () => {
+        this.hint.setText(texts().door.joined);
+        playEffect(this, Asset.Won);
+        this.swing();
+      },
+    });
+  }
+
+  /** The leaf turns on its hinges, with the panel if it is still there. */
+  private swing(): void {
+    playEffect(this, Asset.Hatch);
+    const targets = this.joined ? [this.leaf] : [this.leaf, this.panel.body];
+    this.tweens.add({ targets, scaleX: 0.08, duration: OPEN_MS, ease: 'Sine.easeInOut', onComplete: () => this.goThrough() });
+    if (!this.joined) this.tweens.add({ targets: this.panel.body, x: LEAF.x + LEAF.width - 5, duration: OPEN_MS, ease: 'Sine.easeInOut' });
+  }
+
+  private goThrough(): void {
+    this.elfos.play(BIG_WALK);
+    this.tweens.add({ targets: this.elfos, x: MIDDLE.x, duration: WALK_MS });
+    if (this.joined) this.tweens.add({ targets: this.panel.body, x: MIDDLE.x + BACK.x, duration: WALK_MS });
+    const camera = this.cameras.main;
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(SceneKey.ToBeContinued));
+    this.time.delayedCall(WALK_MS - 200, () => camera.fadeOut(600, 255, 240, 180));
+  }
+}

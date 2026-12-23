@@ -6,6 +6,8 @@ const STORAGE_KEY = 'elfos-in-wonderland/save';
 export enum Checkpoint {
   Booth = 'booth',
   Cellar = 'cellar',
+  Landing = 'landing',
+  Door = 'door',
   /** All there is has been played. */
   End = 'end',
 }
@@ -16,6 +18,8 @@ export interface Save {
   checkpoint: Checkpoint;
   /** How many chapters were ever finished; a new game keeps it. */
   chaptersDone: number;
+  /** Whether the panel of the door goes with Elfos. */
+  dr47: boolean;
 }
 
 function parseCheckpoint(value: unknown): Checkpoint {
@@ -30,9 +34,10 @@ function parseSave(data: unknown): Save {
   }
   return {
     startedAt: data.startedAt,
-    // The first saves had neither
+    // Older saves have less
     checkpoint: 'checkpoint' in data ? parseCheckpoint(data.checkpoint) : Checkpoint.Booth,
     chaptersDone: 'chaptersDone' in data && typeof data.chaptersDone === 'number' ? data.chaptersDone : 0,
+    dr47: 'dr47' in data && data.dr47 === true,
   };
 }
 
@@ -46,7 +51,7 @@ function writeSave(save: Save): void {
 }
 
 function newSave(chaptersDone: number): Save {
-  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone };
+  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false };
 }
 
 export function startNewGame(): void {
@@ -60,8 +65,20 @@ export function reach(checkpoint: Checkpoint): void {
   writeSave({ ...(save === null ? newSave(0) : save), checkpoint });
 }
 
-export function finishChapter(chapter: number): void {
+/** Chapter one is over, and the next one is there to go on with. */
+export function finishChapterOne(): void {
   const save = readSave();
   const old = save === null ? newSave(0) : save;
-  writeSave({ ...old, checkpoint: Checkpoint.End, chaptersDone: Math.max(old.chaptersDone, chapter) });
+  writeSave({ ...old, checkpoint: Checkpoint.Landing, chaptersDone: Math.max(old.chaptersDone, 1) });
+}
+
+export function startChapterTwo(): void {
+  finishChapterOne();
+  const save = readSave();
+  if (save !== null) writeSave({ ...save, dr47: false });
+}
+
+export function passDoor(dr47: boolean): void {
+  const save = readSave();
+  writeSave({ ...(save === null ? newSave(1) : save), checkpoint: Checkpoint.End, dr47 });
 }

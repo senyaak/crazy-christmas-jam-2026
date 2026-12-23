@@ -91,6 +91,17 @@ export class Game {
     return this.advance(2500);
   }
 
+  /** Opens the game and goes on where a player has been who has finished chapter one. */
+  async toChapterTwo(checkpoint: 'landing' | 'door'): Promise<GameSnapshot> {
+    await this.open();
+    await this.page.evaluate((reached) => {
+      localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: reached, chaptersDone: 1, dr47: false }));
+    }, checkpoint);
+    await this.reload();
+    await this.click('Continue');
+    return this.advance(2500);
+  }
+
   /** On to the pea that has rolled away: all peas are sorted right. */
   async toChase(): Promise<GameSnapshot> {
     await this.toCellar();
