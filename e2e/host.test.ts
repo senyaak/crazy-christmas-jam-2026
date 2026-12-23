@@ -52,11 +52,11 @@ async function toFight(game: Game): Promise<TeaSnapshot> {
 
 test('wonderland/host:r1s1#r5cmj a poke, and the head falls off', async ({ game }) => {
   expect(teaOf(await game.toActTwo('host', 3000)).phase).toBe('opening');
-  expect(teaOf(await game.advance(5500))).toMatchObject({ phase: 'playing', hp: 4, host: { hp: 4, head: 'on' } });
+  expect(teaOf(await game.advance(5500))).toMatchObject({ phase: 'playing', hp: 2, host: { hp: 4, head: 'on' } });
 });
 
 test('wonderland/host:r2s1#f3xkk a mug breaks', () => {
-  const duel = new Duel(middle);
+  const duel = new Duel(middle, { full: 4, grows: false });
   until(duel, TeaEvent.Mug);
   duel.x = 60;
   until(duel, TeaEvent.Break, 2);
@@ -64,7 +64,7 @@ test('wonderland/host:r2s1#f3xkk a mug breaks', () => {
 });
 
 test('wonderland/host:r2s2#nyd3y wonderland/host:r2s3#k72r6 the head rolls, lies, and goes home', () => {
-  const duel = new Duel(middle);
+  const duel = new Duel(middle, { full: 4, grows: false });
   until(duel, TeaEvent.HeadOff);
   expect(duel.head).toBe(HeadPlace.Off);
   goOn(duel, () => !duel.shots.some(({ kind, rolling }) => kind === ShotKind.Head && rolling));
@@ -86,7 +86,7 @@ test('wonderland/host:r2s4#aa4tj without health the fight starts anew', async ({
 });
 
 test('wonderland/host:r3s1#rz23e his own head hurts him, and nothing else', () => {
-  const duel = new Duel(middle);
+  const duel = new Duel(middle, { full: 4, grows: false });
   expect(throwHead(duel)).toContain(TeaEvent.HostHit);
   expect(duel.hostHp).toBe(HOST_HP - 1);
   expect(duel.head).toBe(HeadPlace.On);
@@ -116,7 +116,7 @@ test('wonderland/host:r3s2#fjdd3 the fight can be won', async ({ game, page }) =
 });
 
 test('wonderland/host:r4s1#sm2y7 squirrels and bees come', () => {
-  const duel = new Duel(middle);
+  const duel = new Duel(middle, { full: 4, grows: false });
   const came = new Set<FoeKind>();
   goOn(duel, () => {
     for (const { kind } of duel.foes) came.add(kind);

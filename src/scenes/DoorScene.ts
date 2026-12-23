@@ -2,8 +2,7 @@ import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { Talk } from '../dialogue/Talk';
 import { DoorLock, Entry } from '../door/DoorLock';
-import { FULL_HP } from '../health';
-import { Checkpoint, Collectable, passDoor, reach } from '../save';
+import { Checkpoint, Collectable, fullHp, passDoor, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { countOf, doorDialogue, DoorPassage } from '../text/dialogue/door';
@@ -122,7 +121,7 @@ export class DoorScene extends Phaser.Scene {
     this.joined = false;
     this.poseLeft = 0;
     this.talk = new Talk(DoorPassage.Start);
-    this.lock = new DoorLock(Phaser.Math.RND, countOf(DoorPassage.Slap));
+    this.lock = new DoorLock(Phaser.Math.RND, countOf(DoorPassage.Slap), fullHp());
     this.cameras.main.fadeIn(500);
     playMusic(this, Asset.WonderlandMusic);
 
@@ -132,7 +131,7 @@ export class DoorScene extends Phaser.Scene {
     this.panel = new DoorPanel(this, MIDDLE.x, MIDDLE.y, (digit) => this.type(digit));
     this.elfos = this.add.sprite(ELFOS.x, ELFOS.y, Asset.Elfos, Pose.Stand).setOrigin(0.5, SOLES).setScale(ELFOS.scale);
 
-    this.health = new HealthBar(this, FULL_HP);
+    this.health = new HealthBar(this, this.lock.hp);
     this.icon = new CollectableIcon(this, Collectable.Dr47);
     this.hint = this.add.text(HINT.x, HINT.y, '', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
     this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
@@ -283,6 +282,7 @@ export class DoorScene extends Phaser.Scene {
         if (!this.icon.isFound) {
           this.found.show();
           this.icon.fill();
+          this.health.show(this.lock.hp + 1, fullHp());
           playEffect(this, Asset.Won);
         }
         this.swing();

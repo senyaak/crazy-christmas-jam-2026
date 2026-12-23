@@ -1,6 +1,6 @@
 /** The rules of the flight from the wave, without a picture. `at` is how far something is from the start, in game pixels. */
 
-import { FULL_HP } from '../health';
+import type { Health } from '../health';
 import { Course, type Place, RAFT, type Random, reachOf, RIVER_LENGTH, SIDES } from './Course';
 
 const SPEED = 115;
@@ -46,7 +46,7 @@ export class River {
   lead = 0;
   x = 320;
   speed = SPEED;
-  hp = FULL_HP;
+  hp: number;
   /** How far the wave is behind the usual place of the door. */
   wave = WAVE.first;
   private aside = 0;
@@ -56,7 +56,8 @@ export class River {
   private flying = 0;
   private safe = 0;
 
-  constructor(random: Random) {
+  constructor(random: Random, private readonly health: Health) {
+    this.hp = health.full;
     this.course = new Course(random);
   }
 
@@ -67,6 +68,10 @@ export class River {
   /** How far the wave is behind the door. */
   get ahead(): number {
     return this.wave + this.lead;
+  }
+
+  get fullHp(): number {
+    return this.health.full;
   }
 
   get isSafe(): boolean {
@@ -117,7 +122,8 @@ export class River {
     }
     if (!shoe.taken && this.isNear(shoe, REACH)) {
       shoe.taken = true;
-      this.hp = Math.min(this.hp + 1, FULL_HP);
+      if (this.health.grows) this.health.full += 1;
+      this.hp = Math.min(this.hp + 1, this.health.full);
       events.push(RideEvent.Shoe);
     }
     if (this.safe === 0 && obstacles.some((obstacle) => this.isNear(obstacle, reachOf(obstacle.kind)))) {

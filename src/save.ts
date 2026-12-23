@@ -1,3 +1,4 @@
+import { type Health, START_HP } from './health';
 import { readStored, writeStored } from './storage';
 
 const STORAGE_KEY = 'elfos-in-wonderland/save';
@@ -124,4 +125,15 @@ export function keep(what: Collectable): void {
   const save = readSave();
   const old = save === null ? newSave(1) : save;
   writeSave({ ...old, found: [...old.found, what] });
+}
+
+/** Everything he has found gives Elfos a cell of health. */
+export function fullHp(): number {
+  const save = readSave();
+  return START_HP + (save === null ? 0 : save.found.length);
+}
+
+/** For a stage with this collectable, or with none. */
+export function healthFor(what: Collectable | null): Health {
+  return { full: fullHp(), grows: what !== null && !hasFound(what) };
 }

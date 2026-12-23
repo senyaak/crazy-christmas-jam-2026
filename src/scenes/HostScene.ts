@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Checkpoint, reach } from '../save';
+import { Checkpoint, healthFor, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { Duel, HeadPlace, HOST_HP, ShotKind } from '../tea/Duel';
@@ -36,7 +36,7 @@ export class HostScene extends PartyScene<Duel> {
   }
 
   protected makeParty(): Duel {
-    return new Duel(Phaser.Math.RND);
+    return new Duel(Phaser.Math.RND, healthFor(null));
   }
 
   protected override hostSnapshot(): HostSnapshot {

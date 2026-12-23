@@ -1,6 +1,5 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { FULL_HP } from '../health';
 import { playBump, playEffect } from '../sound/effects';
 import { Dish, type Layout, TABLE_TOP, viewTop } from '../tea/layout';
 import type { HeadPlace } from '../tea/Duel';
@@ -189,7 +188,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.peep = this.add.image(0, 0, peepTexture(this)).setDepth(DEPTH.elfos).setVisible(false);
     this.cameras.main.startFollow(this.elfos, true, 0.15, 0, -60, 0);
     this.cameras.main.scrollY = 0;
-    this.health = new HealthBar(this, FULL_HP);
+    this.health = new HealthBar(this, this.party.fullHp);
     this.hint = this.add.text(GAME_WIDTH / 2, 350, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setScrollFactor(0).setDepth(DEPTH.screen);
     onLanguageChange(this, () => this.showHint());
     this.showHint();

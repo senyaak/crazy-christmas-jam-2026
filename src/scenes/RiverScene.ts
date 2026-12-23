@@ -1,9 +1,8 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
-import { FULL_HP } from '../health';
 import { type Obstacle, ObstacleKind, type Place, RAFT } from '../river/Course';
 import { RideEvent, River } from '../river/River';
-import { Checkpoint, Collectable, keep, reach, readSave } from '../save';
+import { Checkpoint, Collectable, healthFor, keep, reach, readSave } from '../save';
 import { playAmbience, playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
@@ -141,7 +140,7 @@ export class RiverScene extends Phaser.Scene {
     this.lived = 0;
     const save = readSave();
     this.pocketed = save !== null && save.dr47;
-    this.river = new River(Phaser.Math.RND);
+    this.river = new River(Phaser.Math.RND, healthFor(Collectable.Shoe));
     this.cameras.main.fadeIn(600, 29, 95, 160);
     playMusic(this, Asset.SurfMusic);
     playAmbience(this, Asset.River);
@@ -162,7 +161,7 @@ export class RiverScene extends Phaser.Scene {
     this.tweens.add({ targets: this.raft, y: ELFOS_Y, delay: FLOUNDERS_MS, duration: DOOR_COMES_MS, ease: 'Quad.easeOut' });
     this.speech = new Bubble(this, this.pocketed ? Tail.Up : Tail.Down, 5);
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
-    this.health = new HealthBar(this, FULL_HP);
+    this.health = new HealthBar(this, this.river.fullHp);
     this.icon = new CollectableIcon(this, Collectable.Shoe);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4);
     onLanguageChange(this, () => this.showHint());
@@ -323,7 +322,7 @@ export class RiverScene extends Phaser.Scene {
     keep(Collectable.Shoe);
     if (!this.icon.isFound) this.found.show();
     this.icon.fill();
-    this.health.show(this.river.hp);
+    this.health.show(this.river.hp, this.river.fullHp);
     playEffect(this, Asset.Good);
     this.shine.setVisible(false);
     this.shoe.setVisible(false);

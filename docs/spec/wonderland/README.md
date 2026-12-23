@@ -9,6 +9,6 @@ Act two: a mad wonderland at the bottom of the pit.
 - [table.md](table.md) — the table of the usual size, and the juice that makes Elfos small
 - [tea.md](tea.md) — over the tables of the tea party to the skeleton with the hat
 - [host.md](host.md) — the fight with the skeleton with the hat
-- [health.md](health.md) — the four cells of health, and the game over
+- [health.md](health.md) — the cells of health, and the game over
 - [collectables.md](collectables.md) — what is hidden in the stages, and its icons
 - [door.md](door.md) — the door DR-47: talking, slapping, the code

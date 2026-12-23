@@ -23,8 +23,8 @@ function beachOf(state: GameSnapshot): BeachSnapshot {
 const PLAIN: Layout = { ...TEA_PARTY, solids: SOLIDS.filter(({ x }) => x > 440) };
 
 /** A party with nobody and no dishes at it, and Elfos where he is wanted. */
-function emptyParty(x: number): TeaParty {
-  const party = new TeaParty(middle, PLAIN);
+function emptyParty(x: number, grows = false): TeaParty {
+  const party = new TeaParty(middle, { full: 4, grows }, PLAIN);
   party.foes = [];
   party.lying = [];
   party.x = x;
@@ -444,9 +444,9 @@ test('wonderland/tea:r9s2#kbt4w the golden acorn behind the leaves is kept', asy
   expect(teaOf(await game.toActTwo('tea', 1500, { found: ['acorn'] })).golden).not.toBe(null);
 });
 
-test('wonderland/tea:r9s3#z8539 the golden acorn gives a cell back, but never more than all', () => {
-  for (const [before, after] of [[2, 3], [4, 4]]) {
-    const party = emptyParty(GOLDEN.x);
+test('wonderland/tea:r9s3#z8539 the golden acorn gives a cell back, and a new one the first time', () => {
+  for (const { grows, before, after } of [{ grows: false, before: 2, after: 3 }, { grows: false, before: 4, after: 4 }, { grows: true, before: 4, after: 5 }]) {
+    const party = emptyParty(GOLDEN.x, grows);
     party.y = GOLDEN.y;
     party.hp = before;
     expect(run(party, 0.1, {})).toContain(TeaEvent.Golden);

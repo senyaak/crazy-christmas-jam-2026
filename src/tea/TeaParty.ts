@@ -1,6 +1,6 @@
 /** The rules of the tea party, without a picture: Elfos runs and jumps over the tables, and throws dishes at whom he meets. */
 
-import { FULL_HP } from '../health';
+import type { Health } from '../health';
 import { type Box, type Branch, Critter, Dish, FLAME, Furniture, gapsOf, type Layout, type Span, SPLINTERS, TABLE_TOP, TEA_PARTY, viewTop } from './layout';
 
 export const ELFOS = { width: 18, height: 44, start: 90 };
@@ -194,7 +194,7 @@ export class TeaParty {
   running = false;
   /** He sits under a cup, and nobody can hurt him. */
   hidden = false;
-  hp = FULL_HP;
+  hp: number;
   carries: Lying | null = null;
   lying: Lying[] = [];
   flying: Flying[] = [];
@@ -212,7 +212,8 @@ export class TeaParty {
   private untilBee: number;
   private readonly gaps: readonly Span[];
 
-  constructor(protected readonly random: Random, protected readonly layout = TEA_PARTY) {
+  constructor(protected readonly random: Random, private readonly health: Health, protected readonly layout = TEA_PARTY) {
+    this.hp = health.full;
     this.untilBee = layout.bees.first;
     this.gaps = gapsOf(layout.tables);
     this.boughs = layout.branches.map((branch) => ({ ...branch, id: this.nextId(), strain: 0, gone: 0 }));
@@ -222,6 +223,10 @@ export class TeaParty {
     this.foes = layout.critters.map(({ critter, x, y }) => ({
       id: this.nextId(), kind: critter === Critter.Squirrel ? FoeKind.Squirrel : FoeKind.Chipmunk, x, y, vx: 0, vy: 0, awake: false, wait: CHIPMUNK.first, diving: false,
     }));
+  }
+
+  get fullHp(): number {
+    return this.health.full;
   }
 
   get isSafe(): boolean {
@@ -501,17 +506,22 @@ export class TeaParty {
     });
   }
 
+  private heal(): void {
+    this.hp = Math.min(this.hp + 1, this.health.full);
+  }
+
   private eat(events: TeaEvent[]): void {
     if (this.hp <= 0) return;
     if (this.golden !== null && overlap(this.box, { ...this.golden, ...ACORN })) {
       this.golden = null;
-      this.hp = Math.min(this.hp + 1, FULL_HP);
+      if (this.health.grows) this.health.full += 1;
+      this.heal();
       events.push(TeaEvent.Golden);
     }
     const acorn = this.acorns.find(({ x, y }) => overlap(this.box, { x, y, ...ACORN }));
     if (acorn === undefined) return;
     this.acorns = this.acorns.filter((one) => one !== acorn);
-    this.hp = Math.min(this.hp + 1, FULL_HP);
+    this.heal();
     events.push(TeaEvent.Heal);
   }
 

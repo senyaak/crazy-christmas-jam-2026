@@ -1,7 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { FULL_HP } from '../health';
-import { Checkpoint, reach } from '../save';
+import { Checkpoint, fullHp, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
@@ -62,7 +61,7 @@ export class BeachScene extends Phaser.Scene {
     this.shadow = this.add.ellipse(0, 0, 60, 12, 0x000000, 0.35).setVisible(false);
     this.elfos = this.add.sprite(ASHORE.from, ASHORE.y, Asset.Elfos, STILL[Walk.Right]).setOrigin(0.5, SOLES).setScale(SCALE.far);
     this.tweens.add({ targets: [raft, this.elfos], x: ASHORE.x, duration: ASHORE.ms, ease: 'Quad.easeOut', onComplete: () => this.jumpOff() });
-    this.health = new HealthBar(this, FULL_HP).setVisible(false);
+    this.health = new HealthBar(this, fullHp()).setVisible(false);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setScrollFactor(0);
     onLanguageChange(this, () => this.showHint());
     this.walker = new Walker(this, this.elfos, this.shadow, FLOOR);

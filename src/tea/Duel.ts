@@ -1,3 +1,4 @@
+import type { Health } from '../health';
 import { type Box, Dish, HOST, HOSTS_TABLE, TABLE_TOP } from './layout';
 import { type Controls, type Flying, FoeKind, overlap, type Random, TeaEvent, TeaParty } from './TeaParty';
 
@@ -58,8 +59,8 @@ export class Duel extends TeaParty {
   private lies = 0;
   private untilSquirrel = SQUIRREL.first;
 
-  constructor(random: Random) {
-    super(random, HOSTS_TABLE);
+  constructor(random: Random, health: Health) {
+    super(random, health, HOSTS_TABLE);
     this.x = START;
   }
 

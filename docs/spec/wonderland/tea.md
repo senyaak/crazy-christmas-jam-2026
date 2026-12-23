@@ -83,4 +83,4 @@ leaves hang before everything and hide parts of it until Elfos has jumped into t
 
 - **S1.** `#f8dsw` WHEN Elfos climbs up from the first of the upper branches THEN he comes through the crowns to the last stretch of bones, and has not touched the table.
 - **S2.** `#kbt4w` WHEN Elfos touches the golden acorn THEN a note says that a collectable is found, the save keeps it, and it is there again the next time.
-- **S3.** `#z8539` WHEN Elfos touches the golden acorn THEN he has one cell of health more, but never more than all.
+- **S3.** `#z8539` WHEN Elfos touches the golden acorn THEN he gets one cell of health back; the first time that cell is a new one.

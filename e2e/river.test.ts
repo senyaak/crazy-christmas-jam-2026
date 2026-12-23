@@ -77,8 +77,8 @@ test('wonderland/river:r2s3#s3wyx he goes ahead and falls back', async ({ game, 
 
 test('wonderland/river:r3s1#prfw2 wonderland/river:r3s2#xr2jz rocks hurt, and in the end he drowns', async ({ game }) => {
   await toRiding(game);
-  const hit = riverOf(await steer(game, ({ rock }) => rock, ({ hp }) => hp === 4));
-  expect(hit).toMatchObject({ hp: 3 });
+  const hit = riverOf(await steer(game, ({ rock }) => rock, ({ hp }) => hp === 2));
+  expect(hit).toMatchObject({ hp: 1 });
   expect(hit.speed).toBeLessThan(90);
   // Only far from the wave, or it would have him first
   const end = await steer(game, (river) => (river.ahead > 110 ? river.rock : overRamps(river, river.way)), () => true);
@@ -90,7 +90,7 @@ test('wonderland/river:r3s1#prfw2 wonderland/river:r3s2#xr2jz rocks hurt, and in
 test('wonderland/river:r4s1#m8yx9 wonderland/river:r5s1#dmsd3 on the way through he is safe and gets faster, down to the end', async ({ game }) => {
   await toRiding(game);
   let fastest = 0;
-  let hp = 4;
+  let hp = 2;
   let away = 0;
   await steer(game, (river) => overRamps(river, river.way), (river) => {
     fastest = Math.max(fastest, river.speed);
@@ -101,7 +101,7 @@ test('wonderland/river:r4s1#m8yx9 wonderland/river:r5s1#dmsd3 on the way through
   expect(fastest).toBeGreaterThan(180);
   expect(away).toBeGreaterThan(130);
   // Every row can be passed unhurt; the hand of the test is not that steady
-  expect(hp).toBeGreaterThanOrEqual(3);
+  expect(hp).toBeGreaterThanOrEqual(1);
   expect((await game.advance(2000)).scenes).toEqual(['Beach']);
   expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"beach"');
 });
@@ -109,7 +109,7 @@ test('wonderland/river:r4s1#m8yx9 wonderland/river:r5s1#dmsd3 on the way through
 test('wonderland/river:r4s2#gcx8y without the ramps the wave gets him', async ({ game }) => {
   await toRiding(game);
   let ahead = 0;
-  let hp = 4;
+  let hp = 2;
   const end = await steer(game, ({ way, at, ramp }) => (ramp === null || ramp.at - at > 100 ? way : ramp.x + (ramp.x < 320 ? 45 : -45)), (river) => {
     ({ ahead, hp } = river);
     return true;
@@ -144,9 +144,9 @@ test('wonderland/river:r7s1#j23e6 wonderland/river:r7s2#y2s5y the shoe of Alice 
   expect(riverOf(await game.toActTwo('river', 3000, { found: ['shoe'] })).shoe).not.toBeNull();
 });
 
-test('wonderland/river:r7s3#qth5j the shoe gives a cell back, but never more than all', () => {
-  for (const [before, after] of [[2, 3], [4, 4]]) {
-    const river = new River(randomFrom(1));
+test('wonderland/river:r7s3#qth5j the shoe gives a cell back, and a new one the first time', () => {
+  for (const { grows, before, after } of [{ grows: false, before: 2, after: 3 }, { grows: false, before: 4, after: 4 }, { grows: true, before: 4, after: 5 }]) {
+    const river = new River(randomFrom(1), { full: 4, grows });
     river.course.obstacles.length = 0;
     river.course.ramps.length = 0;
     Object.assign(river.course.shoe, { at: 100, x: river.x });
@@ -229,7 +229,7 @@ test('wonderland/river:r3s5#mfe5s there are reefs, and never two dodos in one pi
 
 test('wonderland/river:r4s3#b5p8f from a ramp the door flies over a rock', () => {
   for (const withRamp of [true, false]) {
-    const river = new River(randomFrom(1));
+    const river = new River(randomFrom(1), { full: 4, grows: false });
     const { ramps, obstacles } = river.course;
     ramps.splice(0, ramps.length, ...(withRamp ? [{ at: 100, x: river.x, taken: false }] : []));
     obstacles.splice(0, obstacles.length, { at: 180, x: river.x, kind: ObstacleKind.Rock });

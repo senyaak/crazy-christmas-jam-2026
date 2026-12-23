@@ -1,3 +1,4 @@
+import { START_HP } from '../src/health';
 import { expect, type Game, hasText, test } from './game';
 
 const KEY = 'elfos-in-wonderland/save';
@@ -56,4 +57,14 @@ test('wonderland/collectables:r2s2#n5erd act two keeps what was found, a new gam
   await game.reload();
   await game.click('New game');
   expect(await found(game)).toEqual([]);
+});
+
+test('wonderland/health:r3s1#j8k4h wonderland/health:r3s2#y7jaj whatever is found gives him a cell, for good', async ({ game }) => {
+  const { door } = await game.toActTwo('door');
+  expect(door).toMatchObject({ hp: START_HP });
+  await takeAlong(game);
+  const { river } = await game.toActTwo('river', 2500, { found: ['dr47'] });
+  expect(river).toMatchObject({ hp: START_HP + 1 });
+  const { tea } = await game.toActTwo('tea', 2500, { found: ['dr47', 'shoe', 'acorn'] });
+  expect(tea).toMatchObject({ hp: START_HP + 3 });
 });

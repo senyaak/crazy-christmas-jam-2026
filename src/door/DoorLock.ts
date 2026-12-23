@@ -1,7 +1,5 @@
 /** The rules of the lock with a code, without a picture. */
 
-import { FULL_HP } from '../health';
-
 export enum Entry {
   /** More digits are to come. */
   Typing = 'typing',
@@ -24,12 +22,11 @@ export class DoorLock {
   typed = '';
   slaps = 0;
   shocks = 0;
-  hp = FULL_HP;
   private readonly code: string;
   /** The digits on the display were pressed by a slap, not typed. */
   private slapped = false;
 
-  constructor(random: Random, private readonly slapsToOpen: number) {
+  constructor(random: Random, private readonly slapsToOpen: number, public hp: number) {
     // Above the codes of the owner: a slap must not enter one of them
     this.code = String(random.between(1235, 9999));
   }

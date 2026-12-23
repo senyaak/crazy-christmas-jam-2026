@@ -1,7 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { FULL_HP } from '../health';
-import { Checkpoint, reach } from '../save';
+import { Checkpoint, fullHp, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
@@ -71,7 +70,7 @@ export class LandingScene extends Phaser.Scene {
     this.falling = this.add.sprite(LANDING.x, -80, Asset.Elfos, 'cheer/0').setScale(SCALE.near);
     this.tweens.add({ targets: this.falling, y: LANDING.y - 40, angle: 560, duration: FALL_MS, ease: 'Quad.easeIn', onComplete: () => this.land() });
     this.tweens.add({ targets: this.shadow, scale: 1, duration: FALL_MS, ease: 'Quad.easeIn' });
-    this.health = new HealthBar(this, FULL_HP).setVisible(false);
+    this.health = new HealthBar(this, fullHp()).setVisible(false);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setScrollFactor(0);
     onLanguageChange(this, () => this.showHint());
 
