@@ -118,11 +118,15 @@ export const ru: Texts = {
     chase: 'D: за горошиной!',
   },
   landingHint: 'Стрелки или WASD: идти',
-  riverHint: 'A / D: рулить   Esc: пауза',
+  collectableFound: 'Коллектабл найден',
+  river: {
+    hint: 'A / D: рулить   Esc: пауза',
+    fromPocket: 'Сообщение: шансы выжить\nпадают.\nВывод: мне нравится.',
+    lost: 'Мастерша!!!',
+  },
   door: {
     hint: 'Пробел: шлёпнуть дверь   0-9: код   Enter: сказать',
     next: 'Enter: дальше',
-    joined: 'DR-47 идёт с тобой!',
     remembered: 'DR-47 это запомнил.',
   },
   gameOver: {

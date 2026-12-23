@@ -118,11 +118,15 @@ export const en: Texts = {
     chase: 'D: after the pea!',
   },
   landingHint: 'Arrows or WASD: walk',
-  riverHint: 'A / D: steer   Esc: pause',
+  collectableFound: 'Collectable found',
+  river: {
+    hint: 'A / D: steer   Esc: pause',
+    fromPocket: 'Statement: survival chances\nare dropping.\nConclusion: I like it.',
+    lost: 'Mistress!!!',
+  },
   door: {
     hint: 'Space: slap the door   0-9: code   Enter: say',
     next: 'Enter: next',
-    joined: 'DR-47 comes with you!',
     remembered: 'DR-47 will remember that.',
   },
   gameOver: {

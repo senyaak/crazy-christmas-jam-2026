@@ -10,8 +10,8 @@ import { countOf, doorDialogue, DoorPassage } from '../text/dialogue/door';
 import { onLanguageChange, texts } from '../text/language';
 import { DoorPanel, Mood } from '../ui/DoorPanel';
 import { HealthBar } from '../ui/HealthBar';
+import { Note, NotePlace } from '../ui/Note';
 import { KeyName, onDigit, onKey } from '../ui/onKey';
-import { Remembered } from '../ui/Remembered';
 import { TalkBox } from '../ui/TalkBox';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { addDrowning } from './drowning';
@@ -51,8 +51,8 @@ const FLOOD_MS = 1500;
 const WAVE_SCALE = 3;
 const WAVE = { from: -20, to: 1100 };
 const FLOOD_DEPTH = 40;
-/** Where DR-47 hangs on Elfos, from his feet. */
-const BACK = { x: -26, y: -46 };
+/** The pocket of Elfos, from his feet; DR-47 gets as small as it. */
+const POCKET = { x: 8, y: -34, scale: 0.08 };
 
 export enum DoorPhase {
   Talking = 'talking',
@@ -85,7 +85,8 @@ export class DoorScene extends Phaser.Scene {
   private elfos!: Phaser.GameObjects.Sprite;
   private health!: HealthBar;
   private hint!: Phaser.GameObjects.Text;
-  private remembered!: Remembered;
+  private remembered!: Note;
+  private found!: Note;
   private joined = false;
   private poseLeft = 0;
 
@@ -124,7 +125,8 @@ export class DoorScene extends Phaser.Scene {
     this.health = new HealthBar(this, FULL_HP);
     this.hint = this.add.text(HINT.x, HINT.y, '', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
     this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
-    this.remembered = new Remembered(this);
+    this.remembered = new Note(this, NotePlace.Corner, () => texts().door.remembered);
+    this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.showHint();
     this.say();
 
@@ -250,22 +252,23 @@ export class DoorScene extends Phaser.Scene {
     else this.swing();
   }
 
-  /** The panel comes off the door, and Elfos takes it with him. */
+  /** The panel comes off the door, and Elfos puts it into his pocket. */
   private dropPanel(): void {
     const { body } = this.panel;
     playEffect(this, Asset.Clank);
     this.tweens.add({ targets: body, y: ELFOS.y - 30, angle: 78, duration: 600, ease: 'Bounce.easeOut' });
     this.tweens.add({
       targets: body,
-      x: ELFOS.x + BACK.x,
-      y: ELFOS.y + BACK.y,
-      angle: -12,
-      scale: 0.6,
+      x: ELFOS.x + POCKET.x,
+      y: ELFOS.y + POCKET.y,
+      angle: 360,
+      scale: POCKET.scale,
       delay: 900,
       duration: 600,
-      ease: 'Quad.easeInOut',
+      ease: 'Quad.easeIn',
       onComplete: () => {
-        this.hint.setText(texts().door.joined);
+        body.setVisible(false);
+        this.found.show();
         playEffect(this, Asset.Won);
         this.swing();
       },
@@ -314,7 +317,6 @@ export class DoorScene extends Phaser.Scene {
         if (crest < ELFOS.x) return;
         this.elfos.setVisible(false);
         swimmer.setVisible(true).setPosition(crest, 200 + Math.sin(flow.x / 40) * 10);
-        if (this.joined) this.panel.body.setDepth(FLOOD_DEPTH + 1).setPosition(crest - 60, 210).setAngle(flow.x / 3);
         if (crest < LEAF.x) return;
         this.leaf.setDepth(FLOOD_DEPTH).setOrigin(0.5).setScale(1).setPosition(crest + 90, 170).setAngle(flow.x / 4);
         if (!this.joined) this.panel.body.setVisible(false);

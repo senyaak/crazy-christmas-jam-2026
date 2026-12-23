@@ -118,11 +118,15 @@ export const de: Texts = {
     chase: 'D: der Erbse nach!',
   },
   landingHint: 'Pfeile oder WASD: gehen',
-  riverHint: 'A / D: lenken   Esc: Pause',
+  collectableFound: 'Sammelstück gefunden',
+  river: {
+    hint: 'A / D: lenken   Esc: Pause',
+    fromPocket: 'Mitteilung: Überlebenschancen\nsinken.\nFazit: Gefällt mir.',
+    lost: 'Meisterin!!!',
+  },
   door: {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',
     next: 'Enter: weiter',
-    joined: 'DR-47 kommt mit!',
     remembered: 'DR-47 wird sich das merken.',
   },
   gameOver: {

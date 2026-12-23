@@ -26,9 +26,12 @@ const BETWEEN_ROCKS = 64;
 const CLEAR = 88;
 const FILLED = 0.5;
 const TREES = 0.35;
+const DODOS = 0.2;
 const BOOST_EVERY = 5;
 /** How far the way through goes aside from row to row; less where a boost makes Elfos fast. */
 const ASIDE = { slow: 100, fast: 50 };
+/** The shoe floats between two rows, beside the way through. */
+const SHOE = { row: 18, beside: 70 };
 const HIT = { x: 33, at: 20 };
 const REACH = { x: 44, at: 26 };
 
@@ -42,28 +45,46 @@ export interface Place {
   x: number;
 }
 
-export interface Obstacle extends Place {
-  /** The top of a drowned tree; else a fire on a rock. */
-  tree: boolean;
+export enum ObstacleKind {
+  /** On a rock. */
+  Fire = 'fire',
+  /** The top of a drowned one. */
+  Tree = 'tree',
+  /** The bird, dancing on a rock. */
+  Dodo = 'dodo',
 }
 
-export interface Boost extends Place {
+export interface Obstacle extends Place {
+  kind: ObstacleKind;
+}
+
+/** What Elfos takes when he comes over it. */
+export interface Pickup extends Place {
   taken: boolean;
 }
 
 export enum RideEvent {
   Hit = 'hit',
   Boost = 'boost',
+  Shoe = 'shoe',
   /** The wave has him. */
   Caught = 'caught',
   End = 'end',
 }
 
+function pickKind(random: Random): ObstacleKind {
+  const pick = random.realInRange(0, 1);
+  if (pick < TREES) return ObstacleKind.Tree;
+  return pick < TREES + DODOS ? ObstacleKind.Dodo : ObstacleKind.Fire;
+}
+
 export class River {
   readonly rocks: Obstacle[] = [];
-  readonly boosts: Boost[] = [];
+  readonly boosts: Pickup[] = [];
   /** For each row of rocks the middle of the way through. */
   readonly ways: Place[] = [];
+  /** The shoe of Alice, or null when Elfos has it already. */
+  readonly shoe: Pickup | null;
 
   at = 0;
   x = 320;
@@ -75,14 +96,14 @@ export class River {
   private boosted = 0;
   private safe = 0;
 
-  constructor(random: Random) {
+  constructor(random: Random, withShoe: boolean) {
     let way = this.x;
     for (let row = 0, at = FIRST_ROW; at < RIVER_LENGTH - CALM; row++, at += ROW) {
       const aside = row % BOOST_EVERY >= 2 && row % BOOST_EVERY <= 4 ? ASIDE.fast : ASIDE.slow;
       way = Math.min(Math.max(way + random.realInRange(-aside, aside), SIDES.left + 40), SIDES.right - 40);
       this.ways.push({ at, x: way });
       for (let x = SIDES.left; x <= SIDES.right; x += BETWEEN_ROCKS) {
-        if (Math.abs(x - way) >= CLEAR && random.realInRange(0, 1) < FILLED) this.rocks.push({ at: at + random.realInRange(-18, 18), x, tree: random.realInRange(0, 1) < TREES });
+        if (Math.abs(x - way) >= CLEAR && random.realInRange(0, 1) < FILLED) this.rocks.push({ at: at + random.realInRange(-18, 18), x, kind: pickKind(random) });
       }
     }
     // Between two ways through, so that nobody has to choose between the arrows and the way
@@ -90,6 +111,9 @@ export class River {
       const [from, to] = [this.ways[row], this.ways[row + 1]];
       this.boosts.push({ at: (from.at + to.at) / 2, x: (from.x + to.x) / 2, taken: false });
     }
+    const [before, after] = [this.ways[SHOE.row], this.ways[SHOE.row + 1]];
+    const middle = (before.x + after.x) / 2;
+    this.shoe = withShoe ? { at: (before.at + after.at) / 2, x: middle + (middle < 320 ? SHOE.beside : -SHOE.beside), taken: false } : null;
   }
 
   get isSafe(): boolean {
@@ -120,6 +144,10 @@ export class River {
       boost.taken = true;
       this.boosted = BOOST.seconds;
       events.push(RideEvent.Boost);
+    }
+    if (this.shoe !== null && !this.shoe.taken && this.isNear(this.shoe, REACH)) {
+      this.shoe.taken = true;
+      events.push(RideEvent.Shoe);
     }
     if (this.safe === 0 && this.rocks.some((rock) => this.isNear(rock, HIT))) {
       this.hp -= 1;

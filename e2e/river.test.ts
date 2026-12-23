@@ -25,7 +25,7 @@ async function steer(game: Game, to: (river: RiverSnapshot) => number, on: (rive
       if (key !== null) await game.page.keyboard.down(key);
       held = key;
     }
-    state = await game.advance(STEP);
+    state = await game.advance(key === null ? STEP * 2 : STEP);
   }
   if (held !== null) await game.page.keyboard.up(held);
   return state;
@@ -89,7 +89,7 @@ test('wonderland/river:r4s2#gcx8y without the arrows the wave gets him', async (
   await toRiding(game);
   let ahead = 0;
   let hp = 4;
-  const end = await steer(game, ({ way, at, boost }) => (boost === null || boost.at - at > 75 ? way : boost.x + (boost.x < 320 ? 90 : -90)), (river) => {
+  const end = await steer(game, ({ way, at, boost }) => (boost === null || boost.at - at > 130 ? way : boost.x + (boost.x < 320 ? 70 : -70)), (river) => {
     ({ ahead, hp } = river);
     return true;
   });
@@ -97,4 +97,28 @@ test('wonderland/river:r4s2#gcx8y without the arrows the wave gets him', async (
   expect(ahead).toBeLessThan(40);
   expect(hp).toBeGreaterThan(0);
   expect(hasText(await game.advance(9000), 'GAME OVER')).toBe(true);
+});
+
+test('wonderland/river:r6s1#pjta7 DR-47 speaks from the pocket', async ({ game }) => {
+  const state = await game.toActTwo('river', 3300, { dr47: true });
+  expect(hasText(state, 'Conclusion: I like it.')).toBe(true);
+  expect(hasText(await game.advance(5000), 'Conclusion')).toBe(false);
+});
+
+test('wonderland/river:r6s2#y78e9 the wave takes DR-47 off the door', async ({ game }) => {
+  expect(hasText(await game.toActTwo('river', 3300), 'Conclusion')).toBe(false);
+  await toRiding(game);
+  expect(hasText(await game.advance(1200), 'Mistress!!!')).toBe(true);
+  expect(hasText(await game.advance(4000), 'Mistress!!!')).toBe(false);
+});
+
+test('wonderland/river:r7s1#j23e6 wonderland/river:r7s2#y2s5y the shoe of Alice is found once', async ({ game }) => {
+  const { shoe } = await toRiding(game);
+  if (shoe === null) throw new Error('there is no shoe');
+  const state = await steer(game, ({ way, at }) => (shoe.at - at < 80 ? shoe.x : way), (river) => river.shoe !== null);
+  expect(riverOf(state).shoe).toBeNull();
+  expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
+  expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"shoe":true');
+
+  expect(riverOf(await game.toActTwo('river', 3000, { shoe: true })).shoe).toBeNull();
 });

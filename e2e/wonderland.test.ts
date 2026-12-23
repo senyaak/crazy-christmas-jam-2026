@@ -176,7 +176,8 @@ async function takeAlong(game: Game, code: string): Promise<void> {
   expect(doorOf(await enter(game, code))).toMatchObject({ phase: 'unlocked', passage: 'Factory Reset', joined: true });
   await game.press('Enter');
   await game.press('Enter');
-  expect((await game.advance(8000)).scenes).toEqual(['River']);
+  expect(hasText(await game.advance(2000), 'Collectable found')).toBe(true);
+  expect((await game.advance(6000)).scenes).toEqual(['River']);
   expect(await saved(game)).toMatchObject({ checkpoint: 'river', dr47: true });
 }
 

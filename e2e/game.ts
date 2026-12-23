@@ -113,11 +113,11 @@ export class Game {
   }
 
   /** Opens the game and goes on where a player has been who has finished act one. */
-  async toActTwo(checkpoint: 'landing' | 'door' | 'river', ms = 2500): Promise<GameSnapshot> {
+  async toActTwo(checkpoint: 'landing' | 'door' | 'river', ms = 2500, found: { dr47?: boolean; shoe?: boolean } = {}): Promise<GameSnapshot> {
     await this.open();
-    await this.page.evaluate((reached) => {
-      localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: reached, chaptersDone: 1, dr47: false }));
-    }, checkpoint);
+    await this.page.evaluate(([reached, things]) => {
+      localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: reached, chaptersDone: 1, dr47: false, ...things }));
+    }, [checkpoint, found] as const);
     await this.reload();
     await this.click('Continue');
     return this.advance(ms);

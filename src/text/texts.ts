@@ -62,11 +62,18 @@ export interface Texts {
     chase: string;
   };
   landingHint: string;
-  riverHint: string;
+  /** For any of them; it does not say which. */
+  collectableFound: string;
+  river: {
+    hint: string;
+    /** DR-47, when he has come along. */
+    fromPocket: string;
+    /** DR-47 calls for the Mistress when the wave takes him off the door. */
+    lost: string;
+  };
   door: {
     hint: string;
     next: string;
-    joined: string;
     /** As in the games of Telltale. */
     remembered: string;
   };

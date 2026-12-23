@@ -1,12 +1,14 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { FULL_HP } from '../health';
-import { type Place, RideEvent, River } from '../river/River';
-import { Checkpoint, finishRiver, reach } from '../save';
+import { ObstacleKind, type Place, RideEvent, River } from '../river/River';
+import { Checkpoint, finishRiver, reach, readSave, takeShoe } from '../save';
 import { playAmbience, playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
+import { Bubble, Tail } from '../ui/Bubble';
 import { HealthBar } from '../ui/HealthBar';
+import { Note, NotePlace } from '../ui/Note';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { showStage } from '../ui/StageTitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
@@ -35,6 +37,14 @@ const PASSED = 30;
 const DOOR_END = 20;
 /** So much of a tree is above the water. */
 const TREE_ROWS = 58;
+/** DR-47 speaks from the pocket before and shortly after the door is there. */
+const SPEAKS = { from: 700, to: 5200 };
+const POCKET_Y = 44;
+const NEON = 0x37e6ff;
+/** Without a pocket he is washed off the door into the wave. */
+const WASHED = { aside: 130, ms: 3400, scale: 1.6 };
+const ON_DOOR_Y = -32;
+const DANCE = { squash: 0.9, ms: 240 };
 
 export enum RiverPhase {
   /** In the water, before the door comes by. */
@@ -58,6 +68,7 @@ export interface RiverSnapshot {
   rock: number;
   /** The next arrows. */
   boost: Place | null;
+  shoe: Place | null;
 }
 
 /** All is under water, and Elfos flees from the wave on the door DR-47, seen from above. */
@@ -72,6 +83,15 @@ export class RiverScene extends Phaser.Scene {
   /** All that sticks out of the water; it moves as one. */
   private course!: Phaser.GameObjects.Container;
   private boosts: Phaser.GameObjects.Image[] = [];
+  private shoe: Phaser.GameObjects.Image | null = null;
+  private shine: Phaser.GameObjects.Ellipse | null = null;
+  /** DR-47 on the door, and adrift. */
+  private mounted!: Phaser.GameObjects.Image;
+  private adrift!: Phaser.GameObjects.Image;
+  private pocketed = false;
+  private lived = 0;
+  private speech!: Bubble;
+  private found!: Note;
   private raft!: Phaser.GameObjects.Container;
   private rider!: Phaser.GameObjects.Sprite;
   private swimmer!: Phaser.GameObjects.Sprite;
@@ -84,11 +104,11 @@ export class RiverScene extends Phaser.Scene {
   }
 
   snapshot(): RiverSnapshot {
-    const { at, x, speed, hp, ahead, ways, rocks, boosts } = this.river;
+    const { at, x, speed, hp, ahead, ways, rocks, boosts, shoe } = this.river;
     const boost = boosts.find((next) => !next.taken && next.at > at - PASSED);
     const way = ways.find((next) => next.at > at + PASSED);
     const rock = rocks.find((next) => next.at > at + PASSED);
-    return { phase: this.phase, at, x, speed, hp, ahead, way: way === undefined ? x : way.x, rock: rock === undefined ? x : rock.x, boost: boost === undefined ? null : { at: boost.at, x: boost.x } };
+    return { phase: this.phase, at, x, speed, hp, ahead, way: way === undefined ? x : way.x, rock: rock === undefined ? x : rock.x, boost: boost === undefined ? null : { at: boost.at, x: boost.x }, shoe: shoe === null || shoe.taken ? null : { at: shoe.at, x: shoe.x } };
   }
 
   create(): void {
@@ -96,22 +116,29 @@ export class RiverScene extends Phaser.Scene {
     this.phase = RiverPhase.Floundering;
     this.left = FLOUNDERS_MS + DOOR_COMES_MS;
     this.drifted = 0;
-    this.river = new River(Phaser.Math.RND);
+    this.lived = 0;
+    const save = readSave();
+    this.pocketed = save !== null && save.dr47;
+    this.river = new River(Phaser.Math.RND, save === null || !save.shoe);
     this.cameras.main.fadeIn(600, 29, 95, 160);
-    playMusic(this, Asset.RaceMusic);
+    playMusic(this, Asset.SurfMusic);
     playAmbience(this, Asset.River);
 
     this.water = this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, waterTexture(this)).setOrigin(0);
     this.course = this.add.container(0, 0, this.layCourse());
+    this.adrift = this.add.image(0, 0, displayTexture(this)).setVisible(false);
     this.wave = this.add.graphics();
     this.swimmer = addDrowning(this, this.river.x, ELFOS_Y, SCALE);
     this.rider = this.add.sprite(0, 36, Asset.Elfos, 'up/1').setOrigin(0.5, SOLES).setScale(SCALE).setVisible(false);
+    this.mounted = this.add.image(0, ON_DOOR_Y, displayTexture(this)).setVisible(!this.pocketed);
     this.raft = this.add.container(this.river.x, GAME_HEIGHT + 60, [
       this.add.image(0, 0, raftTexture(this)),
-      this.add.image(0, -35, displayTexture(this)),
+      this.mounted,
       this.rider,
     ]);
     this.tweens.add({ targets: this.raft, y: ELFOS_Y, delay: FLOUNDERS_MS, duration: DOOR_COMES_MS, ease: 'Quad.easeOut' });
+    this.speech = new Bubble(this, this.pocketed ? Tail.Up : Tail.Down, 5);
+    this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.health = new HealthBar(this, FULL_HP);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4);
     onLanguageChange(this, () => this.showHint());
@@ -127,6 +154,8 @@ export class RiverScene extends Phaser.Scene {
     if (this.phase === RiverPhase.Riding) this.ride(seconds);
     else this.drifted += DRIFT * seconds;
     this.draw(time);
+    this.lived += delta;
+    this.speak();
     if (this.phase !== RiverPhase.Floundering && this.phase !== RiverPhase.Drowning) return;
     if (this.left <= 0) return;
     this.left -= delta;
@@ -138,13 +167,51 @@ export class RiverScene extends Phaser.Scene {
   private layCourse(): Phaser.GameObjects.GameObject[] {
     this.boosts = this.river.boosts.map(({ at, x }) => this.add.image(x, -at, boostTexture(this)));
     // What is further off lies behind
-    const things = [...this.river.rocks].sort((a, b) => b.at - a.at).flatMap(({ at, x, tree }) => {
+    const things = [...this.river.rocks].sort((a, b) => b.at - a.at).flatMap(({ at, x, kind }) => {
       const foam = [this.add.ellipse(x, 2 - at, 66, 30, WATER.pale), this.add.ellipse(x, 2 - at, 58, 24, WATER.foam)];
-      if (!tree) return [...foam, this.add.image(x, -at, Asset.RiverFire).setOrigin(0.5, 0.75)];
+      if (kind === ObstacleKind.Fire) return [...foam, this.add.image(x, -at, Asset.RiverFire).setOrigin(0.5, 0.75)];
+      if (kind === ObstacleKind.Dodo) return [...foam, ...this.addDodo(x, -at)];
       const top = this.add.image(x, -at, Asset.RiverTree);
       return [...foam, top.setCrop(0, 0, top.width, TREE_ROWS).setOrigin(0.5, (TREE_ROWS - 8) / top.height)];
     });
-    return [...this.boosts, ...things];
+    return [...this.boosts, ...this.addShoe(), ...things];
+  }
+
+  private addShoe(): Phaser.GameObjects.GameObject[] {
+    const { shoe } = this.river;
+    this.shoe = null;
+    this.shine = null;
+    if (shoe === null) return [];
+    this.shoe = this.add.image(shoe.x, -shoe.at, Asset.RiverShoe);
+    this.tweens.add({ targets: this.shoe, angle: { from: -12, to: 12 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.shine = this.add.ellipse(shoe.x, 4 - shoe.at, 58, 30, WATER.foam);
+    this.tweens.add({ targets: this.shine, scale: 1.15, alpha: 0.6, duration: 500, yoyo: true, repeat: -1 });
+    return [this.shine, this.shoe];
+  }
+
+  /** The bird dances by his fire. */
+  private addDodo(x: number, y: number): Phaser.GameObjects.Image[] {
+    const dodo = this.add.image(x, y + 6, Asset.RiverDodo).setOrigin(0.5, 1);
+    this.tweens.add({ targets: dodo, scaleY: DANCE.squash, duration: DANCE.ms, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onRepeat: () => dodo.toggleFlipX() });
+    return [dodo, this.add.image(x + 26, y + 10, Asset.RiverFire).setOrigin(0.5, 1).setScale(0.5)];
+  }
+
+  /** DR-47 from the pocket, or adrift. */
+  private speak(): void {
+    if (this.adrift.visible) {
+      if (this.adrift.y > GAME_HEIGHT) this.speech.hide();
+      else this.speech.say(texts().river.lost, this.adrift.x, this.adrift.y - 24, NEON);
+    } else if (this.pocketed && this.lived > SPEAKS.from && this.lived < SPEAKS.to && this.phase !== RiverPhase.Drowning) {
+      this.speech.say(texts().river.fromPocket, this.river.x, ELFOS_Y + POCKET_Y, NEON);
+    } else this.speech.hide();
+  }
+
+  private washOff(): void {
+    this.mounted.setVisible(false);
+    this.adrift.setVisible(true).setPosition(this.raft.x, this.raft.y + ON_DOOR_Y);
+    playEffect(this, Asset.Robot);
+    this.tweens.add({ targets: this.adrift, x: this.raft.x - WASHED.aside, duration: WASHED.ms, ease: 'Quad.easeOut' });
+    this.tweens.add({ targets: this.adrift, y: GAME_HEIGHT + 40, angle: -300, scale: WASHED.scale, duration: WASHED.ms, ease: 'Sine.easeIn', onComplete: () => this.adrift.setVisible(false) });
   }
 
   private climb(): void {
@@ -152,12 +219,13 @@ export class RiverScene extends Phaser.Scene {
     this.swimmer.setVisible(false);
     this.rider.setVisible(true).setScale(SCALE, SCALE * 0.6);
     this.tweens.add({ targets: this.rider, scaleY: SCALE, duration: 260, ease: 'Back.easeOut' });
+    if (!this.pocketed) this.washOff();
     playEffect(this, Asset.Splash);
     this.showHint();
   }
 
   private showHint(): void {
-    this.hint.setText(this.phase === RiverPhase.Riding && this.river.at < 900 ? texts().riverHint : '');
+    this.hint.setText(this.phase === RiverPhase.Riding && this.river.at < 900 ? texts().river.hint : '');
   }
 
   private steer(): number {
@@ -172,6 +240,7 @@ export class RiverScene extends Phaser.Scene {
     for (const event of this.river.step(seconds, steer)) {
       if (event === RideEvent.Hit) this.hit();
       else if (event === RideEvent.Boost) this.boost();
+      else if (event === RideEvent.Shoe) this.pickUpShoe();
       else if (event === RideEvent.Caught) this.caught();
       else this.leave();
     }
@@ -200,6 +269,19 @@ export class RiverScene extends Phaser.Scene {
   private boost(): void {
     playEffect(this, Asset.Whoosh);
     this.river.boosts.forEach(({ taken }, i) => this.boosts[i].setVisible(!taken));
+  }
+
+  private pickUpShoe(): void {
+    takeShoe();
+    playEffect(this, Asset.Good);
+    this.found.show();
+    if (this.shoe === null || this.shine === null) return;
+    this.shine.setVisible(false);
+    this.shoe.setVisible(false);
+    // Into the pocket
+    const shoe = this.add.image(this.shoe.x, ELFOS_Y, Asset.RiverShoe);
+    this.raft.add(shoe.setPosition(this.shoe.x - this.raft.x, 0));
+    this.tweens.add({ targets: shoe, x: 6, y: 18, angle: 360, scale: 0.1, duration: 450, ease: 'Quad.easeIn', onComplete: () => shoe.destroy() });
   }
 
   /** The door goes on without him. */

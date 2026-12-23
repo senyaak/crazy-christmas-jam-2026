@@ -21,6 +21,8 @@ export interface Save {
   chaptersDone: number;
   /** Whether the panel of the door goes with Elfos. */
   dr47: boolean;
+  /** Whether Elfos has found the shoe of Alice. */
+  shoe: boolean;
 }
 
 function parseCheckpoint(value: unknown): Checkpoint {
@@ -39,6 +41,7 @@ function parseSave(data: unknown): Save {
     checkpoint: 'checkpoint' in data ? parseCheckpoint(data.checkpoint) : Checkpoint.Booth,
     chaptersDone: 'chaptersDone' in data && typeof data.chaptersDone === 'number' ? data.chaptersDone : 0,
     dr47: 'dr47' in data && data.dr47 === true,
+    shoe: 'shoe' in data && data.shoe === true,
   };
 }
 
@@ -52,7 +55,7 @@ function writeSave(save: Save): void {
 }
 
 function newSave(chaptersDone: number): Save {
-  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false };
+  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false, shoe: false };
 }
 
 export function startNewGame(): void {
@@ -76,12 +79,17 @@ export function finishActOne(): void {
 export function startActTwo(): void {
   finishActOne();
   const save = readSave();
-  if (save !== null) writeSave({ ...save, dr47: false });
+  if (save !== null) writeSave({ ...save, dr47: false, shoe: false });
 }
 
 export function passDoor(dr47: boolean): void {
   const save = readSave();
   writeSave({ ...(save === null ? newSave(1) : save), checkpoint: Checkpoint.River, dr47 });
+}
+
+export function takeShoe(): void {
+  const save = readSave();
+  writeSave({ ...(save === null ? newSave(1) : save), shoe: true });
 }
 
 export function finishRiver(): void {
