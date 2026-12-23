@@ -1,0 +1,28 @@
+import { expect, items, test } from './game';
+
+const KEY = 'elfos-in-wonderland/save';
+
+test('save:r1s1#yb9mb a new game leaves a save for the next visit', async ({ game }) => {
+  await game.open();
+  await game.click('New game');
+  await game.reload();
+  expect(items(await game.advance())).toContain('Continue');
+});
+
+test('save:r2s1#xaa46 "Continue" keeps the save', async ({ game, page }) => {
+  await game.open();
+  await page.evaluate((key) => localStorage.setItem(key, '{"startedAt":12345}'), KEY);
+  await game.reload();
+  await game.click('Continue');
+  expect((await game.advance(2500)).scenes).toEqual(['Play']);
+  expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe('{"startedAt":12345}');
+});
+
+test('save:r3s1#exnb2 a damaged save is reported and counts as none', async ({ game, page }) => {
+  await game.open();
+  await page.evaluate((key) => localStorage.setItem(key, '{broken'), KEY);
+  game.expectFailure = true;
+  await game.reload();
+  expect(items(await game.advance())).toEqual(['New game', 'Credits', 'Exit']);
+  await expect(page.locator('#failure')).toContainText('reading the save');
+});

@@ -1,19 +1,41 @@
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
+import { Asset, Walk } from '../assets';
 import { Milestone, milestones } from '../milestones';
+import { CreditsScene } from '../scenes/CreditsScene';
+import { MenuScene } from '../scenes/MenuScene';
+import { PitScene, type PitSnapshot } from '../scenes/PitScene';
+
+export interface TextSnapshot {
+  text: string;
+  /** The middle of the text, in game pixels. */
+  x: number;
+  y: number;
+}
 
 export interface GameSnapshot {
   scenes: string[];
-  /** Steps run by hand since the start. */
-  frame: number;
+  /** The texts on screen. */
+  texts: TextSnapshot[];
+  /** The selected item of the menu or of the credits. */
+  selected: string | null;
+  pit: PitSnapshot | null;
+  music: { playing: boolean; loop: boolean; seek: number };
 }
 
 export interface TestHook {
-  /** The game is up and its clock is stopped; rejects with the reported failure if it did not start. */
+  /** The menu is up and the game's clock is stopped. */
   ready: Promise<void>;
+  /** Resolves with the first failure the game reported. */
+  failed(): Promise<string>;
+  /** Resolves when the browser lets the game be heard. */
+  soundOn(): Promise<void>;
   /** Runs game time forward by hand, in 1/60 s steps, and returns the state after. */
   advance(ms: number): GameSnapshot;
   state(): GameSnapshot;
-  failed(): Promise<string>;
+  /** The mean brightness, 0 to 255, of a band of the picture; heights are in game pixels. */
+  brightness(top: number, height: number): number;
+  /** How many different frames each walk of Elfos has. */
+  walkFrames(): Record<Walk, number>;
 }
 
 declare global {
@@ -27,7 +49,6 @@ const STEP_MS = 1000 / 60;
 /** Puts the game on a virtual clock and a fixed seed. The clock is patched before the game starts. */
 export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['seed']) => Phaser.Game): void {
   let elapsed = 0;
-  let frames = 0;
   const dateStart = Date.now();
   const performanceStart = performance.now();
   // TweenManager reads Date.now() itself: without this tweens would stay on real time
@@ -35,26 +56,75 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
   performance.now = () => performanceStart + elapsed;
 
   const game = startGame(['test-seed']);
-  const state = (): GameSnapshot => ({
-    scenes: game.scene.getScenes(true).map((scene) => scene.scene.key),
-    frame: frames,
-  });
 
-  const failure = milestones.when(Milestone.Failed);
+  const step = (): void => {
+    elapsed += STEP_MS;
+    game.step(performance.now(), STEP_MS);
+  };
+
+  const state = (): GameSnapshot => {
+    const scenes = game.scene.getScenes(true);
+    const texts = scenes
+      .flatMap((scene) => scene.children.getAll())
+      .filter((child) => child instanceof Phaser.GameObjects.Text)
+      .filter((text) => text.visible && text.alpha > 0 && text.text !== '')
+      .map((text) => {
+        const { centerX, centerY } = text.getBounds();
+        return { text: text.text, x: centerX, y: centerY };
+      });
+    const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof CreditsScene);
+    const pit = scenes.find((scene) => scene instanceof PitScene);
+    const music = game.sound.get<Phaser.Sound.WebAudioSound>(Asset.MenuMusic);
+    return {
+      scenes: scenes.map((scene) => scene.scene.key),
+      texts,
+      selected: list === undefined ? null : list.selected,
+      pit: pit === undefined ? null : pit.snapshot(),
+      music: music === null
+        ? { playing: false, loop: false, seek: 0 }
+        : { playing: music.isPlaying, loop: music.loop, seek: music.seek },
+    };
+  };
+
   window.gameTest = {
-    ready: Promise.race([
-      milestones.when(Milestone.Ready),
-      failure.then((text) => Promise.reject(new Error(text))),
-    ]).then(() => game.loop.sleep()),
+    ready: milestones.when(Milestone.Ready).then(() => {
+      game.loop.sleep();
+      // The pit is launched by the menu and is created in the step after it
+      step();
+    }),
+    failed: () => milestones.when(Milestone.Failed),
+    soundOn: () => milestones.when(Milestone.SoundOn),
     advance(ms) {
-      for (let t = 0; t < ms; t += STEP_MS) {
-        elapsed += STEP_MS;
-        frames += 1;
-        game.step(performance.now(), STEP_MS);
-      }
+      for (let t = 0; t < ms; t += STEP_MS) step();
       return state();
     },
     state,
-    failed: () => failure,
+    brightness(top, height) {
+      // WebGL keeps the picture only until the browser shows it: draw it anew and copy it at once
+      step();
+      const copy = document.createElement('canvas');
+      copy.width = game.canvas.width;
+      copy.height = height;
+      const context = copy.getContext('2d');
+      if (context === null) throw new Error('no 2d context to read the picture with');
+      context.drawImage(game.canvas, 0, -top);
+      const { data } = context.getImageData(0, 0, copy.width, copy.height);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4) sum += (data[i] + data[i + 1] + data[i + 2]) / 3;
+      return sum / (data.length / 4);
+    },
+    walkFrames() {
+      const count = (walk: Walk): number => {
+        const animation = game.anims.get(walk);
+        if (animation === undefined) throw new Error(`there is no animation ${walk}`);
+        return new Set(animation.frames.map((frame) => frame.textureFrame)).size;
+      };
+      return {
+        [Walk.Down]: count(Walk.Down),
+        [Walk.Left]: count(Walk.Left),
+        [Walk.Right]: count(Walk.Right),
+        [Walk.Up]: count(Walk.Up),
+      };
+    },
   };
 }

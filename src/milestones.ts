@@ -1,12 +1,15 @@
 export enum Milestone {
-  /** The first scene is created and drawn from now on. */
+  /** The menu is open. */
   Ready = 'ready',
+  /** The browser lets the game be heard: it does not before the first gesture. */
+  SoundOn = 'soundOn',
   /** Something was reported as a failure. */
   Failed = 'failed',
 }
 
 export interface MilestonePayloads {
   [Milestone.Ready]: undefined;
+  [Milestone.SoundOn]: undefined;
   [Milestone.Failed]: string;
 }
 

@@ -1,0 +1,33 @@
+# The menu items
+
+> **Incomplete.** Whether "New game" asks before it replaces a save.
+
+The menu opens as soon as the game has loaded; there is no screen before it. The items are "New game", "Continue",
+"Credits" and "Exit", and "Technical Info" in the bottom left corner.
+
+## R1. "Continue" is there only with a save
+
+- **S1.** `#xsp3f` WHEN there is no save THEN the items are "New game", "Credits" and "Exit".
+- **S2.** `#w647j` WHEN there is a save THEN the items are "New game", "Continue", "Credits" and "Exit".
+
+## R2. The items work with the mouse and with the keyboard
+
+The arrow keys MUST move the selection, from the last item round to the first and back; Enter MUST press the selected
+item. A click MUST press the item under the pointer.
+
+- **S1.** `#yhz5q` WHEN the player clicks "Credits" THEN the credits open.
+- **S2.** `#p76dq` WHEN "New game" is selected and the player presses Down THEN the next item is selected.
+- **S3.** `#xc9g5` WHEN the last item is selected and the player presses Down THEN "New game" is selected.
+- **S4.** `#zg37j` WHEN "Credits" is selected and the player presses Enter THEN the credits open.
+
+## R3. "Exit" closes the game
+
+It MUST close the browser tab, or the window of the desktop version. A browser may refuse to close a tab; the menu
+MUST then say that the player has to close it.
+
+- **S1.** `#k4zzp` WHEN the player clicks "Exit" THEN the game asks its window to close.
+- **S2.** `#yy9dh` WHEN the browser refuses to close the tab THEN the menu says to close the tab by hand.
+
+## R4. "Technical Info" is a rickroll
+
+- **S1.** `#xkpy8` WHEN the player clicks "Technical Info" THEN `https://www.youtube.com/watch?v=dQw4w9WgXcQ` opens in a new tab and the menu stays open.

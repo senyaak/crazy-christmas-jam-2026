@@ -1,22 +1,25 @@
 import * as Phaser from 'phaser';
 import { reportFailure, watchUncaught } from './failures';
 import { BootScene } from './scenes/BootScene';
-
-export const GAME_WIDTH = 1280;
-export const GAME_HEIGHT = 720;
+import { CreditsScene } from './scenes/CreditsScene';
+import { MenuScene } from './scenes/MenuScene';
+import { PitScene } from './scenes/PitScene';
+import { PlayScene } from './scenes/PlayScene';
+import { Colour, GAME_HEIGHT, GAME_WIDTH } from './view';
 
 function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
   return new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    backgroundColor: '#0b1026',
+    backgroundColor: Colour.Night,
+    pixelArt: true,
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
       width: GAME_WIDTH,
       height: GAME_HEIGHT,
     },
-    scene: [BootScene],
+    scene: [BootScene, PitScene, MenuScene, CreditsScene, PlayScene],
     ...(seed === undefined ? {} : { seed }),
   });
 }

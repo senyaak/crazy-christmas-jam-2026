@@ -1,0 +1,93 @@
+import { test as base, expect, type Page } from '@playwright/test';
+import type { GameSnapshot, TestHook } from '../src/testing/testHook';
+
+const FRAME = 50;
+
+/** Drives the game in the page: presses go through the real mouse and keyboard, time only through advance(). */
+export class Game {
+  /** Set when the test breaks something on purpose; any other failure ends the test. */
+  expectFailure = false;
+  readonly errors: string[] = [];
+
+  constructor(readonly page: Page) {
+    page.on('pageerror', (error) => this.errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') this.errors.push(message.text());
+    });
+  }
+
+  async open(): Promise<void> {
+    await this.page.goto('/');
+    await this.untilReady();
+  }
+
+  async reload(): Promise<void> {
+    await this.page.reload();
+    await this.untilReady();
+  }
+
+  advance(ms = FRAME): Promise<GameSnapshot> {
+    return this.page.evaluate((time) => window.gameTest.advance(time), ms);
+  }
+
+  async press(key: string): Promise<GameSnapshot> {
+    await this.page.keyboard.press(key);
+    return this.advance();
+  }
+
+  /** Clicks the middle of a text. */
+  async click(label: string): Promise<GameSnapshot> {
+    const { x, y } = await this.locate(label);
+    await this.page.mouse.click(x, y);
+    return this.advance();
+  }
+
+  async locate(label: string): Promise<{ x: number; y: number }> {
+    const state = await this.page.evaluate(() => window.gameTest.state());
+    const text = state.texts.find((t) => plain(t.text) === label);
+    if (text === undefined) throw new Error(`"${label}" is not on screen: ${state.texts.map((t) => t.text).join(' | ')}`);
+    const { box, size } = await this.page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => ({
+      box: canvas.getBoundingClientRect().toJSON() as DOMRect,
+      size: { width: canvas.width, height: canvas.height },
+    }));
+    return { x: box.x + (text.x / size.width) * box.width, y: box.y + (text.y / size.height) * box.height };
+  }
+
+  private async untilReady(): Promise<void> {
+    // The hook is installed after the page loads; a reported failure ends the wait at once
+    await this.page.waitForFunction(() => 'gameTest' in window || document.querySelector('#failure:not([hidden])') !== null);
+    await this.page.evaluate(async (failureIsFine) => {
+      const hook: TestHook = window.gameTest;
+      if (failureIsFine) return hook.ready;
+      return Promise.race([
+        hook.ready,
+        hook.failed().then((text) => {
+          throw new Error(text);
+        }),
+      ]);
+    }, this.expectFailure);
+  }
+}
+
+/** The text of an item without the marks of the selected one. */
+const plain = (text: string): string => text.replace(/^> (.*) <$/, '$1');
+
+/** The menu items on screen, from top to bottom. */
+export function items(state: GameSnapshot): string[] {
+  const labels = ['New game', 'Continue', 'Credits', 'Exit'];
+  return state.texts.map((t) => plain(t.text)).filter((text) => labels.includes(text));
+}
+
+export function hasText(state: GameSnapshot, part: string): boolean {
+  return state.texts.some((t) => t.text.includes(part));
+}
+
+export const test = base.extend<{ game: Game }>({
+  game: async ({ page }, use) => {
+    const game = new Game(page);
+    await use(game);
+    if (!game.expectFailure) expect(game.errors).toEqual([]);
+  },
+});
+
+export { expect };

@@ -1,0 +1,57 @@
+import { expect, hasText, items, test } from './game';
+
+test('menu/items:r1s1#xsp3f without a save there is no "Continue"', async ({ game }) => {
+  await game.open();
+  expect(items(await game.advance())).toEqual(['New game', 'Credits', 'Exit']);
+});
+
+test('menu/items:r1s2#w647j with a save there is "Continue"', async ({ game }) => {
+  await game.open();
+  await game.click('New game');
+  await game.advance(2500);
+  expect(items(await game.press('Escape'))).toEqual(['New game', 'Continue', 'Credits', 'Exit']);
+});
+
+test('menu/items:r2s1#yhz5q a click presses the item', async ({ game }) => {
+  await game.open();
+  expect((await game.click('Credits')).scenes).toContain('Credits');
+});
+
+test('menu/items:r2s2#p76dq menu/items:r2s3#xc9g5 the arrows move the selection and go round', async ({ game }) => {
+  await game.open();
+  expect((await game.advance()).selected).toBe('New game');
+  expect((await game.press('ArrowDown')).selected).toBe('Credits');
+  expect((await game.press('ArrowDown')).selected).toBe('Exit');
+  expect((await game.press('ArrowDown')).selected).toBe('New game');
+  expect((await game.press('ArrowUp')).selected).toBe('Exit');
+});
+
+test('menu/items:r2s4#zg37j Enter presses the selected item', async ({ game }) => {
+  await game.open();
+  await game.press('ArrowDown');
+  expect((await game.press('Enter')).scenes).toContain('Credits');
+});
+
+test('menu/items:r3s1#k4zzp menu/items:r3s2#yy9dh "Exit" asks the window to close, and says so when refused', async ({ game, page }) => {
+  // The stub is a browser that refuses, and counts how often it was asked
+  await page.addInitScript(() => {
+    window.close = () => {
+      document.documentElement.dataset.closeAsked = 'yes';
+    };
+  });
+  await game.open();
+  const state = await game.click('Exit');
+  await expect(page.locator('html')).toHaveAttribute('data-close-asked', 'yes');
+  expect(hasText(state, 'Close this tab yourself')).toBe(true);
+});
+
+test('menu/items:r4s1#xkpy8 "Technical Info" opens the rickroll in a new tab', async ({ game, page, context }) => {
+  await context.route('https://www.youtube.com/**', (route) => route.fulfill({ body: 'never gonna give you up' }));
+  await game.open();
+  const opened = context.waitForEvent('page');
+  const state = await game.click('Technical Info');
+  const tab = await opened;
+  await tab.waitForURL('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  expect(state.scenes).toContain('Menu');
+  expect(page.url()).toContain('localhost');
+});

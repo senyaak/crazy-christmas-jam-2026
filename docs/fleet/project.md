@@ -1,5 +1,6 @@
 ---
 base: master
+specs: docs/spec
 ---
 
 # This project
@@ -23,6 +24,7 @@ it once from `.claude/fleet/base-template.md` and never touches it again.
 
 - `npm run build`: types and the production build
 - `npm test`: end-to-end tests in Chromium (Playwright starts the server itself)
+- `node .claude/fleet/spec.mjs check`: the specs in [docs/spec](../spec/README.md) and the tests that cite them
 - `node .claude/fleet/fleet.mjs verify` and `node .claude/fleet/links.mjs`
 
 There is no CI: run all of them before a commit.
