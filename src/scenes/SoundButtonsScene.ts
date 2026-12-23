@@ -24,6 +24,9 @@ const GAMES: readonly SceneKey[] = [
 const IN_PAUSE = { left: 166, top: 142, flags: { right: 474, y: 149 } };
 const PAUSE_TEXTURE = 'pause-button';
 const PAUSE_SIZE = 24;
+/** The pause button is at the bottom left; higher where words stand there. */
+const PAUSE_Y = 328;
+const PAUSE_ABOVE: Partial<Record<SceneKey, number>> = { [SceneKey.Door]: 210, [SceneKey.Tea]: 312, [SceneKey.Host]: 312 };
 
 enum Layout {
   /** In the corners. */
@@ -72,7 +75,7 @@ export class SoundButtonsScene extends Phaser.Scene {
     onKey(this, KeyName.Left, () => this.changeVolume(-1));
     onKey(this, KeyName.Right, () => this.changeVolume(1));
     this.pauseButton = this.add
-      .image(LEFT + 4, TOP + 4, pauseTexture(this))
+      .image(LEFT + 4, PAUSE_Y, pauseTexture(this))
       .setOrigin(0)
       .setVisible(false)
       .setInteractive({ useHandCursor: true })
@@ -86,6 +89,8 @@ export class SoundButtonsScene extends Phaser.Scene {
   override update(): void {
     const layout = this.scene.isActive(SceneKey.Pause) ? Layout.InPause : this.running() === undefined ? Layout.Corners : Layout.Game;
     if (layout !== this.placed) this.place(layout);
+    const game = this.running();
+    if (game !== undefined) this.pauseButton.setY(PAUSE_ABOVE[game] ?? PAUSE_Y);
   }
 
   /** With the arrow keys, where nothing else uses them. */

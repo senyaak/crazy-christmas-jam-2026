@@ -80,7 +80,7 @@ const TRIES = { reefs: 700, small: 2200, dodo: 30 };
 const DODOS = { from: 420, to: 1000 };
 const RAMPS = { first: 640, every: 620, aside: 24 };
 /** So far behind the shoe is a ramp of its own. */
-const BACK = 90;
+export const BACK = 90;
 /** The shoe is beside one of the ramps in this part of the way, this far from the lane if it can be. */
 const SHOE = { from: 0.25, to: 0.8, away: 220 };
 
@@ -114,15 +114,15 @@ export class Course {
   readonly ramps: Pickup[] = [];
   /** Their boulders are among the obstacles too. */
   readonly reefs: Obstacle[][] = [];
-  /** The shoe of Alice, or null when Elfos has it already. */
-  readonly shoe: Pickup | null;
+  /** The shoe of Alice. */
+  readonly shoe: Pickup;
   /** Narrower ways through, on which there is no ramp of the lane. */
   readonly paths: readonly Place[][];
   private readonly lane: Place[];
   /** Leaves the lane for the shoe and comes back. */
-  private readonly detour: Place[] | null = null;
+  private readonly detour: Place[];
 
-  constructor(random: Random, withShoe: boolean) {
+  constructor(random: Random) {
     this.lane = Course.wind(random);
     for (let at = RAMPS.first; at < RIVER_LENGTH - CALM; at += RAMPS.every) {
       this.ramps.push({ at, x: this.laneAt(at) + random.realInRange(-RAMPS.aside, RAMPS.aside), taken: false });
@@ -130,15 +130,12 @@ export class Course {
     const paths: Place[][] = [];
     while (paths.length < PATHS.count) paths.push(this.passRamps(random, paths));
     this.paths = paths;
-    this.shoe = null;
-    if (withShoe) {
-      this.shoe = this.hideShoe(random);
-      const { at, x } = this.shoe;
-      this.detour = this.wayTo(at, x);
-      // The way back costs time
-      this.ramps.push({ at: at + BACK, x: this.detourAt(at + BACK), taken: false });
-      this.ramps.sort((a, b) => a.at - b.at);
-    }
+    this.shoe = this.hideShoe(random);
+    const { at, x } = this.shoe;
+    this.detour = this.wayTo(at, x);
+    // The way back costs time
+    this.ramps.push({ at: at + BACK, x: this.detourAt(at + BACK), taken: false });
+    this.ramps.sort((a, b) => a.at - b.at);
     this.strew(random);
   }
 
@@ -155,7 +152,7 @@ export class Course {
   /** The middle of the way past the shoe. */
   detourAt(at: number): number {
     const { detour } = this;
-    if (detour === null || at < detour[0].at || at > detour[detour.length - 1].at) return this.laneAt(at);
+    if (at < detour[0].at || at > detour[detour.length - 1].at) return this.laneAt(at);
     return follow(detour, at);
   }
 

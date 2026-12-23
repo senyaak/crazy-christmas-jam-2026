@@ -3,7 +3,7 @@ import { onLanguageChange } from '../text/language';
 import { Colour, FontSize, GAME_WIDTH, textStyle } from '../view';
 
 export enum NotePlace {
-  /** The top right corner, under the flags. */
+  /** At the top right, beside the icon of the collectable. */
   Corner = 'corner',
   /** In the middle at the top. */
   Top = 'top',
@@ -24,7 +24,7 @@ export class Note {
   constructor(private readonly scene: Phaser.Scene, private readonly place: NotePlace, private readonly say: () => string) {
     this.back = scene.add.rectangle(0, 0, 0, HEIGHT, 0x05060a, 0.85).setOrigin(1, 0).setStrokeStyle(1, 0x8d8fb8);
     this.words = scene.add.text(-PADDING, HEIGHT / 2 + 1, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(1, 0.5);
-    this.note = scene.add.container(0, place === NotePlace.Corner ? 36 : 14, [this.back, this.words]).setDepth(DEPTH).setScrollFactor(0, 0, true).setVisible(false);
+    this.note = scene.add.container(0, 14, [this.back, this.words]).setDepth(DEPTH).setScrollFactor(0, 0, true).setVisible(false);
     this.write();
     onLanguageChange(scene, () => this.write());
   }
@@ -38,7 +38,7 @@ export class Note {
   }
 
   private right(): number {
-    return this.place === NotePlace.Corner ? GAME_WIDTH - 8 : Math.round((GAME_WIDTH + this.back.width) / 2);
+    return this.place === NotePlace.Corner ? GAME_WIDTH - 50 : Math.round((GAME_WIDTH + this.back.width) / 2);
   }
 
   private write(): void {

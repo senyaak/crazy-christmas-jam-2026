@@ -3,10 +3,11 @@ import { Asset } from '../assets';
 import { Collectable, hasFound } from '../save';
 import { displayTexture } from '../scenes/riverTextures';
 import { acornTexture } from '../scenes/teaTextures';
+import { GAME_WIDTH } from '../view';
 
 const SIZE = 34;
-/** Under the health of Elfos. */
-const UNDER_HEALTH = { x: 8 + SIZE / 2, y: 72 + SIZE / 2 };
+/** The top right corner. */
+const CORNER = { x: GAME_WIDTH - 8 - SIZE / 2, y: 8 + SIZE / 2 };
 const DEPTH = 20;
 const SILHOUETTE = 0x4a4f7a;
 const EDGE = { missing: 0x8d8fb8, found: 0xffd23f };
@@ -32,7 +33,7 @@ export class CollectableIcon {
   private readonly slot: Phaser.GameObjects.Rectangle;
   private readonly picture: Phaser.GameObjects.Image;
 
-  constructor(private readonly scene: Phaser.Scene, what: Collectable, { x, y }: { x: number; y: number } = UNDER_HEALTH) {
+  constructor(private readonly scene: Phaser.Scene, what: Collectable, { x, y }: { x: number; y: number } = CORNER) {
     const { texture, scale } = pictureOf(scene, what);
     this.slot = scene.add.rectangle(x, y, SIZE, SIZE).setScrollFactor(0).setDepth(DEPTH);
     scene.add.image(x, y, texture).setScale(scale).setTint(SILHOUETTE).setTintMode(Phaser.TintModes.FILL).setScrollFactor(0).setDepth(DEPTH);

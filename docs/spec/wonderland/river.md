@@ -52,4 +52,6 @@ It floats once in the river, beside one of the ramps, but far from it at the oth
 it as well. The save MUST remember that it was found ([collectables.md](collectables.md)).
 
 - **S1.** `#j23e6` WHEN Elfos comes over the shoe THEN it goes into his pocket, "Collectable found" stands at the top for a while, and the save remembers it.
-- **S2.** `#y2s5y` WHEN Elfos has the shoe already THEN it is not in the river.
+- **S2.** `#y2s5y` WHEN Elfos has found the shoe before THEN it is in the river again.
+- **S3.** `#qth5j` WHEN Elfos comes over the shoe THEN he has one cell of health more, but never more than all.
+

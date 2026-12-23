@@ -50,7 +50,7 @@ test('screens/pause:r1s2#a2kwx screens/pause:r1s3#f7yys the pause button opens i
   expect([...playing.soundButtons, ...playing.flags].some((button) => button.visible)).toBe(false);
   const canvas = await page.locator('canvas').boundingBox();
   if (canvas === null) throw new Error('there is no canvas');
-  await page.mouse.click(canvas.x + (canvas.width * 20) / 640, canvas.y + (canvas.height * 20) / 360);
+  await page.mouse.click(canvas.x + (canvas.width * 20) / 640, canvas.y + (canvas.height * 222) / 360);
   const paused = await game.advance();
   expect(paused.scenes).toEqual(['Pause']);
   expect([...paused.soundButtons, ...paused.flags].every((button) => button.visible)).toBe(true);

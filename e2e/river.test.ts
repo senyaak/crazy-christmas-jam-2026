@@ -1,4 +1,4 @@
-import { Course, ObstacleKind, type Place, reachOf, RIVER_LENGTH, SIDES } from '../src/river/Course';
+import { BACK, Course, ObstacleKind, type Place, reachOf, RIVER_LENGTH, SIDES } from '../src/river/Course';
 import { River } from '../src/river/River';
 import type { RiverSnapshot } from '../src/scenes/RiverScene';
 import type { GameSnapshot } from '../src/testing/testHook';
@@ -133,7 +133,7 @@ test('wonderland/river:r6s2#y78e9 the wave takes DR-47 off the door', async ({ g
   expect(hasText(await game.advance(4000), 'Mistress!!!')).toBe(false);
 });
 
-test('wonderland/river:r7s1#j23e6 wonderland/river:r7s2#y2s5y the shoe of Alice is found once', async ({ game }) => {
+test('wonderland/river:r7s1#j23e6 wonderland/river:r7s2#y2s5y the shoe of Alice is kept, and is there again', async ({ game }) => {
   const { shoe } = await toRiding(game);
   if (shoe === null) throw new Error('there is no shoe');
   const state = await steer(game, (river) => overRamps(river, river.detour), (river) => river.shoe !== null);
@@ -141,7 +141,20 @@ test('wonderland/river:r7s1#j23e6 wonderland/river:r7s2#y2s5y the shoe of Alice 
   expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
   expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"found":["shoe"]');
 
-  expect(riverOf(await game.toActTwo('river', 3000, { found: ['shoe'] })).shoe).toBeNull();
+  expect(riverOf(await game.toActTwo('river', 3000, { found: ['shoe'] })).shoe).not.toBeNull();
+});
+
+test('wonderland/river:r7s3#qth5j the shoe gives a cell back, but never more than all', () => {
+  for (const [before, after] of [[2, 3], [4, 4]]) {
+    const river = new River(randomFrom(1));
+    river.course.obstacles.length = 0;
+    river.course.ramps.length = 0;
+    Object.assign(river.course.shoe, { at: 100, x: river.x });
+    river.hp = before;
+    while (river.at < 200) river.step(1 / 60, 0, 0);
+    expect(river.course.shoe.taken).toBe(true);
+    expect(river.hp).toBe(after);
+  }
 });
 
 /** Numbers that look random, and are the same in every run. */
@@ -170,23 +183,23 @@ function canPass({ obstacles }: Course): boolean {
 }
 
 test('wonderland/river:r3s3#zy9b6 every ride is another one, and can be ridden', () => {
-  const courses = Array.from({ length: 200 }, (_, i) => new Course(randomFrom(i + 1), true));
+  const courses = Array.from({ length: 200 }, (_, i) => new Course(randomFrom(i + 1)));
   expect(new Set(courses.map(({ obstacles }) => JSON.stringify(obstacles))).size).toBe(courses.length);
   expect(courses.filter((course) => !canPass(course))).toEqual([]);
   for (const { shoe, ramps } of courses) {
-    if (shoe === null) throw new Error('there is no shoe');
     expect(ramps.some(({ at, x }) => at === shoe.at && Math.abs(x - shoe.x) > 180)).toBe(true);
   }
 });
 
 test('wonderland/river:r3s4#hjm44 narrow paths pass the ramps by', () => {
   for (let seed = 1; seed <= 200; seed++) {
-    // The shoe has a ramp of its own, which is not on the wide way
-    const course = new Course(randomFrom(seed), false);
+    const course = new Course(randomFrom(seed));
     expect(course.paths).toHaveLength(2);
+    // The ramp behind the shoe is for whoever comes back from it
+    const ramps = course.ramps.filter(({ at }) => at !== course.shoe.at + BACK);
     course.paths.forEach((_, path) => {
       const from = (place: Place): number => Math.abs(course.pathAt(path, place.at) - place.x);
-      expect(Math.min(...course.ramps.map(from))).toBeGreaterThan(40);
+      expect(Math.min(...ramps.map(from))).toBeGreaterThan(40);
       const hit = course.obstacles.filter(({ at, x, kind }) => {
         const reach = reachOf(kind);
         return [-reach.at, 0, reach.at].some((by) => Math.abs(course.pathAt(path, at + by) - x) <= reach.x);
@@ -205,7 +218,7 @@ function bendOf(reef: readonly Place[]): number {
 
 test('wonderland/river:r3s5#mfe5s there are reefs, and never two dodos in one picture', () => {
   for (let seed = 1; seed <= 200; seed++) {
-    const { obstacles, reefs } = new Course(randomFrom(seed), true);
+    const { obstacles, reefs } = new Course(randomFrom(seed));
     expect(reefs.length).toBeGreaterThan(5);
     expect(Math.min(...reefs.map(bendOf))).toBeGreaterThan(2);
     const dodos = obstacles.filter(({ kind }) => kind === ObstacleKind.Dodo);
@@ -216,7 +229,7 @@ test('wonderland/river:r3s5#mfe5s there are reefs, and never two dodos in one pi
 
 test('wonderland/river:r4s3#b5p8f from a ramp the door flies over a rock', () => {
   for (const withRamp of [true, false]) {
-    const river = new River(randomFrom(1), false);
+    const river = new River(randomFrom(1));
     const { ramps, obstacles } = river.course;
     ramps.splice(0, ramps.length, ...(withRamp ? [{ at: 100, x: river.x, taken: false }] : []));
     obstacles.splice(0, obstacles.length, { at: 180, x: river.x, kind: ObstacleKind.Rock });

@@ -505,6 +505,7 @@ export class TeaParty {
     if (this.hp <= 0) return;
     if (this.golden !== null && overlap(this.box, { ...this.golden, ...ACORN })) {
       this.golden = null;
+      this.hp = Math.min(this.hp + 1, FULL_HP);
       events.push(TeaEvent.Golden);
     }
     const acorn = this.acorns.find(({ x, y }) => overlap(this.box, { x, y, ...ACORN }));

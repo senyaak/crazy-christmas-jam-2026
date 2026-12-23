@@ -56,8 +56,8 @@ export class River {
   private flying = 0;
   private safe = 0;
 
-  constructor(random: Random, withShoe: boolean) {
-    this.course = new Course(random, withShoe);
+  constructor(random: Random) {
+    this.course = new Course(random);
   }
 
   get at(): number {
@@ -115,8 +115,9 @@ export class River {
       this.flying = RAMP.flies;
       return [RideEvent.Jump];
     }
-    if (shoe !== null && !shoe.taken && this.isNear(shoe, REACH)) {
+    if (!shoe.taken && this.isNear(shoe, REACH)) {
       shoe.taken = true;
+      this.hp = Math.min(this.hp + 1, FULL_HP);
       events.push(RideEvent.Shoe);
     }
     if (this.safe === 0 && obstacles.some((obstacle) => this.isNear(obstacle, reachOf(obstacle.kind)))) {

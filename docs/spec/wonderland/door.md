@@ -18,12 +18,12 @@ the choices from before MUST be back.
 ## R2. The door can be slapped
 
 Space or a click on the door MUST slap it. Every slap presses some digits; the last one MUST happen to enter the right code.
-After each a note in the top right corner says that DR-47 will remember it, and goes away by itself.
+After each a note at the top right says that DR-47 will remember it, and goes away by itself.
 
 - **S1.** `#wkm8e` WHEN the player slaps the door once THEN it complains.
 - **S2.** `#jb45x` WHEN the player has slapped the door three times and its last words are said THEN it opens, a wave carries Elfos and the door off, and the river begins ([river.md](river.md)).
 - **S3.** `#geyx8` WHEN the player clicks the door beside the keys THEN it is slapped.
-- **S4.** `#c9z6z` WHEN the player slaps the door THEN "DR-47 will remember that." stands in the top right corner for a while.
+- **S4.** `#c9z6z` WHEN the player slaps the door THEN "DR-47 will remember that." stands at the top right for a while.
 
 ## R3. A code can be entered
 

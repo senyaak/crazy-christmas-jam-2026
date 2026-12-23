@@ -1,7 +1,7 @@
 import type * as Phaser from 'phaser';
 import { Colour, FontSize, textStyle } from '../view';
 
-const PLACE = { x: 8, y: 52 };
+const PLACE = { x: 8, y: 20 };
 /** The bar of an enemy ends at the right edge, and is of another colour. */
 const ENEMY = 0xb05cff;
 const CELL = { width: 22, height: 10 };

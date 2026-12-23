@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Checkpoint, Collectable, hasFound, keep, reach } from '../save';
+import { Checkpoint, Collectable, keep, reach } from '../save';
 import { playMusic } from '../sound/music';
 import { HOST, HOST_X, TABLE_TOP, TEA_PARTY } from '../tea/layout';
 import { playEffect } from '../sound/effects';
@@ -31,9 +31,7 @@ export class TeaScene extends PartyScene<TeaParty> {
   }
 
   protected makeParty(): TeaParty {
-    const party = new TeaParty(Phaser.Math.RND);
-    if (hasFound(Collectable.Acorn)) party.golden = null;
-    return party;
+    return new TeaParty(Phaser.Math.RND);
   }
 
   /** After the cutscene the picture is there already. */
@@ -54,9 +52,10 @@ export class TeaScene extends PartyScene<TeaParty> {
       return;
     }
     keep(Collectable.Acorn);
+    if (!this.icon.isFound) this.found.show();
     this.icon.fill();
     this.stopGlitter();
-    this.found.show();
+    this.health.show(this.party.hp);
     playEffect(this, Asset.Won);
   }
 

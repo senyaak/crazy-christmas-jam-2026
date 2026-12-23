@@ -3,7 +3,7 @@ import { Asset } from '../assets';
 import { FULL_HP } from '../health';
 import { type Obstacle, ObstacleKind, type Place, RAFT } from '../river/Course';
 import { RideEvent, River } from '../river/River';
-import { Checkpoint, Collectable, hasFound, keep, reach, readSave } from '../save';
+import { Checkpoint, Collectable, keep, reach, readSave } from '../save';
 import { playAmbience, playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
@@ -103,8 +103,8 @@ export class RiverScene extends Phaser.Scene {
   private course!: Phaser.GameObjects.Container;
   /** What is seen of each obstacle; only those in the picture are drawn. */
   private obstacles: { at: number; parts: Phaser.GameObjects.Components.Visible[] }[] = [];
-  private shoe: Phaser.GameObjects.Image | null = null;
-  private shine: Phaser.GameObjects.Ellipse | null = null;
+  private shoe!: Phaser.GameObjects.Image;
+  private shine!: Phaser.GameObjects.Ellipse;
   /** DR-47 on the door, and adrift. */
   private mounted!: Phaser.GameObjects.Image;
   private adrift!: Phaser.GameObjects.Image;
@@ -130,7 +130,7 @@ export class RiverScene extends Phaser.Scene {
     const { ramps, shoe, obstacles } = course;
     const ramp = ramps.find((next) => !next.taken && next.at > at - LOOK);
     const rock = obstacles.find((next) => next.at > at + LOOK);
-    return { phase: this.phase, at, x, y: this.doorY, speed, hp, ahead, way: course.laneAt(at + LOOK), detour: course.detourAt(at + LOOK), rock: rock === undefined ? x : rock.x, ramp: ramp === undefined ? null : { at: ramp.at, x: ramp.x }, height, shoe: shoe === null || shoe.taken ? null : { at: shoe.at, x: shoe.x } };
+    return { phase: this.phase, at, x, y: this.doorY, speed, hp, ahead, way: course.laneAt(at + LOOK), detour: course.detourAt(at + LOOK), rock: rock === undefined ? x : rock.x, ramp: ramp === undefined ? null : { at: ramp.at, x: ramp.x }, height, shoe: shoe.taken ? null : { at: shoe.at, x: shoe.x } };
   }
 
   create(): void {
@@ -141,7 +141,7 @@ export class RiverScene extends Phaser.Scene {
     this.lived = 0;
     const save = readSave();
     this.pocketed = save !== null && save.dr47;
-    this.river = new River(Phaser.Math.RND, !hasFound(Collectable.Shoe));
+    this.river = new River(Phaser.Math.RND);
     this.cameras.main.fadeIn(600, 29, 95, 160);
     playMusic(this, Asset.SurfMusic);
     playAmbience(this, Asset.River);
@@ -219,9 +219,6 @@ export class RiverScene extends Phaser.Scene {
 
   private addShoe(): Phaser.GameObjects.GameObject[] {
     const { shoe } = this.river.course;
-    this.shoe = null;
-    this.shine = null;
-    if (shoe === null) return [];
     this.shoe = this.add.image(shoe.x, -shoe.at, Asset.RiverShoe);
     this.tweens.add({ targets: this.shoe, angle: { from: -12, to: 12 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.shine = this.add.ellipse(shoe.x, 2 - shoe.at, 34, 17, WATER.foam);
@@ -324,10 +321,10 @@ export class RiverScene extends Phaser.Scene {
 
   private pickUpShoe(): void {
     keep(Collectable.Shoe);
+    if (!this.icon.isFound) this.found.show();
     this.icon.fill();
+    this.health.show(this.river.hp);
     playEffect(this, Asset.Good);
-    this.found.show();
-    if (this.shoe === null || this.shine === null) return;
     this.shine.setVisible(false);
     this.shoe.setVisible(false);
     // Into the pocket
