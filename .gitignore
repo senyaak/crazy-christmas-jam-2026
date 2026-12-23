@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.claude/settings.local.json
+# Humble bundle assets: licensed for use in the game, not for redistribution in a repo
+public/bundle/
