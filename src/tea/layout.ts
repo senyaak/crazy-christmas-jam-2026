@@ -141,9 +141,11 @@ export const CROWN: readonly Branch[] = [
 /** Only leaves are to be seen here, and the golden acorn is behind them. */
 export const NOOK: Branch = branch(2650, 2740, crown(6));
 export const GOLDEN = { x: 2695, y: NOOK.y };
-/** Leaves before everything, which cover what is behind them; by their middle. */
+/** Leaves before everything, which cover what is behind them; by their middle. The first two hide the ladder, and the like of them hang on all the trees. */
 export const LEAVES: readonly { x: number; y: number }[] = [
-  { x: 1690, y: 20 }, { x: 1600, y: -40 }, { x: 1780, y: -110 }, { x: 1905, y: -70 }, { x: 2040, y: -120 }, { x: 2150, y: -170 }, { x: 2290, y: -140 },
+  { x: 1612, y: 86 }, { x: 1702, y: 22 },
+  { x: 770, y: 20 }, { x: 860, y: 52 }, { x: 1935, y: 24 }, { x: 2015, y: 62 }, { x: 2520, y: 26 }, { x: 2875, y: 46 }, { x: 3330, y: 30 }, { x: 3415, y: 14 }, { x: 3735, y: 22 }, { x: 3815, y: 58 },
+  { x: 1600, y: -40 }, { x: 1780, y: -110 }, { x: 1905, y: -70 }, { x: 2040, y: -120 }, { x: 2150, y: -170 }, { x: 2290, y: -140 },
   { x: 2440, y: -100 }, { x: 2560, y: -150 }, { x: 2660, y: -215 }, { x: 2735, y: -205 }, { x: 2850, y: -160 }, { x: 2985, y: -100 }, { x: 3130, y: -90 },
 ];
 

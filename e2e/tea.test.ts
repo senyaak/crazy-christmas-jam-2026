@@ -94,6 +94,23 @@ test('wonderland/wood:r1s1#c7ec5 Santa tells of the only way', async ({ game }) 
   expect((await game.advance()).scenes).toEqual(['Table']);
 });
 
+test('wonderland/wood:r1s2#z7tmk the beach passes into the wood without a cut', async ({ game }) => {
+  let state = await toWood(game, true);
+  let furthest = 0;
+  let before: number | null = null;
+  while (state.wood !== null) {
+    const { scroll, wood } = state.wood;
+    if (before !== null) {
+      expect(scroll).toBeGreaterThanOrEqual(before);
+      expect(scroll - before).toBeLessThan(15);
+    }
+    before = scroll;
+    furthest = scroll - wood;
+    state = await game.advance(100);
+  }
+  expect(furthest).toBeGreaterThan(0);
+});
+
 test('wonderland/wood:r2s1#sqe6j DR-47 talks into the story', async ({ game }) => {
   expect(await listen(game, await toWood(game, true))).toEqual(['find the way home', 'the master hears voices', 'coal for the presents']);
 });

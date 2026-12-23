@@ -23,6 +23,8 @@ const WOOD = { width: 960, moves: 0.35 };
 const UP_MS = 170;
 const PARTS_MS = 130;
 const THIN = 0.4;
+/** Below the middle of the leaves his feet are at most so far when he is in them. */
+const INSIDE = 50;
 /** The host and his head are drawn bigger than all others. */
 export const HOST_SCALE = 1.5;
 /** The rules go in steps this small, or a fast dish would jump over a squirrel. */
@@ -350,11 +352,11 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.arms.setVisible(false);
   }
 
-  /** Whoever is behind the leaves sees through them; to all others they hide him and the way. */
+  /** Whoever has jumped up into the leaves sees through them. Whoever goes by below does not learn that there is something. */
   private partLeaves(delta: number): void {
     const { x, y } = this.party;
     for (const leaves of this.leaves) {
-      const isBehind = Math.abs(x - leaves.x) < FOLIAGE.width / 2 && Math.abs(y - 22 - leaves.y) < FOLIAGE.height / 2 + 14;
+      const isBehind = Math.abs(x - leaves.x) < FOLIAGE.width / 2 && y < leaves.y + INSIDE && y > leaves.y - FOLIAGE.height * 0.8;
       leaves.setAlpha(Phaser.Math.Linear(leaves.alpha, isBehind ? THIN : 1, Math.min(1, delta / PARTS_MS)));
     }
   }

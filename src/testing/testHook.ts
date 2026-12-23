@@ -13,6 +13,7 @@ import { PitScene, type PitSnapshot } from '../scenes/PitScene';
 import { RaceScene, type RaceSnapshot } from '../scenes/RaceScene';
 import { BeachScene, type BeachSnapshot } from '../scenes/BeachScene';
 import { TableScene, type TableSnapshot } from '../scenes/TableScene';
+import { WoodScene, type WoodSnapshot } from '../scenes/WoodScene';
 import { PartyScene, type TeaSnapshot } from '../scenes/PartyScene';
 import { RiverScene, type RiverSnapshot } from '../scenes/RiverScene';
 import { type SoundButton, SoundButtonsScene } from '../scenes/SoundButtonsScene';
@@ -50,6 +51,7 @@ export interface GameSnapshot {
   river: RiverSnapshot | null;
   beach: BeachSnapshot | null;
   table: TableSnapshot | null;
+  wood: WoodSnapshot | null;
   /** The tea party, and the fight after it. */
   tea: TeaSnapshot | null;
   /** What is set for the whole game, from 0 to 1. The browser itself tells it only a moment later. */
@@ -133,6 +135,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const river = scenes.find((scene) => scene instanceof RiverScene);
     const beach = scenes.find((scene) => scene instanceof BeachScene);
     const table = scenes.find((scene) => scene instanceof TableScene);
+    const wood = scenes.find((scene) => scene instanceof WoodScene);
     const tea = scenes.find((scene) => scene instanceof PartyScene);
     const booth = scenes.find((scene) => scene instanceof BoothScene);
     const race = scenes.find((scene) => scene instanceof RaceScene);
@@ -157,6 +160,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       river: river === undefined ? null : river.snapshot(),
       beach: beach === undefined ? null : beach.snapshot(),
       table: table === undefined ? null : table.snapshot(),
+      wood: wood === undefined ? null : wood.snapshot(),
       tea: tea === undefined ? null : tea.snapshot(),
       volume: volume(),
       volumeSteps: buttons.volumeSteps(),
