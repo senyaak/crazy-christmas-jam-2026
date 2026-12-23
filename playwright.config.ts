@@ -10,7 +10,8 @@ export default defineConfig({
   use: { baseURL: url, viewport: { width: 1280, height: 720 } },
   webServer: {
     // The test mode compiles in the test hook (src/testing)
-    command: 'npx vite --mode test --port 5199 --strictPort',
+    // The lock is bypassed so that tests run while the game is open; the cache of its own keeps the two servers apart
+    command: 'npx vite --mode test --port 5199 --strictPort --bypass-lock',
     url,
   },
 });

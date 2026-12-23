@@ -7,7 +7,7 @@ Theme: **Crazy Christmas**. The game runs in the browser, on Phaser 4 and TypeSc
 
 ```
 npm install
-npm run dev      # play at http://localhost:5173
+npm run dev      # opens the game in the browser
 npm test         # end-to-end tests in Chromium
 npm run build    # the web build, in dist/
 ```
