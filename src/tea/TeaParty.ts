@@ -33,7 +33,7 @@ const THROW_UP = { speed: 520, gravity: 700 };
 const FAR = 560;
 
 const SQUIRREL = { width: 32, height: 26, run: 80, hop: 260, every: 2 };
-const CHIPMUNK = { width: 22, height: 34, first: 1.2, every: 3.8, reach: 170 };
+export const CHIPMUNK = { width: 22, height: 34, first: 1.2, every: 3.8, reach: 170 };
 const NUT = { size: 9, seconds: 0.95, gravity: 620 };
 const BEE = { width: 28, height: 22, fly: 130, dive: 205, height0: 96, turns: 60 };
 /** What strikes a cup or a plate flies off like this. */

@@ -4,7 +4,7 @@ import { FULL_HP } from '../health';
 import { playBump, playEffect } from '../sound/effects';
 import { Dish, type Layout, TABLE_TOP, viewTop } from '../tea/layout';
 import type { HeadPlace } from '../tea/Duel';
-import { type Controls, type Foe, FoeKind, type Lying, TeaEvent, type TeaParty } from '../tea/TeaParty';
+import { CHIPMUNK, type Controls, type Foe, FoeKind, type Lying, TeaEvent, type TeaParty } from '../tea/TeaParty';
 import { onLanguageChange, texts } from '../text/language';
 import { HealthBar } from '../ui/HealthBar';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
@@ -30,6 +30,12 @@ export const HOST_SCALE = 1.5;
 /** The rules go in steps this small, or a fast dish would jump over a squirrel. */
 const STEP = 1 / 60;
 const DIES_MS = 1300;
+/** Squirrels and chipmunks are of the same kind of sheet as Elfos, with steps, a leap and raised arms; so big they are, and so long is a step. */
+const ANIMAL = { scale: 1.5, step: 75 };
+const STEPS = [0, 1, 2, 1];
+const RAISED = 'cheer/0';
+/** So long before it throws a chipmunk raises its arms, and so long after that it leans forward. */
+const THROWS = { before: 0.4, after: 0.35 };
 /** Where a bee has its sting, from the middle of the picture, when it looks to the left. */
 const STING = Phaser.Math.DegToRad(35);
 /** When it stings it hangs its tail lower still. */
@@ -415,7 +421,8 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.carried.setScale(HIDES).setPosition(x + 3, top);
   }
 
-  private drawFoe(image: Phaser.GameObjects.Image, { kind, x, y, vx, vy, diving }: Foe, time: number): void {
+  private drawFoe(image: Phaser.GameObjects.Image, foe: Foe, time: number): void {
+    const { kind, x, y, vx, vy, diving } = foe;
     if (kind === FoeKind.Bee) {
       const right = vx > 0;
       image.setFlipX(right).setPosition(x, y - 14 + Math.sin(time / 90) * 3);
@@ -427,9 +434,20 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       image.setFlipX(!right).setRotation(Phaser.Math.Angle.Wrap(Math.atan2(vy, vx) + (right ? TAIL_DOWN - STING : STING - Math.PI - TAIL_DOWN)));
       return;
     }
-    image.setOrigin(0.5, 1).setPosition(x, y + LINE);
-    if (kind === FoeKind.Squirrel) image.setFlipX(vx > 0).setAngle(vx === 0 ? 0 : Math.sin(time / 55) * 6);
-    else image.setFlipX(this.party.x > x).setScale(1, 1 + Math.sin(time / 160) * 0.03);
+    image.setFrame(kind === FoeKind.Squirrel ? this.squirrelFrame(foe, time) : this.chipmunkFrame(foe)).setOrigin(0.5, SOLES).setScale(ANIMAL.scale).setPosition(x, y + LINE);
+  }
+
+  private squirrelFrame({ vx, vy }: Foe, time: number): string {
+    const way = vx > 0 ? 'right' : 'left';
+    if (vy !== 0) return `jump_${way}/0`;
+    return `${way}/${vx === 0 ? 1 : STEPS[Math.floor(time / ANIMAL.step) % STEPS.length]}`;
+  }
+
+  /** One sees that a nut is coming. */
+  private chipmunkFrame({ x, wait, awake }: Foe): string {
+    const way = this.party.x > x ? 'right' : 'left';
+    if (awake && wait > CHIPMUNK.every - THROWS.after) return `jump_${way}/0`;
+    return awake && wait > 0 && wait < THROWS.before ? RAISED : `${way}/1`;
   }
 
   /** Shows what there is, and lets go of what is there no more. */
@@ -464,15 +482,18 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   private knockOut(image: Phaser.GameObjects.Image): void {
     const { x, y } = image;
     const middle = y - image.displayHeight / 2;
+    // It throws up its arms
+    if (image.texture.has(RAISED)) image.setFrame(RAISED);
+    const { scaleX: scale } = image;
     const away = x < this.party.x ? -1 : 1;
-    image.setOrigin(0.5).setPosition(x, middle).setDepth(DEPTH.screen - 1).setScale(1).setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    image.setOrigin(0.5).setPosition(x, middle).setDepth(DEPTH.screen - 1).setScale(scale).setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
     this.time.delayedCall(80, () => image.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
     for (let i = 0; i < 7; i++) {
       const way = (i / 7) * Math.PI * 2;
       const star = this.add.star(x, middle, 5, 3, 8, i % 2 === 0 ? 0xffe36e : 0xffffff).setDepth(DEPTH.flying);
       this.tweens.add({ targets: star, x: x + Math.cos(way) * 58, y: middle + Math.sin(way) * 46, angle: 200, scale: 0, duration: 480, ease: 'Quad.easeOut', onComplete: () => star.destroy() });
     }
-    this.tweens.add({ targets: image, x: x + away * 130, angle: away * 900, scale: 2.4, delay: 80, duration: 1050 });
+    this.tweens.add({ targets: image, x: x + away * 130, angle: away * 900, scale: scale * 2.4, delay: 80, duration: 1050 });
     this.tweens.chain({
       targets: image,
       tweens: [
