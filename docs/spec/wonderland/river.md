@@ -15,10 +15,12 @@ He goes ahead by himself. A and D, the arrow keys, or a held mouse button MUST s
 
 ## R3. Fires on rocks, the tops of trees and dodos hurt
 
-Every row of them MUST leave a way through. For a moment after a hit nothing can hurt him.
+The water is laid out anew for every ride, and there MUST always be a way through unhurt. The door is hit as soon as it touches what is
+seen of them. For a moment after a hit nothing can hurt him.
 
 - **S1.** `#prfw2` WHEN Elfos hits a fire, a tree or a dodo THEN he loses one cell of his health ([health.md](health.md)) and is slowed down.
 - **S2.** `#xr2jz` WHEN Elfos has lost his last cell THEN he drowns, and the game is over.
+- **S3.** `#zy9b6` WHEN hundreds of rides are laid out THEN no two are the same, and each can be ridden to the end unhurt.
 
 ## R4. The wave is faster than Elfos without the arrows
 
@@ -40,7 +42,8 @@ Whether he comes along is settled at the door ([door.md](door.md)).
 
 ## R7. The shoe of Alice can be found
 
-It floats beside the way through, once in the river. The save MUST remember that it was found; a new act two forgets it.
+It floats once in the river, beside one of the arrows, but far from it at the other side: Elfos cannot have both. There MUST be a way to
+it as well. The save MUST remember that it was found; a new act two forgets it.
 
 - **S1.** `#j23e6` WHEN Elfos comes over the shoe THEN it goes into his pocket, "Collectable found" stands at the top for a while, and the save remembers it.
 - **S2.** `#y2s5y` WHEN Elfos has the shoe already THEN it is not in the river.

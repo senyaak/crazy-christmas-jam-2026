@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { FULL_HP } from '../health';
-import { ObstacleKind, type Place, RideEvent, River } from '../river/River';
+import { type Obstacle, ObstacleKind, type Place } from '../river/Course';
+import { RideEvent, River } from '../river/River';
 import { Checkpoint, finishRiver, reach, readSave, takeShoe } from '../save';
 import { playAmbience, playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
@@ -18,8 +19,9 @@ import { fadeTo, pause } from './open';
 import { boostTexture, displayTexture, raftTexture, WATER, waterTexture } from './riverTextures';
 
 /** The height of Elfos in the picture. */
-const ELFOS_Y = 236;
-const SCALE = 2;
+const ELFOS_Y = 250;
+/** Seen from high above, Elfos and all else are small. */
+const SCALE = 1;
 const SOLES = 30 / 32;
 /** How long he splashes about before the door is there. */
 const FLOUNDERS_MS = 2000;
@@ -31,19 +33,19 @@ const DRIFT = 50;
 const LEAN = 14;
 /** The pointer is so near to Elfos that there is nothing to steer. */
 const NEAR = 6;
-/** What is not this far ahead is behind him. */
-const PASSED = 30;
+/** He steers for the lane this far ahead. */
+const LOOK = 30;
 /** The front of the wave from the middle of the door, when it has him. */
-const DOOR_END = 20;
-/** So much of a tree is above the water. */
-const TREE_ROWS = 58;
+const DOOR_END = 14;
+/** What is further away than this is not in the picture. */
+const SEEN = { ahead: ELFOS_Y + 40, behind: GAME_HEIGHT - ELFOS_Y + 40 };
 /** DR-47 speaks from the pocket before and shortly after the door is there. */
 const SPEAKS = { from: 700, to: 5200 };
-const POCKET_Y = 44;
+const POCKET_Y = 26;
 const NEON = 0x37e6ff;
 /** Without a pocket he is washed off the door into the wave. */
-const WASHED = { aside: 130, ms: 3400, scale: 1.6 };
-const ON_DOOR_Y = -32;
+const WASHED = { aside: 130, ms: 3400, scale: 2 };
+const ON_DOOR_Y = -15;
 const DANCE = { squash: 0.9, ms: 240 };
 
 export enum RiverPhase {
@@ -62,8 +64,9 @@ export interface RiverSnapshot {
   hp: number;
   /** How far the wave is behind. */
   ahead: number;
-  /** The way through the next rocks. */
+  /** The middle of the lane, and of the way past the shoe, a little ahead. */
   way: number;
+  detour: number;
   /** Where the next obstacle is. */
   rock: number;
   /** The next arrows. */
@@ -83,6 +86,8 @@ export class RiverScene extends Phaser.Scene {
   /** All that sticks out of the water; it moves as one. */
   private course!: Phaser.GameObjects.Container;
   private boosts: Phaser.GameObjects.Image[] = [];
+  /** What is seen of each obstacle; only those in the picture are drawn. */
+  private obstacles: { at: number; parts: Phaser.GameObjects.Components.Visible[] }[] = [];
   private shoe: Phaser.GameObjects.Image | null = null;
   private shine: Phaser.GameObjects.Ellipse | null = null;
   /** DR-47 on the door, and adrift. */
@@ -104,11 +109,11 @@ export class RiverScene extends Phaser.Scene {
   }
 
   snapshot(): RiverSnapshot {
-    const { at, x, speed, hp, ahead, ways, rocks, boosts, shoe } = this.river;
-    const boost = boosts.find((next) => !next.taken && next.at > at - PASSED);
-    const way = ways.find((next) => next.at > at + PASSED);
-    const rock = rocks.find((next) => next.at > at + PASSED);
-    return { phase: this.phase, at, x, speed, hp, ahead, way: way === undefined ? x : way.x, rock: rock === undefined ? x : rock.x, boost: boost === undefined ? null : { at: boost.at, x: boost.x }, shoe: shoe === null || shoe.taken ? null : { at: shoe.at, x: shoe.x } };
+    const { at, x, speed, hp, ahead, course } = this.river;
+    const { boosts, shoe, obstacles } = course;
+    const boost = boosts.find((next) => !next.taken && next.at > at - LOOK);
+    const rock = obstacles.find((next) => next.at > at + LOOK);
+    return { phase: this.phase, at, x, speed, hp, ahead, way: course.laneAt(at + LOOK), detour: course.detourAt(at + LOOK), rock: rock === undefined ? x : rock.x, boost: boost === undefined ? null : { at: boost.at, x: boost.x }, shoe: shoe === null || shoe.taken ? null : { at: shoe.at, x: shoe.x } };
   }
 
   create(): void {
@@ -124,12 +129,12 @@ export class RiverScene extends Phaser.Scene {
     playMusic(this, Asset.SurfMusic);
     playAmbience(this, Asset.River);
 
-    this.water = this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, waterTexture(this)).setOrigin(0);
+    this.water = this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, waterTexture(this)).setOrigin(0).setTileScale(0.5);
     this.course = this.add.container(0, 0, this.layCourse());
     this.adrift = this.add.image(0, 0, displayTexture(this)).setVisible(false);
     this.wave = this.add.graphics();
     this.swimmer = addDrowning(this, this.river.x, ELFOS_Y, SCALE);
-    this.rider = this.add.sprite(0, 36, Asset.Elfos, 'up/1').setOrigin(0.5, SOLES).setScale(SCALE).setVisible(false);
+    this.rider = this.add.sprite(0, 18, Asset.Elfos, 'up/1').setOrigin(0.5, SOLES).setScale(SCALE).setVisible(false);
     this.mounted = this.add.image(0, ON_DOOR_Y, displayTexture(this)).setVisible(!this.pocketed);
     this.raft = this.add.container(this.river.x, GAME_HEIGHT + 60, [
       this.add.image(0, 0, raftTexture(this)),
@@ -165,42 +170,46 @@ export class RiverScene extends Phaser.Scene {
   }
 
   private layCourse(): Phaser.GameObjects.GameObject[] {
-    this.boosts = this.river.boosts.map(({ at, x }) => this.add.image(x, -at, boostTexture(this)));
+    this.boosts = this.river.course.boosts.map(({ at, x }) => this.add.image(x, -at, boostTexture(this)));
     // What is further off lies behind
-    const things = [...this.river.rocks].sort((a, b) => b.at - a.at).flatMap(({ at, x, kind }) => {
-      const foam = [this.add.ellipse(x, 2 - at, 66, 30, WATER.pale), this.add.ellipse(x, 2 - at, 58, 24, WATER.foam)];
-      if (kind === ObstacleKind.Fire) return [...foam, this.add.image(x, -at, Asset.RiverFire).setOrigin(0.5, 0.75)];
-      if (kind === ObstacleKind.Dodo) return [...foam, ...this.addDodo(x, -at)];
-      const top = this.add.image(x, -at, Asset.RiverTree);
-      return [...foam, top.setCrop(0, 0, top.width, TREE_ROWS).setOrigin(0.5, (TREE_ROWS - 8) / top.height)];
-    });
-    return [...this.boosts, ...this.addShoe(), ...things];
+    const things = [...this.river.course.obstacles].reverse().map((obstacle) => ({ at: obstacle.at, parts: this.addObstacle(obstacle) }));
+    this.obstacles = things;
+    return [...this.boosts, ...this.addShoe(), ...things.flatMap(({ parts }) => parts)];
+  }
+
+  /** The middle of the picture is the middle of the obstacle. */
+  private addObstacle({ at, x, kind }: Obstacle): (Phaser.GameObjects.Ellipse | Phaser.GameObjects.Image)[] {
+    const picture = kind === ObstacleKind.Tree ? Asset.RiverTree : kind === ObstacleKind.Dodo ? Asset.RiverDodo : Asset.RiverFire;
+    const image = this.add.image(x, -at, picture);
+    const bottom = Math.round(-at + image.height / 2);
+    image.setOrigin(0.5, 1).setY(bottom);
+    const isDodo = kind === ObstacleKind.Dodo;
+    const foam = [[WATER.pale, 8, 14], [WATER.foam, 4, 11]].map(([colour, wider, height]) => this.add.ellipse(x, bottom - 5, image.width + (isDodo ? 18 : 0) + wider, height, colour));
+    if (!isDodo) return [...foam, image];
+    // The bird dances by his fire
+    image.setX(x - 9);
+    const fire = this.add.image(x + 15, bottom + 1, Asset.RiverFire).setOrigin(0.5, 1);
+    this.tweens.add({ targets: image, scaleY: DANCE.squash, duration: DANCE.ms, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onRepeat: () => image.toggleFlipX() });
+    return [...foam, image, fire];
   }
 
   private addShoe(): Phaser.GameObjects.GameObject[] {
-    const { shoe } = this.river;
+    const { shoe } = this.river.course;
     this.shoe = null;
     this.shine = null;
     if (shoe === null) return [];
     this.shoe = this.add.image(shoe.x, -shoe.at, Asset.RiverShoe);
     this.tweens.add({ targets: this.shoe, angle: { from: -12, to: 12 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.shine = this.add.ellipse(shoe.x, 4 - shoe.at, 58, 30, WATER.foam);
+    this.shine = this.add.ellipse(shoe.x, 2 - shoe.at, 34, 17, WATER.foam);
     this.tweens.add({ targets: this.shine, scale: 1.15, alpha: 0.6, duration: 500, yoyo: true, repeat: -1 });
     return [this.shine, this.shoe];
-  }
-
-  /** The bird dances by his fire. */
-  private addDodo(x: number, y: number): Phaser.GameObjects.Image[] {
-    const dodo = this.add.image(x, y + 6, Asset.RiverDodo).setOrigin(0.5, 1);
-    this.tweens.add({ targets: dodo, scaleY: DANCE.squash, duration: DANCE.ms, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onRepeat: () => dodo.toggleFlipX() });
-    return [dodo, this.add.image(x + 26, y + 10, Asset.RiverFire).setOrigin(0.5, 1).setScale(0.5)];
   }
 
   /** DR-47 from the pocket, or adrift. */
   private speak(): void {
     if (this.adrift.visible) {
       if (this.adrift.y > GAME_HEIGHT) this.speech.hide();
-      else this.speech.say(texts().river.lost, this.adrift.x, this.adrift.y - 24, NEON);
+      else this.speech.say(texts().river.lost, this.adrift.x, this.adrift.y - 16, NEON);
     } else if (this.pocketed && this.lived > SPEAKS.from && this.lived < SPEAKS.to && this.phase !== RiverPhase.Drowning) {
       this.speech.say(texts().river.fromPocket, this.river.x, ELFOS_Y + POCKET_Y, NEON);
     } else this.speech.hide();
@@ -268,7 +277,7 @@ export class RiverScene extends Phaser.Scene {
 
   private boost(): void {
     playEffect(this, Asset.Whoosh);
-    this.river.boosts.forEach(({ taken }, i) => this.boosts[i].setVisible(!taken));
+    this.river.course.boosts.forEach(({ taken }, i) => this.boosts[i].setVisible(!taken));
   }
 
   private pickUpShoe(): void {
@@ -281,7 +290,7 @@ export class RiverScene extends Phaser.Scene {
     // Into the pocket
     const shoe = this.add.image(this.shoe.x, ELFOS_Y, Asset.RiverShoe);
     this.raft.add(shoe.setPosition(this.shoe.x - this.raft.x, 0));
-    this.tweens.add({ targets: shoe, x: 6, y: 18, angle: 360, scale: 0.1, duration: 450, ease: 'Quad.easeIn', onComplete: () => shoe.destroy() });
+    this.tweens.add({ targets: shoe, x: 3, y: 9, angle: 360, scale: 0.1, duration: 450, ease: 'Quad.easeIn', onComplete: () => shoe.destroy() });
   }
 
   /** The door goes on without him. */
@@ -292,7 +301,7 @@ export class RiverScene extends Phaser.Scene {
     this.rider.setVisible(false);
     this.swimmer.setPosition(this.river.x, ELFOS_Y).setVisible(true);
     this.tweens.add({ targets: this.raft, y: -90, angle: 70, duration: SINKS_MS, ease: 'Quad.easeIn' });
-    this.tweens.add({ targets: this.swimmer, y: ELFOS_Y + 14, scaleY: 0.4, alpha: 0, delay: SINKS_MS - 500, duration: 500 });
+    this.tweens.add({ targets: this.swimmer, y: ELFOS_Y + 8, scaleY: 0.4, alpha: 0, delay: SINKS_MS - 500, duration: 500 });
     this.showHint();
   }
 
@@ -305,7 +314,13 @@ export class RiverScene extends Phaser.Scene {
 
   private draw(time: number): void {
     const at = this.river.at + this.drifted;
-    this.water.tilePositionY = -Math.round(at);
+    // In the pixels of the texture, two to one on the screen
+    this.water.tilePositionY = -Math.round(at) * 2;
+    for (const obstacle of this.obstacles) {
+      const ahead = obstacle.at - this.river.at;
+      const seen = ahead < SEEN.ahead && ahead > -SEEN.behind;
+      for (const part of obstacle.parts) part.setVisible(seen);
+    }
     this.course.setY(Math.round(ELFOS_Y + this.river.at));
     this.drawWave(time);
     for (const boost of this.boosts) boost.setAlpha(Math.floor(time / 160) % 2 === 0 ? 1 : 0.55);
@@ -317,18 +332,18 @@ export class RiverScene extends Phaser.Scene {
     wave.clear();
     const top = ELFOS_Y + DOOR_END + this.river.ahead;
     for (let x = 0; x < GAME_WIDTH; x += 4) {
-      const rise = Math.round((Math.sin(x / 38 + time / 260) * 7 + Math.sin(x / 13 - time / 150) * 3) / 2) * 2;
+      const rise = Math.round((Math.sin(x / 38 + time / 260) * 5 + Math.sin(x / 13 - time / 150) * 2) / 2) * 2;
       const y = Math.round(top + rise);
       if (y > GAME_HEIGHT + 20) continue;
       // Its shadow on the water, the steep front, the foam of the crest, and its back
-      wave.fillStyle(0x0b1026, 0.35).fillRect(x, y - 16, 4, 16);
-      wave.fillStyle(0x123f78).fillRect(x, y - 6, 4, 8);
-      wave.fillStyle(WATER.foam).fillRect(x, y, 4, 14);
-      wave.fillStyle(WATER.pale).fillRect(x, y + 14, 4, 8);
-      wave.fillStyle(WATER.light).fillRect(x, y + 22, 4, GAME_HEIGHT);
+      wave.fillStyle(0x0b1026, 0.35).fillRect(x, y - 10, 4, 10);
+      wave.fillStyle(0x123f78).fillRect(x, y - 4, 4, 6);
+      wave.fillStyle(WATER.foam).fillRect(x, y, 4, 8);
+      wave.fillStyle(WATER.pale).fillRect(x, y + 8, 4, 5);
+      wave.fillStyle(WATER.light).fillRect(x, y + 13, 4, GAME_HEIGHT);
       const streak = (x * 13 + Math.floor(time / 90) * 6) % 90;
-      wave.fillStyle(WATER.foam).fillRect(x, y + 28 + streak, 4, 3);
-      if ((x * 7 + Math.floor(time / 120) * 28) % 52 === 0) wave.fillStyle(WATER.foam).fillRect(x, y - 12 - (streak % 9), 3, 3);
+      wave.fillStyle(WATER.foam).fillRect(x, y + 17 + streak, 4, 2);
+      if ((x * 7 + Math.floor(time / 120) * 28) % 52 === 0) wave.fillStyle(WATER.foam).fillRect(x, y - 8 - (streak % 6), 2, 2);
     }
   }
 }

@@ -29,13 +29,12 @@ export function waterTexture(scene: Phaser.Scene): string {
 
 /** Two arrows ahead: here the water is faster. */
 export function boostTexture(scene: Phaser.Scene): string {
-  return draw(scene, 'river-boost', 40, 40, (rect) => {
-    for (const top of [2, 20]) {
-      for (let i = 0; i < 9; i++) {
-        for (const x of [18 - i * 2, 20 + i * 2]) rect(0x0b1026, x - 2, top + i - 2, 6, 12);
-      }
-      for (let i = 0; i < 9; i++) {
-        for (const x of [18 - i * 2, 20 + i * 2]) rect(0xffd23f, x, top + i, 2, 8);
+  return draw(scene, 'river-boost', 24, 24, (rect) => {
+    for (const [colour, grow] of [[0x0b1026, 1], [0xffd23f, 0]]) {
+      for (const top of [2, 12]) {
+        for (let i = 0; i < 9; i++) {
+          for (const x of [11 - i, 12 + i]) rect(colour, x - grow, top + i - grow, 1 + grow * 2, 4 + grow * 2);
+        }
       }
     }
   });
@@ -43,32 +42,32 @@ export function boostTexture(scene: Phaser.Scene): string {
 
 /** The door on the water: steel, with its hinges and its handle. */
 export function raftTexture(scene: Phaser.Scene): string {
-  return draw(scene, 'raft', 54, 96, (rect) => {
-    rect(0x0b1026, 0, 0, 54, 96);
-    rect(0xb9c9de, 2, 2, 50, 92);
-    rect(0x7488a6, 5, 5, 47, 89);
-    rect(0x93a7c4, 5, 5, 44, 86);
-    rect(0x7488a6, 9, 26, 36, 2);
-    rect(0x7488a6, 9, 84, 36, 2);
-    for (const y of [12, 78]) rect(0x3c4a63, 0, y, 6, 8);
-    rect(0x0b1026, 42, 46, 6, 14);
-    rect(0xffd23f, 43, 47, 4, 12);
+  return draw(scene, 'raft', 28, 48, (rect) => {
+    rect(0x0b1026, 0, 0, 28, 48);
+    rect(0xb9c9de, 1, 1, 26, 46);
+    rect(0x7488a6, 3, 3, 24, 44);
+    rect(0x93a7c4, 3, 3, 22, 42);
+    rect(0x7488a6, 5, 14, 18, 1);
+    rect(0x7488a6, 5, 42, 18, 1);
+    for (const y of [6, 38]) rect(0x3c4a63, 0, y, 3, 4);
+    rect(0x0b1026, 21, 23, 4, 8);
+    rect(0xffd23f, 22, 24, 2, 6);
     // Where DR-47 was: a hole with its wires
-    rect(0x0b1026, 18, 10, 18, 13);
-    rect(0xff3b5c, 21, 16, 2, 9);
-    rect(0xffd23f, 26, 14, 2, 12);
-    rect(0x5bff8a, 31, 16, 2, 8);
+    rect(0x0b1026, 9, 5, 10, 7);
+    rect(0xff3b5c, 11, 8, 1, 5);
+    rect(0xffd23f, 14, 7, 1, 7);
+    rect(0x5bff8a, 16, 8, 1, 4);
   });
 }
 
 /** DR-47 himself, small: his face and his keys. */
 export function displayTexture(scene: Phaser.Scene): string {
-  return draw(scene, 'raft-display', 18, 24, (rect) => {
-    rect(0x35d6e8, 0, 0, 18, 24);
-    rect(0x05060a, 1, 1, 16, 22);
-    for (const y of [13, 17]) for (const x of [4, 8, 12]) rect(0xff4fd8, x, y, 2, 2);
-    rect(0x35d6e8, 4, 4, 2, 2);
-    rect(0x35d6e8, 12, 4, 2, 2);
-    rect(0x35d6e8, 5, 9, 8, 1);
+  return draw(scene, 'raft-display', 10, 13, (rect) => {
+    rect(0x35d6e8, 0, 0, 10, 13);
+    rect(0x05060a, 1, 1, 8, 11);
+    rect(0x35d6e8, 3, 3, 1, 1);
+    rect(0x35d6e8, 6, 3, 1, 1);
+    rect(0x35d6e8, 3, 5, 4, 1);
+    for (const y of [7, 9]) for (const x of [2, 4, 6]) rect(0xff4fd8, x, y, 1, 1);
   });
 }
