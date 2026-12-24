@@ -10,6 +10,7 @@ import { reportFailure } from '../failures';
 import { type Flag, Flags } from '../ui/Flags';
 import { KeyName, onKey, onWord } from '../ui/onKey';
 import { VolumeBar } from '../ui/VolumeBar';
+import { Colour, FontSize, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { open, pause } from './open';
 
@@ -49,6 +50,9 @@ enum Layout {
   Nothing = 'nothing',
 }
 
+/** Stands at the lower right of the button for the voices: a machine speaks them. */
+const AI = { words: 'AI', right: 3, bottom: 2, edge: 4 };
+
 /** From left to right. */
 const KINDS = [SoundKind.Music, SoundKind.Effects, SoundKind.Voices];
 const PITCH = SOUND_BUTTON.frameWidth + GAP;
@@ -73,6 +77,7 @@ export interface SoundButton {
 /** The buttons for the music, the effects and the voices, and the flags of the languages, in the menu and in the pause; during a game and the story only a button for the pause. */
 export class SoundButtonsScene extends Phaser.Scene {
   private images!: Record<SoundKind, Phaser.GameObjects.Image>;
+  private aiMark!: Phaser.GameObjects.Text;
   private flags!: Flags;
   private volumeBar!: VolumeBar;
   private pauseButton!: Phaser.GameObjects.Image;
@@ -88,6 +93,8 @@ export class SoundButtonsScene extends Phaser.Scene {
       [SoundKind.Effects]: this.addButton(SoundKind.Effects, LEFT + PITCH),
       [SoundKind.Voices]: this.addButton(SoundKind.Voices, LEFT + PITCH * 2),
     };
+    this.aiMark = this.add.text(0, 0, AI.words, textStyle(FontSize.Small, Colour.Text)).setOrigin(1).setStroke('#0b1026', AI.edge);
+    this.markVoices();
     this.flags = new Flags(this);
     this.volumeBar = new VolumeBar(this).place(LEFT + BAR_AT, TOP + 4);
     applyVolume(this);
@@ -151,11 +158,17 @@ export class SoundButtonsScene extends Phaser.Scene {
     const isShown = layout === Layout.Corners || layout === Layout.InPause;
     const { left, top } = layout === Layout.InPause ? IN_PAUSE : { left: LEFT, top: TOP };
     KINDS.forEach((kind, i) => this.images[kind].setPosition(left + i * PITCH, top).setVisible(isShown));
+    this.markVoices();
     this.volumeBar.place(left + BAR_AT, top + 4).setVisible(isShown);
     if (layout === Layout.InPause) this.flags.place(IN_PAUSE.flags);
     else this.flags.place();
     this.flags.setVisible(isShown);
     this.pauseButton.setVisible(layout === Layout.Game);
+  }
+
+  private markVoices(): void {
+    const { x, y, width, height, visible } = this.images[SoundKind.Voices];
+    this.aiMark.setPosition(x + width + AI.right, y + height + AI.bottom).setVisible(visible);
   }
 
   languageFlags(): Flag[] {

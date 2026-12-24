@@ -46,7 +46,7 @@ Every scene MUST begin where the one before it ends. This requirement and those 
 
 ### The two ends
 
-16. **It was a dream.** He wakes up. It is morning and time for work, and this time he does not go to the races: he makes little Rudolphs with red noses,
+16. **It was a dream.** He wakes up. It is the same morning, the last working day of the year, and this time he does not go to the races: he makes little Rudolphs with red noses,
     so that every child has a hope of its own. He drinks his plum juice too, but after work.
 17. **It was none**, for whoever has found all seven collectables ([../wonderland/collectables.md](../wonderland/collectables.md)). The crown glows, all
     seven fly around him, and he turns golden. He becomes the ruler of Wonderland. He does not forget what helped him, and leads the cards to the
@@ -66,3 +66,5 @@ Every scene MUST begin where the one before it ends. This requirement and those 
 
 The toys of the first pictures, the figure of Rudolph and the toys of the last pictures belong together: Elfos runs away from making toys, a toy saves
 him, and in the dream he goes back to make some for others; in the secret end the people of Wonderland do.
+All of it happens on the last working day before Christmas: Santa says so when Elfos goes to skip work, when he despairs in the hollow, and when he wakes up;
+the owner of the tavern gives him no Christmas until he has worked off his debt.

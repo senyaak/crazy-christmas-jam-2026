@@ -60,3 +60,9 @@ The cashier at the booth is only read. A scene says one thing at a time. Whoever
 - **S4.** `#d4bf3` WHEN a reindeer complains THEN it does so in its own voice.
 - **S5.** `#t9vdy` WHEN Elfos tells the caterpillar that he is Batman THEN Santa tells what she does, and then she answers.
 - **S6.** `#k8xep` WHEN Santa is telling a line and the player turns the voices off THEN he is silent, the effects are still on, and he is heard again when the voices are turned on.
+
+## R9. The button for the voices tells that a machine speaks
+
+The letters "AI" MUST stand at its lower right, in the menu and in the pause.
+
+- **S1.** `#mc9hz` WHEN the player is in the menu or in the pause THEN "AI" is there; WHEN a game runs THEN it is not.

@@ -1,5 +1,5 @@
 import type { GameSnapshot } from '../src/testing/testHook';
-import { expect, soundButton, test } from './game';
+import { expect, hasText, soundButton, test } from './game';
 
 test('sound:r1s1#j9fwe sound:r1s2#j2kk6 the music button works on the music alone', async ({ game }) => {
   await game.open();
@@ -141,4 +141,10 @@ test('sound:r8s5#t9vdy Santa tells what the caterpillar does before she answers'
   }
   const said = [...heard].filter((key) => key.startsWith('cat-') || key.startsWith('elf-'));
   expect(said.slice(-3)).toEqual(['elf-batman-en', 'cat-pipe-en', 'cat-batman-en']);
+});
+
+test('sound:r9s1#mc9hz "AI" stands at the button for the voices', async ({ game }) => {
+  expect(hasText(await game.continueAt('river', 4000), 'AI')).toBe(false);
+  expect(hasText(await game.press('Escape'), 'AI')).toBe(true);
+  expect(hasText(await game.click('Quit to the menu'), 'AI')).toBe(true);
 });

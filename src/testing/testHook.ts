@@ -137,7 +137,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const all = game.scene.getScenes(true);
     const buttons = all.find((scene) => scene instanceof SoundButtonsScene);
     const scenes = all.filter((scene) => scene !== buttons);
-    const texts = scenes
+    const texts = all
       .flatMap((scene) => scene.children.getAll())
       .flatMap((child) => (child instanceof Phaser.GameObjects.Container ? (child.visible ? child.list : []) : [child]))
       .filter((child) => child instanceof Phaser.GameObjects.Text)

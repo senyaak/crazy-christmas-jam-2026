@@ -14,7 +14,7 @@ after he has said it.
 | 3 | toys on a belt, elves at work as silhouettes | all the elves worked hard to bring children Christmas |
 | 4 | Elfos asleep behind crates of plum juice | all but one, Elfos |
 | 5 | darkness | until one day |
-| 6 | Elfos alone at home | he was getting ready for work |
+| 6 | Elfos alone at home | the last working day of the year, just before Christmas: he was getting ready for work |
 | 7 | Elfos on his way to the races, with money | but he went to the reindeer races: yesterday was payday |
 
 - **S1.** `#ty63s` WHEN a new game opens and the player does nothing THEN the seven frames follow each other, each with its line, and the betting booth ([../races/booth.md](../races/booth.md)) opens after the last.
