@@ -9,7 +9,7 @@ import { TeaEvent } from '../tea/TeaParty';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble } from '../ui/Bubble';
 import { HealthBar } from '../ui/HealthBar';
-import { GAME_WIDTH } from '../view';
+import { GAME_WIDTH, NEON } from '../view';
 import { crumble } from './dust';
 import { drawFogOver } from './fog';
 import { addHost, HEAD, type Host } from './host';
@@ -46,7 +46,6 @@ const DUST = { from: 1100, done: 4300 };
 const SEAT = 62;
 const IMPRESSED_MS = 4200;
 const FOG_MS = 3200;
-const NEON = 0x37e6ff;
 /** The mouth of DR-47 in the pocket, over the table. */
 const POCKET = 44;
 const BODY_X = HOST.x + 5;

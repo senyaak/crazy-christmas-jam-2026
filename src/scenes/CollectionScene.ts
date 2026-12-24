@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { Collectable, hasFound } from '../save';
+import { Achievement, Collectable, hasAchieved, hasFound } from '../save';
 import { onLanguageChange, texts } from '../text/language';
 import { MenuItem } from '../text/texts';
 import { CollectableIcon } from '../ui/CollectableIcon';
@@ -10,10 +10,11 @@ import { SceneKey } from './keys';
 import { open, swap } from './open';
 
 const PANEL = { width: 440, height: GAME_HEIGHT - 72 };
-const ROW = { top: 114, every: 58, icon: 146, words: 180 };
+const ROW = { top: 104, every: 47, icon: 146, words: 180 };
+const STAR = { inner: 6, outer: 14 };
 const BACK_Y = 288;
 
-/** Everything that is hidden in the game, and what is still to be found. It is opened from the menu, or from the pause of a game. */
+/** Everything that is hidden in the game, and what is still to be found; under it what was achieved. It is opened from the menu, or from the pause of a game. */
 export class CollectionScene extends Phaser.Scene {
   private list!: ItemList;
 
@@ -40,12 +41,21 @@ export class CollectionScene extends Phaser.Scene {
         about: this.add.text(ROW.words, y + 7, '', textStyle(FontSize.Small, isFound ? Colour.Selected : Colour.Muted)),
       };
     });
+    const achieved = Object.values(Achievement).filter(hasAchieved).map((what, i) => {
+      const y = ROW.top + (rows.length + i) * ROW.every;
+      this.add.star(ROW.icon, y, 5, STAR.inner, STAR.outer, 0xffd23f);
+      return { what, name: this.add.text(ROW.words, y - 15, '', textStyle(FontSize.Normal, Colour.Text)), about: this.add.text(ROW.words, y + 7, '', textStyle(FontSize.Small, Colour.Selected)) };
+    });
     const show = (): void => {
       const { items, collection } = texts().menu;
       title.setText(items[MenuItem.Collection]);
       for (const { what, isFound, name, about } of rows) {
         name.setText(isFound ? collection.things[what].name : '???');
         about.setText(isFound ? collection.things[what].about : collection.missing);
+      }
+      for (const { what, name, about } of achieved) {
+        name.setText(collection.achievements[what].name);
+        about.setText(collection.achievements[what].about);
       }
     };
     show();

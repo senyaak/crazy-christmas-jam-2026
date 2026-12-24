@@ -8,9 +8,11 @@ const CHOICES_Y = BOX.y + 48;
 const CHOICE_LINE = 13;
 const LETTERS_PER_SECOND = 45;
 const DEPTH = 20;
+const EDGE = 0x8d8fb8;
 
 /** What is said, letter by letter, and under it what can be answered. */
 export class TalkBox {
+  private readonly back: Phaser.GameObjects.Rectangle;
   private readonly speech: Phaser.GameObjects.Text;
   private readonly next: Phaser.GameObjects.Text;
   private answers: Phaser.GameObjects.Text[] = [];
@@ -21,10 +23,10 @@ export class TalkBox {
 
   /** Calls back with the number of the choice, or with null when there was nothing to choose from. */
   constructor(private readonly scene: Phaser.Scene, private readonly letter: () => void, private readonly answered: (choice: number | null) => void) {
-    scene.add
+    this.back = scene.add
       .rectangle(BOX.x, BOX.y, GAME_WIDTH - BOX.x * 2, BOX.height, 0x0b1026, 0.92)
       .setOrigin(0)
-      .setStrokeStyle(2, 0x8d8fb8)
+      .setStrokeStyle(2, EDGE)
       .setDepth(DEPTH)
       .setInteractive()
       .on(Phaser.Input.Events.POINTER_UP, (_p: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
@@ -44,7 +46,9 @@ export class TalkBox {
     return this.shown < this.words.length;
   }
 
-  say(words: string, choices: readonly string[], next: string): void {
+  /** The edge tells who speaks. */
+  say(words: string, choices: readonly string[], next: string, edge = EDGE): void {
+    this.back.setStrokeStyle(2, edge);
     this.words = words;
     this.shown = 0;
     this.choices = choices;

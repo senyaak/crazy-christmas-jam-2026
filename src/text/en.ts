@@ -1,5 +1,5 @@
 import { Complaint } from '../race/Race';
-import { Collectable } from '../save';
+import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
 import { MenuItem, type Texts } from './texts';
 
@@ -58,6 +58,9 @@ export const en: Texts = {
         [Collectable.Acorn]: { name: "Chipmunk's nuts", about: 'Poor fellow. And where is the other one?' },
       },
       missing: 'Not found yet',
+      achievements: {
+        [Achievement.LockRespect]: { name: "The lock's respect", about: 'Earned, and lost.' },
+      },
     },
     credits: [
       'This game was made by an AI.',
@@ -140,6 +143,7 @@ export const en: Texts = {
   },
   landingHint: 'Arrows or WASD: walk',
   collectableFound: 'Collectable found',
+  achieved: (name) => `Achievement: ${name}`,
   river: {
     hint: 'WASD or arrows: steer   Esc: pause',
     fromPocket: 'Statement: survival chances\nare dropping.\nConclusion: I like it.',

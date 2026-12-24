@@ -12,7 +12,7 @@ import { HealthBar } from '../ui/HealthBar';
 import { Note, NotePlace } from '../ui/Note';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { showStage } from '../ui/StageTitle';
-import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, NEON, textStyle } from '../view';
 import { addDrowning } from './drowning';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
@@ -42,7 +42,6 @@ const SEEN = { ahead: ELFOS_Y + 40, behind: GAME_HEIGHT - ELFOS_Y + 40 };
 /** DR-47 speaks from the pocket before and shortly after the door is there. */
 const SPEAKS = { from: 700, to: 5200 };
 const POCKET_Y = 26;
-const NEON = 0x37e6ff;
 /** Without a pocket he is washed off the door into the wave. */
 const WASHED = { aside: 130, ms: 3400, scale: 2 };
 const ON_DOOR_Y = -15;

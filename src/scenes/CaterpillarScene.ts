@@ -1,13 +1,15 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import type { Choice, Passage } from '../dialogue/Dialogue';
-import { Checkpoint, reach } from '../save';
+import { achieve, Achievement, Checkpoint, hasDr47, reach } from '../save';
 import { playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
-import { caterpillarDialogue, CATERPILLAR_STARTS } from '../text/dialogue/caterpillar';
+import { caterpillarDialogue, CaterpillarPassage } from '../text/dialogue/caterpillar';
 import { onLanguageChange, texts } from '../text/language';
+import { Note, NotePlace } from '../ui/Note';
 import { KeyName, onKey } from '../ui/onKey';
 import { TalkBox } from '../ui/TalkBox';
+import { NEON } from '../view';
 import { drawFogOver, FOG, partFog } from './fog';
 import { SceneKey } from './keys';
 import { isBeingLeft, open, pause } from './open';
@@ -44,8 +46,9 @@ export interface CaterpillarSnapshot {
 /** In the middle of the fog sits a caterpillar with a hookah, and wants to know who Elfos is. */
 export class CaterpillarScene extends Phaser.Scene {
   private phase = CaterpillarPhase.Coming;
-  private passage = CATERPILLAR_STARTS;
+  private passage: string = CaterpillarPassage.Start;
   private box!: TalkBox;
+  private achieved!: Note;
   private smoker!: Phaser.GameObjects.Sprite;
 
   constructor() {
@@ -59,7 +62,7 @@ export class CaterpillarScene extends Phaser.Scene {
   create(): void {
     reach(Checkpoint.Caterpillar);
     this.phase = CaterpillarPhase.Coming;
-    this.passage = CATERPILLAR_STARTS;
+    this.passage = CaterpillarPassage.Start;
     this.cameras.main.fadeIn(500, ...FOG.fade);
     playMusic(this, Asset.CaterpillarMusic);
     this.add.image(0, 0, Asset.Fog).setOrigin(0);
@@ -79,19 +82,22 @@ export class CaterpillarScene extends Phaser.Scene {
     if (this.phase !== CaterpillarPhase.Coming) this.box.update(delta);
   }
 
-  private at(): Passage {
-    const passage = caterpillarDialogue().get(this.passage);
-    if (passage === undefined) throw new Error(`the caterpillar has no ${this.passage}`);
+  private at(name = this.passage): Passage {
+    const passage = caterpillarDialogue().get(name);
+    if (passage === undefined) throw new Error(`the caterpillar has no ${name}`);
     return passage;
   }
 
+  /** Without DR-47 nobody can be sent to attack: the talk goes on with what comes after it. */
   private choices(): readonly Choice[] {
-    return this.at().choices;
+    const { choices } = this.at();
+    return hasDr47() ? choices : choices.flatMap((choice) => (choice.to === CaterpillarPassage.Attack ? this.at(CaterpillarPassage.Attack).choices : [choice]));
   }
 
   private talk(): void {
     this.phase = CaterpillarPhase.Talking;
     this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
+    this.achieved = new Note(this, NotePlace.Top, () => texts().achieved(texts().menu.collection.achievements[Achievement.LockRespect].name));
     this.say();
     onLanguageChange(this, () => this.say());
     onKey(this, KeyName.Space, () => this.box.confirm());
@@ -99,7 +105,7 @@ export class CaterpillarScene extends Phaser.Scene {
 
   private say(): void {
     const choices = this.choices().map(({ words }) => words);
-    this.box.say(this.at().words, choices, choices.length === 0 ? texts().door.next : '');
+    this.box.say(this.at().words, choices, choices.length === 0 ? texts().door.next : '', this.passage === CaterpillarPassage.Attack ? NEON : undefined);
   }
 
   /** A card without choices is the last one. */
@@ -111,6 +117,9 @@ export class CaterpillarScene extends Phaser.Scene {
     }
     this.passage = this.choices()[choice].to;
     this.say();
+    if (this.passage !== CaterpillarPassage.Attack || !achieve(Achievement.LockRespect)) return;
+    playEffect(this, Asset.Won);
+    this.achieved.show();
   }
 
   /** She has blown the whole picture full. */

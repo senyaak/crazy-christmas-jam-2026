@@ -1,5 +1,5 @@
 import { Complaint } from '../race/Race';
-import { Collectable } from '../save';
+import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
 import { MenuItem, type Texts } from './texts';
 
@@ -58,6 +58,9 @@ export const de: Texts = {
         [Collectable.Acorn]: { name: 'Hörnchens Nüsse', about: 'Armer Kerl. Wo wohl die zweite ist?' },
       },
       missing: 'Noch nicht gefunden',
+      achievements: {
+        [Achievement.LockRespect]: { name: 'Respekt des Schlosses', about: 'Verdient und verloren.' },
+      },
     },
     credits: [
       'Dieses Spiel hat eine KI gemacht.',
@@ -140,6 +143,7 @@ export const de: Texts = {
   },
   landingHint: 'Pfeile oder WASD: gehen',
   collectableFound: 'Sammelstück gefunden',
+  achieved: (name) => `Erfolg: ${name}`,
   river: {
     hint: 'WASD oder Pfeile: lenken   Esc: Pause',
     fromPocket: 'Mitteilung: Überlebenschancen\nsinken.\nFazit: Gefällt mir.',

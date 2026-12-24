@@ -11,7 +11,15 @@ She says something, and the player chooses what Elfos says, as at the door ([doo
 - **S2.** `#bp7gq` WHEN the player chooses a line THEN she answers it.
 - **S3.** `#z8d55` WHEN the player chooses another language THEN the talk goes on in it at the same place.
 
-## R2. After the last card the climb begins
+## R2. DR-47 can be sent to attack her, and thinks less of Elfos for it
+
+After the fight DR-47 respects Elfos ([host.md](host.md)). It is an achievement to lose that again, and nobody tells the player of it before.
+
+- **S1.** `#j54jz` WHEN Elfos says that he is Batman, and sends DR-47 to attack THEN DR-47 states that he is a meatbag again, and a note tells of the achievement.
+- **S2.** `#bq2hh` WHEN the player has the achievement and does it again THEN DR-47 says the same, and there is no note.
+- **S3.** `#sxw3j` WHEN DR-47 did not come along THEN Elfos cannot send him, and the talk goes on.
+
+## R3. After the last card the climb begins
 
 A card without choices is the last one.
 

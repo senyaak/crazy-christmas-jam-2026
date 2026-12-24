@@ -8,6 +8,7 @@ What is found MUST be there with its picture, its name and a line about it; anyt
 
 - **S1.** `#aex44` WHEN nothing is found THEN there are three silhouettes, and no names.
 - **S2.** `#m8ehh` WHEN the shoe is found THEN its name and its line are there, and the other two have no names.
+- **S3.** `#c45my` WHEN an achievement is done THEN it is under the collectables with its name and a line about it; WHEN it is not THEN nothing tells of it.
 
 ## R2. It is opened from the menu and from the pause
 

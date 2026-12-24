@@ -1,5 +1,5 @@
 import { Complaint } from '../race/Race';
-import { Collectable } from '../save';
+import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
 import { MenuItem, type Texts } from './texts';
 
@@ -58,6 +58,9 @@ export const ru: Texts = {
         [Collectable.Acorn]: { name: 'Орешки бурундука', about: 'Бедняга. Интересно, а где второй?' },
       },
       missing: 'Ещё не найдено',
+      achievements: {
+        [Achievement.LockRespect]: { name: 'Уважение замка', about: 'Получить и потерять.' },
+      },
     },
     credits: [
       'Эту игру сделал ИИ.',
@@ -140,6 +143,7 @@ export const ru: Texts = {
   },
   landingHint: 'Стрелки или WASD: идти',
   collectableFound: 'Коллектабл найден',
+  achieved: (name) => `Ачивка: ${name}`,
   river: {
     hint: 'WASD или стрелки: рулить   Esc: пауза',
     fromPocket: 'Сообщение: шансы выжить\nпадают.\nВывод: мне нравится.',

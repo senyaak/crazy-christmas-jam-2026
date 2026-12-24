@@ -28,6 +28,12 @@ export enum Collectable {
   Acorn = 'acorn',
 }
 
+/** What the player has managed to do. Nobody tells that there is such a thing, until it is done. */
+export enum Achievement {
+  /** To earn it in the fight with the skeleton, and to lose it before the caterpillar. */
+  LockRespect = 'lock-respect',
+}
+
 export interface Save {
   /** When the game was started, in ms since 1970. */
   startedAt: number;
@@ -38,6 +44,8 @@ export interface Save {
   dr47: boolean;
   /** What Elfos has found since the new game; when he plays an act again he still has it. */
   found: readonly Collectable[];
+  /** A new game keeps them. */
+  achievements: readonly Achievement[];
 }
 
 /** What stood in the save when there was no more of the game yet: these go on now. */
@@ -60,6 +68,12 @@ function parseFound(data: object): Collectable[] {
   return Object.values(Collectable).filter((one) => Object.entries(data).some(([key, value]) => key === one && value === true));
 }
 
+function parseAchievements(data: object): Achievement[] {
+  if (!('achievements' in data) || !Array.isArray(data.achievements)) return [];
+  const done: readonly unknown[] = data.achievements;
+  return Object.values(Achievement).filter((one) => done.includes(one));
+}
+
 function parseSave(data: unknown): Save {
   if (typeof data !== 'object' || data === null || !('startedAt' in data) || typeof data.startedAt !== 'number') {
     throw new Error('it is not a save of this game');
@@ -71,6 +85,7 @@ function parseSave(data: unknown): Save {
     chaptersDone: 'chaptersDone' in data && typeof data.chaptersDone === 'number' ? data.chaptersDone : 0,
     dr47: 'dr47' in data && data.dr47 === true,
     found: parseFound(data),
+    achievements: parseAchievements(data),
   };
 }
 
@@ -84,12 +99,12 @@ function writeSave(save: Save): void {
 }
 
 function newSave(chaptersDone: number): Save {
-  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false, found: [] };
+  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false, found: [], achievements: [] };
 }
 
 export function startNewGame(): void {
   const old = readSave();
-  writeSave(newSave(old === null ? 0 : old.chaptersDone));
+  writeSave(old === null ? newSave(0) : { ...newSave(old.chaptersDone), achievements: old.achievements });
 }
 
 export function reach(checkpoint: Checkpoint): void {
@@ -135,6 +150,25 @@ export function keep(what: Collectable): void {
   const save = readSave();
   const old = save === null ? newSave(1) : save;
   writeSave({ ...old, found: [...old.found, what] });
+}
+
+export function hasDr47(): boolean {
+  const save = readSave();
+  return save !== null && save.dr47;
+}
+
+export function hasAchieved(what: Achievement): boolean {
+  const save = readSave();
+  return save !== null && save.achievements.includes(what);
+}
+
+/** Whether it is new. */
+export function achieve(what: Achievement): boolean {
+  if (hasAchieved(what)) return false;
+  const save = readSave();
+  const old = save === null ? newSave(1) : save;
+  writeSave({ ...old, achievements: [...old.achievements, what] });
+  return true;
 }
 
 /** Everything he has found gives Elfos a cell of health. */

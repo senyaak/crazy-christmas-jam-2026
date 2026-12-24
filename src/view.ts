@@ -22,6 +22,9 @@ export enum FontSize {
   Title = 32,
 }
 
+/** The edge around the words of DR-47. */
+export const NEON = 0x37e6ff;
+
 export function textStyle(size: FontSize, color: Colour): Phaser.Types.GameObjects.Text.TextStyle {
   return { fontFamily: FONT, fontSize: size, color };
 }
