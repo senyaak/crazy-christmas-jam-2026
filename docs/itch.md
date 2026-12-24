@@ -56,5 +56,13 @@ A human had the ideas, chose and complained. An AI did the rest:
 
 The full list is in the credits of the game.
 
+### In numbers
+
+- **48 hours** of the jam, more than 21 of them at work
+- **121 commits**, 16,700 lines of game and 4,700 lines of tests
+- **378** voice lines in three languages
+- more than **475 million tokens**, nearly all of them the AI reading again what it already knew
+- **1** meatbag
+
 Made in 48 hours for the Christmas Jam 2026 by Cat Studios. Theme: **Crazy Christmas**.
 Code: https://github.com/senyaak/crazy-christmas-jam-2026
