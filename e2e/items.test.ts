@@ -57,3 +57,12 @@ test('menu/items:r4s1#xkpy8 "Technical Info" opens the rickroll in a new tab', a
   expect(state.scenes).toContain('Menu');
   expect(page.url()).toContain('localhost');
 });
+
+test('menu/items:r5s1#x2q7c the mark of GitHub opens the code in a new tab', async ({ game, context }) => {
+  await context.route('https://github.com/**', (route) => route.fulfill({ body: 'the code' }));
+  await game.open();
+  const opened = context.waitForEvent('page');
+  await game.clickAt(621, 341);
+  await (await opened).waitForURL('https://github.com/senyaak/crazy-christmas-jam-2026');
+  expect((await game.advance()).scenes).toContain('Menu');
+});

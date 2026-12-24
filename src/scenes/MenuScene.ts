@@ -7,6 +7,7 @@ import { furthestStage, Stage } from '../stages';
 import { StoryKey } from '../story/stories';
 import { onLanguageChange, texts } from '../text/language';
 import { MenuItem } from '../text/texts';
+import { addGitHubMark } from '../ui/gitHubMark';
 import { ItemList, type ListItem } from '../ui/ItemList';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { continueAt } from './continueAt';
@@ -16,6 +17,8 @@ import type { StoryStart } from './StoryScene';
 
 const TECHNICAL_INFO_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 
+const REPOSITORY_URL = 'https://github.com/senyaak/crazy-christmas-jam-2026';
+
 const LIST_TOP = 116;
 /** Under the longest list. */
 const NOTICE_Y = 268;
@@ -23,6 +26,7 @@ const NOTICE_Y = 268;
 export class MenuScene extends Phaser.Scene {
   private list!: ItemList;
   private technicalInfo!: Phaser.GameObjects.Text;
+  private gitHub!: Phaser.GameObjects.Image;
   private notice!: Phaser.GameObjects.Text;
   /** The browser has not closed the tab. */
   private refused = false;
@@ -57,6 +61,8 @@ export class MenuScene extends Phaser.Scene {
     this.technicalInfo.on(Phaser.Input.Events.POINTER_OVER, () => this.technicalInfo.setColor(Colour.Selected));
     this.technicalInfo.on(Phaser.Input.Events.POINTER_OUT, () => this.technicalInfo.setColor(Colour.Text));
     this.technicalInfo.on(Phaser.Input.Events.POINTER_UP, () => window.open(TECHNICAL_INFO_URL, '_blank', 'noopener'));
+
+    this.gitHub = addGitHubMark(this, GAME_WIDTH - 8, GAME_HEIGHT - 8, REPOSITORY_URL);
 
     this.notice = this.add
       .text(GAME_WIDTH / 2, NOTICE_Y, '', { ...textStyle(FontSize.Small, Colour.Selected), align: 'center', lineSpacing: 4 })
@@ -94,6 +100,7 @@ export class MenuScene extends Phaser.Scene {
   private fallInto(scene: SceneKey, data?: object): void {
     this.list.close();
     this.technicalInfo.disableInteractive();
+    this.gitHub.disableInteractive();
     openThroughPit(this, scene, data);
   }
 

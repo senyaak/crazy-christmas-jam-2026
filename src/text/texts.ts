@@ -35,6 +35,7 @@ export enum MenuItem {
   Arena = 'arena',
   Roses = 'roses',
   Cards = 'cards',
+  Epilogue = 'epilogue',
   Resume = 'resume',
   ToMenu = 'toMenu',
 }
@@ -63,7 +64,10 @@ export interface Texts {
       achievements: Record<Achievement, { name: string; about: string }>;
     };
     /** Also the AI disclosure that rule 7 of the jam asks for. */
-    credits: readonly string[];
+    credits: {
+      sections: readonly { role: string; names: readonly string[] }[];
+      last: string;
+    };
   };
   storyHint: string;
   booth: {

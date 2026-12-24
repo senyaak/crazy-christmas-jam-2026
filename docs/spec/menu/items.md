@@ -3,7 +3,7 @@
 > **Incomplete.** Whether "New game" asks before it replaces a save.
 
 The menu opens as soon as the game has loaded; there is no screen before it. The items are "New game", "Continue",
-"Collection" ([collection.md](collection.md)), "Credits" and "Exit", and "Technical Info" in the bottom left corner.
+"Collection" ([collection.md](collection.md)), "Credits" and "Exit", and "Technical Info" in the bottom left corner, and the mark of GitHub in the right one.
 
 ## R1. "Continue" is there only with a save
 
@@ -33,3 +33,7 @@ MUST then say that the player has to close it.
 ## R4. "Technical Info" is a rickroll
 
 - **S1.** `#xkpy8` WHEN the player clicks "Technical Info" THEN `https://www.youtube.com/watch?v=dQw4w9WgXcQ` opens in a new tab and the menu stays open.
+
+## R5. The mark of GitHub leads to the code
+
+- **S1.** `#x2q7c` WHEN the player clicks the mark THEN `https://github.com/senyaak/crazy-christmas-jam-2026` opens in a new tab and the menu stays open.

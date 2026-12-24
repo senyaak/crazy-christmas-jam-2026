@@ -50,6 +50,13 @@ export class Game {
     return this.advance();
   }
 
+  /** Clicks a point of the game that has no words. */
+  async clickAt(x: number, y: number): Promise<GameSnapshot> {
+    const at = await this.onPage({ x, y });
+    await this.page.mouse.click(at.x, at.y);
+    return this.advance();
+  }
+
   async clickSoundButton(kind: `${SoundButton['kind']}`): Promise<GameSnapshot> {
     return this.clickInPause(() => this.advance().then((state) => soundButton(state, kind)));
   }
