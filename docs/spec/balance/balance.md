@@ -20,16 +20,16 @@ File: `src/race/Race.ts`
 | `ANSWERED` | `42` | what an answer given at once adds to the pace | Claude | there are only about seven questions in a race while everybody is heard to the end, and playing well must decide it |
 | `LATE` | `0.2` | the part of it that an answer in the last moment is worth | Senyaak | the longer the question has been open, the less an answer does; the number is Claude's |
 | `UNANSWERED` | `-18` | what silence takes from the pace | Claude | weaker than an answer, so that a missed question does not lose the race |
-| `RIVAL_SKILL` | `{ min: 40, max: 75 }` | how many of a hundred answers of another player are right; drawn for each of the three in every race | Senyaak | three more players take part, each with a reindeer; the numbers are Claude's |
+| `RIVAL_SKILL` | `{ min: 35, max: 70 }` | how many of a hundred answers of another player are right; drawn for each of the three in every race | Senyaak | three more players take part, each with a reindeer; the numbers are Claude's |
 | `RIVAL_ANSWERS_MS` | `{ min: 3000, max: 6000 }` | the time between two answers of another player | Claude | about as often as the player is asked |
 | `RIVAL_THINKS` | `{ min: 20, max: 90 }` | how long another player thinks, in percent of `ANSWER_MS` | Claude | people are not equally quick each time |
 | `SPURT` | `6` | so much faster or slower a reindeer gets by itself | Senyaak | a little chance is wanted, but the shouts decide; the number is Claude's |
 | `EASES_OFF` | `0.5` | how much a lead slows the next spurt | Claude | luck alone must not decide the race |
 | `ANSWER_MS` | `4500` | how long a reindeer waits for an answer | Claude | enough to read both answers |
-| `CHEER_SPEED` | `35` | so much faster a reindeer runs while its bar is full | Senyaak | pressing is speed, and a full bar has to be kept full; the number is Claude's |
-| `CHEER_PER_PRESS` | `0.12` | the part of the bar that a press fills | Claude | about seven presses a second keep it full |
-| `CHEER_LOSS` | `0.85` | the part of the bar that is lost in a second | Claude | the same |
-| `RIVAL_CHEER` | `{ min: 25, max: 70 }` | how full the other players keep their bars, in percent | Claude | whoever presses well is faster at the end, but cannot win by that alone |
+| `CHEER_SPEED` | `40` | so much faster a reindeer runs while its bar is full | Senyaak | pressing is speed, and a full bar has to be kept full; the number is Claude's |
+| `CHEER_PER_PRESS` | `0.12` | the part of the bar that a press fills | Claude | about five or six presses a second keep it full |
+| `CHEER_LOSS` | `0.65` | the part of the bar that is lost in a second | Claude | the same |
+| `RIVAL_FILLS_MS` | `{ min: 4500, max: 8000 }` | how long another player needs until their bar is full, and it stays full | Senyaak | they get there too, only later: whoever is first has a lead and must not fall behind; the numbers are Claude's |
 
 ### Health
 
@@ -166,3 +166,5 @@ Newest last. Taken from the history of the code until 2026-12-24.
 | 2026-12-24 | `SPURT`, `RIVAL_LEAD` | `10` → `6`, `1`–`8` → `1`–`3` | Claude | the other players bring the change and the speed now. In 400 simulated races a perfect player won 100 %, a good one 68 %, one who guesses 13 %, a slow one and whoever only watches none |
 | 2026-12-24 | `OUT_CHEERED`, `CHEERS_TO_FILL`, `FANS_FILL_MS` | gone; `CHEER_SPEED`, `CHEER_PER_PRESS`, `CHEER_LOSS`, `RIVAL_CHEER` new | Senyaak | mashing was too strong: a full bar gave a push and began anew. The bar is the speed itself now, and has to be kept up. The numbers are Claude's |
 | 2026-12-24 | `RIVAL_SKILL` | `55`–`90` → `40`–`75` | Claude | with the weaker mashing a good player won only 28 % of 400 simulated races, and now 64 %; one who only mashes 5 % |
+| 2026-12-24 | `RIVAL_CHEER` → `RIVAL_FILLS_MS` | `25`–`70` percent → full after `4500`–`8000` ms | Senyaak | the bars of the others get full too, only more slowly; whoever is first gets a lead and must not fall behind then |
+| 2026-12-24 | `CHEER_SPEED`, `CHEER_LOSS`, `RIVAL_SKILL` | `35` → `40`, `0.85` → `0.65`, `40`–`75` → `35`–`70` | Claude | a full bar must be possible to hold. In 400 simulated races a perfect player won 100 %, a good one 68 %, one who only mashes 3 %, and whoever only watches none |

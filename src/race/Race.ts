@@ -53,10 +53,9 @@ interface Rival {
   skill: number;
   /** How long until their next answer, in ms. */
   answersIn: number;
-  /** How full their bar is on the home stretch, 0 to 1, where they are taking it, and how long until they change their mind, in ms. */
+  /** How full their bar is on the home stretch, 0 to 1, and how long they need to fill it, in ms. */
   cheer: number;
-  nextCheer: number;
-  cheerFor: number;
+  fillsMs: number;
 }
 
 interface Racer {
@@ -90,7 +89,7 @@ const LATE = 0.2;
 const UNANSWERED = -18;
 
 /** The players of the other reindeer: how good each is comes out anew in every race. */
-const RIVAL_SKILL = { min: 40, max: 75 };
+const RIVAL_SKILL = { min: 35, max: 70 };
 const RIVAL_ANSWERS_MS = { min: 3000, max: 6000 };
 /** How fast they answer, as a part of ANSWER_MS in percent. */
 const RIVAL_THINKS = { min: 20, max: 90 };
@@ -106,17 +105,15 @@ const PAUSE_MS = { min: 700, max: 1700 };
 const FIRST_QUESTION_MS = 1500;
 
 /** On the home stretch the cheering is speed: a reindeer runs so much faster while its bar is full, and by its part while it is not. */
-const CHEER_SPEED = 35;
+const CHEER_SPEED = 40;
 const CHEER_PER_PRESS = 0.12;
 /** The part of the bar that is lost in a second: the fuller it is, the more has to be pressed to keep it so. */
-const CHEER_LOSS = 0.85;
+const CHEER_LOSS = 0.65;
 /** From here on the bar counts as full, and below the other as no longer full. */
 const FULL = 0.97;
 const NOT_FULL = 0.8;
-/** How full the other players keep their bars, in percent; each wants another height now and then. */
-const RIVAL_CHEER = { min: 25, max: 70 };
-const RIVAL_CHEER_MS = { min: 900, max: 2200 };
-const RIVAL_CHEER_CHANGES_MS = 600;
+/** How long the other players need until their bars are full. They stay full then: whoever is quicker gets a lead, and must not lose it again. */
+const RIVAL_FILLS_MS = { min: 4500, max: 8000 };
 
 export class Race {
   readonly racers: Racer[];
@@ -130,7 +127,7 @@ export class Race {
   /** How long somebody is still heard, in ms. */
   talking = 0;
   /** By the number of their reindeer; null for that of the player. */
-  private rivals: (Rival | null)[];
+  private others: (Rival | null)[];
 
   /** `own` is the reindeer the player has bet on. */
   constructor(readonly own: number, private readonly random: Random) {
@@ -143,14 +140,14 @@ export class Race {
       spurtLeft: 0,
       ahead: 0,
     }));
-    this.rivals = this.racers.map((_, i) =>
-      i === own ? null : { skill: random.between(RIVAL_SKILL.min, RIVAL_SKILL.max), answersIn: random.between(FIRST_QUESTION_MS, RIVAL_ANSWERS_MS.max), cheer: 0, nextCheer: 0, cheerFor: 0 },
+    this.others = this.racers.map((_, i) =>
+      i === own ? null : { skill: random.between(RIVAL_SKILL.min, RIVAL_SKILL.max), answersIn: random.between(FIRST_QUESTION_MS, RIVAL_ANSWERS_MS.max), cheer: 0, fillsMs: random.between(RIVAL_FILLS_MS.min, RIVAL_FILLS_MS.max) },
     );
   }
 
   /** How full the bar of the best of the others is, 0 to 1. */
   get fans(): number {
-    const rival = this.rivals[this.leader((i) => i !== this.own)];
+    const rival = this.others[this.leader((i) => i !== this.own)];
     return rival === null ? 0 : rival.cheer;
   }
 
@@ -163,7 +160,7 @@ export class Race {
     if (this.winner !== null) return [];
     this.talking = Math.max(0, this.talking - ms);
     this.racers.forEach((racer, i) => {
-      const rival = this.rivals[i];
+      const rival = this.others[i];
       const cheer = rival === null ? this.cheer : rival.cheer;
       this.stepSpurt(racer, ms);
       racer.progress += ((racer.pace + racer.spirit + racer.spurt + CHEER_SPEED * cheer) * ms) / 1000;
@@ -213,7 +210,7 @@ export class Race {
   /** The other players answer their own reindeer by the same rules as the player. */
   private stepRivals(ms: number): RaceEvent[] {
     const events: RaceEvent[] = [];
-    this.rivals.forEach((rival, racer) => {
+    this.others.forEach((rival, racer) => {
       // While a reindeer asks aloud, the player answers it
       if (rival === null || (this.question !== null && this.question.racer === racer)) return;
       rival.answersIn -= ms;
@@ -256,14 +253,8 @@ export class Race {
   private stepCheers(ms: number): void {
     this.cheer *= Math.exp((-CHEER_LOSS * ms) / 1000);
     if (this.cheer < NOT_FULL) this.isFull = false;
-    for (const rival of this.rivals) {
-      if (rival === null) continue;
-      rival.cheerFor -= ms;
-      if (rival.cheerFor <= 0) {
-        rival.nextCheer = this.random.between(RIVAL_CHEER.min, RIVAL_CHEER.max) / 100;
-        rival.cheerFor = this.random.between(RIVAL_CHEER_MS.min, RIVAL_CHEER_MS.max);
-      }
-      rival.cheer += (rival.nextCheer - rival.cheer) * (1 - Math.exp(-ms / RIVAL_CHEER_CHANGES_MS));
+    for (const rival of this.others) {
+      if (rival !== null) rival.cheer = Math.min(1, rival.cheer + ms / rival.fillsMs);
     }
   }
 

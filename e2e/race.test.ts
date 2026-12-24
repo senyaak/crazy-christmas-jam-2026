@@ -191,6 +191,23 @@ test('races/race:r3s3#jesg2 races/race:r3s6#mn4fs the bar is the speed, and has 
   expect(fast.ran - slow.ran).toBeGreaterThan(10);
 });
 
+test('races/race:r3s7#gzg6t the bar of the others fills slowly and stays full', async ({ game }) => {
+  await game.open();
+  let before = (await toHomeStretch(game)).fans;
+  const second = raceOf(await game.advance(1000)).fans;
+  expect(second).toBeGreaterThan(before);
+  expect(second).toBeLessThan(0.4);
+  before = second;
+  while (before < 1) {
+    const race = raceOf(await game.advance(200));
+    if (race.phase !== 'running') return;
+    // Another one may take the lead, and with it the bar that is shown
+    expect(race.fans).toBeGreaterThan(before - 0.3);
+    before = race.fans;
+  }
+  expect(raceOf(await game.advance(200)).fans).toBe(1);
+});
+
 test('races/race:r3s5#j96h8 before the home stretch Space does nothing', async ({ game }) => {
   await game.open();
   await game.toRace();
