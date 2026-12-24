@@ -42,7 +42,7 @@ test('save:r2s5#vn6j3 when all has been played "Continue" is the game with the Q
   await game.open();
   await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'the-end' })));
   await game.reload();
-  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Stages', 'Collection', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Stages', 'Collection', 'Credits', 'Reset all saves', 'Exit']);
   await game.click('Continue');
   expect((await game.advance(2500)).scenes).toEqual(['Cards']);
 });

@@ -9,7 +9,7 @@ test('menu/items:r1s2#w647j with a save there is "Continue"', async ({ game }) =
   await game.open();
   await game.click('New game');
   await game.reload();
-  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Collection', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Collection', 'Credits', 'Reset all saves', 'Exit']);
 });
 
 test('menu/items:r2s1#yhz5q a click presses the item', async ({ game }) => {
@@ -81,4 +81,28 @@ test('menu/items:r6s1#ry79w menu/items:r6s2#hrh2k "New game" asks when there is 
   await game.startOver();
   expect((await game.advance(2500)).scenes).toEqual(['Story']);
   expect(await saved()).toContain('"found":[]');
+});
+
+test('menu/items:r7s1#e3xqw menu/items:r7s2#jd7ey "Reset all saves" asks, and then forgets everything', async ({ game, page }) => {
+  await game.continueAt('oak', 2500, { found: ['shoe'], achievements: ['lock-respect'] });
+  await game.toMenu();
+  const before = items(await game.advance());
+  expect(hasText(await game.click('Reset all saves'), 'lost for good')).toBe(true);
+  const { SHOT } = process.env;
+  if (SHOT !== undefined) await page.screenshot({ path: SHOT });
+  // "No" is selected
+  await game.press('Enter');
+  const menu = await game.advance();
+  expect(items(menu)).toEqual(before);
+  if (SHOT !== undefined) await page.screenshot({ path: `${SHOT}.menu.png` });
+  await game.click('Reset all saves');
+  await game.click('Yes, erase everything');
+  expect((await game.advance(700)).scenes).toEqual(['Disclosure']);
+  await game.press('Enter');
+  await game.press('Enter');
+  await game.advance(1200);
+  expect(items(await game.advance())).toEqual(['New game', 'Collection', 'Credits', 'Exit']);
+  await game.reload();
+  expect(items(await game.advance())).toEqual(['New game', 'Collection', 'Credits', 'Exit']);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => /save|session/.test(key)))).toEqual([]);
 });

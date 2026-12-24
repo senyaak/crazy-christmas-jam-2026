@@ -228,7 +228,7 @@ const plain = (text: string): string => text.replace(/^> (.*) <$/, '$1');
 
 /** The menu items on screen, from top to bottom. */
 export function items(state: GameSnapshot): string[] {
-  const labels = ['New game', 'Continue', 'Stages', 'Collection', 'Credits', 'Exit'];
+  const labels = ['New game', 'Continue', 'Stages', 'Collection', 'Credits', 'Reset all saves', 'Exit'];
   return state.texts.map((t) => plain(t.text)).filter((text) => labels.includes(text));
 }
 

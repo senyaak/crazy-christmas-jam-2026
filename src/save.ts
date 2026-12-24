@@ -1,6 +1,6 @@
 import { type Health, START_HP } from './health';
 import { forgetSession } from './session';
-import { readStored, writeStored } from './storage';
+import { forgetStored, readStored, writeStored } from './storage';
 
 const STORAGE_KEY = 'elfos-in-wonderland/save';
 
@@ -153,6 +153,12 @@ export function startNewGame(): void {
   forgetSession();
   const old = readSave();
   writeSave(old === null ? newSave() : { ...newSave(), furthest: old.furthest, achievements: old.achievements });
+}
+
+/** As if nobody had ever played; the language and the sound stay as they are set. */
+export function eraseAll(): void {
+  forgetSession();
+  forgetStored(STORAGE_KEY, 'the save');
 }
 
 function savedOrNew(): Save {

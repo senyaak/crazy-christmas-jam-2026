@@ -8,7 +8,7 @@ The menu opens as soon as the game has loaded; there is no screen before it. The
 Once the player has come to the second stage there is "Stages" too ([stages.md](stages.md)).
 
 - **S1.** `#xsp3f` WHEN there is no save THEN the items are "New game", "Collection", "Credits" and "Exit".
-- **S2.** `#w647j` WHEN there is a save THEN the items are "New game", "Continue", "Collection", "Credits" and "Exit".
+- **S2.** `#w647j` WHEN there is a save THEN the items are "New game", "Continue", "Collection", "Credits", "Reset all saves" and "Exit".
 
 ## R2. The items work with the mouse and with the keyboard
 
@@ -43,3 +43,11 @@ have "no" selected first.
 
 - **S1.** `#ry79w` WHEN there is something to lose and the player clicks "New game" THEN the menu asks; WHEN he says no or presses Escape THEN the save is as it was.
 - **S2.** `#hrh2k` WHEN he says yes THEN the new game begins.
+
+## R7. "Reset all saves" forgets everything, and asks before
+
+The game, the stages, the collectables and the achievements MUST be gone then, as if nobody had ever played. The language and the sound stay as they are set.
+"No" is selected first.
+
+- **S1.** `#e3xqw` WHEN the player clicks "Reset all saves" and says yes THEN the game begins like the first time, with the first screen ([../screens/disclosure.md](../screens/disclosure.md)) and the menu of somebody who has never played, and it is so after the page is loaded anew, too.
+- **S2.** `#jd7ey` WHEN he says no THEN nothing is lost.

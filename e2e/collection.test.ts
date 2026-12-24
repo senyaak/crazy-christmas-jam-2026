@@ -49,7 +49,7 @@ test('menu/collection:r3s1#gdd3r menu/collection:r3s2#kt946 wonderland/health:r3
   await game.press('Enter');
   const talk = (await game.press('Enter')).caterpillar;
   if (talk === null) throw new Error('this is not the caterpillar');
-  expect(talk.choices).toEqual(['go on']);
+  expect(talk.choices).toEqual(['Sigh...']);
   const { tea } = await game.continueAt('tea', 2500, { found: ['dr47', 'shoe'], off: ['dr47'] });
   expect(tea).toMatchObject({ hp: 2 });
 });

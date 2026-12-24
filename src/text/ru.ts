@@ -55,6 +55,8 @@ export const ru: Texts = {
       [MenuItem.Stages]: 'Стейджи',
       [MenuItem.Collection]: 'Коллекция',
       [MenuItem.Credits]: 'Титры',
+      [MenuItem.EraseAll]: 'Сбросить сохранения',
+      [MenuItem.EraseSurely]: 'Да, стереть всё',
       [MenuItem.Exit]: 'Выход',
       [MenuItem.StageRaces]: '1. Оленьи бега',
       [MenuItem.StageCellar]: '2. Подвал',
@@ -90,6 +92,7 @@ export const ru: Texts = {
     technicalInfo: 'Тех. информация',
     cannotExit: 'Браузер не отпускает Эльфоса.\nЗакрой вкладку сам.',
     startOver: 'Начать новую игру?\nВсё, что нашёл Эльфос, пропадёт.\nСтейджи и ачивки останутся.',
+    eraseAll: 'Сбросить все сохранения?\nИгра, стейджи, находки и ачивки\nпропадут насовсем.',
     levels: 'Уровни',
     collection: {
       things: {

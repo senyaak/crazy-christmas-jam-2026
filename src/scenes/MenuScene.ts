@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { Milestone, milestones } from '../milestones';
-import { hasProgress, readSave, startNewGame } from '../save';
+import { eraseAll, hasProgress, readSave, startNewGame } from '../save';
 import { goOn, readSession } from '../session';
 import { playMusic } from '../sound/music';
 import { furthestStage, Stage } from '../stages';
@@ -14,19 +14,20 @@ import { KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { continueAt } from './continueAt';
 import { SceneKey } from './keys';
-import { open, openThroughPit } from './open';
+import { fadeTo, open, openThroughPit } from './open';
 import type { StoryStart } from './StoryScene';
 
 const TECHNICAL_INFO_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 
 const REPOSITORY_URL = 'https://github.com/senyaak/crazy-christmas-jam-2026';
 
+const FADES_MS = 500;
 const LIST_TOP = 104;
 const LINE = 20;
 /** Under the question. */
 const ANSWERS_TOP = 176;
 /** Under the longest list. */
-const NOTICE_Y = 230;
+const NOTICE_Y = 250;
 
 export class MenuScene extends Phaser.Scene {
   private list!: ItemList;
@@ -36,8 +37,8 @@ export class MenuScene extends Phaser.Scene {
   /** The browser has not closed the tab. */
   private refused = false;
   private question!: Phaser.GameObjects.Text;
-  /** Whether it is to begin anew. */
-  private asks = false;
+  /** What it asks before something is lost. */
+  private asks: 'startOver' | 'eraseAll' | null = null;
 
   constructor() {
     super(SceneKey.Menu);
@@ -47,7 +48,9 @@ export class MenuScene extends Phaser.Scene {
     return this.list.selected;
   }
 
-  create(): void {
+  create({ comesFromBlack = false }: { comesFromBlack?: boolean }): void {
+    // Their scene lies over the menu and the pit: so all of it comes together
+    if (comesFromBlack) this.scene.get(SceneKey.SoundButtons).cameras.main.fadeIn(FADES_MS);
     if (!this.scene.isActive(SceneKey.Pit)) this.scene.launch(SceneKey.Pit);
     this.scene.sendToBack(SceneKey.Pit);
     playMusic(this, Asset.MenuMusic);
@@ -80,7 +83,8 @@ export class MenuScene extends Phaser.Scene {
       .text(GAME_WIDTH / 2, LIST_TOP, '', { ...textStyle(FontSize.Small, Colour.Text), align: 'center', lineSpacing: 8 })
       .setOrigin(0.5, 0)
       .setShadow(1, 1, '#000000', 0);
-    this.refused = this.asks = false;
+    this.refused = false;
+    this.asks = null;
     this.showTexts();
     onLanguageChange(this, () => this.showTexts());
     milestones.emit(Milestone.Ready, undefined);
@@ -91,7 +95,7 @@ export class MenuScene extends Phaser.Scene {
       {
         item: MenuItem.NewGame,
         press: () => {
-          if (hasProgress()) this.ask();
+          if (hasProgress()) this.ask('startOver', { item: MenuItem.StartOver, press: () => this.startOver() });
           else this.startOver();
         },
       },
@@ -108,9 +112,16 @@ export class MenuScene extends Phaser.Scene {
     items.push(
       { item: MenuItem.Collection, press: () => open(this, SceneKey.Collection, { game: null }) },
       { item: MenuItem.Credits, press: () => open(this, SceneKey.Credits) },
-      { item: MenuItem.Exit, press: () => this.exit() },
     );
+    if (save !== null || session !== null) items.push({ item: MenuItem.EraseAll, press: () => this.ask('eraseAll', { item: MenuItem.EraseSurely, press: () => this.erase() }) });
+    items.push({ item: MenuItem.Exit, press: () => this.exit() });
     return items;
+  }
+
+  /** The game begins like the first time. */
+  private erase(): void {
+    eraseAll();
+    fadeTo(this, SceneKey.Disclosure, { ms: FADES_MS });
   }
 
   private startOver(): void {
@@ -120,14 +131,14 @@ export class MenuScene extends Phaser.Scene {
   }
 
   /** What was found would be lost: "no" is selected first. */
-  private ask(): void {
+  private ask(what: 'startOver' | 'eraseAll', yes: ListItem): void {
     this.list.close();
-    this.asks = true;
+    this.asks = what;
     this.refused = false;
     const back = (): void => {
       open(this, SceneKey.Menu);
     };
-    this.list = new ItemList(this, GAME_WIDTH / 2, ANSWERS_TOP, [{ item: MenuItem.KeepGame, press: back }, { item: MenuItem.StartOver, press: () => this.startOver() }]);
+    this.list = new ItemList(this, GAME_WIDTH / 2, ANSWERS_TOP, [{ item: MenuItem.KeepGame, press: back }, yes]);
     onKey(this, KeyName.Escape, back);
     this.showTexts();
   }
@@ -148,8 +159,8 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private showTexts(): void {
-    const { technicalInfo, cannotExit, startOver } = texts().menu;
-    this.question.setText(this.asks ? startOver : '');
+    const { technicalInfo, cannotExit, ...questions } = texts().menu;
+    this.question.setText(this.asks === null ? '' : questions[this.asks]);
     this.technicalInfo.setText(technicalInfo);
     this.notice.setText(this.refused ? cannotExit : '');
   }

@@ -55,6 +55,8 @@ export const de: Texts = {
       [MenuItem.Stages]: 'Stages',
       [MenuItem.Collection]: 'Sammlung',
       [MenuItem.Credits]: 'Credits',
+      [MenuItem.EraseAll]: 'Alles zurücksetzen',
+      [MenuItem.EraseSurely]: 'Ja, alles löschen',
       [MenuItem.Exit]: 'Beenden',
       [MenuItem.StageRaces]: '1. Das Rennen',
       [MenuItem.StageCellar]: '2. Der Keller',
@@ -90,6 +92,7 @@ export const de: Texts = {
     technicalInfo: 'Technische Infos',
     cannotExit: 'Der Browser lässt Elfos nicht gehen.\nSchließ den Tab selbst.',
     startOver: 'Ein neues Spiel beginnen?\nAlles, was Elfos gefunden hat, geht verloren.\nStages und Erfolge bleiben.',
+    eraseAll: 'Alle Spielstände löschen?\nSpiel, Stages, Fundstücke und Erfolge\ngehen für immer verloren.',
     levels: 'Level',
     collection: {
       things: {

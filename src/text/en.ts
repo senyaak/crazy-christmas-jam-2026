@@ -55,6 +55,8 @@ export const en: Texts = {
       [MenuItem.Stages]: 'Stages',
       [MenuItem.Collection]: 'Collection',
       [MenuItem.Credits]: 'Credits',
+      [MenuItem.EraseAll]: 'Reset all saves',
+      [MenuItem.EraseSurely]: 'Yes, erase everything',
       [MenuItem.Exit]: 'Exit',
       [MenuItem.StageRaces]: '1. The races',
       [MenuItem.StageCellar]: '2. The cellar',
@@ -90,6 +92,7 @@ export const en: Texts = {
     technicalInfo: 'Technical Info',
     cannotExit: 'Your browser will not let Elfos go.\nClose this tab yourself.',
     startOver: 'Start a new game?\nEverything Elfos has found will be lost.\nThe stages and achievements stay.',
+    eraseAll: 'Reset all saves?\nThe game, the stages, the collectables\nand the achievements will be lost for good.',
     levels: 'Levels',
     collection: {
       things: {

@@ -16,6 +16,8 @@ export enum MenuItem {
   Stages = 'stages',
   Collection = 'collection',
   Credits = 'credits',
+  EraseAll = 'eraseAll',
+  EraseSurely = 'eraseSurely',
   Exit = 'exit',
   StageRaces = 'stageRaces',
   StageCellar = 'stageCellar',
@@ -70,6 +72,8 @@ export interface Texts {
     technicalInfo: string;
     cannotExit: string;
     startOver: string;
+    /** Before all that is kept is erased. */
+    eraseAll: string;
     levels: string;
     collection: {
       things: Record<Collectable, { name: string; about: string }>;

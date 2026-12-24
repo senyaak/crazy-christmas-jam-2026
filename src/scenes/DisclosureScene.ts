@@ -19,7 +19,8 @@ const DONE_MS = ROLL.waits + ROLL.ms;
 /** The cone of light over him: how wide it is above and at his feet, and how far down these are. */
 const LIGHT = { top: 14, foot: 52, feet: 40, colour: 0xfff3c0 };
 const LETTER = FontSize.Huge;
-const LEAVES_MS = 300;
+const COMES_MS = 500;
+const LEAVES_MS = 450;
 const CELL = 2;
 const SIZE = 38;
 
@@ -75,6 +76,8 @@ export class DisclosureScene extends Phaser.Scene {
 
   create(): void {
     this.elapsed = 0;
+    // Out of the colour that the loading leaves behind
+    this.cameras.main.fadeIn(COMES_MS, 0x0b, 0x10, 0x26);
     const middle = GAME_WIDTH / 2;
     this.light = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
     this.all = this.add.text(middle, ROWS.all, '', textStyle(FontSize.Normal, Colour.Good)).setOrigin(0.5, 0);
@@ -151,7 +154,7 @@ export class DisclosureScene extends Phaser.Scene {
   /** The first press writes the name to its end, the second opens the menu. */
   private goOn(): void {
     if (isBeingLeft(this)) return;
-    if (this.isWritten) fadeTo(this, SceneKey.Menu, { ms: LEAVES_MS });
+    if (this.isWritten) fadeTo(this, SceneKey.Menu, { ms: LEAVES_MS }, { comesFromBlack: true });
     else this.elapsed = DONE_MS - 1;
   }
 }

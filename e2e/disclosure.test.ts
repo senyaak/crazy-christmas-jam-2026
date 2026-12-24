@@ -2,6 +2,7 @@ import { expect, hasText, test } from './game';
 
 test('screens/disclosure:r1s1#m9yr2 screens/disclosure:r1s2#zmhk4 the game says first that AI has helped, and then the menu opens', async ({ game, page }) => {
   await page.goto('/');
+  await page.waitForFunction(() => 'gameTest' in window);
   await page.evaluate(() => window.gameTest.ready);
   const first = await game.advance();
   expect(first.scenes).toEqual(['Disclosure']);
