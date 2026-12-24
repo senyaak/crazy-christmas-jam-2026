@@ -1,5 +1,7 @@
 # The itch.io page
 
+The jam takes games until December 25th, 3:59 in the morning, Berlin time.
+
 What goes into the form of the project. The pictures and the zip are made anew for every version; they are not in git, since the assets are private.
 
 - **Title**: Elfos in Wonderland
@@ -41,7 +43,7 @@ Everything is voiced in **English, German and Russian**.
 
 The game saves itself. At first it loads about 25 MB.
 
-### This game was made with AI
+### THIS GAME WAS MADE WITH HELP OF AI: CLAUDE
 
 A human had the ideas, chose and complained. An AI did the rest:
 
