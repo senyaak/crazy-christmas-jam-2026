@@ -167,19 +167,28 @@ test('races/race:r3s1#wqn53 races/race:r3s2#sbm2b races/race:r3s4#rnh38 on the h
   await page.keyboard.up('Space');
 });
 
-test('races/race:r3s3#jesg2 the fans who fill their bar first empty both', async ({ game }) => {
+test('races/race:r3s3#jesg2 races/race:r3s6#mn4fs the bar is the speed, and has to be kept up', async ({ game }) => {
   await game.open();
   await toHomeStretch(game);
-  let before = raceOf(await game.press('Space'));
-  for (let i = 0; i < 100; i++) {
-    const race = raceOf(await game.advance(100));
-    if (race.fans < before.fans) {
-      expect(race.cheer).toBe(0);
-      return;
+  /** Runs a second, with a press in every so many steps of 100 ms, and says how far the reindeer has come. */
+  const second = async (every: number): Promise<{ ran: number; cheer: number }> => {
+    const before = raceOf(await game.advance(0));
+    let after = before;
+    for (let i = 1; i <= 10; i++) {
+      // A press takes a frame of its own
+      if (i % every === 0) await game.press('Space');
+      after = raceOf(await game.advance(i % every === 0 ? 1000 / 12 : 100));
     }
-    before = race;
-  }
-  throw new Error('the fans never filled their bar');
+    return { ran: after.progress[after.own] - before.progress[before.own], cheer: after.cheer };
+  };
+  await second(1);
+  const fast = await second(1);
+  expect(fast.cheer).toBeGreaterThan(0.85);
+  await second(100);
+  const slow = await second(100);
+  expect(slow.cheer).toBeLessThan(0.3);
+  expect(slow.cheer).toBeGreaterThan(0);
+  expect(fast.ran - slow.ran).toBeGreaterThan(10);
 });
 
 test('races/race:r3s5#j96h8 before the home stretch Space does nothing', async ({ game }) => {

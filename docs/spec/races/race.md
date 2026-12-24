@@ -32,15 +32,16 @@ One voice is heard after the other, each to its end, however long it is in the l
 
 ## R3. On the home stretch the player cheers against the other fans
 
-In the last quarter nobody asks any more. Two bars take the place of the answers: one fills with each press of Space,
-the other by itself. Whoever fills theirs first MUST make a reindeer faster for a while, the player their own and the
-fans the best of the others, and both bars MUST start anew.
+In the last quarter nobody asks any more. Two bars take the place of the answers: that of the player and that of the best of the
+other players. The fuller the bar of a player is, the faster their reindeer MUST run. Each press of Space fills the bar of the player a bit, and it
+MUST empty by itself, the faster the fuller it is: whoever wants the highest speed has to keep pressing.
 
 - **S1.** `#wqn53` WHEN the player presses Space on the home stretch THEN their bar grows.
 - **S2.** `#sbm2b` WHEN the player holds Space down THEN their bar grows once.
-- **S3.** `#jesg2` WHEN the fans fill their bar first THEN both bars are empty.
+- **S3.** `#jesg2` WHEN the player stops pressing THEN their bar empties and their reindeer gets slower.
 - **S4.** `#rnh38` WHEN the player presses Space on the home stretch THEN Elfos shouts at his reindeer.
 - **S5.** `#j96h8` WHEN the player presses Space before the home stretch THEN nothing happens.
+- **S6.** `#mn4fs` WHEN the player keeps pressing quickly THEN their bar gets full and stays so.
 
 ## R4. The first over the line wins, and playing well decides it
 

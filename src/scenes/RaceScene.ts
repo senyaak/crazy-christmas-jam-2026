@@ -156,7 +156,7 @@ export class RaceScene extends Phaser.Scene {
     for (const { kind, racer } of this.race.step(delta)) {
       if (kind === RaceEventKind.Finished) this.end();
       else if (kind === RaceEventKind.HomeStretch) this.enterHomeStretch();
-      else this.showMood(racer, kind === RaceEventKind.OutCheered || kind === RaceEventKind.RivalHelped);
+      else this.showMood(racer, kind === RaceEventKind.RivalHelped);
       if (kind === RaceEventKind.Unanswered) playEffect(this, Asset.Bad);
     }
     this.place();

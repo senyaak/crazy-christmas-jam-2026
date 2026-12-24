@@ -16,8 +16,6 @@ export enum RaceEventKind {
   Unanswered = 'unanswered',
   /** The last part has begun: no more questions, only cheering. */
   HomeStretch = 'homeStretch',
-  /** The other fans filled their bar first. */
-  OutCheered = 'outCheered',
   /** Another player has shouted the right thing at their own reindeer, or the wrong one. */
   RivalHelped = 'rivalHelped',
   RivalHarmed = 'rivalHarmed',
@@ -55,6 +53,10 @@ interface Rival {
   skill: number;
   /** How long until their next answer, in ms. */
   answersIn: number;
+  /** How full their bar is on the home stretch, 0 to 1, where they are taking it, and how long until they change their mind, in ms. */
+  cheer: number;
+  nextCheer: number;
+  cheerFor: number;
 }
 
 interface Racer {
@@ -86,10 +88,9 @@ const SPIRIT_WEARS_OFF_MS = 2000;
 const ANSWERED = 42;
 const LATE = 0.2;
 const UNANSWERED = -18;
-const OUT_CHEERED = 23;
 
 /** The players of the other reindeer: how good each is comes out anew in every race. */
-const RIVAL_SKILL = { min: 55, max: 90 };
+const RIVAL_SKILL = { min: 40, max: 75 };
 const RIVAL_ANSWERS_MS = { min: 3000, max: 6000 };
 /** How fast they answer, as a part of ANSWER_MS in percent. */
 const RIVAL_THINKS = { min: 20, max: 90 };
@@ -104,23 +105,30 @@ export const ANSWER_MS = 4500;
 const PAUSE_MS = { min: 700, max: 1700 };
 const FIRST_QUESTION_MS = 1500;
 
-/** Presses that fill the player's bar, and what it loses in a second. */
-const CHEERS_TO_FILL = 12;
-const CHEER_LOSS = 0.06;
-const FANS_FILL_MS = { min: 2600, max: 3400 };
+/** On the home stretch the cheering is speed: a reindeer runs so much faster while its bar is full, and by its part while it is not. */
+const CHEER_SPEED = 35;
+const CHEER_PER_PRESS = 0.12;
+/** The part of the bar that is lost in a second: the fuller it is, the more has to be pressed to keep it so. */
+const CHEER_LOSS = 0.85;
+/** From here on the bar counts as full, and below the other as no longer full. */
+const FULL = 0.97;
+const NOT_FULL = 0.8;
+/** How full the other players keep their bars, in percent; each wants another height now and then. */
+const RIVAL_CHEER = { min: 25, max: 70 };
+const RIVAL_CHEER_MS = { min: 900, max: 2200 };
+const RIVAL_CHEER_CHANGES_MS = 600;
 
 export class Race {
   readonly racers: Racer[];
   question: Question | null = null;
-  /** How full the two bars are, 0 to 1. */
+  /** How full the bar of the player is, 0 to 1. */
   cheer = 0;
-  fans = 0;
+  private isFull = false;
   winner: number | null = null;
   onHomeStretch = false;
   private pause = FIRST_QUESTION_MS;
   /** How long somebody is still heard, in ms. */
   talking = 0;
-  private fansFillMs: number;
   /** By the number of their reindeer; null for that of the player. */
   private rivals: (Rival | null)[];
 
@@ -136,9 +144,14 @@ export class Race {
       ahead: 0,
     }));
     this.rivals = this.racers.map((_, i) =>
-      i === own ? null : { skill: random.between(RIVAL_SKILL.min, RIVAL_SKILL.max), answersIn: random.between(FIRST_QUESTION_MS, RIVAL_ANSWERS_MS.max) },
+      i === own ? null : { skill: random.between(RIVAL_SKILL.min, RIVAL_SKILL.max), answersIn: random.between(FIRST_QUESTION_MS, RIVAL_ANSWERS_MS.max), cheer: 0, nextCheer: 0, cheerFor: 0 },
     );
-    this.fansFillMs = random.between(FANS_FILL_MS.min, FANS_FILL_MS.max);
+  }
+
+  /** How full the bar of the best of the others is, 0 to 1. */
+  get fans(): number {
+    const rival = this.rivals[this.leader((i) => i !== this.own)];
+    return rival === null ? 0 : rival.cheer;
   }
 
   /** Nobody asks before what is being said has been heard to its end. */
@@ -149,12 +162,15 @@ export class Race {
   step(ms: number): RaceEvent[] {
     if (this.winner !== null) return [];
     this.talking = Math.max(0, this.talking - ms);
-    for (const racer of this.racers) {
+    this.racers.forEach((racer, i) => {
+      const rival = this.rivals[i];
+      const cheer = rival === null ? this.cheer : rival.cheer;
       this.stepSpurt(racer, ms);
-      racer.progress += ((racer.pace + racer.spirit + racer.spurt) * ms) / 1000;
+      racer.progress += ((racer.pace + racer.spirit + racer.spurt + CHEER_SPEED * cheer) * ms) / 1000;
       racer.spirit *= Math.exp(-ms / SPIRIT_WEARS_OFF_MS);
-    }
-    const events = this.onHomeStretch ? this.stepFans(ms) : [...this.stepQuestion(ms), ...this.stepRivals(ms)];
+    });
+    if (this.onHomeStretch) this.stepCheers(ms);
+    const events = this.onHomeStretch ? [] : [...this.stepQuestion(ms), ...this.stepRivals(ms)];
 
     const leader = this.leader(() => true);
     if (!this.onHomeStretch && this.racers[leader].progress >= HOME_STRETCH) {
@@ -180,13 +196,12 @@ export class Race {
     return { racer, helps, good: helps === (racer === this.own) };
   }
 
-  /** One press of the cheering key, which counts on the home stretch. True when it filled the bar. */
+  /** One press of the cheering key, which counts on the home stretch. True when the bar has just become full. */
   cheerOn(): boolean {
     if (this.winner !== null || !this.onHomeStretch) return false;
-    this.cheer += 1 / CHEERS_TO_FILL;
-    if (this.cheer < 1) return false;
-    this.racers[this.own].spirit += OUT_CHEERED;
-    this.restartCheering();
+    this.cheer = Math.min(1, this.cheer + CHEER_PER_PRESS);
+    if (this.isFull || this.cheer < FULL) return false;
+    this.isFull = true;
     return true;
   }
 
@@ -238,20 +253,18 @@ export class Race {
     return [{ kind: RaceEventKind.Unanswered, racer }];
   }
 
-  private stepFans(ms: number): RaceEvent[] {
-    this.cheer = Math.max(0, this.cheer - (CHEER_LOSS * ms) / 1000);
-    this.fans += ms / this.fansFillMs;
-    if (this.fans < 1) return [];
-    const racer = this.leader((i) => i !== this.own);
-    this.racers[racer].spirit += OUT_CHEERED;
-    this.restartCheering();
-    return [{ kind: RaceEventKind.OutCheered, racer }];
-  }
-
-  private restartCheering(): void {
-    this.cheer = 0;
-    this.fans = 0;
-    this.fansFillMs = this.random.between(FANS_FILL_MS.min, FANS_FILL_MS.max);
+  private stepCheers(ms: number): void {
+    this.cheer *= Math.exp((-CHEER_LOSS * ms) / 1000);
+    if (this.cheer < NOT_FULL) this.isFull = false;
+    for (const rival of this.rivals) {
+      if (rival === null) continue;
+      rival.cheerFor -= ms;
+      if (rival.cheerFor <= 0) {
+        rival.nextCheer = this.random.between(RIVAL_CHEER.min, RIVAL_CHEER.max) / 100;
+        rival.cheerFor = this.random.between(RIVAL_CHEER_MS.min, RIVAL_CHEER_MS.max);
+      }
+      rival.cheer += (rival.nextCheer - rival.cheer) * (1 - Math.exp(-ms / RIVAL_CHEER_CHANGES_MS));
+    }
   }
 
   /** Every other question, more or less, is from the player's own reindeer. */
