@@ -10,7 +10,7 @@ import { onLanguageChange, texts } from '../text/language';
 import { Bubble } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
 import { TapOrHold } from '../ui/TapOrHold';
-import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { Colour, CORNER_HINT, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { mugTexture } from './mugTexture';
 import { fadeTo, isBeingLeft, open, pause } from './open';
@@ -102,7 +102,7 @@ export class TableScene extends Phaser.Scene {
     this.elfos = this.add.sprite(0, 0, Asset.Elfos, STILL[Walk.Right]).setOrigin(0.5, SOLES);
     this.mug = this.add.image(0, 0, mugTexture(this, true)).setOrigin(0.5, 1);
     this.speech = new Bubble(this, undefined, 2);
-    this.hint = this.add.text(GAME_WIDTH - 8, 38, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(1, 0).setStroke(Colour.Night, 4).setDepth(1);
+    this.hint = this.add.text(CORNER_HINT.x, CORNER_HINT.y, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(1, 0).setStroke(Colour.Night, 4).setDepth(1);
     this.show(0);
     onLanguageChange(this, () => this.write());
     this.keys = new TapOrHold(this, { tap: () => this.next(), hold: () => this.leave() });

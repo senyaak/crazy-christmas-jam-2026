@@ -188,7 +188,7 @@ export const ru: Texts = {
   collectableFound: 'Коллектабл найден',
   achieved: (name) => `Ачивка: ${name}`,
   river: {
-    hint: 'WASD или стрелки: рулить   Esc: пауза',
+    hint: 'WASD или стрелки: рулить',
     fromPocket: 'Сообщение: шансы выжить\nпадают.\nВывод: мне нравится.',
     lost: 'Мастерша!!!',
   },

@@ -10,8 +10,9 @@ export class Subtitle {
   private readonly bar: Phaser.GameObjects.Rectangle;
   private readonly text: Phaser.GameObjects.Text;
 
-  constructor(scene: Phaser.Scene, depth: number) {
-    this.bar = scene.add.rectangle(0, GAME_HEIGHT - BAR_HEIGHT, GAME_WIDTH, BAR_HEIGHT, 0x000000, 0.78).setOrigin(0).setDepth(depth);
+  /** `shade` is how dark the bar is, 0 to 1. */
+  constructor(scene: Phaser.Scene, depth: number, shade = 0.78) {
+    this.bar = scene.add.rectangle(0, GAME_HEIGHT - BAR_HEIGHT, GAME_WIDTH, BAR_HEIGHT, 0x000000, shade).setOrigin(0).setDepth(depth);
     this.text = scene.add
       .text(GAME_WIDTH / 2, 0, '', { ...textStyle(FontSize.Normal, Colour.Text), align: 'center', lineSpacing: 4 })
       .setOrigin(0.5)
@@ -34,10 +35,12 @@ export class Subtitle {
 
   /** Breaks the words into as few lines as they need, and those as even as can be. */
   private breakEvenly(words: string): void {
-    const linesAt = (width: number): string[] => this.text.setWordWrapWidth(width).getWrappedText(words);
+    const linesAt = (width: number): string[] => this.text.basicWordWrap(words, this.text.context, width).split('\n');
     let width = GAME_WIDTH - 24;
     const fewest = linesAt(width).length;
     while (linesAt(width - FontSize.Normal).length === fewest && width > GAME_WIDTH / 3) width -= FontSize.Normal;
-    this.text.setWordWrapWidth(width).setText(words);
+    // The space at the end of a line would push it out of the middle
+    const lines = linesAt(width).map((line) => line.trimEnd());
+    this.text.setWordWrapCallback(() => lines).setText(words);
   }
 }

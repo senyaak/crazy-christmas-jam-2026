@@ -8,7 +8,7 @@ import { onLanguageChange, texts } from '../text/language';
 import { Bubble, Tail } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
 import { showStage } from '../ui/StageTitle';
-import { Colour, FontSize, GAME_WIDTH, textStyle } from '../view';
+import { Colour, CORNER_HINT, FontSize, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { open, pause } from './open';
 import type { RaceStart } from './RaceScene';
@@ -47,7 +47,7 @@ export class BoothScene extends Phaser.Scene {
     this.add.rectangle(x, y, width, height, 0xffffff).setOrigin(0).setStrokeStyle(2, 0x0b1026);
     this.bet = this.add.text(GAME_WIDTH / 2, y + 8, '', textStyle(FontSize.Small, Colour.Night)).setOrigin(0.5, 0);
     this.hint = this.add
-      .text(GAME_WIDTH - 8, 38, '', textStyle(FontSize.Small, Colour.Text))
+      .text(CORNER_HINT.x, CORNER_HINT.y, '', textStyle(FontSize.Small, Colour.Text))
       .setOrigin(1, 0)
       .setStroke(Colour.Night, 4);
 

@@ -21,6 +21,8 @@ import { fadeTo, pause } from './open';
 import { glowTexture, peaTexture } from './peaTextures';
 
 /** The barrel in the picture: it is drawn once more in front of all that goes behind it. */
+/** How many peas are done, beside the icon of the collectable. */
+const COUNT = { x: 590, y: 17 };
 const BARREL = { x: 488, y: 140, width: 114, height: 164 };
 const BEHIND_BARREL = BARREL.x + BARREL.width / 2;
 
@@ -109,8 +111,8 @@ export class CellarScene extends Phaser.Scene {
     this.elfos = this.add.sprite(ELFOS.x, ELFOS.y, Asset.Elfos, 'down/1').setOrigin(0.5, 1).setScale(ELFOS.scale).setDepth(2);
     this.add.image(0, 0, Asset.Cellar).setOrigin(0).setCrop(BARREL.x, BARREL.y, BARREL.width, BARREL.height).setDepth(3);
     this.addTable();
-    this.count = this.add.text(GAME_WIDTH / 2, 40, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5, 0).setStroke(Colour.Night, 6).setDepth(5);
-    this.hint = this.add.text(GAME_WIDTH / 2, 40, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5, 0).setStroke(Colour.Night, 6).setDepth(5);
+    this.count = this.add.text(COUNT.x, COUNT.y, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(1, 0).setStroke(Colour.Night, 6).setDepth(5);
+    this.hint = this.add.text(GAME_WIDTH / 2, 14, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5, 0).setStroke(Colour.Night, 6).setDepth(5);
     this.panel = new Panel(this, 10);
     this.subtitle = new Subtitle(this, 9);
     this.icon = new CollectableIcon(this, Collectable.Pea);

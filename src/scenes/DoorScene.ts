@@ -43,7 +43,7 @@ const POSE_MS = 420;
 const SHOCK_MS = 900;
 /** All of Elfos flickers in it while the current goes through him. */
 const SPARK = 0xfff27a;
-const HINT = { x: 8, y: 238 };
+const HINT = { x: 8, y: 234 };
 /** He lies so long before the picture goes dark. */
 const DARK_MS = 1300;
 const OPEN_MS = 1200;

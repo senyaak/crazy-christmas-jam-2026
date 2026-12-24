@@ -7,7 +7,7 @@ import { KeyName, onKey, onRelease } from './onKey';
 const HOLD_MS = 800;
 const SHOWS_MS = 150;
 /** Under the hint in the top right corner. */
-const BAR = { right: GAME_WIDTH - 8, y: 50, width: 120, height: 4, depth: 3 };
+const BAR = { right: GAME_WIDTH - 8, y: 24, width: 120, height: 4, depth: 3 };
 
 /** In the pictures of the story: Space, Enter or a click goes on, and held it skips all of them. */
 export class TapOrHold {

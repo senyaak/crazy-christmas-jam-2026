@@ -12,7 +12,7 @@ const ROW = { first: 56, every: 36, card: 34, sign: 70, text: 92 };
 const CARD = { width: 24, height: 28 };
 const SUIT_EVERY = 34;
 const RED = '#d01818';
-const HOLD = { x: GAME_WIDTH - 8, y: 346 };
+const HOLD = { x: GAME_WIDTH - 8, y: 344 };
 
 /** What the cards do, as long as Alt or the words at the edge of the picture are held. */
 export class RulesTable {

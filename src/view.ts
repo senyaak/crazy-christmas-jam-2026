@@ -4,6 +4,9 @@ import type * as Phaser from 'phaser';
 export const GAME_WIDTH = 640;
 export const GAME_HEIGHT = 360;
 
+/** Where the keys are named in the pictures of a story: at the top right, as high as the pause button. */
+export const CORNER_HINT = { x: GAME_WIDTH - 8, y: 12 };
+
 export const FONT = 'PressStart';
 
 export enum Colour {

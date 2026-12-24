@@ -188,7 +188,7 @@ export const en: Texts = {
   collectableFound: 'Collectable found',
   achieved: (name) => `Achievement: ${name}`,
   river: {
-    hint: 'WASD or arrows: steer   Esc: pause',
+    hint: 'WASD or arrows: steer',
     fromPocket: 'Statement: survival chances\nare dropping.\nConclusion: I like it.',
     lost: 'Mistress!!!',
   },

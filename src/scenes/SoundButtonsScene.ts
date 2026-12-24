@@ -35,7 +35,7 @@ const PAUSE_SIZE = 24;
 /** The pause button is at the bottom left; higher where words stand there. */
 const PAUSE_Y = 328;
 const PAUSE_TOP = 8;
-const PAUSE_ABOVE: Partial<Record<SceneKey, number>> = { [SceneKey.Door]: 210, [SceneKey.Caterpillar]: 210, [SceneKey.Tea]: 312, [SceneKey.Host]: 312 };
+const PAUSE_ABOVE: Partial<Record<SceneKey, number>> = { [SceneKey.Race]: PAUSE_TOP, [SceneKey.Cellar]: PAUSE_TOP, [SceneKey.Door]: 204, [SceneKey.Caterpillar]: 210, [SceneKey.Tea]: 312, [SceneKey.Host]: 312 };
 
 /** "elfos", typed anywhere, leads to all the levels. */
 const CHEAT = ['KeyE', 'KeyL', 'KeyF', 'KeyO', 'KeyS'];

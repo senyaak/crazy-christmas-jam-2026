@@ -24,6 +24,10 @@ const STARTS: readonly { stage: Stage; item: MenuItem; from: Checkpoint; story: 
 ];
 
 /** The stages the player has come to; the scene is there once there is more than one. */
+/** All of it above Elfos, who falls behind the list. */
+const TITLE_Y = 24;
+const LIST = { top: 56, line: 22 };
+
 export class StagesScene extends Phaser.Scene {
   private list!: ItemList;
 
@@ -37,7 +41,7 @@ export class StagesScene extends Phaser.Scene {
 
   create(): void {
     const title = this.add
-      .text(GAME_WIDTH / 2, 60, texts().menu.items[MenuItem.Stages], textStyle(FontSize.Normal, Colour.Selected))
+      .text(GAME_WIDTH / 2, TITLE_Y, texts().menu.items[MenuItem.Stages], textStyle(FontSize.Normal, Colour.Selected))
       .setOrigin(0.5, 0)
       .setShadow(2, 2, '#000000', 0);
     onLanguageChange(this, () => title.setText(texts().menu.items[MenuItem.Stages]));
@@ -55,7 +59,7 @@ export class StagesScene extends Phaser.Scene {
         else openThroughPit(this, SceneKey.Story, story);
       },
     }));
-    this.list = new ItemList(this, GAME_WIDTH / 2, 116, [...stages, { item: MenuItem.Back, press: back }]);
+    this.list = new ItemList(this, GAME_WIDTH / 2, LIST.top, [...stages, { item: MenuItem.Back, press: back }], undefined, LIST.line);
     onKey(this, KeyName.Escape, back);
   }
 }

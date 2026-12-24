@@ -21,11 +21,12 @@ const TECHNICAL_INFO_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 
 const REPOSITORY_URL = 'https://github.com/senyaak/crazy-christmas-jam-2026';
 
-const LIST_TOP = 116;
+const LIST_TOP = 104;
+const LINE = 20;
 /** Under the question. */
 const ANSWERS_TOP = 176;
 /** Under the longest list. */
-const NOTICE_Y = 268;
+const NOTICE_Y = 230;
 
 export class MenuScene extends Phaser.Scene {
   private list!: ItemList;
@@ -60,10 +61,10 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setShadow(2, 2, '#000000', 0);
 
-    this.list = new ItemList(this, GAME_WIDTH / 2, LIST_TOP, this.items());
+    this.list = new ItemList(this, GAME_WIDTH / 2, LIST_TOP, this.items(), undefined, LINE);
     this.technicalInfo = this.add
       .text(8, GAME_HEIGHT - 16, '', textStyle(FontSize.Small, Colour.Text))
-      .setShadow(1, 1, '#000000', 0)
+      .setStroke(Colour.Night, 4)
       .setInteractive({ useHandCursor: true });
     this.technicalInfo.on(Phaser.Input.Events.POINTER_OVER, () => this.technicalInfo.setColor(Colour.Selected));
     this.technicalInfo.on(Phaser.Input.Events.POINTER_OUT, () => this.technicalInfo.setColor(Colour.Text));
@@ -74,7 +75,7 @@ export class MenuScene extends Phaser.Scene {
     this.notice = this.add
       .text(GAME_WIDTH / 2, NOTICE_Y, '', { ...textStyle(FontSize.Small, Colour.Selected), align: 'center', lineSpacing: 4 })
       .setOrigin(0.5, 0)
-      .setShadow(1, 1, '#000000', 0);
+      .setStroke(Colour.Night, 4);
     this.question = this.add
       .text(GAME_WIDTH / 2, LIST_TOP, '', { ...textStyle(FontSize.Small, Colour.Text), align: 'center', lineSpacing: 8 })
       .setOrigin(0.5, 0)

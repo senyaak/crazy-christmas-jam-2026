@@ -43,7 +43,7 @@ const ANSWER = { y: RAIL_TOP + 22, width: 254, height: 26 };
 const ANSWER_X: Record<Side, number> = { [Side.Left]: 114, [Side.Right]: 376 };
 const ANSWER_KEY: Record<Side, string> = { [Side.Left]: 'A', [Side.Right]: 'D' };
 const BAR = { x: 170, y: RAIL_TOP + 16, width: 370, height: 18, gap: 28 };
-const MAP = { x: 200, y: 14, width: 260 };
+const MAP = { x: 188, y: 14, width: 260 };
 const RACER_COLOURS = [0xde3034, 0x3470e2, 0x2ca64a, 0xf0b820];
 const SHOUT_MS = 1100;
 /** Presses until Elfos shouts the next thing. */
@@ -213,7 +213,14 @@ export class RaceScene extends Phaser.Scene {
     this.cheerHint = this.add.text(BAR.x + BAR.width + 8, BAR.y + 5, '', textStyle(FontSize.Small, Colour.Selected));
     this.tweens.add({ targets: this.cheerHint, alpha: 0.3, duration: 180, yoyo: true, repeat: -1 });
     this.cheerParts.push(this.cheerHint);
-    for (const part of this.cheerParts) part.setVisible(false);
+    this.showParts();
+  }
+
+  /** The answers while the reindeer ask, the bars on the home stretch, and before the start neither. */
+  private showParts(): void {
+    const isRunning = this.phase !== RacePhase.HowTo;
+    for (const part of this.answerParts) part.setVisible(isRunning && !this.race.onHomeStretch);
+    for (const part of this.cheerParts) part.setVisible(isRunning && this.race.onHomeStretch);
   }
 
   private addAnswer(side: Side): Phaser.GameObjects.Text {
@@ -306,6 +313,7 @@ export class RaceScene extends Phaser.Scene {
     }
     if (this.phase === RacePhase.HowTo) {
       this.phase = RacePhase.Running;
+      this.showParts();
       playAmbience(this, Asset.Gallop);
       playMusic(this, Asset.RaceMusic);
       this.showPanel();
@@ -346,8 +354,7 @@ export class RaceScene extends Phaser.Scene {
 
   /** The answers give way to the bars. */
   private enterHomeStretch(): void {
-    for (const part of this.answerParts) part.setVisible(false);
-    for (const part of this.cheerParts) part.setVisible(true);
+    this.showParts();
     this.showQuestion();
     const banner = this.add
       .text(GAME_WIDTH / 2, TRACK_TOP - 32, texts().race.homeStretch, textStyle(FontSize.Normal, Colour.Selected))

@@ -11,7 +11,7 @@ import { onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
 import { TapOrHold } from '../ui/TapOrHold';
 import { Subtitle } from '../ui/Subtitle';
-import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, NEON, textStyle } from '../view';
+import { Colour, CORNER_HINT, FontSize, GAME_HEIGHT, GAME_WIDTH, NEON, textStyle } from '../view';
 import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, isBeingLeft, pause } from './open';
@@ -107,9 +107,9 @@ export class StoryScene extends Phaser.Scene {
     // The first story opens out of the white light of the pit
     const from = story === StoryKey.Intro ? 255 : 0;
     this.cameras.main.setBackgroundColor('#000000').fadeIn(FADE_MS * 2, from, from, from);
-    this.subtitle = new Subtitle(this, 1);
+    this.subtitle = new Subtitle(this, 1, 1);
     this.hint = this.add
-      .text(GAME_WIDTH - 8, 38, '', textStyle(FontSize.Small, Colour.Text))
+      .text(CORNER_HINT.x, CORNER_HINT.y, '', textStyle(FontSize.Small, Colour.Text))
       .setOrigin(1, 0)
       .setStroke(Colour.Night, 4)
       .setDepth(1);

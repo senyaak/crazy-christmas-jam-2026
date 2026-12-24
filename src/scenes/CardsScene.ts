@@ -31,7 +31,7 @@ const RANKS = { x: 540, y: 200, scale: 0.6, wide: 4, every: 24, deep: 9, shown: 
 const HIS = { y: 318, every: 60, width: 330, rises: 16 };
 const LEGS_Y = 74;
 const BELLY_SINKS = 66;
-const TITLE = { x: 132, y: 168 };
+const TITLE = { x: 120, y: 168 };
 const MOVES_MS = 320;
 /** She looks at her cards for so long, and a word of hers is heard to its end. */
 const THINKS = { first: 2600, next: 1500, rests: 500 };
@@ -128,7 +128,7 @@ export class CardsScene extends Phaser.Scene {
     this.cards = new Bubble(this, undefined, DEPTH.words);
     this.title = this.add.text(TITLE.x, TITLE.y, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5, 0).setStroke(Colour.Night, 6).setDepth(DEPTH.words);
     this.ranks = this.add.text(RANKS.x, RANKS.y + 4, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5, 0).setStroke(Colour.Night, 4).setDepth(DEPTH.words);
-    this.hint = this.add.text(GAME_WIDTH / 2, 346, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setDepth(DEPTH.words);
+    this.hint = this.add.text(GAME_WIDTH / 2 - 16, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setDepth(DEPTH.words);
     this.time.delayedCall(HINT_MS, () => this.hint.setVisible(false));
     onLanguageChange(this, () => {
       for (const soldier of this.soldiers.values()) soldier.write();

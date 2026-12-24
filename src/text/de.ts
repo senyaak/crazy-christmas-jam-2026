@@ -188,7 +188,7 @@ export const de: Texts = {
   collectableFound: 'Sammelstück gefunden',
   achieved: (name) => `Erfolg: ${name}`,
   river: {
-    hint: 'WASD oder Pfeile: lenken   Esc: Pause',
+    hint: 'WASD oder Pfeile: lenken',
     fromPocket: 'Mitteilung: Überlebenschancen\nsinken.\nFazit: Gefällt mir.',
     lost: 'Meisterin!!!',
   },
@@ -201,7 +201,7 @@ export const de: Texts = {
   shrunk: 'Beobachtung: Die Bedrohung ist um 70% geschrumpft.',
   cupHint: 'A/D: laufen   W: springen   Leertaste: werfen   S: unter die Tasse',
   branchHint: 'S: runter',
-  teaHint: 'A/D: laufen   W: springen   Leertaste: nehmen, werfen   W+Leer: hoch',
+  teaHint: 'A/D: laufen   W: springen   Leer: nehmen, werfen   W+Leer: hoch',
   impressed: 'Mitteilung: Der Meister beeindruckt\nmit seinen Fähigkeiten.',
   clouds: {
     hint: 'A/D: laufen   W oder Leertaste: springen',

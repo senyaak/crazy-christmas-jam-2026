@@ -15,7 +15,7 @@ const BACK_SPEED = 90;
 const LIGHT_TEXTURE = 'pit-light';
 const LIGHT_HEIGHT = 120;
 
-const FALL_Y = 262;
+const FALL_Y = 290;
 /** From the middle of Elfos to the wall he touches: the walls have ledges, his arms are not counted. */
 const REACH = 33;
 const DRIFT_SPEED = 60;

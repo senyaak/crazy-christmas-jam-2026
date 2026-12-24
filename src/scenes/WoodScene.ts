@@ -10,7 +10,7 @@ import { Bubble } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
 import { TapOrHold } from '../ui/TapOrHold';
 import { Subtitle } from '../ui/Subtitle';
-import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { Colour, CORNER_HINT, FontSize, GAME_HEIGHT, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { fadeTo, isBeingLeft, pause } from './open';
 import { foliageTexture, trunkTexture } from './teaTextures';
@@ -96,7 +96,7 @@ export class WoodScene extends Phaser.Scene {
     this.lay();
     this.subtitle = new Subtitle(this, 1);
     this.speech = new Bubble(this, undefined, 2);
-    this.hint = this.add.text(GAME_WIDTH - 8, 38, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(1, 0).setStroke(Colour.Night, 4).setDepth(1);
+    this.hint = this.add.text(CORNER_HINT.x, CORNER_HINT.y, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(1, 0).setStroke(Colour.Night, 4).setDepth(1);
     this.show(0);
     onLanguageChange(this, () => this.write());
     this.keys = new TapOrHold(this, { tap: () => this.next(), hold: () => this.leave() });

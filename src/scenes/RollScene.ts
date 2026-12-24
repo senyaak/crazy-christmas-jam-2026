@@ -35,7 +35,7 @@ export abstract class RollScene extends Phaser.Scene {
       return { flake: this.add.rectangle(x, RND.between(0, GAME_HEIGHT), size, size, 0xffffff, speed / 60), x, speed };
     });
     this.roll = new CreditRoll(this, { top: TOP, bottom: GAME_HEIGHT, waits: 2500, title: this.title });
-    this.hint = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT - 24, '', textStyle(FontSize.Small, Colour.Muted)).setOrigin(0.5).setVisible(false);
+    this.hint = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT - 12, '', textStyle(FontSize.Small, Colour.Muted)).setOrigin(0.5).setVisible(false);
     const back = this.add.text(8, GAME_HEIGHT - 16, '', textStyle(FontSize.Small, Colour.Muted)).setInteractive({ useHandCursor: true });
     back.on(Phaser.Input.Events.POINTER_OVER, () => back.setColor(Colour.Selected)).on(Phaser.Input.Events.POINTER_OUT, () => back.setColor(Colour.Muted));
     this.back = back.setVisible(false);
