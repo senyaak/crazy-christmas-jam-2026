@@ -43,6 +43,8 @@ export const de: Texts = {
       [MenuItem.Beach]: 'Der Strand',
       [MenuItem.Tea]: 'Die Teeparty',
       [MenuItem.Skeleton]: 'Das Skelett',
+      [MenuItem.Caterpillar]: 'Die Raupe',
+      [MenuItem.Clouds]: 'Die Wolken',
       [MenuItem.Resume]: 'Zurück zum Spiel',
       [MenuItem.ToMenu]: 'Zum Menü',
     },
@@ -145,7 +147,7 @@ export const de: Texts = {
   },
   wood: {
     lost: 'Elfos wusste nicht, wo er war, und suchte den Weg nach Hause.',
-    dr47: 'Beobachtung: Der Meister hört Stimmen.\nFrage: Soll ich Ihr Leiden beenden?',
+    dr47: 'Beobachtung: Der Fleischsack hört Stimmen.\nFrage: Soll ich sein Leiden beenden?',
     answer: 'Bitte stör mich nicht. Sonst mache ich aus dir Kohle für die Geschenke.',
     onlyWay: 'Vor ihm lag ein Wald, und es war der einzige Weg.',
   },
@@ -153,6 +155,11 @@ export const de: Texts = {
   cupHint: 'A/D: laufen   W: springen   Leertaste: werfen   S: unter die Tasse',
   branchHint: 'S: runter',
   teaHint: 'A/D: laufen   W: springen   Leertaste: nehmen, werfen   W+Leer: hoch',
+  impressed: 'Mitteilung: Der Meister beeindruckt\nmit seinen Fähigkeiten.',
+  clouds: {
+    hint: 'A/D: laufen   W oder Leertaste: springen',
+    struggle: 'LEERTASTE! LEERTASTE!',
+  },
   door: {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',
     next: 'Enter: weiter',

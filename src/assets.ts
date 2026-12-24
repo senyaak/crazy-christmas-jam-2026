@@ -41,6 +41,18 @@ export enum Asset {
   /** Without the hat. */
   TeaSkull = 'tea-skull',
   TeaHat = 'tea-hat',
+  /** The armchair with nothing but dust in it, as `TeaBody` else. */
+  TeaChair = 'tea-chair',
+  Caterpillar = 'caterpillar',
+  Pelican = 'pelican',
+  /** A cloud to stand on, and a puff of smoke. */
+  Cloud = 'cloud',
+  Smoke = 'smoke',
+  Fog = 'fog',
+  /** From the clearing up to the sky. */
+  Sky = 'sky',
+  Clearing = 'clearing',
+  Oak = 'oak',
   ElfosDrowning = 'elfos-drowning',
   MenuMusic = 'menu-music',
   IntroMusic = 'intro-music',
@@ -50,6 +62,8 @@ export enum Asset {
   SurfMusic = 'surf-music',
   TeaMusic = 'tea-music',
   WonderlandMusic = 'wonderland-music',
+  HookahMusic = 'hookah-music',
+  SkyMusic = 'sky-music',
   Crowd = 'crowd',
   Chatter = 'chatter',
   Gallop = 'gallop',
@@ -84,6 +98,10 @@ export const SOUND_BUTTON = { frameWidth: 36, frameHeight: 32 };
 
 /** The size of one reindeer in its sheet: a row for each number, two steps of the gallop. */
 export const REINDEER = { frameWidth: 64, frameHeight: 60 };
+
+/** The caterpillar as she looks and as she blows, and a pelican with his wings up, half way and down. */
+export const SMOKER = { frameWidth: 109, frameHeight: 114 };
+export const BIRD = { frameWidth: 121, frameHeight: 150 };
 
 export enum Walk {
   Down = 'elfos/down',

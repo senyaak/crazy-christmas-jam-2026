@@ -17,6 +17,8 @@ import { BeachScene, type BeachSnapshot } from '../scenes/BeachScene';
 import { TableScene, type TableSnapshot } from '../scenes/TableScene';
 import { ICON_NAME } from '../ui/CollectableIcon';
 import { WoodScene, type WoodSnapshot } from '../scenes/WoodScene';
+import { CaterpillarScene, type CaterpillarSnapshot } from '../scenes/CaterpillarScene';
+import { CloudsScene, type CloudsSnapshot } from '../scenes/CloudsScene';
 import { PartyScene, type TeaSnapshot } from '../scenes/PartyScene';
 import { RiverScene, type RiverSnapshot } from '../scenes/RiverScene';
 import { type SoundButton, SoundButtonsScene } from '../scenes/SoundButtonsScene';
@@ -59,6 +61,8 @@ export interface GameSnapshot {
   collectable: string | null;
   /** The tea party, and the fight after it. */
   tea: TeaSnapshot | null;
+  caterpillar: CaterpillarSnapshot | null;
+  clouds: CloudsSnapshot | null;
   /** What is set for the whole game, from 0 to 1. The browser itself tells it only a moment later. */
   volume: number;
   /** Where to click for each step of the volume. */
@@ -143,6 +147,8 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const icon = scenes.map((scene) => scene.children.getByName(ICON_NAME)).find((object) => object !== null);
     const wood = scenes.find((scene) => scene instanceof WoodScene);
     const tea = scenes.find((scene) => scene instanceof PartyScene);
+    const caterpillar = scenes.find((scene) => scene instanceof CaterpillarScene);
+    const clouds = scenes.find((scene) => scene instanceof CloudsScene);
     const booth = scenes.find((scene) => scene instanceof BoothScene);
     const race = scenes.find((scene) => scene instanceof RaceScene);
     if (buttons === undefined) throw new Error('the buttons are not on screen');
@@ -169,6 +175,8 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       wood: wood === undefined ? null : wood.snapshot(),
       collectable: icon === undefined ? null : String(icon.state),
       tea: tea === undefined ? null : tea.snapshot(),
+      caterpillar: caterpillar === undefined ? null : caterpillar.snapshot(),
+      clouds: clouds === undefined ? null : clouds.snapshot(),
       volume: volume(),
       volumeSteps: buttons.volumeSteps(),
       effects,

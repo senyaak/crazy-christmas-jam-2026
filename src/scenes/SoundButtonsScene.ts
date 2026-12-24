@@ -18,7 +18,7 @@ const BAR_AT = 82;
 /** The games: they can be paused, and the buttons are only in the pause. */
 const GAMES: readonly SceneKey[] = [
   SceneKey.Booth, SceneKey.Race, SceneKey.Cellar, SceneKey.Landing, SceneKey.Door, SceneKey.River, SceneKey.Beach, SceneKey.Tea,
-  SceneKey.Host,
+  SceneKey.Host, SceneKey.Caterpillar, SceneKey.Clouds,
 ];
 /** Where all is in the pause. */
 const IN_PAUSE = { left: 166, top: 142, flags: { right: 474, y: 149 } };
@@ -26,7 +26,7 @@ const PAUSE_TEXTURE = 'pause-button';
 const PAUSE_SIZE = 24;
 /** The pause button is at the bottom left; higher where words stand there. */
 const PAUSE_Y = 328;
-const PAUSE_ABOVE: Partial<Record<SceneKey, number>> = { [SceneKey.Door]: 210, [SceneKey.Tea]: 312, [SceneKey.Host]: 312 };
+const PAUSE_ABOVE: Partial<Record<SceneKey, number>> = { [SceneKey.Door]: 210, [SceneKey.Caterpillar]: 210, [SceneKey.Tea]: 312, [SceneKey.Host]: 312 };
 
 /** "elfos", typed anywhere, leads to all the levels. */
 const CHEAT = ['KeyE', 'KeyL', 'KeyF', 'KeyO', 'KeyS'];

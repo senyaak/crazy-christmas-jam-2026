@@ -92,11 +92,11 @@ test('wonderland/host:r3s1#rz23e his own head hurts him, and nothing else', () =
   expect(duel.head).toBe(HeadPlace.On);
 });
 
-test('wonderland/host:r3s2#fjdd3 the fight can be won', async ({ game, page }) => {
+test('wonderland/host:r3s2#fjdd3 wonderland/host:r3s3#h3x8g wonderland/host:r3s4#yzn6v the fight can be won', async ({ game, page }) => {
   // A whole fight, move by move: with other tests beside it it takes nearly all the time that a test has
   test.slow();
   // With all that can be found: the hand of the test is not as steady as that of a player
-  let tea = teaOf(await game.toActTwo('host', 9500, { found: ['dr47', 'shoe', 'acorn'] }));
+  let tea = teaOf(await game.toActTwo('host', 9500, { dr47: true, found: ['dr47', 'shoe', 'acorn'] }));
   let held: 'a' | 'd' | null = null;
   while (tea.phase === 'playing') {
     const { run, jump, use } = fight(tea);
@@ -112,8 +112,10 @@ test('wonderland/host:r3s2#fjdd3 the fight can be won', async ({ game, page }) =
   }
   if (held !== null) await page.keyboard.up(held);
   expect(tea).toMatchObject({ phase: 'won', host: { hp: 0 } });
-  expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"after-host"');
-  expect((await game.advance(5000)).scenes).toEqual(['ToBeContinued']);
+  expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"caterpillar"');
+  expect(hasText(await game.advance(4000), 'the master')).toBe(false);
+  expect(hasText(await game.advance(1500), 'the skills of the master')).toBe(true);
+  expect((await game.advance(8000)).scenes).toEqual(['Caterpillar']);
 });
 
 test('wonderland/host:r4s1#sm2y7 squirrels and bees come', () => {

@@ -1,18 +1,22 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Checkpoint, healthFor, reach } from '../save';
+import { Checkpoint, healthFor, reach, readSave } from '../save';
 import { playBump, playEffect } from '../sound/effects';
-import { playMusic } from '../sound/music';
+import { fadeOutMusic, playMusic } from '../sound/music';
 import { Duel, GLARE, HeadPlace, HOST_HP, ShotKind } from '../tea/Duel';
 import { Dish, HOST, HOSTS_TABLE, TABLE_TOP, TEA_PARTY } from '../tea/layout';
 import { TeaEvent } from '../tea/TeaParty';
+import { onLanguageChange, texts } from '../text/language';
+import { Bubble } from '../ui/Bubble';
 import { HealthBar } from '../ui/HealthBar';
 import { GAME_WIDTH } from '../view';
+import { crumble } from './dust';
+import { drawFogOver } from './fog';
 import { addHost, HEAD, type Host } from './host';
 import { SceneKey } from './keys';
-import { fadeTo } from './open';
+import { open } from './open';
 import { HEAD_MIDDLE, HOST_SCALE, type HostSnapshot, PartyScene, redHot, type Shown, TeaPhase, FEET } from './PartyScene';
-import { DEPTH } from './tables';
+import { DEPTH, LINE } from './tables';
 import { glareTexture } from './teaTextures';
 import { SOLES, STILL } from './Walker';
 
@@ -36,7 +40,15 @@ const COOLS_MS = 1200;
 const STEAM = { every: 60, ms: 620 };
 const JUMPS_BACK = { x: 300, ms: 420 };
 const RAGES_MS = 900;
-const WON_MS = 3200;
+/** After the last hit he falls to dust, and so long after it there is nothing left but that. */
+const DUST = { from: 1100, done: 4300 };
+/** The seat of the armchair over the floor. */
+const SEAT = 62;
+const IMPRESSED_MS = 4200;
+const FOG_MS = 3200;
+const NEON = 0x37e6ff;
+/** The mouth of DR-47 in the pocket, over the table. */
+const POCKET = 44;
 const BODY_X = HOST.x + 5;
 
 /** The skeleton with the hat loses his head, and his temper. */
@@ -249,11 +261,11 @@ export class HostScene extends PartyScene<Duel> {
     this.time.delayedCall(90, () => this.host.body.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
   }
 
-  /** The head falls off for good, and he slumps in his armchair. */
+  /** The head falls off for good, and nothing but dust is left of him in his armchair. */
   private win(): void {
     this.shake();
     this.phase = TeaPhase.Won;
-    reach(Checkpoint.End);
+    reach(Checkpoint.Caterpillar);
     playEffect(this, Asset.Won);
     this.dropDish();
     this.scatter();
@@ -263,14 +275,36 @@ export class HostScene extends PartyScene<Duel> {
     }
     this.party.glares = [];
     const { head, body } = this.host;
-    head.setVisible(true).setDepth(DEPTH.flying).setPosition(this.party.homeward.x, this.party.homeward.y);
+    head.setVisible(true).setDepth(DEPTH.flying).setPosition(this.party.homeward.x, this.party.homeward.y).setOrigin(0.5);
     this.tweens.add({ targets: head, x: FALLS.x, angle: -470, duration: 900, ease: 'Quad.easeOut' });
-    this.tweens.add({ targets: head, y: TABLE_TOP, duration: 900, ease: 'Bounce.easeOut' });
-    this.tweens.add({ targets: body, angle: 7, y: HOST.foot + 8, duration: 700, ease: 'Bounce.easeOut' });
+    this.tweens.add({ targets: head, y: TABLE_TOP - HEAD_MIDDLE, duration: 900, ease: 'Bounce.easeOut' });
+    this.time.delayedCall(DUST.from, () => {
+      playEffect(this, Asset.Whoosh);
+      crumble(this, body, Asset.TeaChair, [HOST.foot - SEAT, HOST.foot]);
+      crumble(this, head, null, [TABLE_TOP + LINE]);
+    });
     this.elfos.stop();
     this.elfos.setAlpha(1).setFrame('cheer/0');
     this.tweens.add({ targets: this.elfos, y: TABLE_TOP + FEET.stands, duration: 200 });
     this.showHint();
-    this.time.delayedCall(WON_MS, () => fadeTo(this, SceneKey.ToBeContinued, { ms: 900, colour: [255, 240, 180] }));
+    const save = readSave();
+    if (save === null || !save.dr47) this.time.delayedCall(DUST.done, () => this.veil());
+    else this.time.delayedCall(DUST.done, () => this.impress());
+  }
+
+  /** DR-47 speaks from the pocket. */
+  private impress(): void {
+    playEffect(this, Asset.Robot);
+    const speech = new Bubble(this, undefined, DEPTH.screen);
+    const say = (): void => speech.say(texts().impressed, this.elfos.x, TABLE_TOP - POCKET, NEON);
+    say();
+    onLanguageChange(this, say);
+    this.time.delayedCall(IMPRESSED_MS, () => this.veil());
+  }
+
+  private veil(): void {
+    playEffect(this, Asset.Wave);
+    fadeOutMusic(this, FOG_MS);
+    drawFogOver(this, FOG_MS, DEPTH.screen + 1, () => open(this, SceneKey.Caterpillar));
   }
 }

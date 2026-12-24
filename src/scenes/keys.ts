@@ -16,6 +16,8 @@ export enum SceneKey {
   Table = 'Table',
   Tea = 'Tea',
   Host = 'Host',
+  Caterpillar = 'Caterpillar',
+  Clouds = 'Clouds',
   GameOver = 'GameOver',
   ToBeContinued = 'ToBeContinued',
   Acts = 'Acts',

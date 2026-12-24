@@ -5,6 +5,7 @@ const OPENS: readonly { stage: string; open: (game: Game) => Promise<unknown>; w
   { stage: 'the cellar', open: (game) => game.toCellar(-1), words: ['ACT 1', 'STAGE 2'] },
   { stage: 'the river', open: (game) => game.toActTwo('river', -1), words: ['ACT 2', 'STAGE 1'] },
   { stage: 'the tea party', open: (game) => game.toActTwo('tea', -1), words: ['ACT 2', 'STAGE 2'] },
+  { stage: 'the climb', open: (game) => game.toActTwo('clouds', -1), words: ['ACT 2', 'STAGE 3'] },
 ];
 
 for (const { stage, open, words } of OPENS) {
@@ -17,7 +18,7 @@ for (const { stage, open, words } of OPENS) {
   });
 }
 
-for (const { place, checkpoint, ms } of [{ place: 'the bottom of the pit', checkpoint: 'landing', ms: 3000 }, { place: 'the beach', checkpoint: 'beach', ms: 3000 }, { place: 'the fight', checkpoint: 'host', ms: 9500 }] as const) {
+for (const { place, checkpoint, ms } of [{ place: 'the bottom of the pit', checkpoint: 'landing', ms: 3000 }, { place: 'the beach', checkpoint: 'beach', ms: 3000 }, { place: 'the fight', checkpoint: 'host', ms: 9500 }, { place: 'the caterpillar', checkpoint: 'caterpillar', ms: 4000 }] as const) {
   test(`screens/stages:r1s2#wc8tv ${place} is no stage of its own`, async ({ game }) => {
     let state = await game.toActTwo(checkpoint, -1);
     for (let gone = 0; gone < ms; gone += 250) {

@@ -10,8 +10,10 @@ export const CONTINUE_AT: Record<Checkpoint, SceneKey> = {
   [Checkpoint.Beach]: SceneKey.Beach,
   [Checkpoint.Tea]: SceneKey.Tea,
   [Checkpoint.Host]: SceneKey.Host,
-  // There is no more yet: the last fight once again
-  [Checkpoint.End]: SceneKey.Host,
+  [Checkpoint.Caterpillar]: SceneKey.Caterpillar,
+  [Checkpoint.Clouds]: SceneKey.Clouds,
+  // There is no more yet: the last stage once again
+  [Checkpoint.End]: SceneKey.Clouds,
 };
 
 /** The screen where the game goes on, or null when there is nothing to go on with. */

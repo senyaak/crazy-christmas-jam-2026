@@ -9,7 +9,7 @@ Pictures between the beach and the table ([table.md](table.md)): Elfos walks, an
 
 ## R2. DR-47 talks into the story
 
-- **S1.** `#sqe6j` WHEN DR-47 has come along THEN after Santa's first words he observes that the master hears voices, and asks whether to end his suffering; Santa asks him not to interrupt, or he will turn him into coal for the presents, and does not speak of the only way.
+- **S1.** `#sqe6j` WHEN DR-47 has come along THEN after Santa's first words he observes that the meatbag hears voices, and asks whether to end its suffering; Santa asks him not to interrupt, or he will turn him into coal for the presents, and does not speak of the only way.
 
 ## R3. The player can hurry it
 

@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { Asset, REINDEER, SOUND_BUTTON } from '../assets';
+import { Asset, BIRD, REINDEER, SMOKER, SOUND_BUTTON } from '../assets';
 import { reportFailure } from '../failures';
 import { Line, spoken, STORIES } from '../story/stories';
 import { Language } from '../text/language';
@@ -7,7 +7,8 @@ import { FONT } from '../view';
 import { SceneKey } from './keys';
 
 const BEYOND_THE_RIVER = [
-  Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaChicken, Asset.TeaBones, Asset.TeaBody, Asset.TeaHead, Asset.TeaSkull, Asset.TeaHat,
+  Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaChicken, Asset.TeaBones, Asset.TeaBody, Asset.TeaHead, Asset.TeaSkull, Asset.TeaHat, Asset.TeaChair,
+  Asset.Cloud, Asset.Smoke, Asset.Fog, Asset.Sky, Asset.Clearing, Asset.Oak,
 ];
 
 /** Loads everything, then opens the menu. */
@@ -28,6 +29,8 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet(Asset.ElfosPoke, 'gen/elfos-poke.png', { frameWidth: 40, frameHeight: 32 });
     this.load.spritesheet(Asset.ElfosFalling, 'gen/elfos-falling.png', { frameWidth: 128, frameHeight: 128 });
     this.load.spritesheet(Asset.SoundButtons, 'gen/sound-buttons.png', SOUND_BUTTON);
+    this.load.spritesheet(Asset.Caterpillar, 'gen/caterpillar.png', SMOKER);
+    this.load.spritesheet(Asset.Pelican, 'gen/pelican.png', BIRD);
     this.load.image(Asset.PitWall, 'gen/pit-wall.png');
     this.load.spritesheet(Asset.ElfosDrowning, 'gen/elfos-drowning.png', { frameWidth: 32, frameHeight: 32 });
     this.load.image(Asset.PitBack, 'gen/pit-back.png');
@@ -43,7 +46,7 @@ export class BootScene extends Phaser.Scene {
     for (const line of Object.values(Line)) {
       for (const language of Object.values(Language)) this.load.audio(spoken(line, language), `gen/voice/${spoken(line, language)}.mp3`);
     }
-    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic]) this.load.audio(track, `gen/${track}.mp3`);
+    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.HookahMusic, Asset.SkyMusic]) this.load.audio(track, `gen/${track}.mp3`);
     this.load.audio(Asset.Kettle, `gen/${Asset.Kettle}.mp3`);
     this.load.audio(Asset.MenuMusic, ['bundle/menu-circus.ogg', 'bundle/menu-circus.mp3']);
     for (const effect of [

@@ -13,8 +13,10 @@ export enum Checkpoint {
   Beach = 'beach',
   Tea = 'tea',
   Host = 'host',
+  Caterpillar = 'caterpillar',
+  Clouds = 'clouds',
   /** All there is has been played. */
-  End = 'after-host',
+  End = 'after-clouds',
 }
 
 /** What is hidden in the game. */
@@ -39,7 +41,7 @@ export interface Save {
 }
 
 /** What stood in the save when there was no more of the game yet: these go on now. */
-const OLD_ENDS: ReadonlyMap<unknown, Checkpoint> = new Map([['end', Checkpoint.Beach], ['after-tea', Checkpoint.Host]]);
+const OLD_ENDS: ReadonlyMap<unknown, Checkpoint> = new Map([['end', Checkpoint.Beach], ['after-tea', Checkpoint.Host], ['after-host', Checkpoint.Caterpillar]]);
 
 function parseCheckpoint(value: unknown): Checkpoint {
   const further = OLD_ENDS.get(value);

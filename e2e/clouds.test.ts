@@ -1,0 +1,154 @@
+import { Climb, ClimbEvent, type Controls, STRUGGLE, THIN } from '../src/clouds/Climb';
+import { BRANCH, CloudKind, GROUND } from '../src/clouds/sky';
+import type { CloudsSnapshot } from '../src/scenes/CloudsScene';
+import type { GameSnapshot } from '../src/testing/testHook';
+import { climbUp, FRAMES_PER_SECOND } from './climber';
+import { expect, type Game, test } from './game';
+
+const STEP = 1 / FRAMES_PER_SECOND;
+const STILL: Controls = { run: 0, jump: false, held: false };
+
+function cloudsOf(state: GameSnapshot): CloudsSnapshot {
+  if (state.clouds === null) throw new Error(`this is not the climb: ${state.scenes.join(', ')}`);
+  return state.clouds;
+}
+
+/** Elfos stands on a cloud of this kind, and there are no pelicans. */
+function standOn(kind: CloudKind): Climb {
+  const climb = new Climb();
+  climb.pelicans = [];
+  for (let i = 0; i < 90; i++) climb.step(STEP, STILL);
+  const cloud = climb.clouds.find((one) => one.kind === kind);
+  if (cloud === undefined) throw new Error(`there is no cloud that is ${kind}`);
+  climb.x = cloud.x;
+  climb.y = cloud.y;
+  climb.on = cloud.id;
+  return climb;
+}
+
+/** Right before the beak of a pelican. */
+function caught(): Climb {
+  const climb = new Climb();
+  const [pelican] = climb.pelicans;
+  climb.x = pelican.x + pelican.way * 40;
+  climb.y = pelican.y + 20;
+  climb.onGround = false;
+  expect(climb.step(STEP, STILL)).toContain(ClimbEvent.Caught);
+  return climb;
+}
+
+test('wonderland/clouds:r1s1#xhty6 a cloud takes Elfos along', () => {
+  const drifting = standOn(CloudKind.Drifting);
+  const { x } = drifting;
+  for (let i = 0; i < 40; i++) drifting.step(STEP, STILL);
+  expect(Math.abs(drifting.x - x)).toBeGreaterThan(10);
+  expect(drifting.onGround).toBe(true);
+
+  const puff = standOn(CloudKind.Puff);
+  const { y } = puff;
+  for (let i = 0; i < 180; i++) puff.step(STEP, STILL);
+  expect(puff.y).toBeLessThan(y - 80);
+  expect(puff.onGround).toBe(true);
+});
+
+test('wonderland/clouds:r1s2#he3d3 wonderland/clouds:r1s3#r8nda a thin cloud dissolves under him and comes back, and he falls onto the clearing', () => {
+  const climb = standOn(CloudKind.Thin);
+  const { on } = climb;
+  const events: ClimbEvent[] = [];
+  const goOn = (seconds: number): void => {
+    for (let i = 0; i < seconds * FRAMES_PER_SECOND; i++) events.push(...climb.step(STEP, STILL));
+  };
+  goOn(THIN.bears - 0.2);
+  expect(climb.on).toBe(on);
+  goOn(0.4);
+  expect(events).toContain(ClimbEvent.Gone);
+  expect(climb.onGround).toBe(false);
+  goOn(THIN.gone + 0.2);
+  expect(climb.clouds.find(({ id }) => id === on)).toMatchObject({ gone: 0 });
+  // Nothing at all below him
+  climb.clouds = [];
+  climb.x = 600;
+  climb.onGround = false;
+  climb.on = null;
+  goOn(4);
+  expect(climb.y).toBe(GROUND);
+});
+
+test('wonderland/clouds:r2s1#k56sn a pelican carries him down to the clearing', () => {
+  const climb = caught();
+  const events: ClimbEvent[] = [];
+  for (let i = 0; i < 60 * 12 && climb.isCaught; i++) events.push(...climb.step(STEP, STILL));
+  expect(events).toEqual(expect.arrayContaining([ClimbEvent.Dropped]));
+  expect(climb.y).toBe(GROUND);
+});
+
+test('wonderland/clouds:r2s2#kdjd8 whoever struggles gets out of the beak high up', () => {
+  const climb = caught();
+  const before = climb.y;
+  let presses = 0;
+  // Five presses a second
+  for (let i = 0; i < 60 * 6 && climb.isCaught; i++) {
+    const jump = i % 12 === 0;
+    presses += Number(jump);
+    climb.step(STEP, { ...STILL, jump });
+  }
+  expect(climb.isCaught).toBe(false);
+  expect(presses).toBeGreaterThanOrEqual(STRUGGLE.presses);
+  expect(climb.y).toBeLessThan(before + 400);
+  expect(climb.safe).toBeGreaterThan(1);
+});
+
+test('wonderland/clouds:r1s4#kq6qn the mouse leads him', async ({ game, page }) => {
+  const before = cloudsOf(await game.toActTwo('clouds', 4000));
+  const canvas = await page.locator('canvas').boundingBox();
+  if (canvas === null) throw new Error('there is no canvas');
+  await page.mouse.move(canvas.x + canvas.width * 0.9, canvas.y + canvas.height * 0.4);
+  await page.mouse.down();
+  const after = cloudsOf(await game.advance(250));
+  await page.mouse.up();
+  expect(after.x).toBeGreaterThan(before.x + 20);
+  expect(after.y).toBeLessThan(before.y - 30);
+});
+
+/** Presses the keys as they were pressed in the rules alone; ends in front of the last frame. */
+async function replay(game: Game, pressed: readonly Controls[]): Promise<GameSnapshot> {
+  const { keyboard } = game.page;
+  let state = await game.advance(0);
+  let run = 0;
+  let held = false;
+  let waiting = 0;
+  const catchUp = async (): Promise<void> => {
+    if (waiting > 0) state = await game.advance((waiting - 0.5) * STEP * 1000);
+    waiting = 0;
+  };
+  for (const controls of pressed) {
+    if (controls.run !== run || controls.jump || controls.held !== held) {
+      await catchUp();
+      if (controls.run !== run) {
+        if (run !== 0) await keyboard.up(run < 0 ? 'a' : 'd');
+        if (controls.run !== 0) await keyboard.down(controls.run < 0 ? 'a' : 'd');
+        run = controls.run;
+      }
+      if (held && (controls.jump || !controls.held)) await keyboard.up('w');
+      if (controls.jump || (controls.held && !held)) await keyboard.down('w');
+      held = controls.held;
+    }
+    waiting += 1;
+  }
+  await catchUp();
+  if (run !== 0) await keyboard.up(run < 0 ? 'a' : 'd');
+  return state;
+}
+
+test('wonderland/clouds:r3s1#ee3nv there is a way up to the oak', async ({ game, page }) => {
+  // The whole climb, jump by jump
+  test.slow();
+  const { time } = cloudsOf(await game.toActTwo('clouds', 3500));
+  const climb = new Climb();
+  while (climb.time < time - STEP / 2) climb.step(STEP, STILL);
+  const pressed = climbUp(climb, 150);
+  expect(climb).toMatchObject({ over: true, y: BRANCH.y });
+  expect(cloudsOf(await replay(game, pressed))).toMatchObject({ phase: 'arrived', y: BRANCH.y });
+  expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"after-clouds"');
+  expect((await game.advance(6000)).scenes).toEqual(['ToBeContinued']);
+});

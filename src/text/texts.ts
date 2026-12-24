@@ -21,6 +21,8 @@ export enum MenuItem {
   Beach = 'beach',
   Tea = 'tea',
   Skeleton = 'skeleton',
+  Caterpillar = 'caterpillar',
+  Clouds = 'clouds',
   Resume = 'resume',
   ToMenu = 'toMenu',
 }
@@ -105,6 +107,13 @@ export interface Texts {
   branchHint: string;
   /** In place of both, when he has a cup in his hands. */
   cupHint: string;
+  /** DR-47, when the skeleton is dust: from now on Elfos is his master. */
+  impressed: string;
+  clouds: {
+    hint: string;
+    /** In the beak of a pelican. */
+    struggle: string;
+  };
   door: {
     hint: string;
     next: string;

@@ -43,6 +43,8 @@ export const en: Texts = {
       [MenuItem.Beach]: 'The beach',
       [MenuItem.Tea]: 'The tea party',
       [MenuItem.Skeleton]: 'The skeleton',
+      [MenuItem.Caterpillar]: 'The caterpillar',
+      [MenuItem.Clouds]: 'The clouds',
       [MenuItem.Resume]: 'Back to the game',
       [MenuItem.ToMenu]: 'Quit to the menu',
     },
@@ -145,7 +147,7 @@ export const en: Texts = {
   },
   wood: {
     lost: 'Elfos did not know where he was, and set out to find the way home.',
-    dr47: 'Observation: the master hears voices.\nQuestion: shall I end your suffering?',
+    dr47: 'Observation: the meatbag hears voices.\nQuestion: shall I end its suffering?',
     answer: 'Please do not interrupt. Or I will turn you into coal for the presents.',
     onlyWay: 'Before him lay a forest, and it was the only way.',
   },
@@ -153,6 +155,11 @@ export const en: Texts = {
   cupHint: 'A/D: run   W: jump   Space: throw   S: hide under the cup',
   branchHint: 'S: down',
   teaHint: 'A/D: run   W: jump   Space: take, throw   W+Space: throw up',
+  impressed: 'Statement: the skills of the master\nare impressive.',
+  clouds: {
+    hint: 'A/D: run   W or Space: jump',
+    struggle: 'SPACE! SPACE!',
+  },
   door: {
     hint: 'Space: slap the door   0-9: code   Enter: say',
     next: 'Enter: next',

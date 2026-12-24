@@ -1,6 +1,6 @@
 # The pause
 
-The booth, the race, the cellar, the bottom of the pit, the door and the river are games: they can be paused.
+Everything where Elfos does or says something is a game: they can be paused.
 
 ## R1. Escape pauses a game
 

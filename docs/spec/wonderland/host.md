@@ -26,7 +26,9 @@ cell of his health ([health.md](health.md)). There MUST always be a way to win.
 ## R3. Only his own head hurts him
 
 - **S1.** `#rz23e` WHEN Elfos takes the head and throws it at him THEN he loses one of his four cells, and the head goes back to its neck.
-- **S2.** `#fjdd3` WHEN he has lost his last cell THEN his head falls off, he slumps in his armchair, and the save says that the fight is won.
+- **S2.** `#fjdd3` WHEN he has lost his last cell THEN his head falls off, he crumbles to dust, a heap of it stays in his armchair, and the save says that the fight is won.
+- **S3.** `#h3x8g` WHEN he is dust and DR-47 is with Elfos THEN DR-47 states that the skills of the master are impressive. Before that he calls Elfos a meatbag.
+- **S4.** `#yzn6v` WHEN that is said, or there is nobody to say it, THEN fog comes from all sides over Elfos and the table, and the talk with the caterpillar begins ([caterpillar.md](caterpillar.md)).
 
 ## R4. Squirrels and bees disturb the fight
 
