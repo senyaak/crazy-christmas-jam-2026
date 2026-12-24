@@ -470,7 +470,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.shadow.setPosition(party.x, (ground === null ? TABLE_TOP : ground) + LINE - 1).setVisible(ground !== null).setScale(party.onGround ? 1 : 0.6);
     const { carries } = party;
     this.carried.setVisible(carries !== null);
-    const top = party.y - (party.onGround ? 39 : 36) + (party.running ? Math.round(Math.sin(time / 60)) : 0);
+    const top = party.y - (party.onGround ? 42 : 44) + (party.running ? Math.round(Math.sin(time / 60)) : 0);
     if (carries !== null) {
       this.carried.setTexture(DISH_PICTURE[carries.dish]);
       if (carries.dish === Dish.Head) this.poseHead(this.carried, party.x, top - LINE);
