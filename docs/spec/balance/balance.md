@@ -169,3 +169,4 @@ Newest last. Taken from the history of the code until 2026-12-24.
 | 2026-12-24 | `RIVAL_CHEER` → `RIVAL_FILLS_MS` | `25`–`70` percent → full after `4500`–`8000` ms | Senyaak | the bars of the others get full too, only more slowly; whoever is first gets a lead and must not fall behind then |
 | 2026-12-24 | `CHEER_SPEED`, `CHEER_LOSS`, `RIVAL_SKILL` | `35` → `40`, `0.85` → `0.65`, `40`–`75` → `35`–`70` | Claude | a full bar must be possible to hold. In 400 simulated races a perfect player won 100 %, a good one 68 %, one who only mashes 3 %, and whoever only watches none |
 | 2026-12-24 | the queen of the cards | goes on every card, not only on her suit or another queen | Senyaak | nobody has to take cards while he holds a queen |
+| 2026-12-24 | the eights of the Queen | she lays one that is bad for her when nothing else goes, and does not take a card instead | Senyaak | she had saved three of them |

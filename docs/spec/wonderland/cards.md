@@ -22,6 +22,7 @@ pile except the top one are shuffled and line up again.
 - **S4.** `#m66mj` WHEN he takes a card and has none that goes THEN it is the turn of the Queen.
 - **S5.** `#fxh6y` WHEN somebody takes the last card of the ranks THEN the pile lines up again at once, and its top card stays.
 - **S6.** `#sy5em` WHEN neither the suit nor the rank of a queen fits THEN it goes all the same.
+- **S7.** `#e96hc` WHEN only an eight of the Queen goes THEN she lays it, even if she gets the larger hand for it; she takes a card only when none of hers goes.
 
 ## R3. Five ranks do something
 

@@ -139,6 +139,17 @@ test('wonderland/cards:r2s6#sy5em a queen goes on every card', () => {
   expect(play).toMatchObject({ top: queen, wanted: Suit.Diamonds, turn: Side.Queen });
 });
 
+test('wonderland/cards:r2s7#e96hc the Queen does not save her eights', () => {
+  const eight = card(Suit.Hearts, Rank.Eight);
+  const play = given([OTHER, card(Suit.Clubs, Rank.Jack), card(Suit.Clubs, Rank.Nine)], [eight, card(Suit.Spades, Rank.Jack)], KING);
+  play.turn = Side.Queen;
+  expect(play.choice()).toEqual(eight);
+  // Something else that goes is better
+  const ten = card(Suit.Hearts, Rank.Ten);
+  play.hands[Side.Queen].push(ten);
+  expect(play.choice()).toEqual(ten);
+});
+
 test('wonderland/cards:r6s1#fcc4w the last card wins, even an eight, and every game comes to an end', () => {
   const last = given([card(Suit.Hearts, Rank.Eight)], [...HERS], KING);
   last.lay(Side.Elfos, last.hands[Side.Elfos][0]);

@@ -159,15 +159,17 @@ export class CardGame {
     return Object.values(Suit).reduce((best, suit) => (many(suit) > many(best) ? suit : best));
   }
 
-  /** What the Queen lays; null when she takes a card. */
+  /** What the Queen lays; null when none of hers goes, and she takes a card. */
   choice(): Card | null {
     const hers = this.hands[Side.Queen];
     const his = this.hands[Side.Elfos];
     // She begins with a nine on the nine
     const nine = hers.find(({ rank }) => rank === Rank.Nine);
     if (!this.hasBegun && nine !== undefined) return nine;
-    // Whoever changes hands wants the smaller one
-    const good = hers.filter((card) => this.goes(card) && (card.rank !== Rank.Eight || hers.length - 1 > his.length || hers.length === 1));
+    const fits = hers.filter((card) => this.goes(card));
+    // Whoever changes hands wants the smaller one; but when nothing else goes she has to
+    const isGood = (card: Card): boolean => card.rank !== Rank.Eight || hers.length - 1 > his.length || hers.length === 1;
+    const good = fits.some(isGood) ? fits.filter(isGood) : fits;
     if (good.length === 0) return null;
     const worth = ({ suit, rank }: Card): number => {
       const hurts = GIVES.get(rank) ?? (rank === Rank.Ace ? 1.5 : 0);
