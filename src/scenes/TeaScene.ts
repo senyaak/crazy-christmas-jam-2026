@@ -15,17 +15,22 @@ import { addHost } from './host';
 import { SceneKey } from './keys';
 import { open } from './open';
 import { FEET, PartyScene, TeaPhase } from './PartyScene';
+import { LINE } from './tables';
 import { STILL } from './Walker';
 
 /** Where the picture stands at the end; the fight begins in the same one. */
 const LAST_SCREEN = TEA_PARTY.width - GAME_WIDTH;
 const STOPS_AT = LAST_SCREEN + 352;
-const ARRIVES_MS = 900;
+const ARRIVES_MS = 450;
+/** At least so long he looks at the one with the hat. */
+const LOOKS_MS = 900;
 
 /** A tea party that has gone on for years: Elfos runs over the tables to the one in the hat. */
 export class TeaScene extends PartyScene<TeaParty> {
   private found!: Note;
   private icon!: CollectableIcon;
+  /** How long ago he has come to the end. */
+  private thereFor = 0;
 
   constructor() {
     super(SceneKey.Tea, TEA_PARTY, 0);
@@ -39,12 +44,21 @@ export class TeaScene extends PartyScene<TeaParty> {
   override create({ goesOn = false }: { goesOn?: boolean } = {}): void {
     reach(Checkpoint.Tea);
     super.create();
+    this.thereFor = 0;
     if (!goesOn) this.cameras.main.fadeIn(700);
     playMusic(this, Asset.TeaMusic);
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.icon = new CollectableIcon(this, Collectable.Acorn);
     addHost(this, HOST_X, HOST.foot);
     showStage(this, Stage.Tea);
+  }
+
+  /** The fight begins in the same picture: only when everybody has run out of it, and nothing falls any more. */
+  override update(time: number, delta: number): void {
+    super.update(time, delta);
+    if (this.phase !== TeaPhase.Arriving) return;
+    this.thereFor += delta;
+    if (this.thereFor >= LOOKS_MS && this.leaving.size === 0) open(this, SceneKey.Host);
   }
 
   protected handle(event: TeaEvent): void {
@@ -64,11 +78,13 @@ export class TeaScene extends PartyScene<TeaParty> {
   private arrive(): void {
     this.phase = TeaPhase.Arriving;
     this.scatter();
-    this.dropDish();
+    this.letFall();
+    this.icon.fade(LOOKS_MS / 2);
+    this.shadow.setVisible(true).setScale(1).setY(TABLE_TOP + LINE - 1);
     reach(Checkpoint.Host);
     this.elfos.setAlpha(1).play(Walk.Right, true);
     this.tweens.add({
-      targets: [this.elfos, this.shadow], x: STOPS_AT, duration: ARRIVES_MS / 2,
+      targets: [this.elfos, this.shadow], x: STOPS_AT, duration: ARRIVES_MS,
       onComplete: () => {
         this.elfos.stop();
         this.elfos.setFrame(STILL[Walk.Right]);
@@ -77,8 +93,7 @@ export class TeaScene extends PartyScene<TeaParty> {
     this.tweens.add({ targets: this.elfos, y: TABLE_TOP + FEET.stands, duration: 150 });
     const camera = this.cameras.main;
     camera.stopFollow();
-    this.tweens.add({ targets: camera, scrollX: LAST_SCREEN, scrollY: 0, duration: ARRIVES_MS / 2 });
+    this.tweens.add({ targets: camera, scrollX: LAST_SCREEN, scrollY: 0, duration: ARRIVES_MS });
     this.showHint();
-    this.time.delayedCall(ARRIVES_MS, () => open(this, SceneKey.Host));
   }
 }

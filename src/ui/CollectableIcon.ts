@@ -38,12 +38,13 @@ export function pictureOf(scene: Phaser.Scene, what: Collectable): { texture: st
 /** What can be found in this stage: a silhouette, which fills with its picture once it is found. */
 export class CollectableIcon {
   private readonly slot: Phaser.GameObjects.Rectangle;
+  private readonly silhouette: Phaser.GameObjects.Image;
   private readonly picture: Phaser.GameObjects.Image;
 
   constructor(private readonly scene: Phaser.Scene, what: Collectable, { x, y, size = SIZE, depth = DEPTH }: { x: number; y: number; size?: number; depth?: number } = CORNER) {
     const { texture, scale } = pictureOf(scene, what);
     this.slot = scene.add.rectangle(x, y, size, size).setScrollFactor(0).setDepth(depth);
-    scene.add.image(x, y, texture).setScale(scale).setTint(SILHOUETTE).setTintMode(Phaser.TintModes.FILL).setScrollFactor(0).setDepth(depth);
+    this.silhouette = scene.add.image(x, y, texture).setScale(scale).setTint(SILHOUETTE).setTintMode(Phaser.TintModes.FILL).setScrollFactor(0).setDepth(depth);
     this.picture = scene.add.image(x, y, texture).setScale(scale).setName(ICON_NAME).setScrollFactor(0).setDepth(depth);
     this.mark(hasFound(what));
     this.picture.setVisible(this.isFound);
@@ -69,6 +70,11 @@ export class CollectableIcon {
         scene.tweens.add({ targets: picture, scale: scale * POP.scale, duration: POP.ms, yoyo: true, ease: 'Quad.easeOut' });
       },
     });
+  }
+
+  /** The stage is over. */
+  fade(ms: number): void {
+    this.scene.tweens.add({ targets: [this.slot, this.silhouette, this.picture], alpha: 0, duration: ms });
   }
 
   private mark(found: boolean): void {

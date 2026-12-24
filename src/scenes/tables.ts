@@ -22,7 +22,7 @@ export function layTables(scene: Phaser.Scene, layout: Layout, dark = true): voi
     scene.add.image(x, 0, trunkTexture(scene)).setOrigin(0.5, 0);
     if (layout.top < 0) scene.add.image(x, 0, trunkTexture(scene)).setOrigin(0.5, 0).setFlipY(true).setY(-GAME_HEIGHT);
   }
-  for (const table of tables) scene.add.image(table.from, TABLE_TOP - SURFACE.feet, tableTexture(scene, table, dark)).setOrigin(0).setDepth(DEPTH.table);
+  for (const table of tables) scene.add.image(table.from, TABLE_TOP - SURFACE.feet, tableTexture(scene, table, dark, layout.startsAt)).setOrigin(0).setDepth(DEPTH.table);
   for (const { from, to } of cheeses) {
     scene.add.image((from + to) / 2, TABLE_TOP + LINE, Asset.TeaCheese).setOrigin(0.5, 1).setDepth(DEPTH.table);
     scene.add.image(from, TABLE_TOP, poolTexture(scene, 'tea-slime', to - from, { rim: 0x2f7a2a, body: 0x6fd03c, shine: 0xd6ff9a })).setOrigin(0, 0.5).setDepth(DEPTH.table);

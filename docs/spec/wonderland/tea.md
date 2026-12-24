@@ -50,6 +50,8 @@ He sits at the end of the last table, seen from the side, and looks towards Elfo
 
 - **S1.** `#vyb4a` WHEN Elfos has come to him THEN the fight with him begins ([host.md](host.md)), and the save says so.
 - **S2.** `#nz4x2` WHEN Elfos comes to him THEN the squirrels, the chipmunks and the bees that are still there run away.
+- **S3.** `#bk6xx` WHEN Elfos carries a dish as he comes to him THEN it falls out of his hands and breaks on the table.
+- **S4.** `#f7fxb` WHEN the fight begins THEN the picture stays the same: everybody has run out of it before, and nothing that is in it vanishes.
 
 ## R6. Branches are a second and a third floor
 

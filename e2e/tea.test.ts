@@ -611,3 +611,35 @@ test('wonderland/tea:r5s1#vyb4a wonderland/tea:r5s2#nz4x2 over all the tables to
   expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"host"');
   expect((await game.advance(5000)).scenes).toEqual(['Host']);
 });
+
+test('wonderland/tea:r5s3#bk6xx wonderland/tea:r5s4#f7fxb the tea party runs into the fight without a cut', async ({ game, page }) => {
+  await game.continueAt('tea', 1500);
+  await game.press('Escape');
+  // Just before the end, with a cup in his hands, the last squirrel and the last chipmunk behind him
+  await page.addInitScript(() => {
+    const key = 'elfos-in-wonderland/session';
+    const session: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+    if (typeof session !== 'object' || session === null || !('state' in session) || typeof session.state !== 'object' || session.state === null || !('party' in session.state)) return;
+    Object.assign(session.state.party ?? {}, { x: 4275, carries: { id: 9999, dish: 'cup', x: 4275, y: 286 } });
+    localStorage.setItem(key, JSON.stringify(session));
+  });
+  await game.refresh();
+  expect(teaOf(await game.press('Escape'))).toMatchObject({ carries: 'cup' });
+  await page.keyboard.down('d');
+  let state = await game.advance(50);
+  while (teaOf(state).phase === 'playing') state = await game.advance(50);
+  await page.keyboard.up('d');
+  // The cup, the squirrel and the chipmunk
+  expect(teaOf(state)).toMatchObject({ phase: 'arriving', carries: null, leaving: 3 });
+  const { SHOTS } = process.env;
+  let last = teaOf(state).leaving;
+  for (let i = 0; state.scenes[0] === 'Tea' && i < 100; i++) {
+    if (SHOTS !== undefined && i % 3 === 0) await page.screenshot({ path: `${SHOTS}/f${String(i).padStart(2, '0')}.png` });
+    last = teaOf(state).leaving;
+    state = await game.advance(50);
+  }
+  if (SHOTS !== undefined) await page.screenshot({ path: `${SHOTS}/host.png` });
+  expect(state.scenes).toEqual(['Host']);
+  expect(last).toBeLessThanOrEqual(1);
+  expect(teaOf(state).lying).toEqual([]);
+});

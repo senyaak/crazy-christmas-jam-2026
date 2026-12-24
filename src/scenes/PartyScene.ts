@@ -64,12 +64,13 @@ const TAIL_DOWN = Phaser.Math.DegToRad(30);
 const NEAR_CLICK = 40;
 /** A click so far above his head means a jump. */
 const ABOVE = 90;
-/** So big the cup is drawn over him, or nobody would believe that he is under it. */
-const HIDES = 1.25;
 const BELOW = 30;
 /** His frames are empty below his soles: a little when he stands, more when he lies. */
 /** How long, how far to the left and how far down. */
 const FLEES: Record<FoeKind, { ms: number; by: number; down: number }> = { [FoeKind.Squirrel]: { ms: 1500, by: 520, down: 0 }, [FoeKind.Bee]: { ms: 900, by: 260, down: -300 }, [FoeKind.Chipmunk]: { ms: 900, by: 60, down: 320 } };
+/** What nobody holds any more goes up a little, and then down to the table, where it breaks. */
+const DROPS = { up: 12, upMs: 110, ms: 330, turns: 150, aside: 12 };
+const SHARDS_MS = 500;
 export const FEET = { stands: LINE + 2, lies: LINE + 4 };
 
 const DISH_PICTURE: Record<Dish, Asset> = { [Dish.Cup]: Asset.TeaCup, [Dish.Plate]: Asset.TeaPlate, [Dish.Head]: Asset.TeaSkull };
@@ -98,6 +99,8 @@ export interface TeaSnapshot {
   acorns: { x: number; y: number }[];
   golden: { x: number; y: number } | null;
   nuts: { x: number; y: number; vx: number; vy: number; spent: boolean }[];
+  /** How much still runs away or falls, when the party is over. */
+  leaving: number;
   /** The branches; one that has broken off has a time until it is there again. */
   boughs: { from: number; to: number; y: number; brittle: boolean; gone: number }[];
   /** The one with the hat, when he fights. */
@@ -147,6 +150,8 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   private boughs: Shown = new Map();
   private acorns: Shown = new Map();
   private golden: Shown = new Map();
+  /** Who runs away, and what falls down. */
+  protected leaving = new Set<Phaser.GameObjects.Image>();
   protected health!: HealthBar;
   private hint!: Phaser.GameObjects.Text;
   /** What is seen of him under the cup. */
@@ -186,6 +191,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       golden: golden === null ? null : { x: golden.x, y: golden.y },
       nuts: nuts.map((nut) => ({ spent: nut.spent, x: nut.x, y: nut.y, vx: nut.vx, vy: nut.vy })),
       boughs: boughs.map(({ from, to, y: height, brittle, gone }) => ({ from, to, y: height, brittle, gone })),
+      leaving: this.leaving.size,
       host: this.hostSnapshot(),
     };
   }
@@ -205,6 +211,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.sparks = [];
     this.leaves = [];
     for (const shown of [this.lying, this.flying, this.foes, this.nuts, this.boughs, this.acorns, this.golden]) shown.clear();
+    this.leaving.clear();
     this.cameras.main.setBounds(0, this.layout.top, Math.max(this.layout.width, GAME_WIDTH), GAME_HEIGHT - this.layout.top);
     this.level = this.goesOn ? Math.min(TABLE_TOP, this.party.y) : TABLE_TOP;
 
@@ -401,6 +408,31 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     fadeTo(this, SceneKey.GameOver, { ms: DIES_MS });
   }
 
+  /** He lets go of what he carries, and it breaks on the table. */
+  protected letFall(): void {
+    const { party, carried } = this;
+    if (party.carries !== null) {
+      const { x, y } = carried.getCenter();
+      this.breakDown(this.add.image(x, y, carried.texture.key).setDepth(DEPTH.flying));
+      party.carries = null;
+    }
+    this.dropDish();
+  }
+
+  private breakDown(image: Phaser.GameObjects.Image): void {
+    this.leaving.add(image);
+    const { x, y } = image;
+    this.tweens.add({ targets: image, x: x + DROPS.aside, angle: image.angle + DROPS.turns, duration: DROPS.upMs + DROPS.ms });
+    this.tweens.chain({ targets: image, tweens: [
+      { y: y - DROPS.up, duration: DROPS.upMs, ease: 'Quad.easeOut' },
+      { y: TABLE_TOP + LINE - image.displayHeight / 2, duration: DROPS.ms, ease: 'Quad.easeIn', onComplete: () => {
+        playEffect(this, Asset.Smash);
+        this.shatter(image);
+        this.time.delayedCall(SHARDS_MS, () => this.leaving.delete(image));
+      } },
+    ] });
+  }
+
   /** The rules are over: nothing is in his hands any more. */
   protected dropDish(): void {
     this.carried.setVisible(false);
@@ -492,8 +524,8 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     const blinks = time % 2600 < 130;
     const looks = Math.round(Math.sin(time / 700)) * 2;
     const top = y + LINE - (time % 1900 < 90 ? 2 : 0);
-    this.peep.setPosition(x + looks, top - 13).setTexture(peepTexture(this, !blinks));
-    this.carried.setScale(HIDES).setPosition(x + 3, top);
+    this.peep.setPosition(x + looks, top - 11).setTexture(peepTexture(this, !blinks));
+    this.carried.setPosition(x + 2, top);
   }
 
   private drawFoe(image: Phaser.GameObjects.Image, foe: Foe, time: number): void {
@@ -564,7 +596,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     return x > left && x < left + GAME_WIDTH && y > top && y < top + GAME_HEIGHT;
   }
 
-  /** Nobody disturbs what comes now: the squirrels run away, the bees fly off, the chipmunks jump down, and what is in the air is gone. */
+  /** Nobody disturbs what comes now: the squirrels run away, the bees fly off, the chipmunks jump down, and what is in the air falls and breaks. */
   protected scatter(): void {
     const { party } = this;
     for (const { id, kind } of party.foes) {
@@ -572,7 +604,11 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       if (image === undefined) continue;
       const { x, y } = image;
       const { ms, by, down } = FLEES[kind];
-      const gone = (): void => image.destroy();
+      this.leaving.add(image);
+      const gone = (): void => {
+        this.leaving.delete(image);
+        image.destroy();
+      };
       if (kind === FoeKind.Bee) this.tweens.add({ targets: image.setFlipX(false).setRotation(0), x: x - by, y: y + down, duration: ms, ease: 'Quad.easeIn', onComplete: gone });
       else if (kind === FoeKind.Chipmunk) this.tweens.add({ targets: image.setDepth(DEPTH.screen - 1), x: x - by, y: { value: y + down, ease: 'Back.easeIn' }, angle: -160, duration: ms, onComplete: gone });
       else {
@@ -580,11 +616,12 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
         this.tweens.add({ targets: image, x: x - by, duration: ms, onUpdate: () => image.setFrame(`left/${STEPS[Math.floor(this.time.now / ANIMAL.step) % STEPS.length]}`), onComplete: gone });
       }
     }
-    for (const shown of [this.nuts, this.flying]) {
-      for (const image of shown.values()) this.tweens.add({ targets: image, alpha: 0, duration: 200, onComplete: () => image.destroy() });
-      shown.clear();
+    for (const image of this.flying.values()) {
+      if (image.texture.key === Asset.TeaSkull) this.tweens.add({ targets: image, alpha: 0, duration: 200, onComplete: () => image.destroy() });
+      else this.breakDown(image);
     }
-    this.foes.clear();
+    for (const nut of this.nuts.values()) this.tweens.add({ targets: nut, y: TABLE_TOP, alpha: { value: 0, delay: DROPS.ms, duration: 150 }, duration: DROPS.ms, ease: 'Quad.easeIn', onComplete: () => nut.destroy() });
+    for (const shown of [this.nuts, this.flying, this.foes]) shown.clear();
     [party.foes, party.nuts, party.flying] = [[], [], []];
   }
 
@@ -639,7 +676,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     for (let i = 0; i < 9; i++) {
       const size = RND.pick([4, 6]);
       const shard = this.add.rectangle(image.x, image.y, size, size, RND.pick([0xffffff, 0xd8dce8, 0x2f74e0])).setDepth(DEPTH.flying);
-      this.tweens.add({ targets: shard, x: shard.x + RND.between(-50, 50), angle: 360, duration: 500 });
+      this.tweens.add({ targets: shard, x: shard.x + RND.between(-50, 50), angle: 360, duration: SHARDS_MS });
       this.tweens.chain({ targets: shard, tweens: [{ y: shard.y - RND.between(10, 50), duration: 180, ease: 'Quad.easeOut' }, { y: shard.y + 50, alpha: 0, duration: 320, ease: 'Quad.easeIn', onComplete: () => shard.destroy() }] });
     }
     image.destroy();

@@ -167,7 +167,8 @@ export const DISHES = [
   dish(Dish.Cup, 1180), dish(Dish.Cup, 1340), dish(Dish.Plate, 1590, LOW), dish(Dish.Plate, 1690, HIGH), dish(Dish.Plate, 1850, LOW),
   dish(Dish.Cup, 2110), dish(Dish.Plate, 2250), dish(Dish.Cup, 2400), dish(Dish.Plate, 2480, LOW), dish(Dish.Plate, 2580, HIGH), dish(Dish.Plate, 2790, LOW),
   dish(Dish.Plate, 2900), dish(Dish.Plate, 3130), dish(Dish.Plate, 3300, LOW), dish(Dish.Plate, 3410, HIGH), dish(Dish.Plate, 3680, LOW),
-  dish(Dish.Cup, 3890), dish(Dish.Plate, 4030),
+  // Nothing lies in the last picture: the fight goes on in it
+  dish(Dish.Plate, 3862), dish(Dish.Cup, 3904),
   dish(Dish.Plate, 1830, crown(4)), dish(Dish.Plate, 2420, crown(4)),
 ];
 
@@ -187,6 +188,8 @@ export const CRITTERS = [
 
 /** All that the rules have to know of a place. */
 export interface Layout {
+  /** Where its left end is in the tea party: what is drawn by chance is the same in both then. */
+  startsAt: number;
   width: number;
   tables: readonly Span[];
   solids: readonly Solid[];
@@ -209,7 +212,7 @@ export interface Layout {
 }
 
 export const TEA_PARTY: Layout = {
-  width: WORLD_WIDTH, tables: TABLES, solids: SOLIDS, puddles: PUDDLES, cheeses: CHEESES, bones: BONES, branches: BRANCHES, trees: TREES, dishes: DISHES, acorns: ACORNS, golden: GOLDEN, leaves: LEAVES, top: CROWN_TOP, critters: CRITTERS, bees: { first: 7, from: 7, to: 11 }, goal: GOAL_X,
+  startsAt: 0, width: WORLD_WIDTH, tables: TABLES, solids: SOLIDS, puddles: PUDDLES, cheeses: CHEESES, bones: BONES, branches: BRANCHES, trees: TREES, dishes: DISHES, acorns: ACORNS, golden: GOLDEN, leaves: LEAVES, top: CROWN_TOP, critters: CRITTERS, bees: { first: 7, from: 7, to: 11 }, goal: GOAL_X,
 };
 
 /** Where the table is broken, between two pieces of it. */
@@ -223,7 +226,9 @@ export const BEGINNING: Layout = {
   puddles: [], cheeses: [], trees: [],
 };
 
-/** The end of the last table as one screen; it goes on to the left, where squirrels come from. */
-export const HOSTS_TABLE: Layout = { width: 440, tables: [{ from: -80, to: 440 }], solids: [], puddles: [], cheeses: [], bones: [], branches: [], trees: [], dishes: [], acorns: [], golden: null, leaves: [], top: 0, critters: [], bees: { first: 14, from: 16, to: 24 }, goal: null };
+const LAST_SCREEN = WORLD_WIDTH - 640;
+const LAST_TABLE = TABLES[TABLES.length - 1];
+/** The end of the last table as one screen, and the very same table; it goes on to the left, where squirrels come from. */
+export const HOSTS_TABLE: Layout = { startsAt: LAST_SCREEN, width: LAST_TABLE.to - LAST_SCREEN, tables: [{ from: LAST_TABLE.from - LAST_SCREEN, to: LAST_TABLE.to - LAST_SCREEN }], solids: [], puddles: [], cheeses: [], bones: [], branches: [], trees: [], dishes: [], acorns: [], golden: null, leaves: [], top: 0, critters: [], bees: { first: 14, from: 16, to: 24 }, goal: null };
 /** The host from the left end of that screen, and from the left end of the tea party. */
-export const HOST = { x: HOST_X - (WORLD_WIDTH - 640), foot: 366 };
+export const HOST = { x: HOST_X - LAST_SCREEN, foot: 366 };

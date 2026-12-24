@@ -9,13 +9,13 @@ const CLOTH = { light: 0xe6d9b8, dark: 0xb8475a, shade: 0xa8966e, darkShade: 0x7
 
 const hash = (n: number): number => ((Math.sin(n * 127.1) * 43758.5) % 1 + 1) % 1;
 
-/** A long table with a chequered cloth that has seen better years. */
-export function tableTexture(scene: Phaser.Scene, { from, to }: Span, dark = true): string {
+/** A long table with a chequered cloth that has seen better years; `startsAt` as in the layout. */
+export function tableTexture(scene: Phaser.Scene, { from, to }: Span, dark = true, startsAt = 0): string {
   const width = to - from;
   return paintTexture(scene, `tea-table-${from}-${to}${dark ? '' : '-light'}`, width, SURFACE.height, (rect) => {
     paintTop(rect, width);
     paintFront(rect, width, dark);
-    for (let i = 0; i < width / 130; i++) stain(rect, 20 + hash(from + i) * (width - 60), SURFACE.front + 3 + hash(from + i + 50) * 10);
+    for (let i = 0; i < width / 130; i++) stain(rect, 20 + hash(startsAt + from + i) * (width - 60), SURFACE.front + 3 + hash(startsAt + from + i + 50) * 10);
   });
 }
 
@@ -236,15 +236,15 @@ export function marblesTexture(scene: Phaser.Scene): string {
 
 /** Two eyes, which look out of the middle of a cup. */
 export function peepTexture(scene: Phaser.Scene, open = true): string {
-  return paintTexture(scene, open ? 'tea-peep' : 'tea-peep-shut', 24, 12, (rect) => {
+  return paintTexture(scene, open ? 'tea-peep' : 'tea-peep-shut', 16, 8, (rect) => {
     const dark = 0x140a14;
-    for (const x of [0, 14]) {
+    for (const x of [0, 9]) {
       if (open) {
-        rect(dark, x + 2, 0, 6, 12);
-        rect(dark, x, 2, 10, 8);
-        rect(0xffffff, x + 2, 2, 6, 8);
-        rect(dark, x + 4, 4, 2, 4);
-      } else rect(dark, x, 6, 10, 2);
+        rect(dark, x + 1, 0, 5, 8);
+        rect(dark, x, 1, 7, 6);
+        rect(0xffffff, x + 1, 1, 5, 6);
+        rect(dark, x + 3, 3, 2, 3);
+      } else rect(dark, x, 4, 7, 2);
     }
   });
 }
