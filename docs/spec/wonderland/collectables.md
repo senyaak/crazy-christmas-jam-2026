@@ -11,7 +11,7 @@ In each of these stages an icon MUST stand in the top right corner: a silhouette
 
 ## R2. Everything is found only once, but can be taken again
 
-The save MUST keep what is found, also when a stage is played again; a new game forgets it. The shoe and the golden acorn are there every time, and
+What is found is with Elfos in every stage, unless it is switched off ([../menu/collection.md](../menu/collection.md)). The save MUST keep it, also when a stage is played again; a new game forgets it. The shoe and the golden acorn are there every time, and
 MUST give Elfos one cell of health back. The first time every one of the three gives him a new cell ([health.md](health.md)).
 
 - **S1.** `#wade9` WHEN Elfos takes DR-47 along who has had him before THEN DR-47 comes along, but no note says that a collectable is found.

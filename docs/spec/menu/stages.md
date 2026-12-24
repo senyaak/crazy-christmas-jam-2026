@@ -10,7 +10,7 @@ Every stage ([../screens/stages.md](../screens/stages.md)) that the player has c
 
 ## R2. A stage begins with the way to its game
 
-What was found stays. DR-47 comes along only if he was there and the stage begins behind his door.
+What was found stays, and Elfos has it with him.
 
 - **S1.** `#vxx57` WHEN the player chooses the races THEN Elfos falls into the light and the story begins.
 - **S2.** `#e7vtb` WHEN the player presses Escape THEN the menu opens.

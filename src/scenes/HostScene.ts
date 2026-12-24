@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Checkpoint, healthFor, reach, readSave } from '../save';
+import { Checkpoint, hasDr47, healthFor, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { fadeOutMusic, playMusic } from '../sound/music';
 import { Duel, GLARE, HeadPlace, HOST_HP, ShotKind } from '../tea/Duel';
@@ -286,8 +286,7 @@ export class HostScene extends PartyScene<Duel> {
     this.elfos.setAlpha(1).setFrame('cheer/0');
     this.tweens.add({ targets: this.elfos, y: TABLE_TOP + FEET.stands, duration: 200 });
     this.showHint();
-    const save = readSave();
-    if (save === null || !save.dr47) this.time.delayedCall(DUST.done, () => this.veil());
+    if (!hasDr47()) this.time.delayedCall(DUST.done, () => this.veil());
     else this.time.delayedCall(DUST.done, () => this.impress());
   }
 

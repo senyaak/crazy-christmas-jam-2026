@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { readSave } from '../save';
+import { hasDr47 } from '../save';
 import { playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { BEGINNING, Dish, MUG_X, TABLE_TOP } from '../tea/layout';
@@ -89,8 +89,7 @@ export class TableScene extends Phaser.Scene {
   }
 
   create(): void {
-    const save = readSave();
-    this.beats = save !== null && save.dr47 ? TOGETHER : ALONE;
+    this.beats = hasDr47() ? TOGETHER : ALONE;
     this.cameras.main.fadeIn(FADE_MS);
     playMusic(this, Asset.IntroMusic);
     this.add.image(0, 0, Asset.Wood).setOrigin(0);

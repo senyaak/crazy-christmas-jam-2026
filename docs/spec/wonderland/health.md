@@ -21,3 +21,4 @@ one, and the new cell is full.
 
 - **S1.** `#j8k4h` WHEN nothing is found THEN Elfos has two cells.
 - **S2.** `#y7jaj` WHEN a stage begins THEN he has two cells and one for every collectable in the save, and all are full.
+- **S3.** `#pxs5h` WHEN a collectable is switched off THEN it gives him no cell.

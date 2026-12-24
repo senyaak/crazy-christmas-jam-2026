@@ -121,7 +121,7 @@ test('wonderland/river:r4s2#gcx8y without the ramps the wave gets him', async ({
 });
 
 test('wonderland/river:r6s1#pjta7 DR-47 speaks from the pocket', async ({ game }) => {
-  const state = await game.continueAt('river', 3300, { dr47: true });
+  const state = await game.continueAt('river', 3300, { found: ['dr47'] });
   expect(hasText(state, 'Conclusion: I like it.')).toBe(true);
   expect(hasText(await game.advance(5000), 'Conclusion')).toBe(false);
 });

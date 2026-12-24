@@ -14,3 +14,12 @@ What is found MUST be there with its picture, its name and a line about it; anyt
 
 - **S1.** `#w2s34` WHEN the player opens it from the menu and goes back THEN the menu is there.
 - **S2.** `#pvkg3` WHEN the player opens it from the pause ([../screens/pause.md](../screens/pause.md)) and goes back THEN the pause is there, and the game has stood still.
+
+## R3. In the menu a collectable can be switched off
+
+Whatever is found has a box with a tick there. What is switched off stays found, but Elfos does not have it with him: it gives him no cell of health, and
+DR-47 is not in his pocket. It MUST NOT be possible in the pause.
+
+- **S1.** `#gdd3r` WHEN the player clicks the row of a collectable that is found, or selects it and presses Enter THEN it is switched off, or on again.
+- **S2.** `#kt946` WHEN DR-47 is switched off THEN he says nothing in the stages, and there is no choice that needs him.
+- **S3.** `#mn8xw` WHEN the collection is opened from the pause THEN there are no boxes.

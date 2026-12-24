@@ -70,7 +70,7 @@ test('wonderland/beach:r2s1#hgc4q the path leads into the wood', async ({ game, 
 
 /** From the end of the beach into the wood. */
 async function toWood(game: Game, dr47: boolean): Promise<GameSnapshot> {
-  await game.continueAt('beach', 3000, { dr47 });
+  await game.continueAt('beach', 3000, { found: dr47 ? ['dr47'] : [] });
   await game.page.keyboard.down('d');
   let state = await game.advance(5000);
   while (!state.scenes.includes('Wood')) state = await game.advance(100);

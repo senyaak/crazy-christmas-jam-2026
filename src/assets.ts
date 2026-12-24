@@ -47,12 +47,19 @@ export enum Asset {
   Pelican = 'pelican',
   /** A cloud to stand on, and a puff of smoke. */
   Cloud = 'cloud',
+  SmallCloud = 'cloud-small',
   Smoke = 'smoke',
   Fog = 'fog',
   /** From the wood up to the stars; the moon is a picture of its own. */
   Sky = 'sky',
   Moon = 'moon',
-  Oak = 'oak',
+  Trunk = 'trunk',
+  /** It grows to the left, from the trunk. */
+  Branch = 'branch',
+  /** A straight branch, which lies across the trunk. */
+  Log = 'log',
+  /** A short branch, for the sides. */
+  Twig = 'twig',
   ElfosDrowning = 'elfos-drowning',
   MenuMusic = 'menu-music',
   IntroMusic = 'intro-music',
@@ -88,6 +95,7 @@ export enum Asset {
   Sizzle = 'sizzle',
   Hop = 'hop',
   Kettle = 'kettle',
+  Pop = 'pop',
   Bump1 = 'bump-1',
   Bump2 = 'bump-2',
   Bump3 = 'bump-3',
@@ -101,7 +109,7 @@ export const REINDEER = { frameWidth: 64, frameHeight: 60 };
 
 /** The caterpillar as she looks and as she blows, and a pelican with his wings up, half way and down. */
 export const SMOKER = { frameWidth: 109, frameHeight: 114 };
-export const BIRD = { frameWidth: 124, frameHeight: 112 };
+export const BIRD = { frameWidth: 123, frameHeight: 121 };
 
 export enum Walk {
   Down = 'elfos/down',

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { Climb, ClimbEvent, type Cloud, ELFOS, type Pelican, THIN } from '../clouds/Climb';
-import { BANK, BRANCH, CloudKind, GROUND, SKY } from '../clouds/sky';
+import { BANK, BRANCH, CloudKind, GROUND, SKY, SMALL, TRUNK } from '../clouds/sky';
 import { Checkpoint, fullHp, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
@@ -17,16 +17,19 @@ import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
 import { SOLES, STILL } from './Walker';
 
-const DEPTH = { sea: 0, oak: 1, puffs: 2, clouds: 3, elfos: 5, pelicans: 6, caught: 7, grass: 8, bubble: 9, fog: 15 };
+const DEPTH = { sea: 0, oak: 1, puffs: 2, clouds: 3, elfos: 5, caught: 6, pelicans: 7, grass: 8, bubble: 9, fog: 15 };
 const SCALE = 1.5;
 /** So far his soles sink into what he stands on. */
 const SINKS = 5;
 const LEG_SPEED = 2.2;
 /** A cloud bears him a little below its upper edge, and its picture is a little wider than it bears. */
-const CLOUD = { bears: 9, wider: 1.12, width: 122 };
-/** The branch in the picture of the oak. */
-const OAK_BRANCH = 256;
+const CLOUD = { bears: 9, wider: 1.12 };
+/** Where one stands on the branches in their pictures, and where in them the trunk begins. */
+const BRANCHES = { long: { x: 610, y: 56 }, log: { x: 26, y: 47 }, twig: { x: 340, y: 60 } };
+/** The heights of the short branches at both sides of the trunk. */
+const TWIGS = { left: [-70, 455, 760, 1090, 1400], right: [60, 400, 640, 950, 1260, 1540] };
 const SMOKER_X = 95;
+const THIN_ALPHA = 0.65;
 /** He is so far from the upper and from the left edge of the picture, and the picture goes after him so quickly. */
 const VIEW = { below: 215, aside: 240, follows: 7 };
 /** The sky is far away: it goes by so much more slowly. Every second picture of it is a mirrored one. */
@@ -38,16 +41,18 @@ const SEA = [
   { every: 80, y: SKY.height - 62, scale: 2, alpha: 1, depth: DEPTH.sea },
   { every: 70, y: SKY.height + 6, scale: 1.5, alpha: 0.92, depth: DEPTH.grass },
 ];
+/** Clouds far away, above and below the way: nobody can stand on them. They go by more slowly, and are dim, so that nobody tries. */
+const DISTANT = { every: 430, far: 0.55, above: -165, below: 95, alpha: 0.3, tint: 0xb9a6e6 };
 /** The bank at the beginning is a row of clouds. */
 const BANK_EVERY = 74;
 /** At the end the picture shows how big the trunk is. */
-const TRUNK_SEEN = { scroll: SKY.width - GAME_WIDTH, ms: 2200 };
+const TRUNK_SEEN = { scroll: TRUNK.x + (TRUNK.width - GAME_WIDTH) / 2, ms: 2200 };
 /** The middle of a pelican in his frame. */
-const BIRD_ORIGIN = [70 / 124, 64 / 112] as const;
+const BIRD_ORIGIN = [60 / 123, 72 / 121] as const;
 const FLAPS = [0, 1, 2, 3, 2, 1];
 const FLAP_MS = { flies: 95, carries: 50 };
 /** What is seen of Elfos in the beak: so many rows of his frame. */
-const IN_BEAK = { rows: 21, x: 34, y: -14 };
+const IN_BEAK = { rows: 21, x: 40, y: -21 };
 const NEAR = 8;
 const ABOVE = 34;
 const HINT_MS = 9000;
@@ -117,7 +122,8 @@ export class CloudsScene extends Phaser.Scene {
 
     this.sky = [0, 1].map(() => this.add.image(0, 0, Asset.Sky).setOrigin(0).setScrollFactor(0));
     this.moon = this.add.image(0, 0, Asset.Moon).setScrollFactor(0);
-    this.add.image(BRANCH.picture, BRANCH.y - OAK_BRANCH, Asset.Oak).setOrigin(0).setDepth(DEPTH.oak);
+    this.scatterClouds();
+    this.growOak();
     this.smoker = this.add.sprite(SMOKER_X, GROUND + 6, Asset.Caterpillar, Smoker.Looks).setOrigin(0.5, 1).setDepth(DEPTH.puffs);
     for (let x = 30; x < BANK - 20; x += BANK_EVERY) this.add.image(x, GROUND, Asset.Cloud).setOrigin(0.5, CLOUD.bears / 32).setDepth(DEPTH.oak);
     this.layFog();
@@ -171,7 +177,7 @@ export class CloudsScene extends Phaser.Scene {
 
   private show(event: ClimbEvent): void {
     if (event === ClimbEvent.Jump) playEffect(this, Asset.Hop);
-    else if (event === ClimbEvent.Gone) playEffect(this, Asset.Whoosh);
+    else if (event === ClimbEvent.Gone) playEffect(this, Asset.Pop);
     else if (event === ClimbEvent.Puff) this.blow();
     else if (event === ClimbEvent.Caught) {
       playEffect(this, Asset.Squeak);
@@ -191,9 +197,36 @@ export class CloudsScene extends Phaser.Scene {
     } else if (event === ClimbEvent.Oak) this.arrive();
   }
 
+  /** In turns above the way and below it, as it rises from the caterpillar to the oak. */
+  private scatterClouds(): void {
+    const { far, every, above, below, alpha, tint } = DISTANT;
+    const { RND } = Phaser.Math;
+    for (let i = 0; i * every < TRUNK.x; i++) {
+      // Where the picture is when he is there
+      const x = i * every;
+      const middle = GROUND + ((BRANCH.y - GROUND) * x) / TRUNK.x;
+      const scroll = { x: Math.max(0, x - VIEW.aside), y: Phaser.Math.Clamp(middle - VIEW.below, 0, SKY.height - GAME_HEIGHT) };
+      const y = middle - scroll.y + (i % 2 === 0 ? above : below) + RND.between(-25, 25);
+      const cloud = this.add.image(RND.between(120, 560) + scroll.x * far, y + scroll.y * far, i % 3 === 0 ? Asset.SmallCloud : Asset.Cloud);
+      cloud.setScrollFactor(far).setScale(RND.realInRange(0.7, 1.3)).setAlpha(alpha).setTint(tint).setFlipX(i % 2 === 0).setDepth(DEPTH.sea);
+      this.tweens.add({ targets: cloud, x: cloud.x + 50, duration: 9000 + i * 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+  }
+
+  /** A trunk without an end, and branches to both sides. */
+  private growOak(): void {
+    const { long, log, twig } = BRANCHES;
+    const right = TRUNK.x + TRUNK.width;
+    for (const y of TWIGS.left) this.add.image(TRUNK.x + 20 - twig.x, y - twig.y, Asset.Twig).setOrigin(0).setDepth(DEPTH.oak);
+    for (const y of TWIGS.right) this.add.image(right - 20 + twig.x, y - twig.y, Asset.Twig).setOrigin(1, 0).setFlipX(true).setDepth(DEPTH.oak);
+    this.add.tileSprite(TRUNK.x, 0, TRUNK.width, SKY.height, Asset.Trunk).setOrigin(0).setDepth(DEPTH.oak);
+    this.add.image(TRUNK.x - long.x, BRANCH.y - long.y, Asset.Branch).setOrigin(0).setDepth(DEPTH.oak);
+    this.add.image(TRUNK.x - log.x, BRANCH.y - log.y, Asset.Log).setOrigin(0).setFlipX(true).setDepth(DEPTH.oak);
+  }
+
   private layFog(): void {
     for (const { every, y, scale, alpha, depth } of SEA) {
-      for (let i = 0; i * every < BRANCH.picture + GAME_WIDTH; i++) {
+      for (let i = 0; i * every < SKY.width; i++) {
         const puff = this.add.image(i * every, y + ((i * 7) % 3) * 9, Asset.Smoke).setScale(scale, scale * 0.65).setAlpha(alpha).setFlipX(i % 2 === 0).setDepth(depth);
         this.tweens.add({ targets: puff, x: puff.x + (i % 2 === 0 ? 40 : -40), duration: 4200 + (i % 5) * 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       }
@@ -264,7 +297,7 @@ export class CloudsScene extends Phaser.Scene {
     for (const cloud of clouds) {
       let image = this.clouds.get(cloud.id);
       if (image === undefined) {
-        image = this.add.image(0, 0, Asset.Cloud).setOrigin(0.5, CLOUD.bears / 32).setFlipX(cloud.id % 2 === 0).setDepth(DEPTH.clouds);
+        image = this.add.image(0, 0, cloud.kind !== CloudKind.Puff && cloud.width < SMALL ? Asset.SmallCloud : Asset.Cloud).setOrigin(0.5, CLOUD.bears / 32).setFlipX(cloud.id % 2 === 0).setAlpha(cloud.kind === CloudKind.Thin ? THIN_ALPHA : 1).setDepth(DEPTH.clouds);
         this.clouds.set(cloud.id, image);
       }
       this.drawCloud(image, cloud, time);
@@ -276,28 +309,38 @@ export class CloudsScene extends Phaser.Scene {
     // What he stands on keeps its place under him
     const x = climb.on === id ? Math.round(climb.x) + Math.round(exactX - climb.x) : Math.round(exactX);
     const y = Math.round(exactY);
-    const scale = (width * CLOUD.wider) / CLOUD.width;
+    const scale = (width * CLOUD.wider) / image.width;
     if (kind !== CloudKind.Thin) {
       image.setPosition(x, y).setScale(scale);
       return;
     }
     if (gone > 0) {
-      if (image.visible) this.dissolve(this.add.image(image.x, image.y, Asset.Cloud).setOrigin(0.5, CLOUD.bears / 32).setScale(image.scaleX, image.scaleY).setAlpha(image.alpha).setDepth(DEPTH.clouds));
+      if (image.visible) this.burst(image);
       image.setVisible(false);
       return;
     }
-    // It trembles and gets thinner the longer he stands on it
+    if (!image.visible) this.tweens.add({ targets: image, alpha: { from: 0, to: THIN_ALPHA }, duration: 300 });
+    // It trembles and gets smaller the longer he stands on it
     const worn = strain / THIN.bears;
-    image.setVisible(true).setPosition(x + Math.sin(time / 22) * 2.5 * worn, y).setScale(scale * (1 - worn * 0.2), scale * 0.7 * (1 - worn * 0.35)).setAlpha(0.62 - worn * 0.34);
+    image.setVisible(true).setPosition(x + Math.sin(time / 22) * 2.5 * worn, y).setScale(scale, scale * 0.75);
+  }
+
+  /** Little puffs fly to all sides. */
+  private burst({ x, y }: Phaser.GameObjects.Image): void {
+    for (let i = 0; i < 7; i++) {
+      const angle = (i / 7) * Math.PI * 2;
+      const puff = this.add.image(x + Math.cos(angle) * 10, y + 6 + Math.sin(angle) * 4, Asset.SmallCloud).setScale(0.36).setDepth(DEPTH.clouds);
+      this.tweens.add({ targets: puff, x: x + Math.cos(angle) * 44, y: y + 6 + Math.sin(angle) * 26, scale: 0.08, alpha: 0, duration: 340, ease: 'Quad.easeOut', onComplete: () => puff.destroy() });
+    }
   }
 
   private dissolve(image: Phaser.GameObjects.Image): void {
     this.tweens.add({ targets: image, scaleX: image.scaleX * 1.5, scaleY: image.scaleY * 1.3, alpha: 0, duration: 380, onComplete: () => image.destroy() });
   }
 
-  private drawPelican(sprite: Phaser.GameObjects.Sprite, { id, x, y, way, holds }: Pelican, time: number): void {
+  private drawPelican(sprite: Phaser.GameObjects.Sprite, { id, x, y, holds }: Pelican, time: number): void {
     const beat = Math.floor(time / (holds ? FLAP_MS.carries : FLAP_MS.flies)) + id;
-    sprite.setPosition(Math.round(x), Math.round(y)).setFlipX(way < 0).setOrigin(way < 0 ? 1 - BIRD_ORIGIN[0] : BIRD_ORIGIN[0], BIRD_ORIGIN[1]).setFrame(FLAPS[beat % FLAPS.length]);
+    sprite.setPosition(Math.round(x), Math.round(y)).setFlipX(true).setOrigin(1 - BIRD_ORIGIN[0], BIRD_ORIGIN[1]).setFrame(FLAPS[beat % FLAPS.length]);
   }
 
   private drawElfos(time: number): void {
@@ -326,11 +369,11 @@ export class CloudsScene extends Phaser.Scene {
   }
 
   /** His upper half looks out of the beak, and he kicks. */
-  private drawCaught({ x, y, way }: Pelican, time: number): void {
+  private drawCaught({ x, y }: Pelican, time: number): void {
     const { elfos, climb } = this;
     elfos.stop();
     elfos.setFrame('cheer/0').setCrop(0, 0, 32, IN_BEAK.rows).setAlpha(1).setDepth(DEPTH.caught);
-    elfos.setPosition(x + way * IN_BEAK.x + Math.sin(time / 28) * (1 + climb.struggle * 4), y + IN_BEAK.y + (30 - IN_BEAK.rows) * SCALE + 10).setAngle(0);
+    elfos.setPosition(x - IN_BEAK.x + Math.sin(time / 28) * (1 + climb.struggle * 4), y + IN_BEAK.y + (30 - IN_BEAK.rows) * SCALE + 10).setAngle(0);
   }
 
   private drawStruggle({ x, y }: Pelican): void {

@@ -11,20 +11,24 @@ export interface ListItem {
 
 const LINE = 24;
 
-/** A column of items worked with the mouse or with the arrow keys and Enter. */
+/** `wanted` is called when the mouse comes to an item. A column of items worked with the mouse or with the arrow keys and Enter. */
 export class ItemList {
   private readonly texts: Phaser.GameObjects.Text[];
   private index = 0;
   private enabled = true;
+  private focused = true;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, private readonly items: readonly ListItem[]) {
+  constructor(scene: Phaser.Scene, x: number, y: number, private readonly items: readonly ListItem[], private readonly wanted: () => void = () => undefined) {
     this.texts = items.map((_item, i) => {
       const text = scene.add
         .text(x, y + i * LINE, '', textStyle(FontSize.Normal, Colour.Text))
         .setOrigin(0.5, 0)
         .setShadow(2, 2, '#000000', 0)
         .setInteractive({ useHandCursor: true });
-      text.on(Phaser.Input.Events.POINTER_OVER, () => this.select(i));
+      text.on(Phaser.Input.Events.POINTER_OVER, () => {
+        this.wanted();
+        this.select(i);
+      });
       text.on(Phaser.Input.Events.POINTER_UP, () => {
         this.select(i);
         this.press();
@@ -36,11 +40,19 @@ export class ItemList {
 
     onKey(scene, KeyName.Up, () => this.select(this.index - 1));
     onKey(scene, KeyName.Down, () => this.select(this.index + 1));
-    onKey(scene, KeyName.Enter, () => this.press());
+    onKey(scene, KeyName.Enter, () => {
+      if (this.focused) this.press();
+    });
   }
 
   get selected(): MenuItem {
     return this.items[this.index].item;
+  }
+
+  /** Something else on the screen is selected, or the list again. */
+  focus(on: boolean): void {
+    this.focused = on;
+    this.select(this.index);
   }
 
   /** Hides the items and stops them from being pressed. */
@@ -53,9 +65,10 @@ export class ItemList {
     if (!this.enabled) return;
     this.index = Phaser.Math.Wrap(index, 0, this.items.length);
     this.texts.forEach((text, i) => {
-      text.setColor(i === this.index ? Colour.Selected : Colour.Text);
+      const isSelected = this.focused && i === this.index;
+      text.setColor(isSelected ? Colour.Selected : Colour.Text);
       const words = texts().menu.items[this.items[i].item];
-      text.setText(i === this.index ? `> ${words} <` : words);
+      text.setText(isSelected ? `> ${words} <` : words);
     });
   }
 

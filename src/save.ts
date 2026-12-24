@@ -40,10 +40,10 @@ export interface Save {
   checkpoint: Checkpoint;
   /** The furthest place the player has ever come to; a new game keeps it. */
   furthest: Checkpoint;
-  /** Whether the panel of the door goes with Elfos. */
-  dr47: boolean;
   /** What Elfos has found since the new game; when he plays a stage again he still has it. */
   found: readonly Collectable[];
+  /** What of it the player has switched off: it is found, but Elfos does not have it with him. */
+  off: readonly Collectable[];
   /** A new game keeps them. */
   achievements: readonly Achievement[];
 }
@@ -80,6 +80,12 @@ function parseFound(data: object): Collectable[] {
   return Object.values(Collectable).filter((one) => Object.entries(data).some(([key, value]) => key === one && value === true));
 }
 
+function parseOff(data: object): Collectable[] {
+  if (!('off' in data) || !Array.isArray(data.off)) return [];
+  const off: readonly unknown[] = data.off;
+  return Object.values(Collectable).filter((one) => off.includes(one));
+}
+
 function parseAchievements(data: object): Achievement[] {
   if (!('achievements' in data) || !Array.isArray(data.achievements)) return [];
   const done: readonly unknown[] = data.achievements;
@@ -96,8 +102,8 @@ function parseSave(data: unknown): Save {
     startedAt: data.startedAt,
     checkpoint,
     furthest: parseFurthest(data, checkpoint),
-    dr47: 'dr47' in data && data.dr47 === true,
     found: parseFound(data),
+    off: parseOff(data),
     achievements: parseAchievements(data),
   };
 }
@@ -112,7 +118,7 @@ function writeSave(save: Save): void {
 }
 
 function newSave(): Save {
-  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, furthest: Checkpoint.Booth, dr47: false, found: [], achievements: [] };
+  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, furthest: Checkpoint.Booth, found: [], off: [], achievements: [] };
 }
 
 export function startNewGame(): void {
@@ -132,17 +138,18 @@ export function reach(checkpoint: Checkpoint): void {
   writeSave({ ...old, checkpoint, furthest: further(old.furthest, checkpoint) });
 }
 
-/** To play from there, as if the player had just come there; what is found stays. DR-47 comes along only from the door on. */
+/** To play from there, as if the player had just come there; what is found stays. */
 export function jumpTo(checkpoint: Checkpoint): void {
   const old = savedOrNew();
-  const isBehindDoor = ORDER.indexOf(checkpoint) > ORDER.indexOf(Checkpoint.Door);
-  writeSave({ ...old, checkpoint, furthest: further(old.furthest, checkpoint), dr47: old.dr47 && isBehindDoor });
+  writeSave({ ...old, checkpoint, furthest: further(old.furthest, checkpoint) });
 }
 
-export function passDoor(dr47: boolean): void {
+/** Whoever takes DR-47 along from the door wants him. */
+export function passDoor(takesDr47: boolean): void {
   reach(Checkpoint.River);
-  writeSave({ ...savedOrNew(), dr47 });
-  if (dr47) keep(Collectable.Dr47);
+  if (!takesDr47) return;
+  keep(Collectable.Dr47);
+  switchOn(Collectable.Dr47, true);
 }
 
 export function hasFound(what: Collectable): boolean {
@@ -156,9 +163,20 @@ export function keep(what: Collectable): void {
   writeSave({ ...old, found: [...old.found, what] });
 }
 
-export function hasDr47(): boolean {
+export function isOn(what: Collectable): boolean {
   const save = readSave();
-  return save !== null && save.dr47;
+  return save !== null && !save.off.includes(what);
+}
+
+export function switchOn(what: Collectable, on: boolean): void {
+  const old = savedOrNew();
+  const others = old.off.filter((one) => one !== what);
+  writeSave({ ...old, off: on ? others : [...others, what] });
+}
+
+/** Whether DR-47 is in the pocket of Elfos. */
+export function hasDr47(): boolean {
+  return hasFound(Collectable.Dr47) && isOn(Collectable.Dr47);
 }
 
 export function hasAchieved(what: Achievement): boolean {
@@ -174,10 +192,10 @@ export function achieve(what: Achievement): boolean {
   return true;
 }
 
-/** Everything he has found gives Elfos a cell of health. */
+/** Everything he has found gives Elfos a cell of health, unless it is switched off. */
 export function fullHp(): number {
   const save = readSave();
-  return START_HP + (save === null ? 0 : save.found.length);
+  return START_HP + (save === null ? 0 : save.found.filter((one) => !save.off.includes(one)).length);
 }
 
 /** For a stage with this collectable, or with none. */

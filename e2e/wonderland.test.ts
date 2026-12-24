@@ -25,7 +25,7 @@ async function saved(game: Game): Promise<unknown> {
 
 test('wonderland/landing:r1s1#b4gwh Elfos falls, lies, sits and stands up', async ({ game }) => {
   await game.open();
-  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'landing', dr47: false })));
+  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'landing' })));
   await game.reload();
   await game.click('Continue');
   const phases: string[] = [];
@@ -104,7 +104,7 @@ test('wonderland/door:r2s1#wkm8e wonderland/door:r2s2#jb45x wonderland/door:r4s3
   await game.press('Enter');
   expect(doorOf(await game.press('Enter')).phase).toBe('opening');
   expect((await game.advance(6000)).scenes).toEqual(['River']);
-  expect(await saved(game)).toMatchObject({ checkpoint: 'river', dr47: false });
+  expect(await saved(game)).toMatchObject({ checkpoint: 'river', found: [] });
 });
 
 test('wonderland/door:r2s4#c9z6z DR-47 remembers every slap', async ({ game }) => {
@@ -176,7 +176,7 @@ async function takeAlong(game: Game, code: string): Promise<void> {
   await game.press('Enter');
   expect(hasText(await game.advance(2000), 'Collectable found')).toBe(true);
   expect((await game.advance(6000)).scenes).toEqual(['River']);
-  expect(await saved(game)).toMatchObject({ checkpoint: 'river', dr47: true });
+  expect(await saved(game)).toMatchObject({ checkpoint: 'river', found: ['dr47'] });
 }
 
 test('wonderland/door:r4s1#a3vgq the code of the owner takes DR-47 along', async ({ game }) => {

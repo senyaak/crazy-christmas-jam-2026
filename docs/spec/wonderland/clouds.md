@@ -5,20 +5,23 @@ No ground is seen, only fog. The higher Elfos gets, the less of the wood and the
 
 ## R1. The clouds bear Elfos from above
 
-He runs, and jumps with W or Space, or is led with the mouse. Through a cloud he can jump from below. There MUST always be a way on.
+He runs, and jumps with W or Space, or is led with the mouse. Through a cloud he can jump from below. Twice the way parts: a low one goes over big clouds, a high one over
+small ones, and whoever falls from the high one may land on the low one. Both MUST lead to the oak.
 
 - **S1.** `#xhty6` WHEN Elfos stands on a cloud that drifts, or on smoke that she has just blown out, THEN it takes him along.
-- **S2.** `#he3d3` WHEN he stands on a thin cloud for long THEN it dissolves under him, and gathers again after a while.
+- **S2.** `#he3d3` WHEN he stands on a thin cloud THEN it gets smaller and bursts; WHEN he leaves it before THEN it stays as small as it is; four seconds after it has burst a new whole one is there.
 - **S3.** `#r8nda` WHEN he falls into the fog THEN a pelican fetches him from it and carries him to the beginning.
 - **S4.** `#kq6qn` WHEN the player holds the mouse button beside Elfos THEN he runs there; WHEN they click above him THEN he jumps.
+- **S5.** `#qkg55` WHEN he takes only the low way THEN he gets to the oak.
+- **S6.** `#nm9kw` WHEN he takes only the high way THEN he gets to the oak.
 
 ## R2. Pelicans carry him back
 
-They fly level from left to right.
+They fly level from right to left, towards Elfos.
 
-- **S1.** `#k56sn` WHEN Elfos gets into the beak of a pelican THEN the pelican turns around and flies back to the beginning with him, faster and faster, and lets him go there.
+- **S1.** `#k56sn` WHEN Elfos gets into the beak of a pelican THEN the pelican flies on to the beginning with him, faster and faster, and lets him go there.
 - **S2.** `#kdjd8` WHEN the player presses Space quickly many times in the beak THEN Elfos gets free, and for a moment no pelican wants him.
 
 ## R3. The way ends on the oak
 
-- **S1.** `#ee3nv` WHEN Elfos has gone along the branch to the trunk of the oak, which is as big as the room of the fight with the skeleton ([host.md](host.md)), THEN the picture shows all of it, the stage is won, and the save says so.
+- **S1.** `#ee3nv` WHEN Elfos has gone along the branch to the middle of the trunk of the oak, which is nearly as wide as the screen, THEN the picture shows all of it, the stage is won, and the save says so.

@@ -1,5 +1,5 @@
 import { Climb, ClimbEvent, type Controls, ELFOS, STRUGGLE, THIN } from '../src/clouds/Climb';
-import { BRANCH, CloudKind, GROUND } from '../src/clouds/sky';
+import { BRANCH, CloudKind, GROUND, SMALL } from '../src/clouds/sky';
 import type { CloudsSnapshot } from '../src/scenes/CloudsScene';
 import type { GameSnapshot } from '../src/testing/testHook';
 import { climbUp, FRAMES_PER_SECOND } from './climber';
@@ -30,7 +30,7 @@ function standOn(kind: CloudKind): Climb {
 function caught(): Climb {
   const climb = new Climb();
   const [, , pelican] = climb.pelicans;
-  climb.x = pelican.x + 40;
+  climb.x = pelican.x - 40;
   climb.y = pelican.y + 14;
   climb.onGround = false;
   expect(climb.step(STEP, STILL)).toContain(ClimbEvent.Caught);
@@ -51,7 +51,7 @@ test('wonderland/clouds:r1s1#xhty6 a cloud takes Elfos along', () => {
   expect(puff.onGround).toBe(true);
 });
 
-test('wonderland/clouds:r1s2#he3d3 a thin cloud dissolves under him and comes back', () => {
+test('wonderland/clouds:r1s2#he3d3 a thin cloud shrinks and bursts under him, and a new one comes', () => {
   const climb = standOn(CloudKind.Thin);
   const { on } = climb;
   const events: ClimbEvent[] = [];
@@ -60,11 +60,25 @@ test('wonderland/clouds:r1s2#he3d3 a thin cloud dissolves under him and comes ba
   };
   goOn(THIN.bears - 0.2);
   expect(climb.on).toBe(on);
+  const small = climb.clouds.find(({ id }) => id === on);
+  if (small === undefined) throw new Error('the cloud is gone');
+  const { width } = small;
+  // It does not recover without him
+  climb.on = null;
+  climb.onGround = false;
+  climb.y = small.y - 200;
+  climb.step(STEP, STILL);
+  expect(small.width).toBe(width);
+  climb.y = small.y;
+  climb.on = small.id;
+  climb.onGround = true;
   goOn(0.4);
   expect(events).toContain(ClimbEvent.Gone);
   expect(climb.onGround).toBe(false);
-  goOn(THIN.gone + 0.2);
-  expect(climb.clouds.find(({ id }) => id === on)).toMatchObject({ gone: 0 });
+  climb.fetcher = null;
+  for (let i = 0; i < (THIN.gone + 0.2) * FRAMES_PER_SECOND; i++) climb.step(STEP, STILL);
+  expect(small).toMatchObject({ gone: 0, strain: 0 });
+  expect(small.width).toBeGreaterThan(width);
 });
 
 test('wonderland/clouds:r1s3#r8nda whoever falls into the fog is fetched by a pelican', () => {
@@ -81,11 +95,11 @@ test('wonderland/clouds:r1s3#r8nda whoever falls into the fog is fetched by a pe
   expect(climb).toMatchObject({ x: ELFOS.start, y: GROUND, onGround: true });
 });
 
-test('wonderland/clouds:r2s1#k56sn a pelican flies level to the right, and carries him back to the beginning', () => {
+test('wonderland/clouds:r2s1#k56sn a pelican flies level towards him, and carries him back to the beginning', () => {
   const free = new Climb();
   const [before] = structuredClone(free.pelicans);
   for (let i = 0; i < 120; i++) free.step(STEP, STILL);
-  expect(free.pelicans[0].x).toBeGreaterThan(before.x + 150);
+  expect(free.pelicans[0].x).toBeLessThan(before.x - 100);
   expect(Math.abs(free.pelicans[0].y - before.y)).toBeLessThan(6);
 
   const climb = caught();
@@ -164,4 +178,19 @@ test('wonderland/clouds:r3s1#ee3nv there is a way to the oak', async ({ game, pa
   expect(cloudsOf(await replay(game, pressed))).toMatchObject({ phase: 'arrived', y: BRANCH.y });
   expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"after-clouds"');
   expect((await game.advance(6000)).scenes).toEqual(['ToBeContinued']);
+});
+
+test('wonderland/clouds:r1s5#qkg55 the low way alone leads to the oak, too', () => {
+  const climb = new Climb();
+  climb.clouds = climb.clouds.filter(({ width, x }) => width >= SMALL || x < 1000);
+  climbUp(climb, 150);
+  expect(climb).toMatchObject({ over: true });
+});
+
+test('wonderland/clouds:r1s6#nm9kw so does the high way over the small clouds', () => {
+  const climb = new Climb();
+  // Of the big ones only those before the ways part, and where they meet
+  climb.clouds = climb.clouds.filter(({ width, x }) => width < SMALL || x < 1000 || (x > 2750 && x < 2900) || x > 4250);
+  climbUp(climb, 150);
+  expect(climb).toMatchObject({ over: true });
 });

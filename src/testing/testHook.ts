@@ -38,6 +38,8 @@ export interface GameSnapshot {
   scenes: string[];
   /** The texts on screen. */
   texts: TextSnapshot[];
+  /** What can be switched off in the collection of the menu. */
+  switches: { what: string; on: boolean }[];
   /** The selected item of the menu or of the credits. */
   selected: string | null;
   pit: PitSnapshot | null;
@@ -156,6 +158,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       audible: game.sound.getAllPlaying().filter((sound) => sound.currentConfig.mute !== true).map((sound) => sound.key),
       scenes: scenes.map((scene) => scene.scene.key),
       texts,
+      switches: list instanceof CollectionScene ? list.switches : [],
       selected: list === undefined ? null : list.selected,
       pit: pit === undefined ? null : pit.snapshot(),
       music: music === null

@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { type Obstacle, ObstacleKind, type Place, RAFT } from '../river/Course';
 import { RideEvent, River } from '../river/River';
-import { Checkpoint, Collectable, healthFor, keep, reach, readSave } from '../save';
+import { Checkpoint, Collectable, hasDr47, healthFor, keep, reach } from '../save';
 import { playAmbience, playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { Stage } from '../stages';
@@ -138,8 +138,7 @@ export class RiverScene extends Phaser.Scene {
     this.left = FLOUNDERS_MS + DOOR_COMES_MS;
     this.drifted = 0;
     this.lived = 0;
-    const save = readSave();
-    this.pocketed = save !== null && save.dr47;
+    this.pocketed = hasDr47();
     this.river = new River(Phaser.Math.RND, healthFor(Collectable.Shoe));
     this.cameras.main.fadeIn(600, 29, 95, 160);
     playMusic(this, Asset.SurfMusic);

@@ -96,7 +96,7 @@ test('wonderland/host:r3s2#fjdd3 wonderland/host:r3s3#h3x8g wonderland/host:r3s4
   // A whole fight, move by move: with other tests beside it it takes nearly all the time that a test has
   test.slow();
   // With all that can be found: the hand of the test is not as steady as that of a player
-  let tea = teaOf(await game.continueAt('host', 9500, { dr47: true, found: ['dr47', 'shoe', 'acorn'] }));
+  let tea = teaOf(await game.continueAt('host', 9500, { found: ['dr47', 'shoe', 'acorn'] }));
   let held: 'a' | 'd' | null = null;
   while (tea.phase === 'playing') {
     const { run, jump, use } = fight(tea);
