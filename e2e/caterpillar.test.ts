@@ -41,12 +41,14 @@ test('wonderland/caterpillar:r2s1#j54jz menu/collection:r1s3#c45my save:r1s2#xwr
   expect(hasText(state, 'meatbag status restored')).toBe(true);
   expect(hasText(state, "Achievement: The lock's respect")).toBe(true);
   await game.press('Escape');
-  expect(hasText(await game.click('Collection'), 'Earned, and lost.')).toBe(true);
+  await game.click('Collection');
+  expect(hasText(await game.click('Achievements'), 'Earned, and lost.')).toBe(true);
   await game.toMenu();
   await game.startOver();
   await game.reload();
   await game.advance();
-  expect(hasText(await game.click('Collection'), "The lock's respect")).toBe(true);
+  await game.click('Collection');
+  expect(hasText(await game.click('Achievements'), "The lock's respect")).toBe(true);
 });
 
 test('wonderland/caterpillar:r2s2#bq2hh the second time there is no note', async ({ game }) => {
@@ -63,7 +65,8 @@ test('wonderland/caterpillar:r2s3#sxw3j menu/collection:r1s3#c45my without DR-47
   expect((await saysBatman(game)).choices).toEqual(['go on']);
   expect(talkOf(await game.press('Enter')).passage).toBe('intro_done');
   await game.press('Escape');
-  expect(hasText(await game.click('Collection'), 'respect')).toBe(false);
+  await game.click('Collection');
+  expect(hasText(await game.click('Achievements'), 'respect')).toBe(false);
 });
 
 test('wonderland/caterpillar:r1s3#z8d55 the talk goes on in another language', async ({ game }) => {
