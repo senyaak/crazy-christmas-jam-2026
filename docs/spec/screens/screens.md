@@ -1,6 +1,6 @@
 # From one screen to the next
 
-A screen is the menu, the acts, the credits, a part of the story or a part of the game. The pit is only a picture behind
+A screen is the menu, the stages, the credits, a part of the story or a part of the game. The pit is only a picture behind
 some of them. A game under the pause ([pause.md](pause.md)) stands still and does not count as open.
 
 ## R1. There is one screen at a time
@@ -14,7 +14,7 @@ Whatever the player presses, and whenever, two screens MUST NOT be open together
 From the moment the way to the next screen begins, the keys and the mouse MUST do nothing on the old one. The buttons for the
 sound and the flags work all the time.
 
-- **S1.** `#a3m34` WHEN an act has been chosen and the player presses Escape while Elfos falls into the light THEN the act begins and the menu does not open.
+- **S1.** `#a3m34` WHEN a stage has been chosen and the player presses Escape while Elfos falls into the light THEN the stage begins and the menu does not open.
 
 ## R3. A screen can be left as soon as it is there
 

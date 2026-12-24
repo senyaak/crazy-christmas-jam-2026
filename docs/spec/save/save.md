@@ -4,7 +4,7 @@ There is one save, kept in the player's browser.
 
 ## R1. Starting a new game makes a save
 
-A new game MUST replace the save that is there. The acts that were finished and the achievements stay.
+A new game MUST replace the save that is there. The stages the player has come to and the achievements stay.
 
 - **S1.** `#yb9mb` WHEN the player starts a new game and then reloads the page THEN the menu has "Continue".
 - **S2.** `#xwr8q` WHEN the player has an achievement and starts a new game THEN the achievement is still there.

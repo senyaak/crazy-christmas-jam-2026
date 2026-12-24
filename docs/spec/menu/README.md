@@ -1,6 +1,6 @@
 # Menu — index
 
-- [acts.md](acts.md) — playing a finished act again
+- [stages.md](stages.md) — playing a stage again
 - [collection.md](collection.md) — everything that is hidden in the game
 - [items.md](items.md) — the items: new game, continue, credits, exit, technical info
 - [levels.md](levels.md) — the cheat that leads to every level

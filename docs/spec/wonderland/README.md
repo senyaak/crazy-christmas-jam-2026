@@ -1,6 +1,6 @@
 # Wonderland — index
 
-Act two: a mad wonderland at the bottom of the pit.
+A mad wonderland at the bottom of the pit.
 
 - [landing.md](landing.md) — the fall, and the path to the door
 - [river.md](river.md) — the ride down the flood on the door

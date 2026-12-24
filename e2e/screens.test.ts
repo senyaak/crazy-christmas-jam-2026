@@ -27,7 +27,7 @@ async function leave(game: Game): Promise<void> {
 for (const checkpoint of ['landing', 'door', 'river'] as const) {
   for (const seed of [11, 47, 1951]) {
     test(`screens:r1s1#k22gz any keys in any order leave one screen, from ${checkpoint}, ${seed}`, async ({ game }) => {
-      await game.toActTwo(checkpoint);
+      await game.continueAt(checkpoint);
       const next = numbers(seed);
       const seen = new Set<string>();
       for (let i = 0; i < PRESSES; i++) {
@@ -45,13 +45,13 @@ for (const checkpoint of ['landing', 'door', 'river'] as const) {
   }
 }
 
-test('screens:r2s1#a3m34 Escape does nothing while Elfos falls into an act', async ({ game }) => {
-  await game.toActTwo('landing');
+test('screens:r2s1#a3m34 Escape does nothing while Elfos falls into a stage', async ({ game }) => {
+  await game.continueAt('landing');
   await game.toMenu();
-  await game.click('Acts');
-  await game.click('2. Into the Deep');
+  await game.click('Stages');
+  await game.click('3. The river');
   await game.advance(300);
-  expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Acts']);
+  expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Stages']);
   expect((await game.advance(3000)).scenes).toEqual(['Landing']);
 });
 

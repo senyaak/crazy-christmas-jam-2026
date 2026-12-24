@@ -105,18 +105,18 @@ export class Game {
   async toCellar(ms = 2500): Promise<GameSnapshot> {
     await this.open();
     await this.page.evaluate(() => {
-      localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: 'cellar', chaptersDone: 0 }));
+      localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: 'cellar' }));
     });
     await this.reload();
     await this.click('Continue');
     return this.advance(ms);
   }
 
-  /** Opens the game and goes on where a player has been who has finished act one. */
-  async toActTwo(checkpoint: 'landing' | 'door' | 'river' | 'beach' | 'tea' | 'host' | 'caterpillar' | 'clouds', ms = 2500, found: { dr47?: boolean; found?: ('dr47' | 'shoe' | 'acorn')[]; achievements?: 'lock-respect'[] } = {}): Promise<GameSnapshot> {
+  /** Opens the game and goes on where a player has been. */
+  async continueAt(checkpoint: 'landing' | 'door' | 'river' | 'beach' | 'tea' | 'host' | 'caterpillar' | 'clouds', ms = 2500, found: { dr47?: boolean; found?: ('dr47' | 'shoe' | 'acorn')[]; achievements?: 'lock-respect'[] } = {}): Promise<GameSnapshot> {
     await this.open();
     await this.page.evaluate(([reached, things]) => {
-      localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: reached, chaptersDone: 1, dr47: false, ...things }));
+      localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: reached, dr47: false, ...things }));
     }, [checkpoint, found] as const);
     await this.reload();
     await this.click('Continue');
@@ -141,8 +141,8 @@ export class Game {
     throw new Error('the peas do not end');
   }
 
-  /** Leads Elfos behind the barrel, where the act ends. */
-  async toActEnd(): Promise<GameSnapshot> {
+  /** Leads Elfos behind the barrel, where he falls down the pit. */
+  async toFall(): Promise<GameSnapshot> {
     await this.toChase();
     await this.page.keyboard.down('d');
     const state = await this.advance(6000);
@@ -187,7 +187,7 @@ const plain = (text: string): string => text.replace(/^> (.*) <$/, '$1');
 
 /** The menu items on screen, from top to bottom. */
 export function items(state: GameSnapshot): string[] {
-  const labels = ['New game', 'Continue', 'Acts', 'Collection', 'Credits', 'Exit'];
+  const labels = ['New game', 'Continue', 'Stages', 'Collection', 'Credits', 'Exit'];
   return state.texts.map((t) => plain(t.text)).filter((text) => labels.includes(text));
 }
 

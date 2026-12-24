@@ -28,12 +28,15 @@ export const ru: Texts = {
     items: {
       [MenuItem.NewGame]: 'Новая игра',
       [MenuItem.Continue]: 'Продолжить',
-      [MenuItem.Acts]: 'Акты',
+      [MenuItem.Stages]: 'Стейджи',
       [MenuItem.Collection]: 'Коллекция',
       [MenuItem.Credits]: 'Титры',
       [MenuItem.Exit]: 'Выход',
-      [MenuItem.ActOne]: '1. Зарплата',
-      [MenuItem.ActTwo]: '2. В глубину',
+      [MenuItem.StageRaces]: '1. Оленьи бега',
+      [MenuItem.StageCellar]: '2. Подвал',
+      [MenuItem.StageRiver]: '3. Река',
+      [MenuItem.StageTea]: '4. Чаепитие',
+      [MenuItem.StageClouds]: '5. Облака',
       [MenuItem.Back]: 'Назад',
       [MenuItem.Booth]: 'Ставки',
       [MenuItem.Cellar]: 'Подвал',
@@ -176,8 +179,5 @@ export const ru: Texts = {
     title: 'Продолжение следует...',
     hint: 'Пробел: меню',
   },
-  actEnd: {
-    title: 'Конец\nпервого акта',
-    hint: 'Пробел: дальше   Esc: меню',
-  },
+  fallHint: 'Пробел: дальше   Esc: меню',
 };

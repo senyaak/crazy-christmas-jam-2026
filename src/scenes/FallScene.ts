@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
-import { finishActOne } from '../save';
+import { Checkpoint, reach } from '../save';
 import { playMusic } from '../sound/music';
+import { Stage } from '../stages';
 import { onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_WIDTH, textStyle } from '../view';
@@ -11,25 +12,25 @@ import { open, openThroughPit } from './open';
 /** The keys of the game before do not skip the end. */
 const LOCK_MS = 1500;
 
-/** The end of an act: Elfos falls down the pit of the menu. */
-export class ActEndScene extends Phaser.Scene {
-  private title!: Phaser.GameObjects.Text;
+/** The cellar is done: Elfos falls down the pit of the menu. */
+export class FallScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private lockedFor = 0;
 
   constructor() {
-    super(SceneKey.ActEnd);
+    super(SceneKey.Fall);
   }
 
   create(): void {
-    finishActOne();
+    reach(Checkpoint.Landing);
     this.lockedFor = LOCK_MS;
     this.scene.launch(SceneKey.Pit);
     this.scene.sendToBack(SceneKey.Pit);
     this.cameras.main.fadeIn(900, 255, 255, 255);
     playMusic(this, Asset.MenuMusic);
-    this.title = this.add
-      .text(GAME_WIDTH / 2, 90, '', { ...textStyle(FontSize.Title, Colour.Selected), align: 'center', lineSpacing: 10 })
+    // In English in every language, like the announcement of a stage
+    this.add
+      .text(GAME_WIDTH / 2, 90, `STAGE ${Stage.Cellar}\nCLEAR!`, { ...textStyle(FontSize.Title, Colour.Selected), align: 'center', lineSpacing: 10 })
       .setOrigin(0.5)
       .setShadow(3, 3, '#7a1f3d', 0);
     this.hint = this.add.text(GAME_WIDTH / 2, 160, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setShadow(1, 1, '#000000', 0);
@@ -49,9 +50,7 @@ export class ActEndScene extends Phaser.Scene {
   }
 
   private showTexts(): void {
-    const { title, hint } = texts().actEnd;
-    this.title.setText(title);
-    this.hint.setText(this.lockedFor > 0 ? '' : hint);
+    this.hint.setText(this.lockedFor > 0 ? '' : texts().fallHint);
   }
 
   /** Elfos reaches the bottom of the pit. */

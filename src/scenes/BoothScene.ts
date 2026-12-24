@@ -3,6 +3,7 @@ import { Asset } from '../assets';
 import { RACERS } from '../race/Race';
 import { playAmbience } from '../sound/effects';
 import { playMusic } from '../sound/music';
+import { Stage } from '../stages';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble, Tail } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
@@ -73,7 +74,7 @@ export class BoothScene extends Phaser.Scene {
     onKey(this, [KeyName.D, KeyName.Right], () => this.choose(this.chosen + 1));
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.toRace());
     onKey(this, KeyName.Escape, () => pause(this));
-    showStage(this, 1, 1);
+    showStage(this, Stage.Races);
   }
 
   private choose(index: number): void {

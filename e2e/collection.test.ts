@@ -10,7 +10,7 @@ test('menu/collection:r1s1#aex44 menu/collection:r2s1#w2s34 nothing is found yet
 });
 
 test('menu/collection:r1s2#m8ehh menu/collection:r2s2#pvkg3 what is found has a name, and the game waits behind the pause', async ({ game }) => {
-  const before = (await game.toActTwo('river', 4000, { found: ['shoe'] })).river;
+  const before = (await game.continueAt('river', 4000, { found: ['shoe'] })).river;
   expect((await game.press('Escape')).scenes).toEqual(['Pause']);
   const state = await game.click('Collection');
   expect(state.scenes).toEqual(['Collection']);

@@ -9,8 +9,8 @@ async function found(game: Game): Promise<unknown> {
 
 /** The silhouette, and the picture for whoever has found it before. */
 async function showsIcon(game: Game, stage: 'door' | 'river' | 'tea', what: 'dr47' | 'shoe' | 'acorn'): Promise<void> {
-  expect((await game.toActTwo(stage)).collectable).toBe('missing');
-  expect((await game.toActTwo(stage, 2500, { found: [what] })).collectable).toBe('found');
+  expect((await game.continueAt(stage)).collectable).toBe('missing');
+  expect((await game.continueAt(stage, 2500, { found: [what] })).collectable).toBe('found');
 }
 
 test('wonderland/collectables:r1s1#gdf3f the door shows whether DR-47 is found', async ({ game }) => {
@@ -23,7 +23,7 @@ test('wonderland/collectables:r1s1#gdf3f the river shows whether the shoe is fou
 
 test('wonderland/collectables:r1s1#gdf3f the tea party shows whether the acorn is found, and the fight has no icon', async ({ game }) => {
   await showsIcon(game, 'tea', 'acorn');
-  expect((await game.toActTwo('host')).collectable).toBe(null);
+  expect((await game.continueAt('host')).collectable).toBe(null);
 });
 
 /** Opens the door with the code of the owner; ends when DR-47 is in the pocket. */
@@ -35,24 +35,24 @@ async function takeAlong(game: Game): Promise<Awaited<ReturnType<Game['advance']
 }
 
 test('wonderland/collectables:r1s2#yv47f wonderland/collectables:r2s1#wade9 the icon fills once, and nothing is found twice', async ({ game }) => {
-  await game.toActTwo('door');
+  await game.continueAt('door');
   const first = await takeAlong(game);
   expect(first.collectable).toBe('found');
   expect(hasText(first, 'Collectable found')).toBe(true);
   expect(await found(game)).toEqual(['dr47']);
 
-  await game.toActTwo('door', 2500, { found: ['dr47'] });
+  await game.continueAt('door', 2500, { found: ['dr47'] });
   const again = await takeAlong(game);
   expect(again.door).toMatchObject({ joined: true });
   expect(hasText(again, 'Collectable found')).toBe(false);
   expect(await found(game)).toEqual(['dr47']);
 });
 
-test('wonderland/collectables:r2s2#n5erd act two keeps what was found, a new game does not', async ({ game }) => {
-  await game.toActTwo('door', 2500, { found: ['dr47', 'shoe'] });
+test('wonderland/collectables:r2s2#n5erd a stage played again keeps what was found, a new game does not', async ({ game }) => {
+  await game.continueAt('door', 2500, { found: ['dr47', 'shoe'] });
   await game.toMenu();
-  await game.click('Acts');
-  await game.click('2. Into the Deep');
+  await game.click('Stages');
+  await game.click('3. The river');
   expect(await found(game)).toEqual(['dr47', 'shoe']);
   await game.reload();
   await game.click('New game');
@@ -60,11 +60,11 @@ test('wonderland/collectables:r2s2#n5erd act two keeps what was found, a new gam
 });
 
 test('wonderland/health:r3s1#j8k4h wonderland/health:r3s2#y7jaj whatever is found gives him a cell, for good', async ({ game }) => {
-  const { door } = await game.toActTwo('door');
+  const { door } = await game.continueAt('door');
   expect(door).toMatchObject({ hp: START_HP });
   await takeAlong(game);
-  const { river } = await game.toActTwo('river', 2500, { found: ['dr47'] });
+  const { river } = await game.continueAt('river', 2500, { found: ['dr47'] });
   expect(river).toMatchObject({ hp: START_HP + 1 });
-  const { tea } = await game.toActTwo('tea', 2500, { found: ['dr47', 'shoe', 'acorn'] });
+  const { tea } = await game.continueAt('tea', 2500, { found: ['dr47', 'shoe', 'acorn'] });
   expect(tea).toMatchObject({ hp: START_HP + 3 });
 });

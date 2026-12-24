@@ -38,25 +38,37 @@ export interface Save {
   /** When the game was started, in ms since 1970. */
   startedAt: number;
   checkpoint: Checkpoint;
-  /** How many acts were ever finished; a new game keeps it. */
-  chaptersDone: number;
+  /** The furthest place the player has ever come to; a new game keeps it. */
+  furthest: Checkpoint;
   /** Whether the panel of the door goes with Elfos. */
   dr47: boolean;
-  /** What Elfos has found since the new game; when he plays an act again he still has it. */
+  /** What Elfos has found since the new game; when he plays a stage again he still has it. */
   found: readonly Collectable[];
   /** A new game keeps them. */
   achievements: readonly Achievement[];
+}
+
+const ORDER = Object.values(Checkpoint);
+
+function further(one: Checkpoint, other: Checkpoint): Checkpoint {
+  return ORDER.indexOf(one) > ORDER.indexOf(other) ? one : other;
 }
 
 /** What stood in the save when there was no more of the game yet: these go on now. */
 const OLD_ENDS: ReadonlyMap<unknown, Checkpoint> = new Map([['end', Checkpoint.Beach], ['after-tea', Checkpoint.Host], ['after-host', Checkpoint.Caterpillar]]);
 
 function parseCheckpoint(value: unknown): Checkpoint {
-  const further = OLD_ENDS.get(value);
-  if (further !== undefined) return further;
+  const now = OLD_ENDS.get(value);
+  if (now !== undefined) return now;
   const checkpoint = Object.values(Checkpoint).find((known) => known === value);
   if (checkpoint === undefined) throw new Error(`there is no checkpoint ${String(value)}`);
   return checkpoint;
+}
+
+function parseFurthest(data: object, checkpoint: Checkpoint): Checkpoint {
+  if ('furthest' in data) return further(parseCheckpoint(data.furthest), checkpoint);
+  // Older saves know only whether the pit was ever reached
+  return 'chaptersDone' in data && data.chaptersDone !== 0 ? further(Checkpoint.Landing, checkpoint) : checkpoint;
 }
 
 function parseFound(data: object): Collectable[] {
@@ -78,11 +90,12 @@ function parseSave(data: unknown): Save {
   if (typeof data !== 'object' || data === null || !('startedAt' in data) || typeof data.startedAt !== 'number') {
     throw new Error('it is not a save of this game');
   }
+  // Older saves have less
+  const checkpoint = 'checkpoint' in data ? parseCheckpoint(data.checkpoint) : Checkpoint.Booth;
   return {
     startedAt: data.startedAt,
-    // Older saves have less
-    checkpoint: 'checkpoint' in data ? parseCheckpoint(data.checkpoint) : Checkpoint.Booth,
-    chaptersDone: 'chaptersDone' in data && typeof data.chaptersDone === 'number' ? data.chaptersDone : 0,
+    checkpoint,
+    furthest: parseFurthest(data, checkpoint),
     dr47: 'dr47' in data && data.dr47 === true,
     found: parseFound(data),
     achievements: parseAchievements(data),
@@ -98,45 +111,37 @@ function writeSave(save: Save): void {
   writeStored(STORAGE_KEY, 'the game', save);
 }
 
-function newSave(chaptersDone: number): Save {
-  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, chaptersDone, dr47: false, found: [], achievements: [] };
+function newSave(): Save {
+  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, furthest: Checkpoint.Booth, dr47: false, found: [], achievements: [] };
 }
 
 export function startNewGame(): void {
   const old = readSave();
-  writeSave(old === null ? newSave(0) : { ...newSave(old.chaptersDone), achievements: old.achievements });
+  writeSave(old === null ? newSave() : { ...newSave(), furthest: old.furthest, achievements: old.achievements });
+}
+
+function savedOrNew(): Save {
+  const save = readSave();
+  return save === null ? newSave() : save;
 }
 
 export function reach(checkpoint: Checkpoint): void {
   const save = readSave();
   if (save !== null && save.checkpoint === checkpoint) return;
-  writeSave({ ...(save === null ? newSave(0) : save), checkpoint });
+  const old = savedOrNew();
+  writeSave({ ...old, checkpoint, furthest: further(old.furthest, checkpoint) });
 }
 
-/** Act one is over, and the next one is there to go on with. */
-export function finishActOne(): void {
-  const save = readSave();
-  const old = save === null ? newSave(0) : save;
-  writeSave({ ...old, checkpoint: Checkpoint.Landing, chaptersDone: Math.max(old.chaptersDone, 1) });
-}
-
-/** For the cheat: as if the player had come there; what is found stays. */
+/** To play from there, as if the player had just come there; what is found stays. DR-47 comes along only from the door on. */
 export function jumpTo(checkpoint: Checkpoint): void {
-  const save = readSave();
-  const old = save === null ? newSave(0) : save;
-  const isActOne = checkpoint === Checkpoint.Booth || checkpoint === Checkpoint.Cellar;
-  writeSave({ ...old, checkpoint, chaptersDone: isActOne ? old.chaptersDone : Math.max(old.chaptersDone, 1) });
-}
-
-export function startActTwo(): void {
-  finishActOne();
-  const save = readSave();
-  if (save !== null) writeSave({ ...save, dr47: false });
+  const old = savedOrNew();
+  const isBehindDoor = ORDER.indexOf(checkpoint) > ORDER.indexOf(Checkpoint.Door);
+  writeSave({ ...old, checkpoint, furthest: further(old.furthest, checkpoint), dr47: old.dr47 && isBehindDoor });
 }
 
 export function passDoor(dr47: boolean): void {
-  const save = readSave();
-  writeSave({ ...(save === null ? newSave(1) : save), checkpoint: Checkpoint.River, dr47 });
+  reach(Checkpoint.River);
+  writeSave({ ...savedOrNew(), dr47 });
   if (dr47) keep(Collectable.Dr47);
 }
 
@@ -147,8 +152,7 @@ export function hasFound(what: Collectable): boolean {
 
 export function keep(what: Collectable): void {
   if (hasFound(what)) return;
-  const save = readSave();
-  const old = save === null ? newSave(1) : save;
+  const old = savedOrNew();
   writeSave({ ...old, found: [...old.found, what] });
 }
 
@@ -165,8 +169,7 @@ export function hasAchieved(what: Achievement): boolean {
 /** Whether it is new. */
 export function achieve(what: Achievement): boolean {
   if (hasAchieved(what)) return false;
-  const save = readSave();
-  const old = save === null ? newSave(1) : save;
+  const old = savedOrNew();
   writeSave({ ...old, achievements: [...old.achievements, what] });
   return true;
 }

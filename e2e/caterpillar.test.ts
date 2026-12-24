@@ -9,7 +9,7 @@ function talkOf(state: GameSnapshot): CaterpillarSnapshot {
 }
 
 test('wonderland/caterpillar:r1s1#f4ha9 wonderland/caterpillar:r1s2#bp7gq wonderland/caterpillar:r3s1#b7aym she talks with Elfos, and then fills the picture with smoke', async ({ game }) => {
-  expect(talkOf(await game.toActTwo('caterpillar', 1500)).phase).toBe('coming');
+  expect(talkOf(await game.continueAt('caterpillar', 1500)).phase).toBe('coming');
   const first = talkOf(await game.advance(3000));
   expect(first).toMatchObject({ phase: 'talking', passage: 'Start' });
   expect(first.choices.length).toBeGreaterThan(1);
@@ -33,7 +33,7 @@ async function saysBatman(game: Game): Promise<CaterpillarSnapshot> {
 }
 
 test('wonderland/caterpillar:r2s1#j54jz menu/collection:r1s3#c45my save:r1s2#xwr8q DR-47 is sent to attack her, and respects him no more', async ({ game }) => {
-  await game.toActTwo('caterpillar', 5000, { dr47: true, found: ['dr47'] });
+  await game.continueAt('caterpillar', 5000, { dr47: true, found: ['dr47'] });
   expect(await saysBatman(game)).toMatchObject({ passage: 'Batman', choices: ['DR-47, attack!'] });
   await game.press('Enter');
   const state = await game.advance(1500);
@@ -50,7 +50,7 @@ test('wonderland/caterpillar:r2s1#j54jz menu/collection:r1s3#c45my save:r1s2#xwr
 });
 
 test('wonderland/caterpillar:r2s2#bq2hh the second time there is no note', async ({ game }) => {
-  await game.toActTwo('caterpillar', 5000, { dr47: true, found: ['dr47'], achievements: ['lock-respect'] });
+  await game.continueAt('caterpillar', 5000, { dr47: true, found: ['dr47'], achievements: ['lock-respect'] });
   await saysBatman(game);
   await game.press('Enter');
   const state = await game.advance(1500);
@@ -59,7 +59,7 @@ test('wonderland/caterpillar:r2s2#bq2hh the second time there is no note', async
 });
 
 test('wonderland/caterpillar:r2s3#sxw3j menu/collection:r1s3#c45my without DR-47 nobody attacks', async ({ game }) => {
-  await game.toActTwo('caterpillar', 5000);
+  await game.continueAt('caterpillar', 5000);
   expect((await saysBatman(game)).choices).toEqual(['go on']);
   expect(talkOf(await game.press('Enter')).passage).toBe('intro_done');
   await game.press('Escape');
@@ -67,7 +67,7 @@ test('wonderland/caterpillar:r2s3#sxw3j menu/collection:r1s3#c45my without DR-47
 });
 
 test('wonderland/caterpillar:r1s3#z8d55 the talk goes on in another language', async ({ game }) => {
-  const english = talkOf(await game.toActTwo('caterpillar', 5000));
+  const english = talkOf(await game.continueAt('caterpillar', 5000));
   const german = talkOf(await game.clickFlag('de'));
   expect(german.passage).toBe(english.passage);
   expect(german.choices).toHaveLength(english.choices.length);

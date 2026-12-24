@@ -7,7 +7,7 @@ The menu opens as soon as the game has loaded; there is no screen before it. The
 
 ## R1. "Continue" is there only with a save
 
-Once an act is finished there is "Acts" too ([acts.md](acts.md)).
+Once the player has come to the second stage there is "Stages" too ([stages.md](stages.md)).
 
 - **S1.** `#xsp3f` WHEN there is no save THEN the items are "New game", "Collection", "Credits" and "Exit".
 - **S2.** `#w647j` WHEN there is a save THEN the items are "New game", "Continue", "Collection", "Credits" and "Exit".

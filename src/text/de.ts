@@ -28,12 +28,15 @@ export const de: Texts = {
     items: {
       [MenuItem.NewGame]: 'Neues Spiel',
       [MenuItem.Continue]: 'Weiter',
-      [MenuItem.Acts]: 'Akte',
+      [MenuItem.Stages]: 'Stages',
       [MenuItem.Collection]: 'Sammlung',
       [MenuItem.Credits]: 'Credits',
       [MenuItem.Exit]: 'Beenden',
-      [MenuItem.ActOne]: '1. Zahltag',
-      [MenuItem.ActTwo]: '2. In die Tiefe',
+      [MenuItem.StageRaces]: '1. Das Rennen',
+      [MenuItem.StageCellar]: '2. Der Keller',
+      [MenuItem.StageRiver]: '3. Der Fluss',
+      [MenuItem.StageTea]: '4. Die Teeparty',
+      [MenuItem.StageClouds]: '5. Die Wolken',
       [MenuItem.Back]: 'Zurück',
       [MenuItem.Booth]: 'Die Wetten',
       [MenuItem.Cellar]: 'Der Keller',
@@ -176,8 +179,5 @@ export const de: Texts = {
     title: 'Fortsetzung folgt...',
     hint: 'Leertaste: Menü',
   },
-  actEnd: {
-    title: 'Ende des\nersten Akts',
-    hint: 'Leertaste: weiter   Esc: Menü',
-  },
+  fallHint: 'Leertaste: weiter   Esc: Menü',
 };

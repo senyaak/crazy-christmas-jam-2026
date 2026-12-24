@@ -5,6 +5,7 @@ import { RideEvent, River } from '../river/River';
 import { Checkpoint, Collectable, healthFor, keep, reach, readSave } from '../save';
 import { playAmbience, playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
+import { Stage } from '../stages';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble, Tail } from '../ui/Bubble';
 import { CollectableIcon } from '../ui/CollectableIcon';
@@ -168,7 +169,7 @@ export class RiverScene extends Phaser.Scene {
 
     this.held = { left: holdKeys(this, [KeyName.Left, KeyName.A]), right: holdKeys(this, [KeyName.Right, KeyName.D]), ahead: holdKeys(this, [KeyName.Up, KeyName.W]), back: holdKeys(this, [KeyName.Down, KeyName.S]) };
     onKey(this, KeyName.Escape, () => pause(this));
-    showStage(this, 2, 1);
+    showStage(this, Stage.River);
   }
 
   override update(time: number, delta: number): void {

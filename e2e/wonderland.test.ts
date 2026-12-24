@@ -25,7 +25,7 @@ async function saved(game: Game): Promise<unknown> {
 
 test('wonderland/landing:r1s1#b4gwh Elfos falls, lies, sits and stands up', async ({ game }) => {
   await game.open();
-  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'landing', chaptersDone: 1, dr47: false })));
+  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'landing', dr47: false })));
   await game.reload();
   await game.click('Continue');
   const phases: string[] = [];
@@ -37,7 +37,7 @@ test('wonderland/landing:r1s1#b4gwh Elfos falls, lies, sits and stands up', asyn
 });
 
 test('wonderland/landing:r2s1#cte88 wonderland/landing:r2s2#xnp95 wonderland/landing:r3s1#ydf8k Elfos walks along the path and into its depth, to the door', async ({ game, page }) => {
-  await game.toActTwo('landing');
+  await game.continueAt('landing');
   const start = landingOf(await game.advance(2000));
   await page.keyboard.down('w');
   const far = landingOf(await game.advance(3000));
@@ -51,7 +51,7 @@ test('wonderland/landing:r2s1#cte88 wonderland/landing:r2s2#xnp95 wonderland/lan
 });
 
 test('wonderland/landing:r2s3#m5g2t a held mouse button leads Elfos', async ({ game, page }) => {
-  await game.toActTwo('landing');
+  await game.continueAt('landing');
   const before = landingOf(await game.advance(2000)).x;
   const canvas = await page.locator('canvas').boundingBox();
   if (canvas === null) throw new Error('there is no canvas');
@@ -63,12 +63,12 @@ test('wonderland/landing:r2s3#m5g2t a held mouse button leads Elfos', async ({ g
 });
 
 test('wonderland/landing:r3s2#vmx52 Escape leads to the menu', async ({ game }) => {
-  await game.toActTwo('landing');
+  await game.continueAt('landing');
   expect((await game.toMenu()).scenes).toEqual(['Pit', 'Menu']);
 });
 
 test('wonderland/door:r1s1#b4ax6 wonderland/door:r1s2#qdm3r wonderland/door:r1s3#d4r9v the door speaks, and answers what Elfos says', async ({ game }) => {
-  await game.toActTwo('door');
+  await game.continueAt('door');
   const [first] = doorOf(await game.advance()).choices;
   expect(hasText(await game.press('Enter'), first)).toBe(true);
   const answer = doorOf(await game.press('Enter'));
@@ -79,13 +79,13 @@ test('wonderland/door:r1s1#b4ax6 wonderland/door:r1s2#qdm3r wonderland/door:r1s3
 });
 
 test('wonderland/door:r1s4#x7vxj a click chooses a line', async ({ game }) => {
-  await game.toActTwo('door');
+  await game.continueAt('door');
   const { choices } = doorOf(await game.press('Enter'));
   expect(doorOf(await game.click(`  ${choices[1]}`)).passage).not.toBe('Start');
 });
 
 test('wonderland/door:r1s5#aj5t8 the talk goes on in another language', async ({ game }) => {
-  await game.toActTwo('door');
+  await game.continueAt('door');
   await game.press('Enter');
   const english = doorOf(await game.press('Enter'));
   const russian = doorOf(await game.clickFlag('ru'));
@@ -95,7 +95,7 @@ test('wonderland/door:r1s5#aj5t8 the talk goes on in another language', async ({
 });
 
 test('wonderland/door:r2s1#wkm8e wonderland/door:r2s2#jb45x wonderland/door:r4s3#sytv3 slaps open the door, and DR-47 stays', async ({ game }) => {
-  await game.toActTwo('door');
+  await game.continueAt('door');
   expect(doorOf(await game.press('Space'))).toMatchObject({ phase: 'talking', passage: 'Slap 1', slaps: 1 });
   await game.advance(600);
   await game.press('Space');
@@ -109,7 +109,7 @@ test('wonderland/door:r2s1#wkm8e wonderland/door:r2s2#jb45x wonderland/door:r4s3
 
 test('wonderland/door:r2s4#c9z6z DR-47 remembers every slap', async ({ game }) => {
   const note = 'DR-47 will remember that.';
-  expect(hasText(await game.toActTwo('door'), note)).toBe(false);
+  expect(hasText(await game.continueAt('door'), note)).toBe(false);
   await game.press('Space');
   const slapped = await game.advance(600);
   expect(hasText(slapped, note)).toBe(true);
@@ -119,7 +119,7 @@ test('wonderland/door:r2s4#c9z6z DR-47 remembers every slap', async ({ game }) =
 });
 
 test('wonderland/door:r2s3#geyx8 wonderland/door:r3s2#e5v6n a click beside the keys slaps the door, one on a key enters its digit', async ({ game, page }) => {
-  await game.toActTwo('door');
+  await game.continueAt('door');
   expect(doorOf(await game.click('5'))).toMatchObject({ typed: '5', slaps: 0 });
   const canvas = await page.locator('canvas').boundingBox();
   if (canvas === null) throw new Error('there is no canvas');
@@ -128,14 +128,14 @@ test('wonderland/door:r2s3#geyx8 wonderland/door:r3s2#e5v6n a click beside the k
 });
 
 test('wonderland/door:r3s1#tz8c9 a wrong code costs one cell of the health', async ({ game }) => {
-  await game.toActTwo('door');
+  await game.continueAt('door');
   expect(doorOf(await enter(game, '1111'))).toMatchObject({ passage: 'Shock 1', hp: 1 });
   await game.advance(1200);
   expect(doorOf(await enter(game, '1112'))).toMatchObject({ passage: 'Shock 2', hp: 0 });
 });
 
 test('wonderland/health:r1s1#a7nfj the health comes when Elfos can walk', async ({ game }) => {
-  let state = await game.toActTwo('landing');
+  let state = await game.continueAt('landing');
   for (let i = 0; i < 60 && landingOf(state).phase !== 'walking'; i++) {
     expect(hasText(state, 'HP')).toBe(false);
     state = await game.advance();
@@ -145,7 +145,7 @@ test('wonderland/health:r1s1#a7nfj the health comes when Elfos can walk', async 
 
 /** Two wrong codes. */
 async function die(game: Game): Promise<GameSnapshot> {
-  await game.toActTwo('door');
+  await game.continueAt('door');
   await enter(game, '1111');
   await game.advance(1200);
   expect(doorOf(await enter(game, '1112'))).toMatchObject({ phase: 'dead', hp: 0 });
@@ -170,7 +170,7 @@ test('wonderland/health:r2s3#dg4wx Escape leads from the game over to the menu',
 });
 
 async function takeAlong(game: Game, code: string): Promise<void> {
-  await game.toActTwo('door');
+  await game.continueAt('door');
   expect(doorOf(await enter(game, code))).toMatchObject({ phase: 'unlocked', passage: 'Factory Reset', joined: true });
   await game.press('Enter');
   await game.press('Enter');
@@ -188,13 +188,21 @@ test('wonderland/door:r4s2#f4vvk so does 1234', async ({ game }) => {
 });
 
 test('save:r2s3#tta88 "Continue" goes on at the door', async ({ game }) => {
-  expect((await game.toActTwo('door')).scenes).toEqual(['Door']);
+  expect((await game.continueAt('door')).scenes).toEqual(['Door']);
 });
 
-test('menu/acts:r2s3#x646z act two can be started from the menu', async ({ game }) => {
-  await game.toActTwo('door');
+test('menu/stages:r1s3#fsnc8 the list has the stages he has come to', async ({ game }) => {
+  await game.continueAt('river');
   await game.toMenu();
-  await game.click('Acts');
-  await game.click('2. Into the Deep');
+  const { texts } = await game.click('Stages');
+  const stages = texts.map(({ text }) => text).filter((text) => /\d\. /.test(text));
+  expect(stages).toHaveLength(3);
+});
+
+test('menu/stages:r2s3#x646z a stage begins with the way to its game', async ({ game }) => {
+  await game.continueAt('door');
+  await game.toMenu();
+  await game.click('Stages');
+  await game.click('3. The river');
   expect((await game.advance(2500)).scenes).toEqual(['Landing']);
 });

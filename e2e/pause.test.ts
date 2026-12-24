@@ -1,11 +1,11 @@
 import { expect, hasText, type Game, languages, test } from './game';
 
-const OPENS: readonly { stage: string; open: (game: Game) => Promise<unknown>; words: readonly string[] }[] = [
-  { stage: 'the booth', open: async (game) => { await game.open(); await game.toBooth(-1); }, words: ['ACT 1', 'STAGE 1'] },
-  { stage: 'the cellar', open: (game) => game.toCellar(-1), words: ['ACT 1', 'STAGE 2'] },
-  { stage: 'the river', open: (game) => game.toActTwo('river', -1), words: ['ACT 2', 'STAGE 1'] },
-  { stage: 'the tea party', open: (game) => game.toActTwo('tea', -1), words: ['ACT 2', 'STAGE 2'] },
-  { stage: 'the climb', open: (game) => game.toActTwo('clouds', -1), words: ['ACT 2', 'STAGE 3'] },
+const OPENS: readonly { stage: string; open: (game: Game) => Promise<unknown>; words: string }[] = [
+  { stage: 'the booth', open: async (game) => { await game.open(); await game.toBooth(-1); }, words: 'STAGE 1' },
+  { stage: 'the cellar', open: (game) => game.toCellar(-1), words: 'STAGE 2' },
+  { stage: 'the river', open: (game) => game.continueAt('river', -1), words: 'STAGE 3' },
+  { stage: 'the tea party', open: (game) => game.continueAt('tea', -1), words: 'STAGE 4' },
+  { stage: 'the climb', open: (game) => game.continueAt('clouds', -1), words: 'STAGE 5' },
 ];
 
 for (const { stage, open, words } of OPENS) {
@@ -13,14 +13,15 @@ for (const { stage, open, words } of OPENS) {
     await open(game);
     let state = await game.advance();
     for (let i = 0; i < 80 && !hasText(state, 'STAGE'); i++) state = await game.advance();
-    for (const word of words) expect(hasText(state, word)).toBe(true);
+    expect(hasText(state, words)).toBe(true);
+    expect(hasText(state, 'ACT')).toBe(false);
     expect(hasText(await game.advance(3000), 'STAGE')).toBe(false);
   });
 }
 
 for (const { place, checkpoint, ms } of [{ place: 'the bottom of the pit', checkpoint: 'landing', ms: 3000 }, { place: 'the beach', checkpoint: 'beach', ms: 3000 }, { place: 'the fight', checkpoint: 'host', ms: 9500 }, { place: 'the caterpillar', checkpoint: 'caterpillar', ms: 4000 }] as const) {
   test(`screens/stages:r1s2#wc8tv ${place} is no stage of its own`, async ({ game }) => {
-    let state = await game.toActTwo(checkpoint, -1);
+    let state = await game.continueAt(checkpoint, -1);
     for (let gone = 0; gone < ms; gone += 250) {
       expect(hasText(state, 'STAGE')).toBe(false);
       state = await game.advance(250);
@@ -29,7 +30,7 @@ for (const { place, checkpoint, ms } of [{ place: 'the bottom of the pit', check
 }
 
 test('screens/pause:r1s1#t4crr screens/pause:r2s1#q4jqy Escape stops a game, and lets it go on', async ({ game, page }) => {
-  await game.toActTwo('landing');
+  await game.continueAt('landing');
   await game.advance(2000);
   await page.keyboard.down('d');
   const before = (await game.advance(500)).landing;
@@ -47,7 +48,7 @@ test('screens/pause:r1s1#t4crr screens/pause:r2s1#q4jqy Escape stops a game, and
 });
 
 test('screens/pause:r1s2#a2kwx screens/pause:r1s3#f7yys the pause button opens it, and the sound and the flags are in it', async ({ game, page }) => {
-  const playing = await game.toActTwo('door');
+  const playing = await game.continueAt('door');
   expect([...playing.soundButtons, ...playing.flags].some((button) => button.visible)).toBe(false);
   const canvas = await page.locator('canvas').boundingBox();
   if (canvas === null) throw new Error('there is no canvas');
@@ -60,7 +61,7 @@ test('screens/pause:r1s2#a2kwx screens/pause:r1s3#f7yys the pause button opens i
 });
 
 test('screens/pause:r2s2#p6brq the pause leads to the menu', async ({ game }) => {
-  await game.toActTwo('river');
+  await game.continueAt('river');
   await game.press('Escape');
   expect((await game.click('Quit to the menu')).scenes).toEqual(['Pit', 'Menu']);
   expect((await game.advance(3000)).scenes).toEqual(['Pit', 'Menu']);

@@ -35,21 +35,21 @@ test('save:r3s1#exnb2 a damaged save is reported and counts as none', async ({ g
 });
 
 test('save:r2s4#r4tde "Continue" goes on in the river', async ({ game }) => {
-  expect((await game.toActTwo('river')).scenes).toEqual(['River']);
+  expect((await game.continueAt('river')).scenes).toEqual(['River']);
 });
 
 test('save:r2s5#vn6j3 when all has been played "Continue" is the climb again', async ({ game }) => {
   await game.open();
-  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'after-clouds', chaptersDone: 1, dr47: true })));
+  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'after-clouds', dr47: true })));
   await game.reload();
-  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Acts', 'Collection', 'Credits', 'Exit']);
+  expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Stages', 'Collection', 'Credits', 'Exit']);
   await game.click('Continue');
   expect((await game.advance(2500)).scenes).toEqual(['Clouds']);
 });
 
 test('save:r2s6#wxe7t whoever had won the fight when there was no more goes on with the caterpillar', async ({ game }) => {
   await game.open();
-  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'after-host', chaptersDone: 1, dr47: true })));
+  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'after-host', dr47: true })));
   await game.reload();
   await game.click('Continue');
   expect((await game.advance(2500)).scenes).toEqual(['Caterpillar']);

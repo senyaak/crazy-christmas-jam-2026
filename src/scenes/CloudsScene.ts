@@ -5,6 +5,7 @@ import { BANK, BRANCH, CloudKind, GROUND, SKY } from '../clouds/sky';
 import { Checkpoint, fullHp, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
+import { Stage } from '../stages';
 import { onLanguageChange, texts } from '../text/language';
 import { HealthBar } from '../ui/HealthBar';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
@@ -69,6 +70,11 @@ export interface CloudsSnapshot {
   scroll: { x: number; y: number };
 }
 
+/** Goes a part of the way, and the last half pixel at once. */
+function nearer(from: number, to: number, part: number): number {
+  return Math.abs(to - from) < 0.5 ? to : Phaser.Math.Linear(from, to, part);
+}
+
 /** Over the smoke of the caterpillar, from her bank of smoke to the right and up into the crown of an oak. */
 export class CloudsScene extends Phaser.Scene {
   private phase = CloudsPhase.Climbing;
@@ -83,6 +89,8 @@ export class CloudsScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private struggle!: Phaser.GameObjects.Text;
   private bar!: Phaser.GameObjects.Graphics;
+  /** Where the picture is, more exactly than in pixels. */
+  private view = { x: 0, y: 0 };
   private jumps = false;
   private held!: Record<'left' | 'right' | 'jump', () => boolean>;
 
@@ -103,7 +111,8 @@ export class CloudsScene extends Phaser.Scene {
     this.jumps = false;
     const camera = this.cameras.main;
     camera.setBounds(0, 0, SKY.width, SKY.height).fadeIn(400, ...FOG.fade);
-    camera.scrollY = SKY.height - GAME_HEIGHT;
+    this.view = { x: 0, y: SKY.height - GAME_HEIGHT };
+    camera.setScroll(this.view.x, this.view.y);
     playMusic(this, Asset.SkyMusic);
 
     this.sky = [0, 1].map(() => this.add.image(0, 0, Asset.Sky).setOrigin(0).setScrollFactor(0));
@@ -138,7 +147,7 @@ export class CloudsScene extends Phaser.Scene {
       if (this.climb.isCaught || pointer.y + camera.scrollY < this.climb.y - ABOVE) this.jumps = true;
     });
     onKey(this, KeyName.Escape, () => pause(this));
-    showStage(this, 2, 3);
+    showStage(this, Stage.Clouds);
   }
 
   override update(time: number, delta: number): void {
@@ -217,10 +226,12 @@ export class CloudsScene extends Phaser.Scene {
 
   private follow(seconds: number): void {
     if (this.phase === CloudsPhase.Arrived) return;
-    const camera = this.cameras.main;
+    const { climb, view } = this;
     const part = Math.min(1, seconds * VIEW.follows);
-    camera.scrollX = Phaser.Math.Linear(camera.scrollX, Phaser.Math.Clamp(this.climb.x - VIEW.aside, 0, SKY.width - GAME_WIDTH), part);
-    camera.scrollY = Phaser.Math.Linear(camera.scrollY, Phaser.Math.Clamp(this.climb.y - VIEW.below, 0, SKY.height - GAME_HEIGHT), part);
+    view.x = nearer(view.x, Phaser.Math.Clamp(climb.x - VIEW.aside, 0, SKY.width - GAME_WIDTH), part);
+    view.y = nearer(view.y, Phaser.Math.Clamp(climb.y - VIEW.below, 0, SKY.height - GAME_HEIGHT), part);
+    // Were each rounded for itself, Elfos would tremble in a picture that goes along with him
+    this.cameras.main.setScroll(Math.round(climb.x) - Math.round(climb.x - view.x), Math.round(climb.y) - Math.round(climb.y - view.y));
   }
 
   private draw(time: number): void {
@@ -230,7 +241,7 @@ export class CloudsScene extends Phaser.Scene {
     this.fetcher.setVisible(this.climb.fetcher !== null);
     if (this.climb.fetcher !== null) this.drawPelican(this.fetcher, this.climb.fetcher, time);
     if (this.phase === CloudsPhase.Climbing) this.drawElfos(time);
-    else this.elfos.setPosition(this.climb.x, this.climb.y + SINKS);
+    else this.elfos.setPosition(Math.round(this.climb.x), Math.round(this.climb.y) + SINKS);
   }
 
   /** From below to above it goes from its lower end to its upper one. */
@@ -260,7 +271,11 @@ export class CloudsScene extends Phaser.Scene {
     }
   }
 
-  private drawCloud(image: Phaser.GameObjects.Image, { kind, x, y, width, strain, gone }: Cloud, time: number): void {
+  private drawCloud(image: Phaser.GameObjects.Image, { id, kind, x: exactX, y: exactY, width, strain, gone }: Cloud, time: number): void {
+    const { climb } = this;
+    // What he stands on keeps its place under him
+    const x = climb.on === id ? Math.round(climb.x) + Math.round(exactX - climb.x) : Math.round(exactX);
+    const y = Math.round(exactY);
     const scale = (width * CLOUD.wider) / CLOUD.width;
     if (kind !== CloudKind.Thin) {
       image.setPosition(x, y).setScale(scale);
@@ -282,7 +297,7 @@ export class CloudsScene extends Phaser.Scene {
 
   private drawPelican(sprite: Phaser.GameObjects.Sprite, { id, x, y, way, holds }: Pelican, time: number): void {
     const beat = Math.floor(time / (holds ? FLAP_MS.carries : FLAP_MS.flies)) + id;
-    sprite.setPosition(x, y).setFlipX(way < 0).setOrigin(way < 0 ? 1 - BIRD_ORIGIN[0] : BIRD_ORIGIN[0], BIRD_ORIGIN[1]).setFrame(FLAPS[beat % FLAPS.length]);
+    sprite.setPosition(Math.round(x), Math.round(y)).setFlipX(way < 0).setOrigin(way < 0 ? 1 - BIRD_ORIGIN[0] : BIRD_ORIGIN[0], BIRD_ORIGIN[1]).setFrame(FLAPS[beat % FLAPS.length]);
   }
 
   private drawElfos(time: number): void {
@@ -297,7 +312,7 @@ export class CloudsScene extends Phaser.Scene {
       return;
     }
     const way = climb.facing < 0 ? Walk.Left : Walk.Right;
-    elfos.setCrop().setAngle(0).setDepth(DEPTH.elfos).setPosition(climb.x, climb.y + SINKS).setAlpha(climb.safe > 0 && Math.floor(time / 70) % 2 === 0 ? 0.4 : 1);
+    elfos.setCrop().setAngle(0).setDepth(DEPTH.elfos).setPosition(Math.round(climb.x), Math.round(climb.y) + SINKS).setAlpha(climb.safe > 0 && Math.floor(time / 70) % 2 === 0 ? 0.4 : 1);
     if (!climb.onGround) {
       elfos.stop();
       elfos.setFrame(climb.facing < 0 ? 'jump_left/0' : 'jump_right/0');

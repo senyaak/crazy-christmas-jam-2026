@@ -9,7 +9,7 @@ All that is written MUST be in the language, at once; only the name of the game 
 
 - **S1.** `#vkd2r` WHEN the player clicks a flag THEN the language is that of the flag, and only this flag stands out.
 - **S2.** `#n9xge` WHEN the language is Russian THEN the cashier asks and the race explains itself in Russian.
-- **S3.** `#ss357` WHEN the player clicks the Russian flag in the menu, the acts or the credits THEN they are in Russian at once.
+- **S3.** `#ss357` WHEN the player clicks the Russian flag in the menu, the stages or the credits THEN they are in Russian at once.
 
 ## R2. Santa speaks each language
 

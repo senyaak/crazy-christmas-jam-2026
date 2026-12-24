@@ -28,12 +28,15 @@ export const en: Texts = {
     items: {
       [MenuItem.NewGame]: 'New game',
       [MenuItem.Continue]: 'Continue',
-      [MenuItem.Acts]: 'Acts',
+      [MenuItem.Stages]: 'Stages',
       [MenuItem.Collection]: 'Collection',
       [MenuItem.Credits]: 'Credits',
       [MenuItem.Exit]: 'Exit',
-      [MenuItem.ActOne]: '1. Payday',
-      [MenuItem.ActTwo]: '2. Into the Deep',
+      [MenuItem.StageRaces]: '1. The races',
+      [MenuItem.StageCellar]: '2. The cellar',
+      [MenuItem.StageRiver]: '3. The river',
+      [MenuItem.StageTea]: '4. The tea party',
+      [MenuItem.StageClouds]: '5. The clouds',
       [MenuItem.Back]: 'Back',
       [MenuItem.Booth]: 'The bets',
       [MenuItem.Cellar]: 'The cellar',
@@ -176,8 +179,5 @@ export const en: Texts = {
     title: 'To be continued...',
     hint: 'Space: menu',
   },
-  actEnd: {
-    title: 'End of\nact one',
-    hint: 'Space: next   Esc: menu',
-  },
+  fallHint: 'Space: next   Esc: menu',
 };

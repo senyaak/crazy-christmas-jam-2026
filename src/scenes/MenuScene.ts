@@ -3,6 +3,7 @@ import { Asset } from '../assets';
 import { Milestone, milestones } from '../milestones';
 import { readSave, startNewGame } from '../save';
 import { playMusic } from '../sound/music';
+import { furthestStage, Stage } from '../stages';
 import { StoryKey } from '../story/stories';
 import { onLanguageChange, texts } from '../text/language';
 import { MenuItem } from '../text/texts';
@@ -81,7 +82,7 @@ export class MenuScene extends Phaser.Scene {
     const save = readSave();
     const scene = continueAt(save);
     if (scene !== null) items.push({ item: MenuItem.Continue, press: () => this.fallInto(scene) });
-    if (save !== null && save.chaptersDone > 0) items.push({ item: MenuItem.Acts, press: () => open(this, SceneKey.Acts) });
+    if (save !== null && furthestStage(save.furthest) > Stage.Races) items.push({ item: MenuItem.Stages, press: () => open(this, SceneKey.Stages) });
     items.push(
       { item: MenuItem.Collection, press: () => open(this, SceneKey.Collection, { game: null }) },
       { item: MenuItem.Credits, press: () => open(this, SceneKey.Credits) },

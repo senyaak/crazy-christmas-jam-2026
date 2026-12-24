@@ -4,6 +4,7 @@ import { Checkpoint, Collectable, healthFor, keep, reach } from '../save';
 import { playMusic } from '../sound/music';
 import { HOST, HOST_X, TABLE_TOP, TEA_PARTY } from '../tea/layout';
 import { playEffect } from '../sound/effects';
+import { Stage } from '../stages';
 import { texts } from '../text/language';
 import { TeaEvent, TeaParty } from '../tea/TeaParty';
 import { CollectableIcon } from '../ui/CollectableIcon';
@@ -43,7 +44,7 @@ export class TeaScene extends PartyScene<TeaParty> {
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.icon = new CollectableIcon(this, Collectable.Acorn);
     addHost(this, HOST_X, HOST.foot);
-    showStage(this, 2, 2);
+    showStage(this, Stage.Tea);
   }
 
   protected handle(event: TeaEvent): void {

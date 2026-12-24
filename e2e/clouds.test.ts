@@ -112,7 +112,7 @@ test('wonderland/clouds:r2s2#kdjd8 whoever struggles gets out of the beak high u
 });
 
 test('wonderland/clouds:r1s4#kq6qn the mouse leads him', async ({ game, page }) => {
-  const before = cloudsOf(await game.toActTwo('clouds', 4000));
+  const before = cloudsOf(await game.continueAt('clouds', 4000));
   const canvas = await page.locator('canvas').boundingBox();
   if (canvas === null) throw new Error('there is no canvas');
   await page.mouse.move(canvas.x + canvas.width * 0.9, canvas.y + canvas.height * 0.4);
@@ -156,7 +156,7 @@ async function replay(game: Game, pressed: readonly Controls[]): Promise<GameSna
 test('wonderland/clouds:r3s1#ee3nv there is a way to the oak', async ({ game, page }) => {
   // The whole climb, jump by jump
   test.slow();
-  const { time } = cloudsOf(await game.toActTwo('clouds', 3500));
+  const { time } = cloudsOf(await game.continueAt('clouds', 3500));
   const climb = new Climb();
   while (climb.time < time - STEP / 2) climb.step(STEP, STILL);
   const pressed = climbUp(climb, 150);

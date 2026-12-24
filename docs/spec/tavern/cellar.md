@@ -19,7 +19,7 @@ When 24 peas are sorted, one MUST fall from the table and roll behind the barrel
 player leads Elfos after it.
 
 - **S1.** `#ykyd2` WHEN 24 peas are sorted THEN a pea rolls away and Santa says so.
-- **S2.** `#e3jep` WHEN the pea is gone and the player holds D THEN Elfos walks to the barrel, falls down behind it, and the act ends ([end.md](end.md)).
+- **S2.** `#e3jep` WHEN the pea is gone and the player holds D THEN Elfos walks to the barrel, falls down behind it, and the stage ends ([end.md](end.md)).
 - **S3.** `#a5zjf` WHEN the pea is gone and the player does nothing THEN Elfos stays where he is.
 - **S4.** `#tzt25` WHEN the player holds the mouse button to the right of Elfos THEN he walks to the right.
 

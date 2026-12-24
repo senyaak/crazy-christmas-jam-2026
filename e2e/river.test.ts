@@ -12,7 +12,7 @@ function riverOf(state: GameSnapshot): RiverSnapshot {
 }
 
 async function toRiding(game: Game): Promise<RiverSnapshot> {
-  return riverOf(await game.toActTwo('river').then(() => game.advance(2500)));
+  return riverOf(await game.continueAt('river').then(() => game.advance(2500)));
 }
 
 /** Steers with the keys to where it is told, step by step, for as long as it is told. */
@@ -39,7 +39,7 @@ function overRamps({ at, ramp }: RiverSnapshot, lane: number): number {
 }
 
 test('wonderland/river:r1s1#petj8 Elfos splashes about until the door comes by', async ({ game }) => {
-  expect(riverOf(await game.toActTwo('river')).phase).toBe('floundering');
+  expect(riverOf(await game.continueAt('river')).phase).toBe('floundering');
   expect(riverOf(await game.advance(2500)).phase).toBe('riding');
 });
 
@@ -121,13 +121,13 @@ test('wonderland/river:r4s2#gcx8y without the ramps the wave gets him', async ({
 });
 
 test('wonderland/river:r6s1#pjta7 DR-47 speaks from the pocket', async ({ game }) => {
-  const state = await game.toActTwo('river', 3300, { dr47: true });
+  const state = await game.continueAt('river', 3300, { dr47: true });
   expect(hasText(state, 'Conclusion: I like it.')).toBe(true);
   expect(hasText(await game.advance(5000), 'Conclusion')).toBe(false);
 });
 
 test('wonderland/river:r6s2#y78e9 the wave takes DR-47 off the door', async ({ game }) => {
-  expect(hasText(await game.toActTwo('river', 3300), 'Conclusion')).toBe(false);
+  expect(hasText(await game.continueAt('river', 3300), 'Conclusion')).toBe(false);
   await toRiding(game);
   expect(hasText(await game.advance(1200), 'Mistress!!!')).toBe(true);
   expect(hasText(await game.advance(4000), 'Mistress!!!')).toBe(false);
@@ -141,7 +141,7 @@ test('wonderland/river:r7s1#j23e6 wonderland/river:r7s2#y2s5y the shoe of Alice 
   expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
   expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"found":["shoe"]');
 
-  expect(riverOf(await game.toActTwo('river', 3000, { found: ['shoe'] })).shoe).not.toBeNull();
+  expect(riverOf(await game.continueAt('river', 3000, { found: ['shoe'] })).shoe).not.toBeNull();
 });
 
 test('wonderland/river:r7s3#qth5j the shoe gives a cell back, and a new one the first time', () => {

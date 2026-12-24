@@ -2,16 +2,19 @@ import type { Complaint } from '../race/Race';
 import type { Achievement, Collectable } from '../save';
 import type { Line } from '../story/stories';
 
-/** What can be chosen in the menu, the acts and the credits. */
+/** What can be chosen in the menu, the stages and the credits. */
 export enum MenuItem {
   NewGame = 'newGame',
   Continue = 'continue',
-  Acts = 'acts',
+  Stages = 'stages',
   Collection = 'collection',
   Credits = 'credits',
   Exit = 'exit',
-  ActOne = 'actOne',
-  ActTwo = 'actTwo',
+  StageRaces = 'stageRaces',
+  StageCellar = 'stageCellar',
+  StageRiver = 'stageRiver',
+  StageTea = 'stageTea',
+  StageClouds = 'stageClouds',
   Back = 'back',
   Booth = 'booth',
   Cellar = 'cellar',
@@ -130,8 +133,6 @@ export interface Texts {
     title: string;
     hint: string;
   };
-  actEnd: {
-    title: string;
-    hint: string;
-  };
+  /** While he falls from the cellar down the pit. */
+  fallHint: string;
 }

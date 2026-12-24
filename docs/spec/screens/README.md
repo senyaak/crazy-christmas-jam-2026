@@ -2,4 +2,4 @@
 
 - [screens.md](screens.md) — going from one screen to the next
 - [pause.md](pause.md) — stopping a game
-- [stages.md](stages.md) — acts and stages
+- [stages.md](stages.md) — the stages and how they are counted

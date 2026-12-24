@@ -7,7 +7,7 @@ import { DROP_MS, type PitScene } from './PitScene';
 // second time in another direction, and the next one is always alone.
 
 /** The screens with the pit behind them. */
-const OVER_PIT: readonly string[] = [SceneKey.Menu, SceneKey.Acts, SceneKey.Collection, SceneKey.Credits];
+const OVER_PIT: readonly string[] = [SceneKey.Menu, SceneKey.Stages, SceneKey.Collection, SceneKey.Credits];
 
 export interface Fade {
   ms: number;

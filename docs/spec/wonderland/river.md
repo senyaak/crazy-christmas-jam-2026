@@ -35,7 +35,7 @@ The wave MUST come nearer all the time; only the ramps on the water take Elfos a
 - **S2.** `#gcx8y` WHEN the wave has come up to Elfos THEN he drowns, and the game is over.
 - **S3.** `#b5p8f` WHEN the door flies over a reef, a rock or a dodo THEN nothing happens to Elfos.
 
-## R5. At the end of the river act two goes on
+## R5. At the end of the river the beach comes
 
 - **S1.** `#dmsd3` WHEN Elfos has kept to the way through down to the end THEN the river is behind him, and the save says so.
 

@@ -52,16 +52,16 @@ async function runTo(game: Game, x: number): Promise<TeaSnapshot> {
 }
 
 async function toTea(game: Game): Promise<TeaSnapshot> {
-  return teaOf(await game.toActTwo('tea', 1500));
+  return teaOf(await game.continueAt('tea', 1500));
 }
 
 test('wonderland/beach:r1s1#szf58 the door is washed ashore', async ({ game }) => {
-  expect(beachOf(await game.toActTwo('beach', 1500)).phase).toBe('coming');
+  expect(beachOf(await game.continueAt('beach', 1500)).phase).toBe('coming');
   expect(beachOf(await game.advance(2500)).phase).toBe('walking');
 });
 
 test('wonderland/beach:r2s1#hgc4q the path leads into the wood', async ({ game, page }) => {
-  await game.toActTwo('beach', 3000);
+  await game.continueAt('beach', 3000);
   await page.keyboard.down('d');
   const state = await game.advance(8000);
   await page.keyboard.up('d');
@@ -70,7 +70,7 @@ test('wonderland/beach:r2s1#hgc4q the path leads into the wood', async ({ game, 
 
 /** From the end of the beach into the wood. */
 async function toWood(game: Game, dr47: boolean): Promise<GameSnapshot> {
-  await game.toActTwo('beach', 3000, { dr47 });
+  await game.continueAt('beach', 3000, { dr47 });
   await game.page.keyboard.down('d');
   let state = await game.advance(5000);
   while (!state.scenes.includes('Wood')) state = await game.advance(100);
@@ -420,7 +420,7 @@ test('wonderland/tea:r9s2#kbt4w the golden acorn behind the leaves is kept', asy
   // The whole way up, move by move: with other tests beside it it takes all the time that a test has
   test.slow();
   // With what he can have found before
-  await game.toActTwo('tea', 1500, { found: ['dr47', 'shoe'] });
+  await game.continueAt('tea', 1500, { found: ['dr47', 'shoe'] });
   const climber = new Climber([...CROWN.filter(({ from }) => from < NOOK.from), { ...NOOK, from: GOLDEN.x - 15, to: GOLDEN.x + 15 }]);
   let state = teaOf(await game.advance());
   expect(state.golden).not.toBe(null);
@@ -442,7 +442,7 @@ test('wonderland/tea:r9s2#kbt4w the golden acorn behind the leaves is kept', asy
   expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
   const save = await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'));
   expect(save).toContain('"found":["dr47","shoe","acorn"]');
-  expect(teaOf(await game.toActTwo('tea', 1500, { found: ['acorn'] })).golden).not.toBe(null);
+  expect(teaOf(await game.continueAt('tea', 1500, { found: ['acorn'] })).golden).not.toBe(null);
 });
 
 test('wonderland/tea:r9s3#z8539 the golden acorn gives a cell back, and a new one the first time', () => {
@@ -578,7 +578,7 @@ test('wonderland/tea:r4s4#c5jf8 without health the game is over', async ({ game,
 });
 
 test('wonderland/tea:r5s1#vyb4a wonderland/tea:r5s2#nz4x2 over all the tables to the one in the hat', async ({ game, page }) => {
-  let state = await game.toActTwo('tea', 1500);
+  let state = await game.continueAt('tea', 1500);
   let held: 'a' | 'd' | null = null;
   while (state.tea !== null && state.tea.phase === 'playing') {
     const { run, jump, use } = runParty(state.tea);

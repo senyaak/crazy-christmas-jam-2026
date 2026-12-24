@@ -3,7 +3,7 @@ import { Asset, Walk } from '../assets';
 import { Milestone, milestones } from '../milestones';
 import { BoothScene } from '../scenes/BoothScene';
 import { CellarScene, type CellarSnapshot } from '../scenes/CellarScene';
-import { ActsScene } from '../scenes/ActsScene';
+import { StagesScene } from '../scenes/StagesScene';
 import { CollectionScene } from '../scenes/CollectionScene';
 import { CreditsScene } from '../scenes/CreditsScene';
 import { DoorScene, type DoorSnapshot } from '../scenes/DoorScene';
@@ -134,7 +134,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
         const { centerX, centerY } = text.getBounds();
         return { text: text.text, x: centerX, y: centerY };
       });
-    const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof ActsScene || scene instanceof CreditsScene || scene instanceof CollectionScene || scene instanceof LevelsScene || scene instanceof PauseScene);
+    const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof StagesScene || scene instanceof CreditsScene || scene instanceof CollectionScene || scene instanceof LevelsScene || scene instanceof PauseScene);
     const pit = scenes.find((scene) => scene instanceof PitScene);
     const music = game.sound.get<Phaser.Sound.WebAudioSound>(Asset.MenuMusic);
     const story = scenes.find((scene) => scene instanceof StoryScene);

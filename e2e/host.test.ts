@@ -47,11 +47,11 @@ function throwHead(duel: Duel): TeaEvent[] {
 }
 
 async function toFight(game: Game): Promise<TeaSnapshot> {
-  return teaOf(await game.toActTwo('host', 9500));
+  return teaOf(await game.continueAt('host', 9500));
 }
 
 test('wonderland/host:r1s1#r5cmj wonderland/host:r1s2#sac3s a poke, and the head falls off, and the hat for good', async ({ game }) => {
-  expect(teaOf(await game.toActTwo('host', 3000))).toMatchObject({ phase: 'opening', host: { hat: true } });
+  expect(teaOf(await game.continueAt('host', 3000))).toMatchObject({ phase: 'opening', host: { hat: true } });
   expect(teaOf(await game.advance(5500))).toMatchObject({ phase: 'playing', hp: 2, host: { hat: false, hp: 4, head: 'on' } });
 });
 
@@ -96,7 +96,7 @@ test('wonderland/host:r3s2#fjdd3 wonderland/host:r3s3#h3x8g wonderland/host:r3s4
   // A whole fight, move by move: with other tests beside it it takes nearly all the time that a test has
   test.slow();
   // With all that can be found: the hand of the test is not as steady as that of a player
-  let tea = teaOf(await game.toActTwo('host', 9500, { dr47: true, found: ['dr47', 'shoe', 'acorn'] }));
+  let tea = teaOf(await game.continueAt('host', 9500, { dr47: true, found: ['dr47', 'shoe', 'acorn'] }));
   let held: 'a' | 'd' | null = null;
   while (tea.phase === 'playing') {
     const { run, jump, use } = fight(tea);
@@ -144,7 +144,7 @@ function headWay(part: number): { x: number; y: number }[] {
 }
 
 test('wonderland/host:r2s10#k382d the head boils before he throws it, is hot until it lies, and cools down', async ({ game }) => {
-  let tea = teaOf(await game.toActTwo('host', 9500, { found: ['dr47', 'shoe', 'acorn'] }));
+  let tea = teaOf(await game.continueAt('host', 9500, { found: ['dr47', 'shoe', 'acorn'] }));
   const hostOf = (): NonNullable<TeaSnapshot['host']> => {
     if (tea.host === null) throw new Error('there is no host');
     return tea.host;

@@ -4,7 +4,7 @@
 
 He MUST fall from above, lie flat, sit up, and stand up before the player can move him.
 
-- **S1.** `#b4gwh` WHEN the act begins THEN Elfos falls, lies on the ground, sits, and then can be moved.
+- **S1.** `#b4gwh` WHEN he has come down the pit THEN Elfos falls, lies on the ground, sits, and then can be moved.
 
 ## R2. The floor has depth
 
