@@ -13,6 +13,8 @@ export enum KeyName {
   Enter = 'Enter',
   Space = 'Space',
   Escape = 'Escape',
+  AltLeft = 'AltLeft',
+  AltRight = 'AltRight',
 }
 
 /** Tells whether any of the keys is held down. */

@@ -226,6 +226,7 @@ export const en: Texts = {
     wants: { [Suit.Hearts]: 'Hearts!', [Suit.Spades]: 'Spades!', [Suit.Diamonds]: 'Diamonds!', [Suit.Clubs]: 'Clubs!' },
     letters: { [Rank.Jack]: 'J', [Rank.Queen]: 'Q', [Rank.King]: 'K', [Rank.Ace]: 'A' },
     ranks: 'RANKS',
+    rules: { hold: 'Alt: rules', title: 'Rules', skip: 'Skip turn' },
     hint: 'A/D: choose   Space: lay it, or take from the ranks',
   },
   door: {

@@ -226,6 +226,7 @@ export const ru: Texts = {
     wants: { [Suit.Hearts]: 'Черви!', [Suit.Spades]: 'Пики!', [Suit.Diamonds]: 'Бубны!', [Suit.Clubs]: 'Трефы!' },
     letters: { [Rank.Jack]: 'В', [Rank.Queen]: 'Д', [Rank.King]: 'К', [Rank.Ace]: 'Т' },
     ranks: 'СТРОЙ',
+    rules: { hold: 'Alt: правила', title: 'Правила', skip: 'Пропуск хода' },
     hint: 'A/D: выбрать   Пробел: положить или взять из строя',
   },
   door: {

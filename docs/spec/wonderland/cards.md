@@ -60,3 +60,12 @@ It is so with every last card, whatever its rank does. All the cards throw thems
 
 - **S1.** `#fcc4w` WHEN Elfos lays his last card THEN the cards beat the Queen, and he wakes up ([roses.md](roses.md)).
 - **S2.** `#cjps7` WHEN the Queen lays her last card THEN the cards beat him, the game is over, and he plays against her again from the beginning.
+
+## R7. Alt shows what the cards do
+
+As long as Alt is held, a table MUST stand over the game: the six is +1, the seven +2, the eight two arrows, the queen the four suits, the ace a missed turn, each with the letter
+that stands on the cards in the language of the game. The words "Alt: rules" at the edge do the same for the mouse. Nobody goes and nobody mocks him while he reads.
+
+- **S1.** `#wn7z6` WHEN the player holds Alt THEN the table is there, and it is gone when he lets go.
+- **S2.** `#c6a23` WHEN the table is there in the turn of the Queen THEN she waits.
+- **S3.** `#fr9hq` WHEN the mouse is over the words THEN the table is there.

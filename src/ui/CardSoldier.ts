@@ -21,7 +21,7 @@ const LOOKS: Record<Suit, Look> = {
 /** The eight of the font looks like an S. */
 const EIGHT = ['.#####.', '##...##', '##...##', '.#####.', '##...##', '##...##', '.#####.'];
 
-function eightTexture(scene: Phaser.Scene, colour: string): string {
+export function eightTexture(scene: Phaser.Scene, colour: string): string {
   const key = `eight-${colour}`;
   if (scene.textures.exists(key)) return key;
   const texture = scene.textures.createCanvas(key, EIGHT[0].length, EIGHT.length);

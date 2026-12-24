@@ -172,6 +172,8 @@ export interface Texts {
     wants: Record<Suit, string>;
     letters: Record<Rank.Jack | Rank.Queen | Rank.King | Rank.Ace, string>;
     ranks: string;
+    /** What the cards do; the words at the edge say how to see it. */
+    rules: { hold: string; title: string; skip: string };
     hint: string;
   };
   door: {

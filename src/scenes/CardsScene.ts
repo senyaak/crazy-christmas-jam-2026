@@ -10,6 +10,7 @@ import { onLanguageChange, texts } from '../text/language';
 import type { Texts } from '../text/texts';
 import { Bubble } from '../ui/Bubble';
 import { CardSoldier } from '../ui/CardSoldier';
+import { RulesTable } from '../ui/RulesTable';
 import { SuitChoice, suitImage } from '../ui/SuitChoice';
 import { KeyName, onKey } from '../ui/onKey';
 import { showStage } from '../ui/StageTitle';
@@ -54,6 +55,8 @@ export interface CardsSnapshot {
   wanted: Suit | null;
   /** He has chosen a queen and is to name a suit. */
   isNaming: boolean;
+  /** He looks at what the cards do. */
+  areRulesOpen: boolean;
   /** From 0; past his last card are the ranks. */
   chosen: number;
 }
@@ -69,6 +72,7 @@ export class CardsScene extends Phaser.Scene {
   private ranks!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
   private suits!: SuitChoice;
+  private rules!: RulesTable;
   /** The suit that is asked for, at the pile. */
   private wish: Phaser.GameObjects.Image | null = null;
   private chosen = 0;
@@ -87,7 +91,7 @@ export class CardsScene extends Phaser.Scene {
 
   snapshot(): CardsSnapshot {
     const { turn, winner, hands, deck, top, hasTaken, wanted } = this.play;
-    return { turn, winner, his: hands[Side.Elfos], hers: hands[Side.Queen].length, deck: deck.length, top, hasTaken, wanted, isNaming: this.suits.isOpen, chosen: this.chosen };
+    return { turn, winner, his: hands[Side.Elfos], hers: hands[Side.Queen].length, deck: deck.length, top, hasTaken, wanted, isNaming: this.suits.isOpen, areRulesOpen: this.rules.isOpen, chosen: this.chosen };
   }
 
   create(): void {
@@ -120,6 +124,7 @@ export class CardsScene extends Phaser.Scene {
     });
     this.wish = null;
     this.suits = new SuitChoice(this, DEPTH.words, (suit) => this.name(suit));
+    this.rules = new RulesTable(this, DEPTH.words);
     this.place(0);
     this.write();
     this.listen();
@@ -173,6 +178,9 @@ export class CardsScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const { play } = this;
+    // While he reads the rules nobody goes and nobody mocks him
+    this.rules.update();
+    if (this.rules.isOpen) return;
     if (this.said !== null) {
       this.said.left -= delta;
       if (this.said.left <= 0) {
@@ -204,7 +212,7 @@ export class CardsScene extends Phaser.Scene {
   /** Lays the chosen card, or takes one from the ranks. */
   private act(): void {
     const { play, his, chosen } = this;
-    if (play.turn !== Side.Elfos || play.winner !== null) return;
+    if (play.turn !== Side.Elfos || play.winner !== null || this.rules.isOpen) return;
     this.waits = WAITS_MS.first;
     if (this.suits.isOpen) {
       this.suits.take();

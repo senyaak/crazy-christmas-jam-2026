@@ -226,6 +226,7 @@ export const de: Texts = {
     wants: { [Suit.Hearts]: 'Herz!', [Suit.Spades]: 'Pik!', [Suit.Diamonds]: 'Karo!', [Suit.Clubs]: 'Kreuz!' },
     letters: { [Rank.Jack]: 'B', [Rank.Queen]: 'D', [Rank.King]: 'K', [Rank.Ace]: 'A' },
     ranks: 'REIHE',
+    rules: { hold: 'Alt: Regeln', title: 'Regeln', skip: 'Aussetzen' },
     hint: 'A/D: wählen   Leertaste: legen oder ziehen',
   },
   door: {

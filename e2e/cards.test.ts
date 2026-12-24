@@ -264,3 +264,20 @@ test('wonderland/roses:r1s1#svvh8 the roses lead to the Queen', async ({ game })
   await game.press('Escape');
   expect((await game.advance(1500)).scenes).toEqual(['Cards']);
 });
+
+test('wonderland/cards:r7s1#wn7z6 wonderland/cards:r7s2#c6a23 Alt shows the rules, and the Queen waits', async ({ game, page }) => {
+  await game.continueAt('cards');
+  await page.keyboard.down('Alt');
+  const state = await game.advance(8000);
+  expect(cardsOf(state)).toMatchObject({ areRulesOpen: true, turn: Side.Queen });
+  for (const part of ['Rules', '+1', '+2', 'Q', 'A', 'Skip turn']) expect(hasText(state, part), part).toBe(true);
+  await page.keyboard.up('Alt');
+  expect(cardsOf(await game.advance(100)).areRulesOpen).toBe(false);
+  expect((await hisTurn(game)).turn).toBe(Side.Elfos);
+});
+
+test('wonderland/cards:r7s3#fr9hq the words at the edge show the rules to the mouse', async ({ game }) => {
+  await game.continueAt('cards');
+  expect(cardsOf(await game.click('Alt: rules')).areRulesOpen).toBe(true);
+  expect(cardsOf(await game.clickAt(20, 200)).areRulesOpen).toBe(false);
+});
