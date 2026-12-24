@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Climb, ClimbEvent, type Cloud, ELFOS, type Pelican, THIN } from '../clouds/Climb';
+import { Climb, ClimbEvent, type Cloud, ELFOS, type Pelican, strokeOf, THIN } from '../clouds/Climb';
 import { BANK, BRANCH, CloudKind, GROUND, SKY, SMALL, TRUNK } from '../clouds/sky';
 import { Checkpoint, fullHp, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
@@ -50,8 +50,8 @@ const BANK_EVERY = 74;
 const TRUNK_SEEN = { scroll: TRUNK.x + (TRUNK.width - GAME_WIDTH) / 2, ms: 2200 };
 /** The middle of a pelican in his frame. */
 const BIRD_ORIGIN = [60 / 123, 72 / 121] as const;
-const FLAPS = [0, 1, 2, 3, 2, 1];
-const FLAP_MS = { flies: 95, carries: 50 };
+/** The frames of the wings from one beat to the next, and until when each is seen: down fast, up, and then he glides. */
+const FLAPS: readonly (readonly [frame: number, until: number])[] = [[0, 0.07], [1, 0.14], [2, 0.21], [3, 0.36], [2, 0.44], [1, 0.9], [0, 1]];
 /** Where the pouch hangs, from the middle of a pelican; how fast it fills and gets empty; and where in it the eyes are. */
 const POUCH = { x: 40, y: -11, fills: 9, empties: 14, eyes: 0.56 };
 const NEAR = 8;
@@ -204,7 +204,8 @@ export class CloudsScene extends Phaser.Scene {
       playEffect(this, Asset.Good);
       this.loseFeathers();
     } else if (event === ClimbEvent.Dropped) {
-      playBump(this);
+      if (this.climb.onGround) playBump(this);
+      else playEffect(this, Asset.Squeak);
       this.cameras.main.shake(140, 0.008);
     } else if (event === ClimbEvent.Lost) {
       playEffect(this, Asset.Whoosh);
@@ -285,9 +286,9 @@ export class CloudsScene extends Phaser.Scene {
   private draw(time: number): void {
     this.drawSky();
     this.drawClouds(time);
-    this.climb.pelicans.forEach((pelican, i) => this.drawPelican(this.pelicans[i], pelican, time));
+    this.climb.pelicans.forEach((pelican, i) => this.drawPelican(this.pelicans[i], pelican));
     this.fetcher.setVisible(this.climb.fetcher !== null);
-    if (this.climb.fetcher !== null) this.drawPelican(this.fetcher, this.climb.fetcher, time);
+    if (this.climb.fetcher !== null) this.drawPelican(this.fetcher, this.climb.fetcher);
     if (this.phase === CloudsPhase.Climbing) {
       this.drawElfos(time);
       this.drawPouch(time);
@@ -356,9 +357,10 @@ export class CloudsScene extends Phaser.Scene {
     this.tweens.add({ targets: image, scaleX: image.scaleX * 1.5, scaleY: image.scaleY * 1.3, alpha: 0, duration: 380, onComplete: () => image.destroy() });
   }
 
-  private drawPelican(sprite: Phaser.GameObjects.Sprite, { id, x, y, holds }: Pelican, time: number): void {
-    const beat = Math.floor(time / (holds ? FLAP_MS.carries : FLAP_MS.flies)) + id;
-    sprite.setPosition(Math.round(x), Math.round(y)).setFlipX(true).setOrigin(1 - BIRD_ORIGIN[0], BIRD_ORIGIN[1]).setFrame(FLAPS[beat % FLAPS.length]);
+  private drawPelican(sprite: Phaser.GameObjects.Sprite, { id, x, y }: Pelican): void {
+    const stroke = strokeOf(this.climb.time, id);
+    const flap = FLAPS.find(([, until]) => stroke < until);
+    sprite.setPosition(Math.round(x), Math.round(y)).setFlipX(true).setOrigin(1 - BIRD_ORIGIN[0], BIRD_ORIGIN[1]).setFrame(flap === undefined ? 0 : flap[0]);
   }
 
   private drawElfos(time: number): void {

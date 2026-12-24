@@ -1,5 +1,5 @@
 import { Climb, ClimbEvent, type Controls, ELFOS, STRUGGLE, THIN } from '../src/clouds/Climb';
-import { BRANCH, CloudKind, GROUND, SMALL } from '../src/clouds/sky';
+import { BRANCH, CloudKind, GROUND, PUFF, SMALL } from '../src/clouds/sky';
 import type { CloudsSnapshot } from '../src/scenes/CloudsScene';
 import type { GameSnapshot } from '../src/testing/testHook';
 import { climbUp, FRAMES_PER_SECOND } from './climber';
@@ -95,18 +95,30 @@ test('wonderland/clouds:r1s3#r8nda whoever falls into the fog is fetched by a pe
   expect(climb).toMatchObject({ x: ELFOS.start, y: GROUND, onGround: true });
 });
 
-test('wonderland/clouds:r2s1#k56sn a pelican flies level towards him, and carries him back to the beginning', () => {
+test('wonderland/clouds:r2s1#k56sn a pelican flies towards him in waves, and carries him back above the beginning', () => {
   const free = new Climb();
   const [before] = structuredClone(free.pelicans);
-  for (let i = 0; i < 120; i++) free.step(STEP, STILL);
+  const heights: number[] = [];
+  for (let i = 0; i < 120; i++) {
+    free.step(STEP, STILL);
+    heights.push(free.pelicans[0].y);
+  }
   expect(free.pelicans[0].x).toBeLessThan(before.x - 100);
-  expect(Math.abs(free.pelicans[0].y - before.y)).toBeLessThan(6);
+  expect(Math.max(...heights) - Math.min(...heights)).toBeCloseTo(18, 0);
 
   const climb = caught();
   const events: ClimbEvent[] = [];
-  for (let i = 0; i < 60 * 15 && climb.isCaught; i++) events.push(...climb.step(STEP, STILL));
-  expect(events).toEqual(expect.arrayContaining([ClimbEvent.Dropped]));
-  expect(climb).toMatchObject({ x: ELFOS.start, y: GROUND, onGround: true });
+  const { y } = climb;
+  for (let i = 0; i < 60 * 15 && climb.isCaught; i++) {
+    events.push(...climb.step(STEP, STILL));
+    expect(Math.abs(climb.y - y)).toBeLessThan(20);
+  }
+  expect(events).toContain(ClimbEvent.Dropped);
+  for (let i = 0; i < 60 * 5 && !climb.onGround; i++) climb.step(STEP, STILL);
+  // On the ground, or on a puff of smoke, which drifts by there
+  expect(climb.onGround).toBe(true);
+  expect(climb.y).toBeGreaterThan(PUFF.to);
+  expect(Math.abs(climb.x - ELFOS.start)).toBeLessThan(40);
 });
 
 test('wonderland/clouds:r2s2#kdjd8 whoever struggles gets out of the beak high up', () => {

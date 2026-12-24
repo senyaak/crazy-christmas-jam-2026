@@ -19,9 +19,23 @@ const TOES = 6;
 export const THIN = { bears: 1.1, gone: 4, shrinks: 0.45 };
 
 /** How a pelican flies; `beak` is where the open beak is from his middle. Out of sight he is so far away from Elfos. */
-export const PELICAN = { unseen: 520, bob: 4, climbs: 150, beak: { x: 40, y: -12, width: 40, height: 26 } };
-/** With Elfos in his beak he flies on to the caterpillar, faster and faster. */
-const BACK = { from: 90, gains: 130, most: 430, to: ELFOS.start + PELICAN.beak.x };
+export const PELICAN = { unseen: 520, beak: { x: 40, y: -12, width: 40, height: 26 } };
+/** With a beat of his wings he goes up so high, and then sinks slowly; `beat` is the part of the time for it. */
+const WAVE = { seconds: 1.4, height: 18, beat: 0.35 };
+/** How far a pelican is from one beat to the next, from 0 to 1. */
+export function strokeOf(time: number, id: number): number {
+  return (time / WAVE.seconds + id * 0.37) % 1;
+}
+
+function heightOf(id: number, time: number): number {
+  const stroke = strokeOf(time, id);
+  const ease = (part: number): number => (1 - Math.cos(Math.PI * part)) / 2;
+  const up = stroke < WAVE.beat ? ease(stroke / WAVE.beat) : 1 - ease((stroke - WAVE.beat) / (1 - WAVE.beat));
+  return PELICANS[id].y + WAVE.height * (0.5 - up);
+}
+
+/** With Elfos in his beak he flies on to the left at his height, faster and faster, and lets go of him above the caterpillar. */
+const BACK = { from: 90, gains: 130, most: 430, to: ELFOS.start + PELICAN.beak.x, safe: 4 };
 /** To the left. */
 const WAY = -1;
 /** Whoever has fallen so deep into the fog is fetched by a pelican, who flies low over it to the beginning. */
@@ -39,7 +53,7 @@ export enum ClimbEvent {
   Caught = 'caught',
   Struggle = 'struggle',
   Freed = 'freed',
-  /** The pelican has brought him back to the beginning. */
+  /** The pelican has brought him back to the beginning, or lets go of him high above it. */
   Dropped = 'dropped',
   /** He has fallen into the fog, and a pelican fetches him. */
   Lost = 'lost',
@@ -67,7 +81,7 @@ export interface Pelican {
   y: number;
   /** He holds Elfos. */
   holds: boolean;
-  /** After he has lost him he goes up again to his height, and wants nobody. */
+  /** After he has lost him he wants nobody. */
   returns: boolean;
 }
 
@@ -104,7 +118,8 @@ export class Climb {
   /** The pelican who fetches him from the fog. */
   fetcher: Pelican | null = null;
   private fetched = { seconds: 0, x: 0 };
-  private carried = { seconds: 0, x: 0, y: 0 };
+  /** So long he has been in the beak. */
+  private carried = 0;
 
   get isCaught(): boolean {
     return this.pelicans.some(({ holds }) => holds);
@@ -264,8 +279,7 @@ export class Climb {
       if (pelican.holds) continue;
       const plan = PELICANS[pelican.id];
       pelican.x += WAY * plan.speed * seconds;
-      const height = plan.y + Math.sin(this.time * 2 + pelican.id) * PELICAN.bob;
-      pelican.y = pelican.returns ? pelican.y + Math.min(Math.max(height - pelican.y, -PELICAN.climbs * seconds), PELICAN.climbs * seconds) : height;
+      pelican.y = heightOf(pelican.id, this.time);
       if (!isFar(pelican.x)) continue;
       // Nobody sees that he begins anew
       pelican.returns = false;
@@ -283,7 +297,7 @@ export class Climb {
     caught.holds = true;
     this.leaveGround();
     this.struggle = 0;
-    this.carried = { seconds: 0, x: caught.x, y: caught.y };
+    this.carried = 0;
     this.vx = this.vy = 0;
     events.push(ClimbEvent.Caught);
   }
@@ -292,12 +306,9 @@ export class Climb {
   private hang(seconds: number, { jump }: Controls, events: ClimbEvent[]): void {
     const pelican = this.pelicans.find(({ holds }) => holds);
     if (pelican === undefined) return;
-    const { carried } = this;
-    carried.seconds += seconds;
-    pelican.x = Math.max(BACK.to, pelican.x - Math.min(BACK.most, BACK.from + BACK.gains * carried.seconds) * seconds);
-    const left = (pelican.x - BACK.to) / Math.max(1, carried.x - BACK.to);
-    const low = GROUND - PELICAN.beak.y - ELFOS.height / 2;
-    pelican.y = low + (carried.y - low) * left;
+    this.carried += seconds;
+    pelican.x += WAY * Math.min(BACK.most, BACK.from + BACK.gains * this.carried) * seconds;
+    pelican.y = heightOf(pelican.id, this.time);
     this.x = pelican.x + WAY * PELICAN.beak.x;
     this.y = pelican.y + PELICAN.beak.y + ELFOS.height / 2;
     this.facing = WAY;
@@ -306,17 +317,14 @@ export class Climb {
       this.struggle += 1 / STRUGGLE.presses;
       events.push(ClimbEvent.Struggle);
     }
-    const isDown = pelican.x === BACK.to;
-    if (this.struggle < 1 && !isDown) return;
+    const isBack = pelican.x <= BACK.to;
+    if (this.struggle < 1 && !isBack) return;
     pelican.holds = false;
     pelican.returns = true;
-    this.safe = FREED.safe;
+    this.safe = isBack ? BACK.safe : FREED.safe;
     this.struggle = 0;
     this.early = this.late = 0;
-    if (isDown) this.setDown(events);
-    else {
-      this.vy = -FREED.up;
-      events.push(ClimbEvent.Freed);
-    }
+    this.vy = isBack ? 0 : -FREED.up;
+    events.push(isBack ? ClimbEvent.Dropped : ClimbEvent.Freed);
   }
 }

@@ -17,9 +17,9 @@ small ones, and whoever falls from the high one may land on the low one. Both MU
 
 ## R2. Pelicans carry him back
 
-They fly level from right to left, towards Elfos.
+They fly from right to left, towards Elfos, in small waves: up with a beat of the wings, and then slowly down.
 
-- **S1.** `#k56sn` WHEN Elfos gets into the beak of a pelican THEN the pelican flies on to the beginning with him, faster and faster, and lets him go there.
+- **S1.** `#k56sn` WHEN Elfos gets into the beak of a pelican THEN the pelican flies on to the left with him, faster and faster and at the same height, and lets go of him above the beginning; he falls down to it, or onto a puff of smoke on the way.
 - **S2.** `#kdjd8` WHEN the player presses Space quickly many times in the beak THEN Elfos gets free, and for a moment no pelican wants him.
 - **S3.** `#j4xks` WHEN a pelican has Elfos THEN the pouch along the whole beak is blown up, and of Elfos only the eyes are seen in it.
 
