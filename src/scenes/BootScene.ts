@@ -46,7 +46,7 @@ export class BootScene extends Phaser.Scene {
     for (const line of Object.values(Line)) {
       for (const language of Object.values(Language)) this.load.audio(spoken(line, language), `gen/voice/${spoken(line, language)}.mp3`);
     }
-    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.HookahMusic, Asset.SkyMusic]) this.load.audio(track, `gen/${track}.mp3`);
+    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic]) this.load.audio(track, `gen/${track}.mp3`);
     this.load.audio(Asset.Kettle, `gen/${Asset.Kettle}.mp3`);
     this.load.audio(Asset.MenuMusic, ['bundle/menu-circus.ogg', 'bundle/menu-circus.mp3']);
     for (const effect of [

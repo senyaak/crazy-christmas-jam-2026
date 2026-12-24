@@ -62,7 +62,7 @@ export enum Asset {
   SurfMusic = 'surf-music',
   TeaMusic = 'tea-music',
   WonderlandMusic = 'wonderland-music',
-  HookahMusic = 'hookah-music',
+  CaterpillarMusic = 'caterpillar-music',
   SkyMusic = 'sky-music',
   Crowd = 'crowd',
   Chatter = 'chatter',

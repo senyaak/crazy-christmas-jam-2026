@@ -4,7 +4,7 @@ import { Milestone, milestones } from '../milestones';
 import { SceneKey } from '../scenes/keys';
 import { isOn, SoundKind } from './settings';
 
-export type Track = Asset.MenuMusic | Asset.IntroMusic | Asset.LobbyMusic | Asset.RaceMusic | Asset.CellarMusic | Asset.SurfMusic | Asset.TeaMusic | Asset.WonderlandMusic | Asset.HookahMusic | Asset.SkyMusic;
+export type Track = Asset.MenuMusic | Asset.IntroMusic | Asset.LobbyMusic | Asset.RaceMusic | Asset.CellarMusic | Asset.SurfMusic | Asset.TeaMusic | Asset.WonderlandMusic | Asset.CaterpillarMusic | Asset.SkyMusic;
 
 /** The music of the story lies under a voice, that of the lobby under the talk of the crowd. */
 const VOLUME: Record<Track, number> = {
@@ -16,7 +16,7 @@ const VOLUME: Record<Track, number> = {
   [Asset.TeaMusic]: 0.25,
   [Asset.CellarMusic]: 0.2,
   [Asset.WonderlandMusic]: 0.2,
-  [Asset.HookahMusic]: 0.25,
+  [Asset.CaterpillarMusic]: 0.25,
   [Asset.SkyMusic]: 0.25,
 };
 /** The music comes in slowly, so that nobody is startled; for a race it is wanted at once. */
@@ -29,7 +29,7 @@ const FADE_IN_MS: Record<Track, number> = {
   [Asset.SurfMusic]: 400,
   [Asset.TeaMusic]: 400,
   [Asset.WonderlandMusic]: 1500,
-  [Asset.HookahMusic]: 1500,
+  [Asset.CaterpillarMusic]: 1500,
   [Asset.SkyMusic]: 800,
 };
 

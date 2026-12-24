@@ -61,7 +61,7 @@ export class CaterpillarScene extends Phaser.Scene {
     this.phase = CaterpillarPhase.Coming;
     this.passage = CATERPILLAR_STARTS;
     this.cameras.main.fadeIn(500, ...FOG.fade);
-    playMusic(this, Asset.HookahMusic);
+    playMusic(this, Asset.CaterpillarMusic);
     this.add.image(0, 0, Asset.Fog).setOrigin(0);
     this.driftFog();
     this.add.ellipse(SMOKER.x, FLOOR - 2, 210, 20, 0x0b1026, 0.35);

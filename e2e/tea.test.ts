@@ -82,7 +82,7 @@ async function toWood(game: Game, dr47: boolean): Promise<GameSnapshot> {
 async function listen(game: Game, first: GameSnapshot): Promise<string[]> {
   const said: string[] = [];
   for (let state = first; state.scenes.includes('Wood'); state = await game.advance(200)) {
-    for (const words of ['find the way home', 'the master hears voices', 'coal for the presents', 'the only way']) {
+    for (const words of ['find the way home', 'the meatbag hears voices', 'coal for the presents', 'the only way']) {
       if (hasText(state, words) && !said.includes(words)) said.push(words);
     }
   }
@@ -116,7 +116,7 @@ test('wonderland/wood:r1s2#z7tmk the beach passes into the wood without a cut', 
 });
 
 test('wonderland/wood:r2s1#sqe6j DR-47 talks into the story', async ({ game }) => {
-  expect(await listen(game, await toWood(game, true))).toEqual(['find the way home', 'the master hears voices', 'coal for the presents']);
+  expect(await listen(game, await toWood(game, true))).toEqual(['find the way home', 'the meatbag hears voices', 'coal for the presents']);
 });
 
 test('wonderland/wood:r3s1#ts33g wonderland/wood:r3s2#dvg66 the player can hurry it', async ({ game }) => {

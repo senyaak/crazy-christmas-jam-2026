@@ -37,6 +37,6 @@ With the digits of the keyboard or by clicking the keys of the panel. A code has
 The panel MUST fall off the door, get small and go into the pocket of Elfos, as DR-47. "Collectable found" stands at the top for a while;
 it does not say what ([collectables.md](collectables.md)).
 
-- **S1.** `#a3vgq` WHEN the player enters 0000 THEN the door asks whether he is its master, opens, and the save remembers that DR-47 comes along.
+- **S1.** `#a3vgq` WHEN the player enters 0000 THEN the door asks whether he is its owner, opens, and the save remembers that DR-47 comes along.
 - **S2.** `#f4vvk` WHEN the player enters 1234 THEN the same happens.
 - **S3.** `#sytv3` WHEN the door was opened by slaps THEN DR-47 does not come along.
