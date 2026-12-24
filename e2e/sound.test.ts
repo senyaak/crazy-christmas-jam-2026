@@ -31,7 +31,7 @@ test('sound:r2s2#em8wk with effects a bump is heard', async ({ game }) => {
 
 test('sound:r3s1#h3wqq a button shows whether its sound is on', async ({ game }) => {
   await game.open();
-  for (const kind of ['music', 'effects'] as const) {
+  for (const kind of ['music', 'effects', 'voices'] as const) {
     const on = soundButton(await game.advance(), kind).picture;
     expect(soundButton(await game.clickSoundButton(kind), kind).picture).not.toBe(on);
     expect(soundButton(await game.clickSoundButton(kind), kind).picture).toBe(on);
@@ -41,7 +41,7 @@ test('sound:r3s1#h3wqq a button shows whether its sound is on', async ({ game })
 test('sound:r4s1#y52jj the choice is remembered', async ({ game }) => {
   await game.open();
   const first = await game.advance();
-  expect(first.soundButtons.map((button) => button.on)).toEqual([true, true]);
+  expect(first.soundButtons.map((button) => button.on)).toEqual([true, true, true]);
   await game.clickSoundButton('music');
   await game.reload();
   const state = await game.advance();
@@ -52,7 +52,7 @@ test('sound:r4s1#y52jj the choice is remembered', async ({ game }) => {
 
 test('sound:r5s1#sp2fr the buttons are on every screen', async ({ game }) => {
   await game.open();
-  expect((await game.advance()).soundButtons).toHaveLength(2);
+  expect((await game.advance()).soundButtons).toHaveLength(3);
   const credits = await game.click('Credits');
   expect(credits.scenes).toContain('Credits');
   expect((await game.clickSoundButton('music')).music.mute).toBe(true);
@@ -63,11 +63,12 @@ test('sound:r5s1#sp2fr the buttons are on every screen', async ({ game }) => {
   expect(soundButton(await game.clickSoundButton('music'), 'music').on).toBe(true);
 });
 
-test('sound:r6s1#a5gws with both off nothing is heard anywhere', async ({ game }) => {
+test('sound:r6s1#a5gws with all off nothing is heard anywhere', async ({ game }) => {
   await game.open();
   expect((await game.unlockSound()).audible).not.toEqual([]);
   await game.clickSoundButton('music');
   await game.clickSoundButton('effects');
+  await game.clickSoundButton('voices');
 
   const listen = async (ms: number): Promise<void> => {
     for (let t = 0; t < ms; t += 250) expect((await game.advance(250)).audible).toEqual([]);
@@ -86,13 +87,15 @@ test('sound:r6s1#a5gws with both off nothing is heard anywhere', async ({ game }
   await listen(3000);
 });
 
-test('sound:r2s3#k8xep turning the effects off cuts Santa short and turning them on brings him back', async ({ game }) => {
+test('sound:r8s6#k8xep turning the voices off silences Santa alone, and turning them on brings him back', async ({ game }) => {
   await game.open();
   await game.click('New game');
   await game.advance(2000);
   expect((await game.advance()).audible).toContain('intro-1-en');
-  expect((await game.clickSoundButton('effects')).audible).not.toContain('intro-1-en');
-  expect((await game.clickSoundButton('effects')).audible).toContain('intro-1-en');
+  const off = await game.clickSoundButton('voices');
+  expect(off.audible).not.toContain('intro-1-en');
+  expect(soundButton(off, 'effects').on).toBe(true);
+  expect((await game.clickSoundButton('voices')).audible).toContain('intro-1-en');
 });
 
 test('sound:r7s1#ze8va sound:r7s2#ht469 the volume is half at first, can be set, and is remembered', async ({ game }) => {

@@ -6,6 +6,7 @@ const STORAGE_KEY = 'elfos-in-wonderland/sound';
 export enum SoundKind {
   Music = 'music',
   Effects = 'effects',
+  Voices = 'voices',
 }
 
 export interface SoundSettings extends Record<SoundKind, boolean> {
@@ -25,11 +26,13 @@ function parseSettings(data: unknown): SoundSettings {
   }
   // Older settings have no volume
   const loud = 'volume' in data && typeof data.volume === 'number' ? Math.min(Math.max(data.volume, 0), 1) : FIRST_VOLUME;
-  return { [SoundKind.Music]: data.music, [SoundKind.Effects]: data.effects, volume: loud };
+  // In older ones the voices are effects
+  const voices = 'voices' in data && typeof data.voices === 'boolean' ? data.voices : data.effects;
+  return { [SoundKind.Music]: data.music, [SoundKind.Effects]: data.effects, [SoundKind.Voices]: voices, volume: loud };
 }
 
 const settings: SoundSettings = readStored(STORAGE_KEY, 'the sound settings', parseSettings)
-  ?? { [SoundKind.Music]: true, [SoundKind.Effects]: true, volume: FIRST_VOLUME };
+  ?? { [SoundKind.Music]: true, [SoundKind.Effects]: true, [SoundKind.Voices]: true, volume: FIRST_VOLUME };
 
 export function isOn(kind: SoundKind): boolean {
   return settings[kind];

@@ -84,7 +84,18 @@ test('races/race:r2s7#jbza2 the longer the answer takes, the less it does', asyn
   await game.advance(question.left - 300);
   const after = raceOf(await game.press(question.helps === 'left' ? 'a' : 'd'));
   expect(after.spirit[0]).toBeGreaterThan(0);
-  expect(after.spirit[0]).toBeLessThan(8);
+  expect(after.spirit[0]).toBeLessThan(15);
+});
+
+test('races/race:r2s8#zv73c nobody asks before the last answer has been heard', async ({ game }) => {
+  await game.open();
+  await game.toRace(2);
+  const { question } = await untilAsked(game, true);
+  // At once: the reindeer is still speaking, and Elfos after it
+  await game.press(question.helps === 'left' ? 'a' : 'd');
+  const { talking } = raceOf(await game.advance(50));
+  expect(talking).toBeGreaterThan(1500);
+  for (let heard = 0; heard + 100 < talking; heard += 100) expect(raceOf(await game.advance(100)).question).toBeNull();
 });
 
 test('races/race:r1s3#zr5y5 the reindeer pass each other by themselves', async ({ game }) => {

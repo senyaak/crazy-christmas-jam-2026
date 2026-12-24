@@ -222,7 +222,7 @@ export const en: Texts = {
       'Get off me!',
     ],
     whichSuit: 'Which suit?',
-    wants: { [Suit.Hearts]: 'I want hearts!', [Suit.Spades]: 'I want spades!', [Suit.Diamonds]: 'I want diamonds!', [Suit.Clubs]: 'I want clubs!' },
+    wants: { [Suit.Hearts]: 'Hearts!', [Suit.Spades]: 'Spades!', [Suit.Diamonds]: 'Diamonds!', [Suit.Clubs]: 'Clubs!' },
     letters: { [Rank.Jack]: 'J', [Rank.Queen]: 'Q', [Rank.King]: 'K', [Rank.Ace]: 'A' },
     ranks: 'RANKS',
     hint: 'A/D: choose   Space: lay it, or take from the ranks',

@@ -159,15 +159,22 @@ export function spokenFile(scene: Phaser.Scene, what: Line | Voice): string {
 }
 
 const PAUSE_MS = 120;
-/** What each scene is saying, and how to cut it short. */
-const mouths = new WeakMap<Phaser.Scene, () => void>();
+/** What each scene is saying: until when, by its clock, and how to cut it short. */
+const mouths = new WeakMap<Phaser.Scene, { ends: number; stop: () => void }>();
 
 /** Says one voice after the other, instead of what the scene was saying. Returns how long all of it lasts, in ms. */
 export function say(scene: Phaser.Scene, ...voices: readonly (Voice | undefined)[]): number {
   hush(scene);
+  return sayAfter(scene, ...voices);
+}
+
+/** The same, but whoever is speaking in the scene is heard to the end first. Returns when all of it is over, in ms from now. */
+export function sayAfter(scene: Phaser.Scene, ...voices: readonly (Voice | undefined)[]): number {
+  const before = mouths.get(scene);
   const files = voices.filter((voice) => voice !== undefined).map((voice) => spokenFile(scene, voice));
   const stops: (() => void)[] = [];
-  let at = 0;
+  if (before !== undefined) stops.push(before.stop);
+  let at = before === undefined ? 0 : Math.max(0, before.ends - scene.time.now);
   for (const file of files) {
     const timer = scene.time.delayedCall(at, () => {
       stops.push(speak(scene, file));
@@ -175,14 +182,17 @@ export function say(scene: Phaser.Scene, ...voices: readonly (Voice | undefined)
     stops.push(() => timer.remove());
     at += lineLength(scene, file) + PAUSE_MS;
   }
-  mouths.set(scene, () => {
-    for (const stop of stops) stop();
+  mouths.set(scene, {
+    ends: scene.time.now + at,
+    stop: () => {
+      for (const stop of stops) stop();
+    },
   });
   return at;
 }
 
 export function hush(scene: Phaser.Scene): void {
-  const stop = mouths.get(scene);
-  if (stop !== undefined) stop();
+  const said = mouths.get(scene);
+  if (said !== undefined) said.stop();
   mouths.delete(scene);
 }

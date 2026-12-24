@@ -222,7 +222,7 @@ export const ru: Texts = {
       'Слезь с меня!',
     ],
     whichSuit: 'Какую масть?',
-    wants: { [Suit.Hearts]: 'Хочу черви!', [Suit.Spades]: 'Хочу пики!', [Suit.Diamonds]: 'Хочу бубны!', [Suit.Clubs]: 'Хочу трефы!' },
+    wants: { [Suit.Hearts]: 'Черви!', [Suit.Spades]: 'Пики!', [Suit.Diamonds]: 'Бубны!', [Suit.Clubs]: 'Трефы!' },
     letters: { [Rank.Jack]: 'В', [Rank.Queen]: 'Д', [Rank.King]: 'К', [Rank.Ace]: 'Т' },
     ranks: 'СТРОЙ',
     hint: 'A/D: выбрать   Пробел: положить или взять из строя',

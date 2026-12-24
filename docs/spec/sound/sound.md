@@ -1,8 +1,8 @@
 # Sound
 
-Two buttons stand in the top left corner of the screen: music, and effects to the right of it, and then the volume. During a game
+Three buttons stand in the top left corner of the screen: music, effects and voices, and then the volume. During a game
 they are in the pause ([../screens/pause.md](../screens/pause.md)). Music is what plays
-on and on; effects are the short sounds of things that happen, voices too.
+on and on; effects are the sounds of things that happen; voices are everything that is said.
 
 ## R1. The music button turns the music off and on
 
@@ -13,11 +13,10 @@ It MUST NOT change the effects.
 
 ## R2. The effects button turns the effects off and on
 
-It MUST NOT change the music.
+It MUST NOT change the music or the voices.
 
 - **S1.** `#aak4f` WHEN the effects are off and Elfos touches a wall of the pit THEN no effect is played.
 - **S2.** `#em8wk` WHEN the effects are on and Elfos touches a wall of the pit THEN an effect is played.
-- **S3.** `#k8xep` WHEN Santa is telling a line and the player turns the effects off THEN he is silent, and is heard again when they are turned on.
 
 ## R3. A button shows whether its sound is on
 
@@ -27,19 +26,19 @@ The picture of a button whose sound is off MUST be crossed out.
 
 ## R4. The choice is remembered
 
-Both sounds MUST be on at the first visit.
+All of them MUST be on at the first visit.
 
 - **S1.** `#y52jj` WHEN the player has turned the music off and reloads the page THEN the music is still off and the effects are on.
 
 ## R5. The buttons are there on every screen, or in its pause
 
-- **S1.** `#sp2fr` WHEN the menu, the credits or the game is open THEN both buttons are on screen, or in the pause of the game.
+- **S1.** `#sp2fr` WHEN the menu, the credits or the game is open THEN the buttons are on screen, or in the pause of the game.
 
-## R6. Every sound is either music or an effect
+## R6. Every sound is music, an effect or a voice
 
-There MUST NOT be a sound that neither button turns off.
+There MUST NOT be a sound that no button turns off.
 
-- **S1.** `#a5gws` WHEN the music and the effects are off THEN nothing is heard in the menu, in the credits, on the way into the game, in the story, at the booth or in a race.
+- **S1.** `#a5gws` WHEN music, effects and voices are off THEN nothing is heard in the menu, in the credits, on the way into the game, in the story, at the booth or in a race.
 
 ## R7. The volume can be set
 
@@ -53,10 +52,11 @@ pause. At the first visit it MUST be half. It is remembered.
 
 Whoever says something in a bubble or in a dialogue MUST be heard saying it in the language of the game; so is Elfos when he chooses an answer or shouts at the reindeer.
 Each of the four reindeer has a voice of its own, and what the caterpillar does is told by Santa.
-The cashier at the booth is only read. A scene says one thing at a time.
+The cashier at the booth is only read. A scene says one thing at a time. Whoever does not like the voices can turn them off alone; everything that is said can be read, and stays as long as it does with them.
 
 - **S1.** `#a9yp3` WHEN somebody says something new THEN what was being said in the scene is cut short.
 - **S2.** `#g2tz7` WHEN Elfos asks the door THEN his question is heard first, and then its answer.
 - **S3.** `#b7fzb` WHEN the player changes the language THEN whoever speaks next does it in the new one, as soon as its voices are loaded; until then the old ones speak.
 - **S4.** `#d4bf3` WHEN a reindeer complains THEN it does so in its own voice.
 - **S5.** `#t9vdy` WHEN Elfos tells the caterpillar that he is Batman THEN Santa tells what she does, and then she answers.
+- **S6.** `#k8xep` WHEN Santa is telling a line and the player turns the voices off THEN he is silent, the effects are still on, and he is heard again when the voices are turned on.

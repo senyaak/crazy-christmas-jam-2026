@@ -44,7 +44,7 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet(Asset.RiverBoulders, fileUrl('gen/river-boulders.png'), { frameWidth: 25, frameHeight: 26 });
     this.load.image(Asset.Cellar, fileUrl('gen/cellar.png'));
     for (const picture of [Asset.Landing, Asset.DoorOpen, Asset.DoorLeaf, Asset.FloodWave, Asset.RiverFire, Asset.RiverRock, Asset.RiverCrab, Asset.RiverGull, Asset.RiverDodo, Asset.RiverShoe, ...BEYOND_THE_RIVER]) this.load.image(picture, fileUrl(`gen/${picture}.png`));
-    const pictures = Object.values(STORIES).flatMap((story) => story.frames.map((frame) => frame.picture));
+    const pictures = Object.values(STORIES).flatMap((story) => story.frames.flatMap(({ picture, dim }) => [picture, dim ?? null]));
     for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, fileUrl(`gen/${picture}.png`));
     loadSpoken(this, language());
     for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic, Asset.JingleMusic, Asset.OakMusic, Asset.BossMusic, Asset.CardsMusic, Asset.RosesMusic, Asset.EpilogueMusic, Asset.EndMusic]) this.load.audio(track, fileUrl(`gen/${track}.mp3`));

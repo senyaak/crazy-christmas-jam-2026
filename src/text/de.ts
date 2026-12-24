@@ -222,7 +222,7 @@ export const de: Texts = {
       'Geh runter von mir!',
     ],
     whichSuit: 'Welche Farbe?',
-    wants: { [Suit.Hearts]: 'Ich will Herz!', [Suit.Spades]: 'Ich will Pik!', [Suit.Diamonds]: 'Ich will Karo!', [Suit.Clubs]: 'Ich will Kreuz!' },
+    wants: { [Suit.Hearts]: 'Herz!', [Suit.Spades]: 'Pik!', [Suit.Diamonds]: 'Karo!', [Suit.Clubs]: 'Kreuz!' },
     letters: { [Rank.Jack]: 'B', [Rank.Queen]: 'D', [Rank.King]: 'K', [Rank.Ace]: 'A' },
     ranks: 'REIHE',
     hint: 'A/D: wählen   Leertaste: legen oder ziehen',

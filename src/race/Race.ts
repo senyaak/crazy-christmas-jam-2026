@@ -71,8 +71,8 @@ const PACE = 140;
 /** The others are a little faster by themselves: a race that is only watched is lost. */
 const RIVAL_LEAD = { min: 1, max: 8 };
 const SPIRIT_WEARS_OFF_MS = 2000;
-/** For an answer at once. One in the last moment is worth LATE of it. */
-const ANSWERED = 23;
+/** For an answer at once: much, as there are only about seven questions in a race while everybody is heard to the end. One in the last moment is worth LATE of it. */
+const ANSWERED = 42;
 const LATE = 0.2;
 const UNANSWERED = -18;
 const OUT_CHEERED = 23;
@@ -101,6 +101,8 @@ export class Race {
   winner: number | null = null;
   onHomeStretch = false;
   private pause = FIRST_QUESTION_MS;
+  /** How long somebody is still heard, in ms. */
+  talking = 0;
   private fansFillMs: number;
 
   /** `own` is the reindeer the player has bet on. */
@@ -117,8 +119,14 @@ export class Race {
     this.fansFillMs = random.between(FANS_FILL_MS.min, FANS_FILL_MS.max);
   }
 
+  /** Nobody asks before what is being said has been heard to its end. */
+  listen(ms: number): void {
+    this.talking = ms;
+  }
+
   step(ms: number): RaceEvent[] {
     if (this.winner !== null) return [];
+    this.talking = Math.max(0, this.talking - ms);
     for (const racer of this.racers) {
       this.stepSpurt(racer, ms);
       racer.progress += ((racer.pace + racer.spirit + racer.spurt) * ms) / 1000;
@@ -174,7 +182,7 @@ export class Race {
   private stepQuestion(ms: number): RaceEvent[] {
     if (this.question === null) {
       this.pause -= ms;
-      if (this.pause <= 0) this.question = this.ask();
+      if (this.pause <= 0 && this.talking === 0) this.question = this.ask();
       return [];
     }
     this.question.left -= ms;

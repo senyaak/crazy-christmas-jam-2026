@@ -35,7 +35,10 @@ const OPENING = { x: 240, y: 8, width: 174, height: 280, sky: 0x2f4596 };
 const PASSES = [{ at: 900, from: 560, to: 80, high: 90, scale: 1.3, sound: Asset.Hoot }, { at: 2100, from: 80, to: 560, high: 130, scale: 1.9, sound: Asset.Whoosh }] as const;
 const PASS_MS = 420;
 const BEHIND = -1;
-const WORRY = { x: 150, y: 275, after: 900 };
+/** DR-47 waits until Santa has told the line, and so long after it. */
+const WORRY = { x: 150, y: 275, after: 350 };
+/** Something under his shirt begins to glow, flickers, and then burns. */
+const GLOWS = { after: 700, ms: 2600, flickers: 5, stays: 1600 };
 /** The pictures stand a little higher, so that the bar hides less of them. */
 const PICTURE_Y = -24;
 
@@ -152,7 +155,11 @@ export class StoryScene extends Phaser.Scene {
   private beat(beat: Beat | undefined): void {
     if (beat === Beat.Owl) this.passOutside();
     else if (beat === Beat.Eyes) this.openEyes();
-    else if (beat === Beat.Hope) playMusic(this, Asset.JingleMusic);
+    else if (beat === Beat.Hope) {
+      playMusic(this, Asset.JingleMusic);
+      const { dim } = this.frames[this.index];
+      if (dim !== undefined) this.kindle(dim);
+    }
     else if (beat === Beat.March) playEffect(this, Asset.Whoosh);
     else if (beat === Beat.Treason) {
       this.cries = true;
@@ -165,7 +172,9 @@ export class StoryScene extends Phaser.Scene {
       playEffect(this, Asset.Laser);
       this.cameras.main.flash(260, 255, 60, 60).shake(260, 0.012);
     } else if (beat === Beat.Worries && hasDr47()) {
-      const timer = this.time.delayedCall(WORRY.after, () => {
+      const { line } = this.frames[this.index];
+      const told = line === null ? 0 : lineLength(this, spokenFile(this, line));
+      const timer = this.time.delayedCall(told + WORRY.after, () => {
         if (this.frames[this.index].beat !== Beat.Worries) return;
         playEffect(this, Asset.Robot);
         this.worries = true;
@@ -174,6 +183,21 @@ export class StoryScene extends Phaser.Scene {
       });
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => timer.remove());
     }
+  }
+
+  /** The light grows out of the dark: the picture without it lies over the other one. */
+  private kindle(before: string): void {
+    const dim = this.add.image(0, PICTURE_Y, before).setOrigin(0);
+    this.extras.push(dim);
+    this.tweens.addCounter({
+      from: 0, to: 1, delay: GLOWS.after, duration: GLOWS.ms,
+      onUpdate: (tween) => {
+        const part = tween.getValue() ?? 0;
+        // It flickers most when it is half there
+        const flicker = Math.sin(part * Math.PI * 2 * GLOWS.flickers) * 0.22 * Math.sin(part * Math.PI);
+        if (dim.active) dim.setAlpha(Phaser.Math.Clamp(1 - part * part + flicker, 0, 1));
+      },
+    });
   }
 
   /** The opening is cut out of the picture: the sky and the owl are behind it. */
@@ -240,9 +264,9 @@ export class StoryScene extends Phaser.Scene {
     this.write();
     this.stopLine();
     this.stopLine = (): void => undefined;
-    const { line } = this.frames[this.index];
+    const { line, beat } = this.frames[this.index];
     if (line === null) {
-      this.left = SILENT_MS;
+      this.left = beat === Beat.Hope ? GLOWS.after + GLOWS.ms + GLOWS.stays : SILENT_MS;
       return;
     }
     const sound = spokenFile(this, line);

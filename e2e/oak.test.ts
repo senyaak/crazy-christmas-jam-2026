@@ -251,12 +251,16 @@ test('wonderland/oak:r6s4#fnd8x the fifth hit wins', async ({ game }) => {
 test('wonderland/hollow:r1s1#na23x wonderland/hollow:r1s2#yq2gr the story leads into the oak, and DR-47 worries', async ({ game }) => {
   await game.continueAt('hollow', 2500, { found: ['dr47'] });
   let isAsked = false;
+  let quiet = 0;
   let state = await game.advance();
   for (let i = 0; i < 120 && state.scenes.join() === 'Hollow'; i++) {
     isAsked ||= hasText(state, 'Master?');
+    // Santa needs some seconds for his line first
+    if (state.story !== null && state.story.frame === 3 && !isAsked) quiet += 1;
     state = await game.advance(500);
   }
   expect(isAsked).toBe(true);
+  expect(quiet).toBeGreaterThan(6);
   expect(state.scenes).toEqual(['Burrow']);
 });
 

@@ -68,6 +68,8 @@ export interface Frame {
   beat?: Beat;
   /** The key of the picture; without one the screen is dark. */
   picture: string | null;
+  /** The same picture before its light is there. */
+  dim?: string;
 }
 
 export interface Story {
@@ -109,7 +111,7 @@ export const STORIES: Record<StoryKey, Story> = {
       silent('hollow-out', Beat.Owl),
       silent('hollow-down', Beat.Eyes),
       { line: Line.Hollow1, picture: 'hollow-cry', beat: Beat.Worries },
-      silent('hollow-glow', Beat.Hope),
+      { ...silent('hollow-glow', Beat.Hope), dim: 'hollow-dim' },
       { line: Line.Hollow2, picture: 'hollow-rudolph' },
       silent('hollow-wipe'),
       silent('hollow-laser', Beat.Laser),

@@ -16,6 +16,7 @@ The rules MUST be on screen before the start.
 Now and then a bubble comes up over one of them: it is tired, does not know why it does this, or has forgotten what it is
 there for. The player MUST get two answers, on A and on D: one that helps and one that throws it off. What helps MUST
 make the reindeer faster for a while, what throws it off slower, whoever it is. The longer the question has been open, the less an answer MUST do.
+One voice is heard after the other, each to its end, however long it is in the language of the game; only then the next one MUST ask.
 
 - **S1.** `#mrwe9` WHEN the player's reindeer doubts and gets the answer that helps THEN it runs faster.
 - **S2.** `#e2w4c` WHEN the player's reindeer doubts and gets the answer that throws it off THEN it runs slower.
@@ -24,6 +25,7 @@ make the reindeer faster for a while, what throws it off slower, whoever it is. 
 - **S5.** `#vd37k` WHEN the player's reindeer gets no answer in time THEN it runs slower.
 - **S6.** `#jgb7n` WHEN the player clicks an answer THEN it is shouted.
 - **S7.** `#jbza2` WHEN the player answers late THEN the answer does less than one given at once.
+- **S8.** `#zv73c` WHEN Elfos has shouted THEN nobody asks before he has been heard to the end.
 
 ## R3. On the home stretch the player cheers against the other fans
 

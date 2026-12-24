@@ -39,8 +39,10 @@ const VOLUME: Record<Effect | Ambience, number> = {
 };
 const BUMP_VOLUME = 0.35;
 
-/** Effects that last: they go on in silence when the effects are off, so that they can come back. */
-const lasting = new Set<Phaser.Sound.WebAudioSound>();
+type LastingKind = SoundKind.Effects | SoundKind.Voices;
+
+/** What lasts: it goes on in silence when its kind is off, so that it can come back. */
+const lasting = new Map<Phaser.Sound.WebAudioSound, LastingKind>();
 
 /** The thud of Elfos against a wall; no two sound quite the same. */
 export function playBump(scene: Phaser.Scene): void {
@@ -53,12 +55,12 @@ export function playEffect(scene: Phaser.Scene, effect: Effect): void {
 
 /** Plays until the scene shuts down. */
 export function playAmbience(scene: Phaser.Scene, ambience: Ambience): void {
-  last(scene, ambience, { loop: true, volume: VOLUME[ambience] });
+  last(scene, SoundKind.Effects, ambience, { loop: true, volume: VOLUME[ambience] });
 }
 
 /** Says a line, and returns how to cut it short. */
 export function speak(scene: Phaser.Scene, line: string): () => void {
-  return last(scene, line, { volume: 1 });
+  return last(scene, SoundKind.Voices, line, { volume: 1 });
 }
 
 /** How long a line lasts, in ms, heard or not. */
@@ -68,9 +70,9 @@ export function lineLength(scene: Phaser.Scene, line: string): number {
   return audio.duration * 1000;
 }
 
-/** Makes the lasting effects heard or silent, as the settings say. */
-export function applyEffectsSetting(): void {
-  for (const sound of lasting) sound.setMute(!isOn(SoundKind.Effects));
+/** Makes the lasting effects and the voices heard or silent, as the settings say. */
+export function applyLasting(): void {
+  for (const [sound, kind] of lasting) sound.setMute(!isOn(kind));
 }
 
 function play(scene: Phaser.Scene, key: Asset, volume: number): void {
@@ -79,11 +81,11 @@ function play(scene: Phaser.Scene, key: Asset, volume: number): void {
   scene.sound.play(key, { volume, detune: Phaser.Math.RND.between(-150, 150) });
 }
 
-function last(scene: Phaser.Scene, key: string, config: Phaser.Types.Sound.SoundConfig): () => void {
-  const sound = scene.sound.add(key, { ...config, mute: !isOn(SoundKind.Effects) });
+function last(scene: Phaser.Scene, kind: LastingKind, key: string, config: Phaser.Types.Sound.SoundConfig): () => void {
+  const sound = scene.sound.add(key, { ...config, mute: !isOn(kind) });
   // The game asks for Web Audio, and every browser that runs it has it
   if (!(sound instanceof Phaser.Sound.WebAudioSound)) throw new Error('there is no Web Audio');
-  lasting.add(sound);
+  lasting.set(sound, kind);
   const end = (): void => {
     if (!lasting.delete(sound)) return;
     scene.events.off(Phaser.Scenes.Events.SHUTDOWN, end);

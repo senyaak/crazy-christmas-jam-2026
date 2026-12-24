@@ -215,6 +215,7 @@ test('wonderland/cards:r3s5#zr39r he lays a queen and names a suit', async ({ ga
 });
 
 test('wonderland/cards:r3s6#v49mv the Queen says which suit she wants', async ({ game }) => {
+  test.slow();
   await game.continueAt('cards');
   let state = await hisTurn(game);
   // He lays nothing, so whatever is asked for is asked for by her
@@ -224,7 +225,7 @@ test('wonderland/cards:r3s6#v49mv the Queen says which suit she wants', async ({
     state = await hisTurn(game);
   }
   expect(state.winner).toBeNull();
-  expect(hasText(await game.advance(17), `I want ${String(state.wanted)}!`)).toBe(true);
+  expect(hasText(await game.advance(17), { hearts: 'Hearts!', spades: 'Spades!', diamonds: 'Diamonds!', clubs: 'Clubs!' }[state.wanted ?? Suit.Hearts])).toBe(true);
 });
 
 test('wonderland/cards:r5s1#y9khw she mocks him when he thinks too long', async ({ game }) => {

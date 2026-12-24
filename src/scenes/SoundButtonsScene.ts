@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, SOUND_BUTTON } from '../assets';
-import { applyEffectsSetting } from '../sound/effects';
+import { applyLasting } from '../sound/effects';
 import { loadSpoken } from '../sound/voices';
 import { applyMusicSetting } from '../sound/music';
 import { applyVolume, isOn, setOn, SoundKind } from '../sound/settings';
@@ -16,7 +16,7 @@ const LEFT = 4;
 const TOP = 4;
 const GAP = 4;
 /** Where the volume begins, from the first button. */
-const BAR_AT = 82;
+const BAR_AT = 122;
 
 /** The games: they can be paused, and the buttons are only in the pause. */
 const GAMES: readonly SceneKey[] = [
@@ -24,7 +24,7 @@ const GAMES: readonly SceneKey[] = [
   SceneKey.Host, SceneKey.Caterpillar, SceneKey.Clouds, SceneKey.Burrow, SceneKey.Cards,
 ];
 /** Where all is in the pause. */
-const IN_PAUSE = { left: 166, top: 142, flags: { right: 474, y: 149 } };
+const IN_PAUSE = { left: 142, top: 142, flags: { right: 498, y: 149 } };
 const PAUSE_TEXTURE = 'pause-button';
 const PAUSE_SIZE = 24;
 /** The pause button is at the bottom left; higher where words stand there. */
@@ -42,10 +42,15 @@ enum Layout {
   Game = 'game',
 }
 
+/** From left to right. */
+const KINDS = [SoundKind.Music, SoundKind.Effects, SoundKind.Voices];
+const PITCH = SOUND_BUTTON.frameWidth + GAP;
+
 /** Frames of the sheet of pictures. */
 const PICTURES: Record<SoundKind, { on: number; off: number }> = {
   [SoundKind.Music]: { on: 0, off: 1 },
   [SoundKind.Effects]: { on: 2, off: 3 },
+  [SoundKind.Voices]: { on: 4, off: 5 },
 };
 
 export interface SoundButton {
@@ -58,7 +63,7 @@ export interface SoundButton {
   visible: boolean;
 }
 
-/** The buttons for the music and the effects, and the flags of the languages, on top of every other scene; during a game only a button for the pause. */
+/** The buttons for the music, the effects and the voices, and the flags of the languages, on top of every other scene; during a game only a button for the pause. */
 export class SoundButtonsScene extends Phaser.Scene {
   private images!: Record<SoundKind, Phaser.GameObjects.Image>;
   private flags!: Flags;
@@ -73,7 +78,8 @@ export class SoundButtonsScene extends Phaser.Scene {
   create(): void {
     this.images = {
       [SoundKind.Music]: this.addButton(SoundKind.Music, LEFT),
-      [SoundKind.Effects]: this.addButton(SoundKind.Effects, LEFT + SOUND_BUTTON.frameWidth + GAP),
+      [SoundKind.Effects]: this.addButton(SoundKind.Effects, LEFT + PITCH),
+      [SoundKind.Voices]: this.addButton(SoundKind.Voices, LEFT + PITCH * 2),
     };
     this.flags = new Flags(this);
     this.volumeBar = new VolumeBar(this).place(LEFT + BAR_AT, TOP + 4);
@@ -129,8 +135,7 @@ export class SoundButtonsScene extends Phaser.Scene {
   private place(layout: Layout): void {
     this.placed = layout;
     const { left, top } = layout === Layout.InPause ? IN_PAUSE : { left: LEFT, top: TOP };
-    this.images[SoundKind.Music].setPosition(left, top).setVisible(layout !== Layout.Game);
-    this.images[SoundKind.Effects].setPosition(left + SOUND_BUTTON.frameWidth + GAP, top).setVisible(layout !== Layout.Game);
+    KINDS.forEach((kind, i) => this.images[kind].setPosition(left + i * PITCH, top).setVisible(layout !== Layout.Game));
     this.volumeBar.place(left + BAR_AT, top + 4).setVisible(layout !== Layout.Game);
     if (layout === Layout.InPause) this.flags.place(IN_PAUSE.flags);
     else this.flags.place();
@@ -143,7 +148,7 @@ export class SoundButtonsScene extends Phaser.Scene {
   }
 
   snapshot(): SoundButton[] {
-    return [SoundKind.Music, SoundKind.Effects].map((kind) => {
+    return KINDS.map((kind) => {
       const { x, y, width, height, frame, visible } = this.images[kind];
       return { kind, on: isOn(kind), picture: frame.name, x: x + width / 2, y: y + height / 2, visible };
     });
@@ -158,7 +163,7 @@ export class SoundButtonsScene extends Phaser.Scene {
       setOn(kind, !isOn(kind));
       image.setFrame(this.picture(kind));
       if (kind === SoundKind.Music) applyMusicSetting(this);
-      else applyEffectsSetting();
+      else applyLasting();
     });
     return image;
   }
