@@ -22,7 +22,7 @@ test('wonderland/caterpillar:r1s1#f4ha9 wonderland/caterpillar:r1s2#bp7gq wonder
     state = await game.press('Enter');
   }
   expect(talkOf(state).phase).toBe('leaving');
-  expect((await game.advance(3500)).scenes).toEqual(['Clouds']);
+  expect((await game.advance(9000)).scenes).toEqual(['Clouds']);
 });
 
 /** Elfos is Batman: she has asked, and the last press ends what she says to it. */
@@ -34,7 +34,7 @@ async function saysBatman(game: Game): Promise<CaterpillarSnapshot> {
 
 test('wonderland/caterpillar:r2s1#j54jz menu/collection:r1s3#c45my save:r1s2#xwr8q DR-47 is sent to attack her, and respects him no more', async ({ game }) => {
   await game.continueAt('caterpillar', 5000, { found: ['antlers', 'dr47'] });
-  expect(await saysBatman(game)).toMatchObject({ passage: 'Batman', choices: ['DR-47, attack!'] });
+  expect(await saysBatman(game)).toMatchObject({ passage: 'Batman', choices: ['DR-47, attack!', 'Sigh...'] });
   await game.press('Enter');
   const state = await game.advance(1500);
   expect(talkOf(state).passage).toBe('attack');
@@ -62,7 +62,7 @@ test('wonderland/caterpillar:r2s2#bq2hh the second time there is no note', async
 
 test('wonderland/caterpillar:r2s3#sxw3j menu/collection:r1s3#c45my without DR-47 nobody attacks', async ({ game }) => {
   await game.continueAt('caterpillar', 5000);
-  expect((await saysBatman(game)).choices).toEqual(['go on']);
+  expect((await saysBatman(game)).choices).toEqual(['Sigh...']);
   expect(talkOf(await game.press('Enter')).passage).toBe('intro_done');
   await game.press('Escape');
   await game.click('Collection');
@@ -81,4 +81,43 @@ test('wonderland/caterpillar:r1s3#z8d55 the cards of all languages are the same'
   const cards = (language: string): string[] => [...readFileSync(`src/text/dialogue/caterpillar.${language}.html`, 'utf8').matchAll(/<tw-passagedata[^>]* name="([^"]*)"/g)].map((match) => match[1]).sort();
   expect(cards('ru')).toEqual(cards('en'));
   expect(cards('de')).toEqual(cards('en'));
+});
+
+/** He says that he is Elfos twice, and goes the straight way to the last card. */
+async function toLastCard(game: Game): Promise<void> {
+  let state = await game.advance();
+  for (let i = 0; i < 20 && talkOf(state).passage !== 'finish'; i++) state = await game.press('Enter');
+  // The words are written out, and then he goes on
+  await game.press('Enter');
+  if (talkOf(await game.advance()).phase === 'talking') await game.press('Enter');
+}
+
+test('wonderland/caterpillar:r3s2#nb5en the last card is heard to its end', async ({ game }) => {
+  await game.continueAt('caterpillar', 5000);
+  await toLastCard(game);
+  // The words of Elfos and the card take almost seven seconds
+  const state = await game.advance(5000);
+  expect(state.scenes).toEqual(['Caterpillar']);
+  expect(talkOf(state).phase).toBe('leaving');
+  expect((await game.advance(4000)).scenes).toEqual(['Clouds']);
+});
+
+test('wonderland/caterpillar:r3s2#nb5en nobody waits for voices that are off', async ({ game }) => {
+  await game.continueAt('caterpillar', 5000);
+  await game.press('Escape');
+  await game.clickSoundButton('voices');
+  await game.press('Escape');
+  await toLastCard(game);
+  expect((await game.advance(3000)).scenes).toEqual(['Clouds']);
+});
+
+test('wonderland/caterpillar:r2s4#dmst2 with DR-47 beside him Elfos can only sigh, too', async ({ game }) => {
+  await game.continueAt('caterpillar', 5000, { found: ['antlers', 'dr47'] });
+  await saysBatman(game);
+  await game.press('ArrowDown');
+  await game.press('Enter');
+  expect(talkOf(await game.press('Enter')).passage).toBe('intro_done');
+  await game.press('Escape');
+  await game.click('Collection');
+  expect(hasText(await game.click('Achievements'), 'respect')).toBe(false);
 });

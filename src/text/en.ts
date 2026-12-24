@@ -115,7 +115,7 @@ export const en: Texts = {
         { role: 'Code, design notes and tests', names: ['Claude Opus 5.6'] },
         { role: 'Asset design', names: ['Ideas and choice: Senyaak', 'Prompts, cutting and touching up: Claude'] },
         { role: 'Pictures and animations', names: ['FLUX.2 klein 4B by Black Forest Labs', 'Pixel-art LoRAs by svntax and Limbicnation', 'ComfyUI'] },
-        { role: 'All voices', names: ['Qwen3-TTS 1.7B by the Qwen team, Alibaba', 'Russian stresses: LoRA by siriusfreak', 'Each voice is made up, none is of a real person'] },
+        { role: 'All voices', names: ['Qwen3-TTS 1.7B by the Qwen team, Alibaba', 'Russian stresses: LoRA by siriusfreak', 'Santa in Russian: Chatterbox by Resemble AI', 'Each voice is made up, none is of a real person'] },
         { role: 'Music', names: ['ACE-Step 1.5 by ACE Studio and StepFun'] },
         { role: "'Jingle Bells'", names: ['James Pierpont, 1857', 'Music box: a script of Claude'] },
         { role: 'Menu music, made by people', names: ["'Fun Crazy Circus' by Gamemaster Audio"] },

@@ -3,7 +3,7 @@ import { Asset } from '../assets';
 import type { Choice, Passage } from '../dialogue/Dialogue';
 import { achieve, Achievement, Checkpoint, hasDr47, reach, setLostRespect } from '../save';
 import { playEffect } from '../sound/effects';
-import { answersOf, CATERPILLAR_VOICES, say, Voice } from '../sound/voices';
+import { answersOf, CATERPILLAR_VOICES, say, stillSays, Voice } from '../sound/voices';
 import { playMusic } from '../sound/music';
 import { caterpillarDialogue, CaterpillarPassage } from '../text/dialogue/caterpillar';
 import { onLanguageChange, texts } from '../text/language';
@@ -106,7 +106,7 @@ export class CaterpillarScene extends Phaser.Scene {
   /** Without DR-47 nobody can be sent to attack: the talk goes on with what comes after it. */
   private choices(): readonly Choice[] {
     const { choices } = this.at();
-    return hasDr47() ? choices : choices.flatMap((choice) => (choice.to === CaterpillarPassage.Attack ? this.at(CaterpillarPassage.Attack).choices : [choice]));
+    return hasDr47() ? choices : choices.filter(({ to }) => to !== CaterpillarPassage.Attack);
   }
 
   private talk(): void {
@@ -143,13 +143,13 @@ export class CaterpillarScene extends Phaser.Scene {
     this.achieved.show();
   }
 
-  /** She has blown the whole picture full. */
+  /** She has blown the whole picture full; if she is still being spoken of, it takes her as long as that. */
   private leave(): void {
     this.phase = CaterpillarPhase.Leaving;
     this.box.end();
     this.blow();
     playEffect(this, Asset.Whoosh);
-    drawFogOver(this, LEAVES_MS, DEPTH.fog, () => open(this, SceneKey.Clouds));
+    drawFogOver(this, Math.max(LEAVES_MS, stillSays(this)), DEPTH.fog, () => open(this, SceneKey.Clouds));
   }
 
   private blow(): void {

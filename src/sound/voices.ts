@@ -6,6 +6,7 @@ import { Language, language } from '../text/language';
 import { Line } from '../story/stories';
 import { CaterpillarPassage } from '../text/dialogue/caterpillar';
 import { lineLength, speak } from './effects';
+import { isOn, SoundKind } from './settings';
 
 /** All that is said outside the pictures of Santa's story; the values are the names of the voice files. */
 export enum Voice {
@@ -189,6 +190,12 @@ export function sayAfter(scene: Phaser.Scene, ...voices: readonly (Voice | undef
     },
   });
   return at;
+}
+
+/** How long the scene still speaks, in ms; nobody waits for a voice that is off. */
+export function stillSays(scene: Phaser.Scene): number {
+  const said = mouths.get(scene);
+  return said === undefined || !isOn(SoundKind.Voices) ? 0 : Math.max(0, said.ends - scene.time.now);
 }
 
 export function hush(scene: Phaser.Scene): void {

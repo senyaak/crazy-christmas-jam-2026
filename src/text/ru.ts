@@ -115,7 +115,7 @@ export const ru: Texts = {
         { role: 'Код, спецификации и тесты', names: ['Claude Opus 5.6'] },
         { role: 'Дизайн ассетов', names: ['Идеи и отбор: Senyaak', 'Промты, нарезка и доводка: Claude'] },
         { role: 'Картинки и анимации', names: ['FLUX.2 klein 4B от Black Forest Labs', 'LoRA для пиксель-арта: svntax и Limbicnation', 'ComfyUI'] },
-        { role: 'Все голоса', names: ['Qwen3-TTS 1.7B от команды Qwen, Alibaba', 'Русские ударения: LoRA от siriusfreak', 'Все голоса придуманы, живых людей не копируют'] },
+        { role: 'Все голоса', names: ['Qwen3-TTS 1.7B от команды Qwen, Alibaba', 'Русские ударения: LoRA от siriusfreak', 'Санта по-русски: Chatterbox от Resemble AI', 'Все голоса придуманы, живых людей не копируют'] },
         { role: 'Музыка', names: ['ACE-Step 1.5 от ACE Studio и StepFun'] },
         { role: '«Jingle Bells»', names: ['Джеймс Пирпонт, 1857', 'Музыкальная шкатулка: скрипт Claude'] },
         { role: 'Музыка меню, сделана людьми', names: ['«Fun Crazy Circus», Gamemaster Audio'] },

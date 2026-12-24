@@ -18,5 +18,5 @@ Cards of the door that the game itself opens; the others can have any name:
 | `Shock 1`, `Shock 2`, ... | a wrong code; after the last one it stays the last |
 | `Factory Reset` | the code 0000 or 1234: the panel falls off and comes along |
 
-Those of the caterpillar are `Start`, and `attack`, the answer of DR-47: a choice that leads to it is only there when he came along.
-Without him the choices of `attack` itself are there instead.
+Those of the caterpillar are `Start`, and `attack`, the answer of DR-47: a choice that leads to it is only there when he came along,
+so its card needs another one beside it.
