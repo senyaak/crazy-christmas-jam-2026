@@ -1,4 +1,4 @@
-import { Order } from '../cards/Orders';
+import { Rank, Suit } from '../cards/CardGame';
 import { Complaint } from '../race/Race';
 import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
@@ -199,13 +199,32 @@ export const ru: Texts = {
     killer: 'Информация: режим убийцы\nактивирован...',
   },
   cards: {
-    begin: 'Карты, смирно!',
-    good: 'Недурно... Ещё раз!',
-    faster: 'Быстрее! Ещё быстрее!',
+    treason: 'Покушение!\nСтража, в атаку!',
+    destroy: 'Я тебя уничтожу!',
+    take: 'Бери карту!',
+    takeTwo: 'Бери две карты!',
+    skip: 'Пропускаешь ход!',
+    swap: 'А теперь меняемся!',
+    hurt: 'Да как ты смеешь?!',
+    head: 'Отрубить ему голову!',
     wrong: 'Неправильно!\nВсё неправильно!',
     yourTurn: 'Твой ход!',
-    orders: { [Order.Left]: 'Налево!', [Order.Right]: 'Направо!', [Order.Stand]: 'Встать!', [Order.Lie]: 'Лечь!', [Order.Turn]: 'Лицом вниз!' },
-    keys: { [Order.Left]: 'A: влево', [Order.Right]: 'D: вправо', [Order.Stand]: 'W: встать', [Order.Lie]: 'S: лечь', [Order.Turn]: 'Пробел:\nлицом вниз' },
+    waits: ['Ну сколько можно думать?!', 'Сдавайся! Тебе всё равно\nне победить!', 'Я сейчас усну!', 'Ходи уже, ушастый!'],
+    laid: [
+      'Так точно!',
+      'Только не меня!',
+      'За Королеву!',
+      'Ой, я боюсь...',
+      'Опять я?!',
+      'Прощайте, братцы!',
+      'Ай, щекотно!',
+      'Слезь с меня!',
+    ],
+    whichSuit: 'Какую масть?',
+    wants: { [Suit.Hearts]: 'Хочу черви!', [Suit.Spades]: 'Хочу пики!', [Suit.Diamonds]: 'Хочу бубны!', [Suit.Clubs]: 'Хочу трефы!' },
+    letters: { [Rank.Jack]: 'В', [Rank.Queen]: 'Д', [Rank.King]: 'К', [Rank.Ace]: 'Т' },
+    ranks: 'СТРОЙ',
+    hint: 'A/D: выбрать   Пробел: положить или взять из строя',
   },
   door: {
     hint: 'Пробел: шлёпнуть дверь   0-9: код   Enter: сказать',

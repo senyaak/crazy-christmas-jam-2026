@@ -7,14 +7,12 @@ import { Checkpoint, Collectable, hasDr47, healthFor, keep, reach, readSave } fr
 import { playBump, playEffect } from '../sound/effects';
 import { say, Voice } from '../sound/voices';
 import { fadeOutMusic, playMusic } from '../sound/music';
-import { Stage } from '../stages';
 import { texts } from '../text/language';
 import { Bubble } from '../ui/Bubble';
 import { CollectableIcon } from '../ui/CollectableIcon';
 import { HealthBar } from '../ui/HealthBar';
 import { Note, NotePlace } from '../ui/Note';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
-import { showStage } from '../ui/StageTitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, NEON, textStyle } from '../view';
 import { darkTexture } from './dark';
 import { SceneKey } from './keys';
@@ -175,7 +173,6 @@ export class BurrowScene extends Phaser.Scene {
     if (hasDr47() && !inArena) this.boast();
     this.listen();
     this.draw(0);
-    showStage(this, Stage.Oak);
   }
 
   private listen(): void {

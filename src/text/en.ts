@@ -1,4 +1,4 @@
-import { Order } from '../cards/Orders';
+import { Rank, Suit } from '../cards/CardGame';
 import { Complaint } from '../race/Race';
 import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
@@ -199,13 +199,32 @@ export const en: Texts = {
     killer: 'Information: Killer mode\nactivated...',
   },
   cards: {
-    begin: 'Cards, attention!',
-    good: 'Not bad... Once more!',
-    faster: 'Faster! Even faster!',
-    wrong: 'Wrong! All wrong!',
+    treason: 'An attack on the Queen!\nGuards, charge!',
+    destroy: 'I will destroy you!',
+    take: 'Take a card!',
+    takeTwo: 'Take two cards!',
+    skip: 'You miss a turn!',
+    swap: 'And now we swap!',
+    hurt: 'How dare you?!',
+    head: 'Off with his head!',
+    wrong: 'Wrong!\nAll wrong!',
     yourTurn: 'Your turn!',
-    orders: { [Order.Left]: 'To the left!', [Order.Right]: 'To the right!', [Order.Stand]: 'Stand up!', [Order.Lie]: 'Lie down!', [Order.Turn]: 'Face down!' },
-    keys: { [Order.Left]: 'A: left', [Order.Right]: 'D: right', [Order.Stand]: 'W: stand', [Order.Lie]: 'S: lie', [Order.Turn]: 'Space:\nface down' },
+    waits: ['How long can one think?!', 'Give up! You will\nnever win anyway!', 'I am falling asleep!', 'Go on, big ears!'],
+    laid: [
+      'Yes, sir!',
+      'Not me, please!',
+      'For the Queen!',
+      'Oh, I am scared...',
+      'Me again?!',
+      'Farewell, brothers!',
+      'Hey, that tickles!',
+      'Get off me!',
+    ],
+    whichSuit: 'Which suit?',
+    wants: { [Suit.Hearts]: 'I want hearts!', [Suit.Spades]: 'I want spades!', [Suit.Diamonds]: 'I want diamonds!', [Suit.Clubs]: 'I want clubs!' },
+    letters: { [Rank.Jack]: 'J', [Rank.Queen]: 'Q', [Rank.King]: 'K', [Rank.Ace]: 'A' },
+    ranks: 'RANKS',
+    hint: 'A/D: choose   Space: lay it, or take from the ranks',
   },
   door: {
     hint: 'Space: slap the door   0-9: code   Enter: say',

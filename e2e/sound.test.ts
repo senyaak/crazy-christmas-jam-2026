@@ -121,3 +121,18 @@ test('sound:r8s1#a9yp3 sound:r8s2#g2tz7 Elfos asks the door, the door answers, a
   expect(slapped.audible).toContain('door-slap-1-en');
   expect(slapped.audible).not.toContain('door-who-en');
 });
+
+test('sound:r8s5#t9vdy Santa tells what the caterpillar does before she answers', async ({ game }) => {
+  await game.continueAt('caterpillar', 5000);
+  await game.unlockSound();
+  await game.press('ArrowDown');
+  await game.press('Enter');
+  let state = await game.press('Enter');
+  const heard = new Set<string>();
+  for (let i = 0; i < 120 && !heard.has('cat-batman-en'); i++) {
+    for (const key of state.audible) heard.add(key);
+    state = await game.advance(100);
+  }
+  const said = [...heard].filter((key) => key.startsWith('cat-') || key.startsWith('elf-'));
+  expect(said.slice(-3)).toEqual(['elf-batman-en', 'cat-pipe-en', 'cat-batman-en']);
+});

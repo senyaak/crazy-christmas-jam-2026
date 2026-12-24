@@ -28,7 +28,13 @@ const REST_MS = 900;
 /** A frame without words stays so long, and one that Santa does not say as long as it takes to read. */
 const SILENT_MS = 3200;
 /** Eyes in the dark shaft, and what of the picture is dark. */
-const EYES = { count: 15, x: 335, y: 150, width: 150, height: 105 };
+const EYES = { count: 15, x: 445, y: 240, width: 150, height: 74 };
+const CRIES = { x: 330, y: 106 };
+/** Where the opening to the outside is in the picture, and how the owl passes there, too fast to be looked at. */
+const OPENING = { x: 240, y: 8, width: 174, height: 280, sky: 0x2f4596 };
+const PASSES = [{ at: 900, from: 560, to: 80, high: 90, scale: 1.3, sound: Asset.Hoot }, { at: 2100, from: 80, to: 560, high: 130, scale: 1.9, sound: Asset.Whoosh }] as const;
+const PASS_MS = 420;
+const BEHIND = -1;
 const WORRY = { x: 150, y: 275, after: 900 };
 /** The pictures stand a little higher, so that the bar hides less of them. */
 const PICTURE_Y = -24;
@@ -58,6 +64,8 @@ export class StoryScene extends Phaser.Scene {
   private speech!: Bubble;
   /** What DR-47 says now. */
   private worries = false;
+  /** The Queen cries for her guard now. */
+  private cries = false;
   private index = 0;
   private left = 0;
   private picture: Phaser.GameObjects.Image | null = null;
@@ -77,7 +85,7 @@ export class StoryScene extends Phaser.Scene {
     this.story = story;
     this.picture = null;
     this.extras = [];
-    this.worries = false;
+    this.worries = this.cries = false;
     // The first story opens out of the white light of the pit
     const from = story === StoryKey.Intro ? 255 : 0;
     this.cameras.main.setBackgroundColor('#000000').fadeIn(FADE_MS * 2, from, from, from);
@@ -134,7 +142,7 @@ export class StoryScene extends Phaser.Scene {
     }
     for (const extra of this.extras) extra.destroy();
     this.extras = [];
-    this.worries = false;
+    this.worries = this.cries = false;
     this.speech.hide();
     hush(this);
     this.beat(this.frames[index].beat);
@@ -142,9 +150,17 @@ export class StoryScene extends Phaser.Scene {
   }
 
   private beat(beat: Beat | undefined): void {
-    if (beat === Beat.Eyes) this.openEyes();
+    if (beat === Beat.Owl) this.passOutside();
+    else if (beat === Beat.Eyes) this.openEyes();
     else if (beat === Beat.Hope) playMusic(this, Asset.JingleMusic);
-    else if (beat === Beat.Smokes) playEffect(this, Asset.Sizzle);
+    else if (beat === Beat.March) playEffect(this, Asset.Whoosh);
+    else if (beat === Beat.Treason) {
+      this.cries = true;
+      this.cameras.main.shake(260, 0.01);
+      this.time.delayedCall(0, () => {
+        this.left = Math.max(this.left, say(this, Voice.QueenTreason) + REST_MS);
+      });
+    } else if (beat === Beat.Smokes) playEffect(this, Asset.Sizzle);
     else if (beat === Beat.Laser) {
       playEffect(this, Asset.Laser);
       this.cameras.main.flash(260, 255, 60, 60).shake(260, 0.012);
@@ -158,6 +174,23 @@ export class StoryScene extends Phaser.Scene {
       });
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => timer.remove());
     }
+  }
+
+  /** The opening is cut out of the picture: the sky and the owl are behind it. */
+  private passOutside(): void {
+    const { x, y, width, height } = OPENING;
+    const sky = this.add.rectangle(x, y, width, height, OPENING.sky).setOrigin(0).setDepth(BEHIND);
+    this.extras.push(sky);
+    this.tweens.add({ targets: sky, alpha: { from: 0, to: 1 }, duration: FADE_MS });
+    PASSES.forEach(({ at, from, to, high, scale, sound }) => {
+      this.time.delayedCall(at, () => {
+        if (!sky.active) return;
+        playEffect(this, sound);
+        const owl = this.add.image(from, high, Asset.Owl).setTintMode(Phaser.TintModes.FILL).setTint(0x05060a).setScale(scale).setFlipX(to > from).setDepth(BEHIND);
+        this.extras.push(owl);
+        this.tweens.add({ targets: owl, x: to, y: high + 30, duration: PASS_MS });
+      });
+    });
   }
 
   /** Pair after pair, first deep down, and then nearer and nearer. */
@@ -198,6 +231,7 @@ export class StoryScene extends Phaser.Scene {
     if (line === null) this.subtitle.hide();
     else this.subtitle.show(texts().santa[line], picture === null);
     const { master, meatbag } = texts().oak;
+    if (this.cries) this.speech.say(texts().cards.treason, CRIES.x, CRIES.y, 0xd83030);
     if (this.worries) this.speech.say(isMaster() ? master : meatbag, WORRY.x, WORRY.y, NEON);
   }
 

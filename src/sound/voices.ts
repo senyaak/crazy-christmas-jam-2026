@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { Suit } from '../cards/CardGame';
 import { fileUrl } from '../files';
 import { Complaint } from '../race/Race';
 import { Language, language } from '../text/language';
@@ -34,6 +35,9 @@ export enum Voice {
   CatBatman = 'cat-batman',
   CatDone = 'cat-done',
   CatHome = 'cat-home',
+  /** What Santa tells between their words. */
+  CatPipe = 'cat-pipe',
+  CatSmoke = 'cat-smoke',
   ElfWho = 'elf-who',
   ElfOpen = 'elf-open',
   ElfCode = 'elf-code',
@@ -47,9 +51,18 @@ export enum Voice {
   WoodLost = 'wood-lost',
   WoodAnswer = 'wood-answer',
   WoodWay = 'wood-way',
-  DeerTired = 'deer-tired',
-  DeerWhy = 'deer-why',
-  DeerLost = 'deer-lost',
+  DeerTired1 = 'deer-tired-1',
+  DeerTired2 = 'deer-tired-2',
+  DeerTired3 = 'deer-tired-3',
+  DeerTired4 = 'deer-tired-4',
+  DeerWhy1 = 'deer-why-1',
+  DeerWhy2 = 'deer-why-2',
+  DeerWhy3 = 'deer-why-3',
+  DeerWhy4 = 'deer-why-4',
+  DeerLost1 = 'deer-lost-1',
+  DeerLost2 = 'deer-lost-2',
+  DeerLost3 = 'deer-lost-3',
+  DeerLost4 = 'deer-lost-4',
   TiredHelp1 = 'race-tired-help-1',
   TiredHelp2 = 'race-tired-help-2',
   TiredHarm1 = 'race-tired-harm-1',
@@ -63,20 +76,42 @@ export enum Voice {
   LostHarm1 = 'race-lost-harm-1',
   LostHarm2 = 'race-lost-harm-2',
   RaceGo = 'race-go',
-  QueenOrder = 'queen-order',
-  QueenLeft = 'queen-left',
-  QueenRight = 'queen-right',
-  QueenDown = 'queen-down',
-  QueenLie = 'queen-lie',
-  QueenStand = 'queen-stand',
-  QueenGood = 'queen-good',
+  QueenTreason = 'queen-treason',
+  QueenDestroy = 'queen-destroy',
+  QueenTake = 'queen-take',
+  QueenTakeTwo = 'queen-take-two',
+  QueenSkip = 'queen-skip',
+  QueenSwap = 'queen-swap',
+  QueenHurt = 'queen-hurt',
+  QueenHead = 'queen-head',
   QueenWrong = 'queen-wrong',
-  QueenFaster = 'queen-faster',
+  QueenHearts = 'queen-hearts',
+  QueenSpades = 'queen-spades',
+  QueenDiamonds = 'queen-diamonds',
+  QueenClubs = 'queen-clubs',
+  QueenWait1 = 'queen-wait-1',
+  QueenWait2 = 'queen-wait-2',
+  QueenWait3 = 'queen-wait-3',
+  QueenWait4 = 'queen-wait-4',
+  Card1 = 'card-1',
+  Card2 = 'card-2',
+  Card3 = 'card-3',
+  Card4 = 'card-4',
+  Card5 = 'card-5',
+  Card6 = 'card-6',
+  Card7 = 'card-7',
+  Card8 = 'card-8',
 }
 
-/** What is said in a dialogue: by the one who answers, by the name of the passage, and by Elfos, by where his choice leads. A passage without a voice is only read. */
+export const WANTS: Record<Suit, Voice> = { [Suit.Hearts]: Voice.QueenHearts, [Suit.Spades]: Voice.QueenSpades, [Suit.Diamonds]: Voice.QueenDiamonds, [Suit.Clubs]: Voice.QueenClubs };
+
+/** In the order of the words in the texts. */
+export const WAITS: readonly Voice[] = [Voice.QueenWait1, Voice.QueenWait2, Voice.QueenWait3, Voice.QueenWait4];
+export const LAID: readonly Voice[] = [Voice.Card1, Voice.Card2, Voice.Card3, Voice.Card4, Voice.Card5, Voice.Card6, Voice.Card7, Voice.Card8];
+
+/** What is said in a dialogue: by the one who answers and by Santa, by the name of the passage, and by Elfos, by where his choice leads. A passage without a voice is only read. */
 interface Spoken {
-  answers: ReadonlyMap<string, Voice>;
+  answers: ReadonlyMap<string, Voice | readonly Voice[]>;
   choices: ReadonlyMap<string, Voice>;
 }
 
@@ -89,16 +124,22 @@ export const DOOR_VOICES: Spoken = {
 };
 
 export const CATERPILLAR_VOICES: Spoken = {
-  answers: new Map([
-    [CaterpillarPassage.Start, Voice.CatStart], ['Elfos', Voice.CatElfos], ['Batman', Voice.CatBatman], ['intro_done', Voice.CatDone], [CaterpillarPassage.Attack, Voice.DrAttack], ['way_home', Voice.CatHome],
+  answers: new Map<string, Voice | readonly Voice[]>([
+    [CaterpillarPassage.Start, Voice.CatStart], ['Elfos', Voice.CatElfos], ['Batman', [Voice.CatPipe, Voice.CatBatman]], ['intro_done', Voice.CatDone], [CaterpillarPassage.Attack, Voice.DrAttack], ['way_home', Voice.CatHome], ['finish', Voice.CatSmoke],
   ]),
   choices: new Map([['Elfos', Voice.ElfElfos], ['Batman', Voice.ElfBatman], [CaterpillarPassage.Attack, Voice.ElfAttack], ['way_home', Voice.ElfHome], ['finish', Voice.ElfPath]]),
 };
 
-export const COMPLAINTS: Record<Complaint, { says: Voice; help: readonly Voice[]; harm: readonly Voice[] }> = {
-  [Complaint.Tired]: { says: Voice.DeerTired, help: [Voice.TiredHelp1, Voice.TiredHelp2], harm: [Voice.TiredHarm1, Voice.TiredHarm2] },
-  [Complaint.Why]: { says: Voice.DeerWhy, help: [Voice.WhyHelp1, Voice.WhyHelp2], harm: [Voice.WhyHarm1, Voice.WhyHarm2] },
-  [Complaint.Lost]: { says: Voice.DeerLost, help: [Voice.LostHelp1, Voice.LostHelp2], harm: [Voice.LostHarm1, Voice.LostHarm2] },
+/** What is said in a passage, one after the other. */
+export function answersOf({ answers }: Spoken, passage: string): readonly Voice[] {
+  return [answers.get(passage) ?? []].flat();
+}
+
+/** `says` has a voice for each reindeer. */
+export const COMPLAINTS: Record<Complaint, { says: readonly Voice[]; help: readonly Voice[]; harm: readonly Voice[] }> = {
+  [Complaint.Tired]: { says: [Voice.DeerTired1, Voice.DeerTired2, Voice.DeerTired3, Voice.DeerTired4], help: [Voice.TiredHelp1, Voice.TiredHelp2], harm: [Voice.TiredHarm1, Voice.TiredHarm2] },
+  [Complaint.Why]: { says: [Voice.DeerWhy1, Voice.DeerWhy2, Voice.DeerWhy3, Voice.DeerWhy4], help: [Voice.WhyHelp1, Voice.WhyHelp2], harm: [Voice.WhyHarm1, Voice.WhyHarm2] },
+  [Complaint.Lost]: { says: [Voice.DeerLost1, Voice.DeerLost2, Voice.DeerLost3, Voice.DeerLost4], help: [Voice.LostHelp1, Voice.LostHelp2], harm: [Voice.LostHarm1, Voice.LostHarm2] },
 };
 
 /** What is said in one language takes a second to load, so only the language of the game is loaded. */

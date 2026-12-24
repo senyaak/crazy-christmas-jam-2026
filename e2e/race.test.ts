@@ -191,3 +191,13 @@ test('races/race:r1s2#kyxa7 the race has rock of its own, and a crowd', async ({
   expect(audible).toEqual(expect.arrayContaining(['race-music', 'crowd', 'gallop']));
   expect(audible).not.toContain('lobby-music');
 });
+
+test('sound:r8s4#d4bf3 a reindeer complains in its own voice', async ({ game }) => {
+  await game.open();
+  await game.unlockSound();
+  await game.toRace(2);
+  const { question } = await untilAsked(game, false);
+  const complaints = (await game.advance(0)).audible.filter((key) => key.startsWith('deer-'));
+  expect(complaints).toHaveLength(1);
+  expect(complaints[0]).toMatch(new RegExp(`^deer-(tired|why|lost)-${question.racer + 1}-en$`));
+});

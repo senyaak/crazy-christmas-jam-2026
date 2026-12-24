@@ -1,23 +1,62 @@
 # The cards of the Queen
 
-The giant Elfos has the soldiers of the Queen in his hands: four playing cards, one of each suit, who have heads, arms, legs and spears. She orders how they are to lie, and he lays them.
+Elfos has grown so big that the Queen, who is no taller than a card, cries for her guard. He fights them with their own rules: a game with 36 cards, from the six to the ace,
+who are soldiers with heads, arms, legs and spears.
 
-## R1. She shouts, and he repeats
+The player sees with the eyes of Elfos, who sits on the lawn and looks down before him: there is only grass and no sky, at the bottom his belly, and at the sides his legs.
+Between them stand his cards, and opposite the Queen with hers, whose faces he does not see. The cards blink. Between them lies the pile, and beside it stand the soldiers who are still to be drawn, in rank and file.
 
-In a round she shouts orders, one after the other, each for the next card: to the left, to the right, stand up, lie down, face down. The card shows what is meant.
-Then it is his turn, and he MUST give the same orders in the same way: A, D, W, S and Space, or a click on their buttons.
+## R1. She goes first
 
-- **S1.** `#j6pkp` WHEN she has shouted all her orders THEN "Your turn!" stands there; before that nobody listens to him.
-- **S2.** `#v4jaw` WHEN he gives an order as she did THEN the next card is to be moved.
-- **S3.** `#ke8yz` WHEN he clicks a button THEN it is as if he had pressed its key.
+- **S1.** `#j6pkp` WHEN the game begins THEN each has six cards, a nine lies on the pile, and nobody listens to Elfos before the Queen has gone.
+- **S2.** `#c4d5p` WHEN the Queen goes for the first time THEN she lays a nine on the nine and says "I will destroy you!", and it is his turn.
 
-## R2. A mistake costs a cell
+## R2. A card goes on the same suit or the same rank
 
-- **S1.** `#bgg2n` WHEN he gives another order than she did, or takes too long, THEN he loses a cell, and the round begins anew with other orders.
-- **S2.** `#cjps7` WHEN his last cell is lost THEN the game is over ([health.md](health.md)), and he plays against her again from the first round.
+Whoever cannot lay a card, or does not want to, takes one from the ranks. If he can lay one then, he may; else it is the other's turn. When the ranks are empty, the cards of the
+pile except the top one are shuffled and line up again.
 
-## R3. She gets faster
+- **S1.** `#v4jaw` WHEN Elfos lays a card of the same suit or the same rank THEN it lies on the pile, it says something, and it is the turn of the Queen.
+- **S2.** `#a3a93` WHEN he tries to lay another card THEN it stays with him, and it is still his turn.
+- **S3.** `#tm8wt` WHEN he takes a card and has one that goes THEN it is still his turn, and taking once more gives the turn away without a card.
+- **S4.** `#m66mj` WHEN he takes a card and has none that goes THEN it is the turn of the Queen.
+- **S5.** `#fxh6y` WHEN the ranks are empty and somebody takes a card THEN the pile lines up again, and its top card stays.
 
-There are six rounds, from two orders to six, and she shouts them faster and faster.
+## R3. Five ranks do something
 
-- **S1.** `#fcc4w` WHEN he has got the sixth round right THEN the cards fly away, and he wakes up ([roses.md](roses.md)).
+| rank | what it does |
+|---|---|
+| 6 | the other gets a card |
+| 7 | the other gets two cards |
+| 8 | both change hands |
+| queen | whoever lays it names a suit: only this suit goes on it, or another queen |
+| ace | the other misses a turn |
+
+Whoever gets cards MUST NOT lose his turn by it. The other ranks do nothing.
+
+- **S1.** `#rtqz7` WHEN Elfos lays a seven THEN the Queen gets two cards, and it is her turn.
+- **S2.** `#yqk5c` WHEN he lays an eight THEN he has the cards she had, and she has his.
+- **S3.** `#jp7vb` WHEN he lays an ace THEN it is his turn again.
+- **S4.** `#n5ck4` WHEN he lays a queen and names diamonds THEN only diamonds and queens go on it.
+- **S5.** `#zr39r` WHEN he lays a queen THEN the four suits stand there, and he chooses one like a card; with his last card he is not asked.
+- **S6.** `#v49mv` WHEN the Queen lays a queen THEN she says which suit she wants, and it stands at the pile.
+
+## R4. How he chooses
+
+A and D, or the arrows, go from card to card and on to the ranks; the chosen card stands a little higher. Space lays it, or takes a card. The mouse chooses what it is over, and a
+click is Space.
+
+- **S1.** `#ke8yz` WHEN he goes to a card that fits and presses Space THEN it is laid.
+- **S2.** `#dmxh9` WHEN he goes past his last card and presses Space THEN he gets a card from the ranks.
+- **S3.** `#crbz6` WHEN he clicks a card THEN it is as if he had chosen it and pressed Space.
+
+## R5. The Queen does not like to wait
+
+- **S1.** `#y9khw` WHEN it is his turn and he does nothing for a while THEN she mocks him, and again after a while.
+
+## R6. Whoever has no card any more has won
+
+It is so with every last card, whatever its rank does. All the cards throw themselves on the loser and beat him.
+
+- **S1.** `#fcc4w` WHEN Elfos lays his last card THEN the cards beat the Queen, and he wakes up ([roses.md](roses.md)).
+- **S2.** `#cjps7` WHEN the Queen lays her last card THEN the cards beat him, the game is over, and he plays against her again from the beginning.

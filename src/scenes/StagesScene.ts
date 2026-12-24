@@ -19,7 +19,7 @@ const STARTS: readonly { stage: Stage; item: MenuItem; from: Checkpoint; story: 
   { stage: Stage.River, item: MenuItem.StageRiver, from: Checkpoint.Landing, story: null },
   { stage: Stage.Tea, item: MenuItem.StageTea, from: Checkpoint.Beach, story: null },
   { stage: Stage.Clouds, item: MenuItem.StageClouds, from: Checkpoint.Caterpillar, story: null },
-  { stage: Stage.Oak, item: MenuItem.StageOak, from: Checkpoint.Hollow, story: null },
+  { stage: Stage.Oak, item: MenuItem.StageOak, from: Checkpoint.Oak, story: null },
   { stage: Stage.Cards, item: MenuItem.StageCards, from: Checkpoint.Roses, story: null },
 ];
 

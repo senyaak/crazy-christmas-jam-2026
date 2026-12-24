@@ -1,4 +1,4 @@
-import { Order } from '../cards/Orders';
+import { Rank, Suit } from '../cards/CardGame';
 import { Complaint } from '../race/Race';
 import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
@@ -199,13 +199,32 @@ export const de: Texts = {
     killer: 'Information: Killermodus\naktiviert...',
   },
   cards: {
-    begin: 'Karten, stillgestanden!',
-    good: 'Nicht schlecht...\nNoch einmal!',
-    faster: 'Schneller! Noch schneller!',
-    wrong: 'Falsch! Alles falsch!',
+    treason: 'Ein Anschlag!\nWachen, zum Angriff!',
+    destroy: 'Ich werde dich vernichten!',
+    take: 'Nimm eine Karte!',
+    takeTwo: 'Nimm zwei Karten!',
+    skip: 'Du setzt aus!',
+    swap: 'Und jetzt wird getauscht!',
+    hurt: 'Wie kannst du es wagen?!',
+    head: 'Kopf ab!',
+    wrong: 'Falsch!\nAlles falsch!',
     yourTurn: 'Du bist dran!',
-    orders: { [Order.Left]: 'Nach links!', [Order.Right]: 'Nach rechts!', [Order.Stand]: 'Aufstehen!', [Order.Lie]: 'Hinlegen!', [Order.Turn]: 'Gesicht nach unten!' },
-    keys: { [Order.Left]: 'A: links', [Order.Right]: 'D: rechts', [Order.Stand]: 'W: stehen', [Order.Lie]: 'S: liegen', [Order.Turn]: 'Leertaste:\numdrehen' },
+    waits: ['Wie lange willst du\nnoch überlegen?!', 'Gib auf! Du gewinnst\nsowieso nicht!', 'Ich schlafe gleich ein!', 'Mach schon, Langohr!'],
+    laid: [
+      'Jawohl!',
+      'Bitte nicht ich!',
+      'Für die Königin!',
+      'Oh, ich habe Angst...',
+      'Schon wieder ich?!',
+      'Lebt wohl, Brüder!',
+      'He, das kitzelt!',
+      'Geh runter von mir!',
+    ],
+    whichSuit: 'Welche Farbe?',
+    wants: { [Suit.Hearts]: 'Ich will Herz!', [Suit.Spades]: 'Ich will Pik!', [Suit.Diamonds]: 'Ich will Karo!', [Suit.Clubs]: 'Ich will Kreuz!' },
+    letters: { [Rank.Jack]: 'B', [Rank.Queen]: 'D', [Rank.King]: 'K', [Rank.Ace]: 'A' },
+    ranks: 'REIHE',
+    hint: 'A/D: wählen   Leertaste: legen oder ziehen',
   },
   door: {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',

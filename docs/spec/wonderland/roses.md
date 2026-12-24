@@ -5,9 +5,10 @@ How Elfos gets into the hands of the Queen, and what becomes of him. Santa tells
 
 ## R1. Elfos gets big
 
-Playing cards paint white roses red; Elfos wants to help and spills the paint; the Queen puts him into prison; there he is fed a mushroom, and grows and grows.
+Playing cards paint white roses red; Elfos wants to help and spills the paint; the Queen puts him into prison; there he is fed a mushroom, and grows and
+grows. "An attack on the Queen! Guards, charge!" she cries, and the cards line up for the battle.
 
-- **S1.** `#svvh8` WHEN the owl is beaten ([oak.md](oak.md)) THEN the roses are told, and after them the game with the Queen begins ([cards.md](cards.md)).
+- **S1.** `#svvh8` WHEN the owl is beaten ([oak.md](oak.md)) THEN the roses are told, the Queen cries for her guard, the cards line up, and the game with the Queen begins ([cards.md](cards.md)).
 
 ## R2. It was a dream
 

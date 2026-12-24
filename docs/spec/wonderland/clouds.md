@@ -23,13 +23,23 @@ They fly from right to left, towards Elfos, in small waves: up with a beat of th
 - **S2.** `#kdjd8` WHEN the player presses Space quickly many times in the beak THEN Elfos gets free, and for a moment no pelican wants him.
 - **S3.** `#j4xks` WHEN a pelican has Elfos THEN the pouch along the whole beak is blown up, and of Elfos only the eyes are seen in it.
 
-## R3. The way ends in a hollow of the oak
+## R3. The owl drives him into the hollow
 
-- **S1.** `#ee3nv` WHEN Elfos has gone along the branch to the hollow in the trunk THEN he jumps into it, the save says so, and what happens there is told ([hollow.md](hollow.md)).
+With the branch of the oak the sixth stage begins. The player walks along it to the hollow in the trunk; the last steps are not his:
+
+1. A few steps before the hollow the owl hoots. Elfos stands still and looks up, her shadow crosses the picture.
+2. Her dark shape shoots through the picture, across Elfos, and her claws take cells ([R4](#r4-outside-the-owl-gets-him)). This time they MUST leave him one.
+3. Elfos runs to the hollow by himself, faster than he walks, and jumps into it.
+
+The keys MUST do nothing from the hoot on.
+
+- **S1.** `#ee3nv` WHEN Elfos has come along the branch near the hollow THEN the owl hoots and strikes him, he runs and jumps into the hollow, the save says so, and what happens there is told ([hollow.md](hollow.md)).
+- **S2.** `#xzbd9` WHEN the owl strikes him there and he has two cells or less THEN one is left.
+- **S3.** `#t7mcy` WHEN the owl has hooted there THEN he does not run before she has struck, whatever the player presses.
 
 ## R4. Outside the owl gets him
 
-On the branch the owl MUST take two cells after seven seconds, and two again every four seconds. She is too fast to be seen: her shadow comes first, with a hoot, then dark
+Whoever dawdles on the branch pays for it: the owl MUST take two cells after seven seconds, and two again every four seconds. She is too fast to be seen: her shadow comes first, with a hoot, then dark
 ghosts of her cross the picture, and three cuts of her claws glow and fade.
 
 - **S1.** `#t9m3e` WHEN Elfos stays on the branch for seven seconds THEN he loses two cells, and four seconds later two more.

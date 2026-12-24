@@ -263,7 +263,7 @@ export class RaceScene extends Phaser.Scene {
       this.patience.width = 0;
       return;
     }
-    if (question !== this.heard) say(this, COMPLAINTS[question.complaint].says);
+    if (question !== this.heard) say(this, COMPLAINTS[question.complaint].says[question.racer]);
     this.heard = question;
     const { says, help, harm } = texts().race.complaints[question.complaint];
     const { x, y } = this.reindeer[question.racer];

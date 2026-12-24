@@ -4,7 +4,12 @@ What happens to Elfos in the dark hollow of the oak, in eight pictures, and Sant
 
 ## R1. Rudolph gives him hope
 
-He peeks out in fear; many angry eyes look at him from below; he sits at the wall and cries; something glows under his shirt; he takes out his figure of Rudolph, whose
+Each picture is seen from inside the oak, and goes on where the one before it ends:
+
+1. He has just jumped in. He stands in the dark next to the opening, which is more than twice as tall as he is, as on the branch, and looks out in fear. Outside, in the night
+   sky, the shape of the owl shoots past, twice; she MUST NOT be seen over the bark, only in the opening.
+2. He turns away from her and looks down over an edge into the dark inside of the trunk. Down there many angry eyes open and look up at him; none MUST open above him.
+3. There is no way out and none down: he sits at the wall and cries; something glows under his shirt; he takes out his figure of Rudolph, whose
 nose glows; he wipes his tears; a squirrel leaps at him, and a laser comes from the hand he throws forward; the squirrel is black and its fur stands on end. The song of the
 bells begins softly when it glows under his shirt.
 

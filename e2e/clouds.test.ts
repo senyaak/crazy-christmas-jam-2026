@@ -1,4 +1,4 @@
-import { Climb, ClimbEvent, type Controls, ELFOS, OWL, STRUGGLE, THIN } from '../src/clouds/Climb';
+import { CHASE, Climb, ClimbEvent, type Controls, ELFOS, OWL, STRUGGLE, THIN } from '../src/clouds/Climb';
 import { BRANCH, CloudKind, GROUND, PUFF, SMALL } from '../src/clouds/sky';
 import type { CloudsSnapshot } from '../src/scenes/CloudsScene';
 import type { GameSnapshot } from '../src/testing/testHook';
@@ -234,6 +234,26 @@ test('wonderland/clouds:r4s1#t9m3e on the branch the owl takes two cells, and th
   expect(wait(OWL.first - 0.2)).toBe(5);
   expect(wait(0.4)).toBe(3);
   expect(wait(OWL.every)).toBe(1);
+});
+
+test('wonderland/clouds:r3s2#xzbd9 wonderland/clouds:r3s3#t7mcy near the hollow the owl strikes first, leaves him one cell, and then he runs', () => {
+  for (const [hp, left] of [[5, 3], [2, 1], [1, 1]]) {
+    const climb = new Climb(hp);
+    climb.beginOnBranch();
+    climb.x = BRANCH.goal - CHASE.near + 1;
+    expect(climb.step(STEP, STILL)).toContain(ClimbEvent.OwlComes);
+    const { x } = climb;
+    const right: Controls = { run: 1, jump: true, held: true };
+    let events = climb.step(STEP, right);
+    while (!events.includes(ClimbEvent.OwlStrikes)) {
+      expect(climb.x).toBe(x);
+      events = climb.step(STEP, right);
+    }
+    expect(climb.hp).toBe(left);
+    while (!climb.over) events = climb.step(STEP, STILL);
+    expect(events).toEqual([ClimbEvent.Oak]);
+    expect(climb.hp).toBe(left);
+  }
 });
 
 test('wonderland/clouds:r4s2#d3p2c the owl ends the game, and he begins again on the branch', async ({ game }) => {

@@ -22,7 +22,7 @@ const STAGE_OF: Record<Checkpoint, Stage> = {
   [Checkpoint.Host]: Stage.Tea,
   [Checkpoint.Caterpillar]: Stage.Clouds,
   [Checkpoint.Clouds]: Stage.Clouds,
-  [Checkpoint.Oak]: Stage.Clouds,
+  [Checkpoint.Oak]: Stage.Oak,
   [Checkpoint.Hollow]: Stage.Oak,
   [Checkpoint.Burrow]: Stage.Oak,
   [Checkpoint.Arena]: Stage.Oak,

@@ -1,3 +1,4 @@
+import { BRANCH } from '../src/clouds/sky';
 import { expect, hasText, type Game, languages, test } from './game';
 
 const OPENS: readonly { stage: string; open: (game: Game) => Promise<unknown>; words: string }[] = [
@@ -6,7 +7,6 @@ const OPENS: readonly { stage: string; open: (game: Game) => Promise<unknown>; w
   { stage: 'the river', open: (game) => game.continueAt('river', -1), words: 'STAGE 3' },
   { stage: 'the tea party', open: (game) => game.continueAt('tea', -1), words: 'STAGE 4' },
   { stage: 'the climb', open: (game) => game.continueAt('clouds', -1), words: 'STAGE 5' },
-  { stage: 'the oak', open: (game) => game.continueAt('burrow', -1), words: 'STAGE 6' },
   { stage: 'the cards', open: (game) => game.continueAt('cards', -1), words: 'STAGE 7' },
 ];
 
@@ -20,6 +20,22 @@ for (const { stage, open, words } of OPENS) {
     expect(hasText(await game.advance(3000), 'STAGE')).toBe(false);
   });
 }
+
+test('screens/stages:r1s3#s5xp2 the oak announces itself on its branch', async ({ game }) => {
+  let state = await game.continueAt('oak', -1);
+  for (let i = 0; i < 80 && !hasText(state, 'STAGE'); i++) state = await game.advance();
+  expect(hasText(state, 'STAGE 6')).toBe(true);
+});
+
+test('menu/stages:r2s4#shj9e the stage of the oak begins on its branch', async ({ game }) => {
+  await game.continueAt('hollow');
+  await game.press('Escape');
+  await game.advance(1500);
+  await game.open();
+  await game.click('Stages');
+  await game.click('6. The oak');
+  expect((await game.advance(6000)).clouds).toMatchObject({ phase: 'climbing', y: BRANCH.y });
+});
 
 for (const { place, checkpoint, ms } of [{ place: 'the bottom of the pit', checkpoint: 'landing', ms: 3000 }, { place: 'the beach', checkpoint: 'beach', ms: 3000 }, { place: 'the fight', checkpoint: 'host', ms: 9500 }, { place: 'the caterpillar', checkpoint: 'caterpillar', ms: 4000 }] as const) {
   test(`screens/stages:r1s2#wc8tv ${place} is no stage of its own`, async ({ game }) => {

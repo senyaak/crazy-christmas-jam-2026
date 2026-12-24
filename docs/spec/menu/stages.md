@@ -15,3 +15,4 @@ What was found stays, and Elfos has it with him.
 - **S1.** `#vxx57` WHEN the player chooses the races THEN Elfos falls into the light and the story begins.
 - **S2.** `#e7vtb` WHEN the player presses Escape THEN the menu opens.
 - **S3.** `#x646z` WHEN the player chooses the river THEN Elfos comes down at the bottom of the pit.
+- **S4.** `#shj9e` WHEN the player chooses the oak THEN Elfos walks along its branch to the hollow.

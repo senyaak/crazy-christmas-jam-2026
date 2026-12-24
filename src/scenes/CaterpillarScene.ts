@@ -3,7 +3,7 @@ import { Asset } from '../assets';
 import type { Choice, Passage } from '../dialogue/Dialogue';
 import { achieve, Achievement, Checkpoint, hasDr47, reach, setLostRespect } from '../save';
 import { playEffect } from '../sound/effects';
-import { CATERPILLAR_VOICES, say, Voice } from '../sound/voices';
+import { answersOf, CATERPILLAR_VOICES, say, Voice } from '../sound/voices';
 import { playMusic } from '../sound/music';
 import { caterpillarDialogue, CaterpillarPassage } from '../text/dialogue/caterpillar';
 import { onLanguageChange, texts } from '../text/language';
@@ -122,7 +122,7 @@ export class CaterpillarScene extends Phaser.Scene {
     const asked = this.passage === 'Elfos' ? Voice.ElfElfos : CATERPILLAR_VOICES.choices.get(to);
     this.passage = to;
     this.say();
-    say(this, asked, CATERPILLAR_VOICES.answers.get(to));
+    say(this, asked, ...answersOf(CATERPILLAR_VOICES, to));
     if (this.passage !== CaterpillarPassage.Attack) return;
     setLostRespect(true);
     if (!achieve(Achievement.LockRespect)) return;

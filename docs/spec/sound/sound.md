@@ -52,8 +52,11 @@ pause. At the first visit it MUST be half. It is remembered.
 ## R8. Everybody has a voice
 
 Whoever says something in a bubble or in a dialogue MUST be heard saying it in the language of the game; so is Elfos when he chooses an answer or shouts at the reindeer.
+Each of the four reindeer has a voice of its own, and what the caterpillar does is told by Santa.
 The cashier at the booth is only read. A scene says one thing at a time.
 
 - **S1.** `#a9yp3` WHEN somebody says something new THEN what was being said in the scene is cut short.
 - **S2.** `#g2tz7` WHEN Elfos asks the door THEN his question is heard first, and then its answer.
 - **S3.** `#b7fzb` WHEN the player changes the language THEN whoever speaks next does it in the new one, as soon as its voices are loaded; until then the old ones speak.
+- **S4.** `#d4bf3` WHEN a reindeer complains THEN it does so in its own voice.
+- **S5.** `#t9vdy` WHEN Elfos tells the caterpillar that he is Batman THEN Santa tells what she does, and then she answers.

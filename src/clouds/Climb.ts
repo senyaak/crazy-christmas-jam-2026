@@ -46,6 +46,8 @@ const FREED = { up: 300, safe: 1.6 };
 
 /** Whoever stays outside on the oak is struck by the owl, again and again; one hears her so long before. */
 export const OWL = { first: 7, every: 4, warns: 1.2, hits: 2 };
+/** So near the hollow the owl comes for him whatever he does; after the blow he gets up, and runs into the hollow. */
+export const CHASE = { near: 170, rises: 0.55, speed: 250 };
 
 export enum ClimbEvent {
   Jump = 'jump',
@@ -122,6 +124,8 @@ export class Climb {
   safe = 0;
   /** How long he has been outside on the oak. */
   exposed = 0;
+  /** How long the owl has been after him before the hollow; null before that. */
+  chased: number | null = null;
   private late = 0;
   private early = 0;
   private untilPuff = 0;
@@ -151,6 +155,16 @@ export class Climb {
     this.safe = Math.max(0, this.safe - seconds);
     this.moveClouds(seconds, events);
     this.movePelicans(seconds);
+    if (this.chased === null && this.isNearHollow) {
+      this.chased = 0;
+      this.vx = 0;
+      this.facing = 1;
+      events.push(ClimbEvent.OwlComes);
+    }
+    if (this.chased !== null) {
+      this.flee(this.chased, seconds, events);
+      return events;
+    }
     if (this.fetcher !== null) this.fetch(this.fetcher, seconds, events);
     else if (this.isCaught) this.hang(seconds, controls, events);
     else {
@@ -164,11 +178,27 @@ export class Climb {
       events.push(ClimbEvent.Lost);
     }
     this.watch(seconds, events);
-    if (!this.over && this.onGround && this.y === BRANCH.y && this.x > BRANCH.goal) {
-      this.over = true;
-      events.push(ClimbEvent.Oak);
-    }
     return events;
+  }
+
+  private get isNearHollow(): boolean {
+    return this.onGround && this.on === null && this.y === BRANCH.y && this.x > BRANCH.goal - CHASE.near;
+  }
+
+  /** The keys do nothing any more. She never takes his last cell here. */
+  private flee(before: number, seconds: number, events: ClimbEvent[]): void {
+    const now = before + seconds;
+    this.chased = now;
+    if (before < OWL.warns && now >= OWL.warns) {
+      this.hp = Math.max(1, this.hp - OWL.hits);
+      events.push(ClimbEvent.OwlStrikes);
+    }
+    if (now < OWL.warns + CHASE.rises) return;
+    this.vx = CHASE.speed;
+    this.x = Math.min(this.x + this.vx * seconds, BRANCH.goal);
+    if (this.x < BRANCH.goal) return;
+    this.over = true;
+    events.push(ClimbEvent.Oak);
   }
 
   private watch(seconds: number, events: ClimbEvent[]): void {

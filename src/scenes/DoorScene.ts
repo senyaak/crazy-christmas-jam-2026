@@ -4,7 +4,7 @@ import { Talk } from '../dialogue/Talk';
 import { DoorLock, Entry } from '../door/DoorLock';
 import { Checkpoint, Collectable, fullHp, passDoor, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
-import { DOOR_VOICES, hush, say, Voice } from '../sound/voices';
+import { answersOf, DOOR_VOICES, hush, say, Voice } from '../sound/voices';
 import { playMusic } from '../sound/music';
 import { countOf, doorDialogue, DoorPassage } from '../text/dialogue/door';
 import { onLanguageChange, texts } from '../text/language';
@@ -179,7 +179,7 @@ export class DoorScene extends Phaser.Scene {
     this.talk.goTo(passage, doorDialogue());
     playEffect(this, Asset.Robot);
     this.say();
-    say(this, asked, DOOR_VOICES.answers.get(passage));
+    say(this, asked, ...answersOf(DOOR_VOICES, passage));
   }
 
   private answer(choice: number | null): void {

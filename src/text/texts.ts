@@ -1,4 +1,4 @@
-import type { Order } from '../cards/Orders';
+import type { Rank, Suit } from '../cards/CardGame';
 import type { Complaint } from '../race/Race';
 import type { Achievement, Collectable } from '../save';
 import type { Line } from '../story/stories';
@@ -142,13 +142,31 @@ export interface Texts {
   };
   /** What the Queen says, and what the keys do. */
   cards: {
-    begin: string;
-    good: string;
-    faster: string;
+    /** She cries for her guard. */
+    treason: string;
+    destroy: string;
+    take: string;
+    takeTwo: string;
+    skip: string;
+    swap: string;
+    /** He has laid something that hurts her. */
+    hurt: string;
+    /** She has won. */
+    head: string;
+    /** She has lost. */
     wrong: string;
     yourTurn: string;
-    orders: Record<Order, string>;
-    keys: Record<Order, string>;
+    /** What she says while he thinks, as many as there are voices for it. */
+    waits: readonly string[];
+    /** What a card says when it is laid, as many as there are voices for it. */
+    laid: readonly string[];
+    /** He has laid a queen. */
+    whichSuit: string;
+    /** She has laid one. */
+    wants: Record<Suit, string>;
+    letters: Record<Rank.Jack | Rank.Queen | Rank.King | Rank.Ace, string>;
+    ranks: string;
+    hint: string;
   };
   door: {
     hint: string;

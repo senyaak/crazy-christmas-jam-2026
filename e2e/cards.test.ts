@@ -1,27 +1,25 @@
-import { CardsEvent, Order, Orders, ROUNDS, Turn } from '../src/cards/Orders';
+import { type Card, CardGame, CardsEvent, DEALT, otherOf, Rank, Side, Suit } from '../src/cards/CardGame';
 import type { CardsSnapshot } from '../src/scenes/CardsScene';
 import type { GameSnapshot } from '../src/testing/testHook';
 import { expect, type Game, hasText, test } from './game';
 
-const STEP = 1 / 60;
-const KEYS: Record<Order, string> = { [Order.Left]: 'a', [Order.Right]: 'd', [Order.Stand]: 'w', [Order.Lie]: 's', [Order.Turn]: 'Space' };
-const LAST = ROUNDS.length;
+const SKIPS = 200;
 
-/** Gives the orders one after the other, again and again. */
-function rules(hp = 2): Orders {
-  let next = 0;
-  const pick = <T>(all: readonly T[]): T => all[next++ % all.length];
-  return new Orders({ pick }, hp);
+/** Nothing is mixed: the cards lie in the order of suits and ranks. */
+function dealt(): CardGame {
+  return new CardGame({ shuffle: <T>(cards: T[]): T[] => cards });
 }
 
-function untilHisTurn(orders: Orders): CardsEvent[] {
-  const events: CardsEvent[] = [];
-  while (orders.turn === Turn.Rests || orders.turn === Turn.Queen) events.push(...orders.step(STEP));
-  return events;
-}
+const card = (suit: Suit, rank: Rank): Card => ({ suit, rank });
 
-function other(order: Order): Order {
-  return order === Order.Left ? Order.Right : Order.Left;
+/** It is the turn of Elfos, and these are the cards. */
+function given(his: Card[], hers: Card[], top: Card): CardGame {
+  const play = dealt();
+  play.hands[Side.Elfos] = his;
+  play.hands[Side.Queen] = hers;
+  play.pile = [top];
+  play.turn = Side.Elfos;
+  return play;
 }
 
 function cardsOf(state: GameSnapshot): CardsSnapshot {
@@ -31,73 +29,233 @@ function cardsOf(state: GameSnapshot): CardsSnapshot {
 
 async function hisTurn(game: Game): Promise<CardsSnapshot> {
   let state = cardsOf(await game.advance(17));
-  while (state.turn === Turn.Rests || state.turn === Turn.Queen) state = cardsOf(await game.advance(400));
+  while (state.turn !== Side.Elfos && state.winner === null) state = cardsOf(await game.advance(SKIPS));
   return state;
 }
 
-test('wonderland/cards:r1s1#j6pkp nobody listens to Elfos before his turn', () => {
-  const orders = rules();
-  expect(orders.give(Order.Left)).toEqual([]);
-  expect(untilHisTurn(orders)).toEqual([CardsEvent.Order, CardsEvent.Order, CardsEvent.Go]);
-  expect(orders).toMatchObject({ turn: Turn.Elfos, done: 0, hp: 2 });
-});
+const goes = ({ top, wanted }: CardsSnapshot, { suit, rank }: Card): boolean => suit === (wanted ?? top.suit) || rank === top.rank;
 
-test('wonderland/cards:r1s2#v4jaw the same orders in the same way are right', () => {
-  const orders = rules();
-  untilHisTurn(orders);
-  const { suit, wanted } = orders;
-  expect(orders.give(wanted[0])).toEqual([CardsEvent.Right]);
-  expect(orders.suit).not.toBe(suit);
-  expect(orders.give(wanted[1])).toEqual([CardsEvent.Right, CardsEvent.Round]);
-  expect(orders).toMatchObject({ round: 1, hp: 2 });
-});
-
-test('wonderland/cards:r2s1#bgg2n a wrong order and waiting cost a cell', () => {
-  const orders = rules(3);
-  untilHisTurn(orders);
-  const { wanted } = orders;
-  expect(orders.give(other(wanted[0]))).toEqual([CardsEvent.Wrong]);
-  untilHisTurn(orders);
-  expect(orders).toMatchObject({ round: 0, hp: 2 });
-  expect(orders.wanted).not.toEqual(wanted);
-  const events: CardsEvent[] = [];
-  for (let i = 0; i < 180 && events.length === 0; i++) events.push(...orders.step(STEP));
-  expect(events).toEqual([CardsEvent.Wrong]);
-  expect(orders.hp).toBe(1);
-});
-
-test('wonderland/cards:r1s3#ke8yz a button does what its key does', async ({ game }) => {
-  await game.continueAt('cards');
-  const { wanted } = await hisTurn(game);
-  const label: Record<Order, string> = { [Order.Left]: 'A: left', [Order.Right]: 'D: right', [Order.Stand]: 'W: stand', [Order.Lie]: 'S: lie', [Order.Turn]: 'face down' };
-  expect(hasText(await game.advance(17), 'Your turn!')).toBe(true);
-  await game.click(label[wanted[0]]);
-  expect(cardsOf(await game.advance(17))).toMatchObject({ done: 1, hp: 2 });
-});
-
-test('wonderland/cards:r2s2#cjps7 without cells the game is over, and he plays against her again', async ({ game }) => {
-  await game.continueAt('cards');
-  for (let i = 0; i < 2; i++) {
-    const { wanted } = await hisTurn(game);
-    await game.press(KEYS[other(wanted[0])]);
-  }
-  expect((await game.advance(2500)).scenes).toEqual(['GameOver']);
-  await game.advance(4000);
+/** Lays the chosen card; for a queen the first suit that is offered. */
+async function lays(game: Game): Promise<void> {
   await game.press('Space');
-  expect(cardsOf(await game.advance(1500))).toMatchObject({ round: 0, hp: 2 });
+  if (cardsOf(await game.advance(0)).isNaming) await game.press('Space');
+}
+
+async function chooses(game: Game, index: number): Promise<void> {
+  while (cardsOf(await game.advance(0)).chosen !== index) await game.press('d');
+}
+
+const KING = card(Suit.Hearts, Rank.King);
+const NINE = card(Suit.Hearts, Rank.Nine);
+const OTHER = card(Suit.Clubs, Rank.Ten);
+const HERS = [card(Suit.Spades, Rank.Jack), card(Suit.Spades, Rank.Nine), card(Suit.Spades, Rank.King)];
+
+test('wonderland/cards:r1s1#j6pkp wonderland/cards:r1s2#c4d5p she lays a nine on the nine', () => {
+  const play = dealt();
+  expect(play.top.rank).toBe(Rank.Nine);
+  expect(play.hands[Side.Elfos]).toHaveLength(DEALT);
+  expect(play.hands[Side.Queen]).toHaveLength(DEALT);
+  for (const his of play.hands[Side.Elfos]) expect(play.lay(Side.Elfos, his)).toEqual([]);
+  expect(play.take(Side.Elfos)).toEqual([]);
+  const nine = play.choice();
+  if (nine === null) throw new Error('she has nothing to lay');
+  expect(nine.rank).toBe(Rank.Nine);
+  play.lay(Side.Queen, nine);
+  expect(play.turn).toBe(Side.Elfos);
+  expect(play.hands[Side.Elfos]).toHaveLength(DEALT);
 });
 
-test('wonderland/cards:r3s1#fcc4w wonderland/roses:r2s1#r9s37 the sixth round wins, and Elfos wakes up', async ({ game }) => {
-  await game.continueAt('cards');
-  for (let round = 0; round < LAST; round++) {
-    const { wanted } = await hisTurn(game);
-    expect(wanted).toHaveLength(ROUNDS[round].orders);
-    for (const order of wanted) await game.press(KEYS[order]);
+test('wonderland/cards:r2s1#v4jaw wonderland/cards:r2s2#a3a93 a card goes on its suit or its rank', () => {
+  const play = given([NINE, card(Suit.Clubs, Rank.King), OTHER], [...HERS], KING);
+  expect(play.lay(Side.Elfos, play.hands[Side.Elfos][2])).toEqual([]);
+  expect(play).toMatchObject({ turn: Side.Elfos, top: KING });
+  expect(play.lay(Side.Elfos, NINE)).toEqual([{ event: CardsEvent.Laid, side: Side.Elfos }]);
+  expect(play).toMatchObject({ turn: Side.Queen, top: NINE });
+  play.turn = Side.Elfos;
+  play.pile.push(KING);
+  expect(play.lay(Side.Elfos, play.hands[Side.Elfos][0])).not.toEqual([]);
+});
+
+test('wonderland/cards:r2s3#tm8wt wonderland/cards:r2s4#m66mj whoever takes a card may lay one if he can', () => {
+  const can = given([NINE], [...HERS], KING);
+  expect(can.take(Side.Elfos)).toEqual([{ event: CardsEvent.Took, side: Side.Elfos }]);
+  expect(can).toMatchObject({ turn: Side.Elfos, hasTaken: true });
+  expect(can.take(Side.Elfos)).toEqual([{ event: CardsEvent.Passed, side: Side.Elfos }]);
+  expect(can.hands[Side.Elfos]).toHaveLength(2);
+  expect(can).toMatchObject({ turn: Side.Queen, hasTaken: false });
+
+  const cannot = given([OTHER], [...HERS], KING);
+  cannot.deck = [card(Suit.Clubs, Rank.Jack)];
+  cannot.take(Side.Elfos);
+  expect(cannot.turn).toBe(Side.Queen);
+});
+
+test('wonderland/cards:r2s5#fxh6y the pile lines up again when the ranks are empty', () => {
+  const play = given([OTHER], [...HERS], KING);
+  play.deck = [];
+  play.pile = [NINE, card(Suit.Hearts, Rank.Jack), KING];
+  expect(play.take(Side.Elfos).map(({ event }) => event)).toContain(CardsEvent.Shuffled);
+  expect(play.pile).toEqual([KING]);
+  expect(play.deck).toHaveLength(1);
+});
+
+test('wonderland/cards:r3s1#rtqz7 wonderland/cards:r3s2#yqk5c wonderland/cards:r3s3#jp7vb six, seven, eight and ace do something', () => {
+  for (const [rank, gets] of [[Rank.Six, 1], [Rank.Seven, 2]] as const) {
+    const play = given([card(Suit.Hearts, rank), OTHER], [...HERS], KING);
+    play.lay(Side.Elfos, play.hands[Side.Elfos][0]);
+    expect(play.hands[Side.Queen]).toHaveLength(HERS.length + gets);
+    expect(play.turn).toBe(Side.Queen);
   }
-  expect(cardsOf(await game.advance(17))).toMatchObject({ turn: Turn.Won, hp: 2 });
-  expect((await game.advance(4500)).scenes).toEqual(['Epilogue']);
-  await game.press('Escape');
-  expect(hasText(await game.advance(2500), 'The end')).toBe(true);
+  const eight = given([card(Suit.Hearts, Rank.Eight), OTHER], [...HERS], KING);
+  eight.lay(Side.Elfos, eight.hands[Side.Elfos][0]);
+  expect(eight.hands).toEqual({ [Side.Elfos]: HERS, [Side.Queen]: [OTHER] });
+  const ace = given([card(Suit.Hearts, Rank.Ace), OTHER], [...HERS], KING);
+  ace.lay(Side.Elfos, ace.hands[Side.Elfos][0]);
+  expect(ace.turn).toBe(Side.Elfos);
+});
+
+test('wonderland/cards:r3s4#n5ck4 a queen asks for a suit', () => {
+  const queen = card(Suit.Hearts, Rank.Queen);
+  const play = given([queen, OTHER], [card(Suit.Hearts, Rank.Ten), card(Suit.Diamonds, Rank.Ten), card(Suit.Clubs, Rank.Queen)], KING);
+  play.lay(Side.Elfos, queen, Suit.Diamonds);
+  expect(play).toMatchObject({ wanted: Suit.Diamonds, turn: Side.Queen });
+  expect(play.hands[Side.Queen].map((one) => play.goes(one))).toEqual([false, true, true]);
+  play.lay(Side.Queen, play.hands[Side.Queen][1]);
+  expect(play.wanted).toBeNull();
+});
+
+test('wonderland/cards:r6s1#fcc4w the last card wins, even an eight, and every game comes to an end', () => {
+  const last = given([card(Suit.Hearts, Rank.Eight)], [...HERS], KING);
+  last.lay(Side.Elfos, last.hands[Side.Elfos][0]);
+  expect(last.winner).toBe(Side.Elfos);
+
+  const wins = { [Side.Elfos]: 0, [Side.Queen]: 0 };
+  for (let seed = 1; seed <= 300; seed++) {
+    let state = seed;
+    const next = (): number => (state = (state * 48271) % 2147483647) / 2147483647;
+    const play = new CardGame({ shuffle: <T>(cards: T[]): T[] => cards.map((one) => ({ one, at: next() })).sort((a, b) => a.at - b.at).map(({ one }) => one) });
+    for (let turn = 0; turn < 2000 && play.winner === null; turn++) {
+      const side = play.turn;
+      // Elfos simply lays the first card that goes
+      const goesOn = side === Side.Queen ? play.choice() : play.hands[side].find((one) => play.goes(one)) ?? null;
+      if (goesOn === null) play.take(side);
+      else play.lay(side, goesOn);
+      expect(play.deck.length + play.pile.length + play.hands[side].length + play.hands[otherOf(side)].length).toBe(36);
+    }
+    if (play.winner === null) throw new Error(`game ${seed} has no end`);
+    wins[play.winner] += 1;
+  }
+  // Neither hopeless nor a gift for somebody who does not think
+  expect(wins[Side.Elfos]).toBeGreaterThan(75);
+  expect(wins[Side.Elfos]).toBeLessThan(180);
+});
+
+test('wonderland/cards:r4s1#ke8yz wonderland/cards:r4s2#dmxh9 he chooses a card and lays it, or takes one', async ({ game }) => {
+  await game.continueAt('cards');
+  let state = await hisTurn(game);
+  for (let i = 0; i < 40 && !state.his.some((one) => goes(state, one)); i++) {
+    await chooses(game, state.his.length);
+    await lays(game);
+    state = await hisTurn(game);
+  }
+  const index = state.his.findIndex((one) => goes(state, one));
+  const laid = state.his[index];
+  await chooses(game, index);
+  await lays(game);
+  expect(cardsOf(await game.advance(17)).top).toEqual(laid);
+
+  state = await hisTurn(game);
+  await chooses(game, state.his.length);
+  const before = state.his.length;
+  await lays(game);
+  expect(cardsOf(await game.advance(17)).his).toHaveLength(before + 1);
+});
+
+test('wonderland/cards:r4s3#crbz6 a click lays a card', async ({ game }) => {
+  await game.continueAt('cards');
+  let state = await hisTurn(game);
+  for (let i = 0; i < 40 && !state.his.some((one) => goes(state, one)); i++) {
+    await chooses(game, state.his.length);
+    await lays(game);
+    state = await hisTurn(game);
+  }
+  await game.advance(1000);
+  const index = state.his.findIndex((one) => goes(state, one));
+  const canvas = await game.page.locator('canvas').boundingBox();
+  if (canvas === null) throw new Error('there is no picture');
+  const every = Math.min(60, 400 / (state.his.length - 1));
+  const times = canvas.width / 640;
+  await game.page.mouse.click(canvas.x + (320 + (index - (state.his.length - 1) / 2) * every) * times, canvas.y + 285 * times);
+  if (cardsOf(await game.advance(34)).isNaming) await game.press('Space');
+  expect(cardsOf(await game.advance(34)).top).toEqual(state.his[index]);
+});
+
+test('wonderland/cards:r3s5#zr39r he lays a queen and names a suit', async ({ game }) => {
+  await game.continueAt('cards');
+  let state = await hisTurn(game);
+  const goesNow = (now: CardsSnapshot): number => now.his.findIndex((one) => one.rank === Rank.Queen && goes(now, one));
+  // Whoever takes cards gets one of the queens some time
+  for (let i = 0; i < 60 && goesNow(state) < 0; i++) {
+    await chooses(game, state.his.length);
+    await game.press('Space');
+    state = await hisTurn(game);
+  }
+  const index = goesNow(state);
+  const queen = state.his[index];
+  await chooses(game, index);
+  const asked = await game.press('Space');
+  expect(hasText(asked, 'Which suit?')).toBe(true);
+  expect(cardsOf(asked)).toMatchObject({ isNaming: true, turn: Side.Elfos });
+  // Hearts, spades, diamonds, clubs: the one after that of the card
+  const suits = Object.values(Suit);
+  await game.press('d');
+  await game.press('Space');
+  const wanted = suits[(suits.indexOf(queen.suit) + 1) % suits.length];
+  expect(cardsOf(await game.advance(0))).toMatchObject({ isNaming: false, top: queen, wanted, turn: Side.Queen });
+});
+
+test('wonderland/cards:r3s6#v49mv the Queen says which suit she wants', async ({ game }) => {
+  await game.continueAt('cards');
+  let state = await hisTurn(game);
+  // He lays nothing, so whatever is asked for is asked for by her
+  for (let i = 0; i < 60 && state.wanted === null && state.winner === null; i++) {
+    await chooses(game, state.his.length);
+    await game.press('Space');
+    state = await hisTurn(game);
+  }
+  expect(state.winner).toBeNull();
+  expect(hasText(await game.advance(17), `I want ${String(state.wanted)}!`)).toBe(true);
+});
+
+test('wonderland/cards:r5s1#y9khw she mocks him when he thinks too long', async ({ game }) => {
+  await game.continueAt('cards');
+  await hisTurn(game);
+  let state = await game.advance(100);
+  for (let i = 0; i < 120 && !hasText(state, 'How long can one think?!'); i++) state = await game.advance(100);
+  expect(hasText(state, 'How long can one think?!')).toBe(true);
+  for (let i = 0; i < 120 && !hasText(state, 'Give up!'); i++) state = await game.advance(100);
+  expect(hasText(state, 'Give up!')).toBe(true);
+});
+
+test('wonderland/cards:r6s1#fcc4w wonderland/cards:r6s2#cjps7 wonderland/roses:r2s1#r9s37 whoever wins, the game goes on', async ({ game }) => {
+  test.slow();
+  await game.continueAt('cards');
+  let state = await hisTurn(game);
+  for (let i = 0; i < 150 && state.winner === null; i++) {
+    const index = state.his.findIndex((one) => goes(state, one));
+    await chooses(game, index < 0 ? state.his.length : index);
+    await lays(game);
+    state = await hisTurn(game);
+  }
+  expect(state.winner).not.toBeNull();
+  const isWon = state.winner === Side.Elfos;
+  // The beating, and then the white
+  expect((await game.advance(5000)).scenes).toEqual([isWon ? 'Epilogue' : 'GameOver']);
+  await game.advance(3000);
+  await game.press(isWon ? 'Escape' : 'Space');
+  const after = await game.advance(2500);
+  if (isWon) expect(hasText(after, 'The end')).toBe(true);
+  else expect(cardsOf(after).his).toHaveLength(DEALT);
 });
 
 test('wonderland/roses:r1s1#svvh8 the roses lead to the Queen', async ({ game }) => {

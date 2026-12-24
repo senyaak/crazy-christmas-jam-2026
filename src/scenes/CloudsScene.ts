@@ -112,6 +112,8 @@ export class CloudsScene extends Phaser.Scene {
   /** Where the picture is, more exactly than in pixels. */
   private view = { x: 0, y: 0 };
   private jumps = false;
+  /** The stage of the oak has begun. */
+  private onOak = false;
   private held!: Record<'left' | 'right' | 'jump', () => boolean>;
 
   constructor() {
@@ -127,6 +129,7 @@ export class CloudsScene extends Phaser.Scene {
     const save = readSave();
     const onBranch = save !== null && save.checkpoint === Checkpoint.Oak;
     if (!onBranch) reach(Checkpoint.Clouds);
+    this.onOak = onBranch;
     this.phase = CloudsPhase.Climbing;
     this.climb = new Climb(fullHp());
     if (onBranch) this.climb.beginOnBranch();
@@ -175,7 +178,7 @@ export class CloudsScene extends Phaser.Scene {
       if (this.climb.isCaught || pointer.y + camera.scrollY < this.climb.y - ABOVE) this.jumps = true;
     });
     onKey(this, KeyName.Escape, () => pause(this));
-    showStage(this, Stage.Clouds);
+    showStage(this, onBranch ? Stage.Oak : Stage.Clouds);
   }
 
   override update(time: number, delta: number): void {
@@ -218,14 +221,22 @@ export class CloudsScene extends Phaser.Scene {
     } else if (event === ClimbEvent.Lost) {
       playEffect(this, Asset.Whoosh);
       playEffect(this, Asset.Squeak);
-    } else if (event === ClimbEvent.Branch) reach(Checkpoint.Oak);
+    } else if (event === ClimbEvent.Branch) this.beginOak();
     else if (event === ClimbEvent.OwlComes) {
       playEffect(this, Asset.Hoot);
+      if (this.climb.chased !== null) this.hint.setVisible(false);
       castShadow(this, OWL.warns * 1000, DEPTH.bubble);
     }
     else if (event === ClimbEvent.OwlStrikes) this.strike();
     else if (event === ClimbEvent.Dead) this.die();
     else if (event === ClimbEvent.Oak) this.arrive();
+  }
+
+  private beginOak(): void {
+    if (this.onOak) return;
+    this.onOak = true;
+    reach(Checkpoint.Oak);
+    showStage(this, Stage.Oak);
   }
 
   /** In turns above the way and below it, as it rises from the caterpillar to the oak. */
@@ -414,10 +425,11 @@ export class CloudsScene extends Phaser.Scene {
       elfos.setFrame(climb.facing < 0 ? 'jump_left/0' : 'jump_right/0');
     } else if (climb.vx !== 0) {
       elfos.play(way, true);
-      elfos.anims.timeScale = LEG_SPEED;
+      elfos.anims.timeScale = climb.chased === null ? LEG_SPEED : LEG_SPEED * 1.6;
     } else {
       elfos.stop();
-      elfos.setFrame(STILL[way]);
+      // Back from the owl, or on the ground after her blow
+      elfos.setFrame(climb.chased !== null && climb.chased >= OWL.warns ? 'lie/0' : STILL[way]);
     }
   }
 

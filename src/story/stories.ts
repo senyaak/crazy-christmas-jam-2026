@@ -46,6 +46,8 @@ export enum StoryKey {
 
 /** What else happens while a frame is seen. */
 export enum Beat {
+  /** The owl shoots past outside. */
+  Owl = 'owl',
   /** Eyes blink in the dark. */
   Eyes = 'eyes',
   /** DR-47 is worried. */
@@ -53,6 +55,10 @@ export enum Beat {
   /** A quiet music box begins to play. */
   Hope = 'hope',
   Laser = 'laser',
+  /** The Queen cries for her guard. */
+  Treason = 'treason',
+  /** The cards line up. */
+  March = 'march',
   Smokes = 'smokes',
 }
 
@@ -100,8 +106,8 @@ export const STORIES: Record<StoryKey, Story> = {
   },
   [StoryKey.Hollow]: {
     frames: [
-      silent('hollow-peek'),
-      silent('hollow-eyes', Beat.Eyes),
+      silent('hollow-out', Beat.Owl),
+      silent('hollow-down', Beat.Eyes),
       { line: Line.Hollow1, picture: 'hollow-cry', beat: Beat.Worries },
       silent('hollow-glow', Beat.Hope),
       { line: Line.Hollow2, picture: 'hollow-rudolph' },
@@ -112,7 +118,7 @@ export const STORIES: Record<StoryKey, Story> = {
     next: SceneKey.Burrow,
   },
   [StoryKey.Roses]: {
-    frames: [Line.Roses1, Line.Roses2, Line.Roses3, Line.Roses4].map(withOwnPicture),
+    frames: [...[Line.Roses1, Line.Roses2, Line.Roses3, Line.Roses4].map(withOwnPicture), silent('roses-5', Beat.Treason), silent('roses-6', Beat.March)],
     next: SceneKey.Cards,
   },
   [StoryKey.Epilogue]: {
