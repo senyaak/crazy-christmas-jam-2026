@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { Asset, BIRD, REINDEER, SMOKER, SOUND_BUTTON } from '../assets';
 import { reportFailure } from '../failures';
+import { fileUrl, soundUrls } from '../files';
 import { Line, spoken, STORIES } from '../story/stories';
 import { Language } from '../text/language';
 import { FONT } from '../view';
@@ -21,40 +22,40 @@ export class BootScene extends Phaser.Scene {
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
       reportFailure(`loading ${file.key}`, `cannot load ${String(file.url)}`);
     });
-    this.load.font(FONT, 'fonts/PressStart2P-Regular.ttf', 'truetype');
-    this.load.atlas(Asset.Elfos, 'gen/elfos.png', 'gen/elfos.atlas.json');
-    this.load.atlas(Asset.TeaSquirrel, 'gen/tea-squirrel.png', 'gen/tea-squirrel.atlas.json');
-    this.load.spritesheet(Asset.TeaChipmunk, 'gen/tea-chipmunk.png', { frameWidth: 72, frameHeight: 56 });
-    this.load.animation(Asset.ElfosAnimations, 'gen/elfos.anims.json');
-    this.load.spritesheet(Asset.ElfosPoke, 'gen/elfos-poke.png', { frameWidth: 40, frameHeight: 32 });
-    this.load.spritesheet(Asset.ElfosFalling, 'gen/elfos-falling.png', { frameWidth: 128, frameHeight: 128 });
-    this.load.spritesheet(Asset.SoundButtons, 'gen/sound-buttons.png', SOUND_BUTTON);
-    this.load.spritesheet(Asset.Caterpillar, 'gen/caterpillar.png', SMOKER);
-    this.load.spritesheet(Asset.Pelican, 'gen/pelican.png', BIRD);
-    this.load.image(Asset.PitWall, 'gen/pit-wall.png');
-    this.load.spritesheet(Asset.ElfosDrowning, 'gen/elfos-drowning.png', { frameWidth: 32, frameHeight: 32 });
-    this.load.image(Asset.PitBack, 'gen/pit-back.png');
-    this.load.image(Asset.Booth, 'gen/booth.png');
-    this.load.image(Asset.Stand, 'gen/race-stand.png');
-    this.load.image(Asset.Shouting, 'gen/elfos-shouting.png');
-    this.load.spritesheet(Asset.Reindeer, 'gen/reindeer.png', REINDEER);
-    this.load.spritesheet(Asset.RiverBoulders, 'gen/river-boulders.png', { frameWidth: 25, frameHeight: 26 });
-    this.load.image(Asset.Cellar, 'gen/cellar.png');
-    for (const picture of [Asset.Landing, Asset.DoorOpen, Asset.DoorLeaf, Asset.FloodWave, Asset.RiverFire, Asset.RiverRock, Asset.RiverCrab, Asset.RiverGull, Asset.RiverDodo, Asset.RiverShoe, ...BEYOND_THE_RIVER]) this.load.image(picture, `gen/${picture}.png`);
+    this.load.font(FONT, fileUrl('fonts/PressStart2P-Regular.ttf'), 'truetype');
+    this.load.atlas(Asset.Elfos, fileUrl('gen/elfos.png'), fileUrl('gen/elfos.atlas.json'));
+    this.load.atlas(Asset.TeaSquirrel, fileUrl('gen/tea-squirrel.png'), fileUrl('gen/tea-squirrel.atlas.json'));
+    this.load.spritesheet(Asset.TeaChipmunk, fileUrl('gen/tea-chipmunk.png'), { frameWidth: 72, frameHeight: 56 });
+    this.load.animation(Asset.ElfosAnimations, fileUrl('gen/elfos.anims.json'));
+    this.load.spritesheet(Asset.ElfosPoke, fileUrl('gen/elfos-poke.png'), { frameWidth: 40, frameHeight: 32 });
+    this.load.spritesheet(Asset.ElfosFalling, fileUrl('gen/elfos-falling.png'), { frameWidth: 128, frameHeight: 128 });
+    this.load.spritesheet(Asset.SoundButtons, fileUrl('gen/sound-buttons.png'), SOUND_BUTTON);
+    this.load.spritesheet(Asset.Caterpillar, fileUrl('gen/caterpillar.png'), SMOKER);
+    this.load.spritesheet(Asset.Pelican, fileUrl('gen/pelican.png'), BIRD);
+    this.load.image(Asset.PitWall, fileUrl('gen/pit-wall.png'));
+    this.load.spritesheet(Asset.ElfosDrowning, fileUrl('gen/elfos-drowning.png'), { frameWidth: 32, frameHeight: 32 });
+    this.load.image(Asset.PitBack, fileUrl('gen/pit-back.png'));
+    this.load.image(Asset.Booth, fileUrl('gen/booth.png'));
+    this.load.image(Asset.Stand, fileUrl('gen/race-stand.png'));
+    this.load.image(Asset.Shouting, fileUrl('gen/elfos-shouting.png'));
+    this.load.spritesheet(Asset.Reindeer, fileUrl('gen/reindeer.png'), REINDEER);
+    this.load.spritesheet(Asset.RiverBoulders, fileUrl('gen/river-boulders.png'), { frameWidth: 25, frameHeight: 26 });
+    this.load.image(Asset.Cellar, fileUrl('gen/cellar.png'));
+    for (const picture of [Asset.Landing, Asset.DoorOpen, Asset.DoorLeaf, Asset.FloodWave, Asset.RiverFire, Asset.RiverRock, Asset.RiverCrab, Asset.RiverGull, Asset.RiverDodo, Asset.RiverShoe, ...BEYOND_THE_RIVER]) this.load.image(picture, fileUrl(`gen/${picture}.png`));
     const pictures = Object.values(STORIES).flatMap((story) => story.frames.map((frame) => frame.picture));
-    for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, `gen/${picture}.png`);
+    for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, fileUrl(`gen/${picture}.png`));
     for (const line of Object.values(Line)) {
-      for (const language of Object.values(Language)) this.load.audio(spoken(line, language), `gen/voice/${spoken(line, language)}.mp3`);
+      for (const language of Object.values(Language)) this.load.audio(spoken(line, language), fileUrl(`gen/voice/${spoken(line, language)}.mp3`));
     }
-    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic]) this.load.audio(track, `gen/${track}.mp3`);
-    for (const sound of [Asset.Kettle, Asset.Pop]) this.load.audio(sound, `gen/${sound}.mp3`);
-    this.load.audio(Asset.MenuMusic, ['bundle/menu-circus.ogg', 'bundle/menu-circus.mp3']);
+    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic]) this.load.audio(track, fileUrl(`gen/${track}.mp3`));
+    for (const sound of [Asset.Kettle, Asset.Pop]) this.load.audio(sound, fileUrl(`gen/${sound}.mp3`));
+    this.load.audio(Asset.MenuMusic, soundUrls('bundle/menu-circus'));
     for (const effect of [
       Asset.Bump1, Asset.Bump2, Asset.Bump3, Asset.Crowd, Asset.Chatter, Asset.Gallop, Asset.Good, Asset.Bad, Asset.Won, Asset.Fall,
       Asset.Slap, Asset.Shock, Asset.Key, Asset.Robot, Asset.Hatch, Asset.Clank, Asset.Splash, Asset.Rumble, Asset.Wave, Asset.River, Asset.Whoosh,
       Asset.Smash, Asset.Squeak, Asset.Buzz, Asset.Sizzle, Asset.Hop,
     ]) {
-      this.load.audio(effect, [`bundle/${effect}.ogg`, `bundle/${effect}.mp3`]);
+      this.load.audio(effect, soundUrls(`bundle/${effect}`));
     }
   }
 

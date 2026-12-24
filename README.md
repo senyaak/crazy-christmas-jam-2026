@@ -11,6 +11,7 @@ npm run assets   # fetches the pictures and sounds; they are in a private reposi
 npm run dev      # opens the game in the browser
 npm test         # end-to-end tests in Chromium
 npm run build    # the web build, in dist/
+npm run build:single   # the whole game in one page, dist-single/elfos-in-wonderland.html: opens without a server
 ```
 
 ## AI disclosure
