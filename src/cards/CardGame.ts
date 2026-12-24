@@ -137,15 +137,19 @@ export class CardGame {
 
   /** Nothing when all the cards are in the hands. */
   private give(side: Side, event: CardsEvent): Happening[] {
-    const happened: Happening[] = [];
-    if (this.deck.length === 0 && this.pile.length > 1) {
-      this.deck = this.random.shuffle(this.pile.splice(0, this.pile.length - 1));
-      happened.push({ event: CardsEvent.Shuffled, side });
-    }
+    const before = this.lineUp(side);
     const card = this.deck.pop();
-    if (card === undefined) return happened;
+    if (card === undefined) return before;
     this.hands[side].push(card);
-    return [...happened, { event, side }];
+    // Again at once: an empty place cannot be clicked
+    return [...before, { event, side }, ...this.lineUp(side)];
+  }
+
+  /** When nobody is in the ranks any more, the pile lines up again. */
+  private lineUp(side: Side): Happening[] {
+    if (this.deck.length > 0 || this.pile.length < 2) return [];
+    this.deck = this.random.shuffle(this.pile.splice(0, this.pile.length - 1));
+    return [{ event: CardsEvent.Shuffled, side }];
   }
 
   /** The suit that the Queen has most of. */

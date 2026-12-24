@@ -4,6 +4,8 @@ export enum Asset {
   ElfosAnimations = 'elfos-anims',
   ElfosFalling = 'elfos-falling',
   ElfosPoke = 'elfos-poke',
+  /** With both arms up: three steps and a leap to the right, then the same to the left. */
+  ElfosCarrying = 'elfos-carrying',
   PitWall = 'pit-wall',
   PitBack = 'pit-back',
   SoundButtons = 'sound-buttons',

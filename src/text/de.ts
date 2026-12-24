@@ -76,11 +76,14 @@ export const de: Texts = {
       [MenuItem.Cards]: 'Die Karten der Königin',
       [MenuItem.Epilogue]: 'Epilog',
       [MenuItem.Secret]: 'Geheimes Ende',
+      [MenuItem.KeepGame]: 'Nein, zurück',
+      [MenuItem.StartOver]: 'Ja, neu anfangen',
       [MenuItem.Resume]: 'Zurück zum Spiel',
       [MenuItem.ToMenu]: 'Zum Menü',
     },
     technicalInfo: 'Technische Infos',
     cannotExit: 'Der Browser lässt Elfos nicht gehen.\nSchließ den Tab selbst.',
+    startOver: 'Ein neues Spiel beginnen?\nAlles, was Elfos gefunden hat, geht verloren.\nStages und Erfolge bleiben.',
     levels: 'Level',
     collection: {
       things: {
@@ -95,6 +98,8 @@ export const de: Texts = {
       missing: 'Noch nicht gefunden',
       achievements: {
         [Achievement.LockRespect]: { name: 'Respekt des Schlosses', about: 'Verdient und verloren.' },
+        [Achievement.Finished]: { name: 'Es war nur ein Traum', about: 'Das Spiel durchspielen.' },
+        [Achievement.SecretEnd]: { name: 'Super-Elfos', about: 'Das geheime Ende erreichen.' },
       },
     },
     credits: {
@@ -120,7 +125,7 @@ export const de: Texts = {
       last: 'Made by Senyaak',
     },
   },
-  storyHint: 'Leertaste: weiter   Esc: überspringen',
+  storyHint: 'Leertaste: weiter   Halten: überspringen   Esc: Pause',
   booth: {
     question: 'Auf welche Nummer setzen Sie?',
     bet: (number) => `Auf Nummer ${number}!`,
@@ -161,7 +166,7 @@ export const de: Texts = {
     wins: (number) => `Nummer ${number} gewinnt!`,
     won: 'Die Wette ist gewonnen!',
     lost: 'Tschüss, Gehalt...',
-    next: 'Leertaste: weiter   Esc: Menü',
+    next: 'Leertaste: weiter   Esc: Pause',
   },
   cellar: {
     howTo: [
@@ -249,5 +254,5 @@ export const de: Texts = {
     title: 'Ende',
     hint: 'Leertaste: Menü',
   },
-  fallHint: 'Leertaste: weiter   Esc: Menü',
+  fallHint: 'Leertaste: weiter   Esc: Pause',
 };

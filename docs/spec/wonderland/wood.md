@@ -14,4 +14,4 @@ Pictures between the beach and the table ([table.md](table.md)): Elfos walks, an
 ## R3. The player can hurry it
 
 - **S1.** `#ts33g` WHEN the player presses Space or clicks THEN the next words come.
-- **S2.** `#dvg66` WHEN the player presses Escape THEN Elfos finds the table.
+- **S2.** `#dvg66` WHEN the player holds Space THEN Elfos finds the table.

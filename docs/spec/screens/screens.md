@@ -18,4 +18,4 @@ sound and the flags work all the time.
 
 ## R3. A screen can be left as soon as it is there
 
-- **S1.** `#ty5er` WHEN the player presses Escape while the story is still coming out of the white THEN the booth opens.
+- **S1.** `#ty5er` WHEN the player presses Escape while the story is still coming out of the white THEN the pause opens.

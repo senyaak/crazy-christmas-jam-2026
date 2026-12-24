@@ -41,7 +41,7 @@ test('credits:r4s1#fnwy2 the credits follow the end of the game', async ({ game,
   await game.advance(300);
   await game.click('Epilogue');
   await game.advance(1500);
-  await game.press('Escape');
+  await game.skip();
   expect(hasText(await game.advance(1500), 'The end')).toBe(true);
   // A press on the way does not leave
   expect((await game.press('Space')).scenes).toEqual(['ToBeContinued']);
@@ -63,4 +63,24 @@ test('credits:r3s2#fs6xa Escape leads to the menu', async ({ game }) => {
   await game.open();
   await game.click('Credits');
   expect(items(await game.press('Escape'))).toContain('New game');
+});
+
+test('credits:r4s1#fnwy2 the click that ends the credits presses nothing in the menu', async ({ game, page }) => {
+  await game.continueAt('river', 2500, { found: ['shoe'] });
+  await game.toMenu();
+  await game.click('Credits');
+  await page.keyboard.down('Space');
+  await read(game, 700);
+  await page.keyboard.up('Space');
+  await game.advance(500);
+  const canvas = await page.locator('canvas').boundingBox();
+  if (canvas === null) throw new Error('there is no canvas');
+  // Where "New game" is in the menu
+  await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + (canvas.height * 124) / 360);
+  await page.mouse.down();
+  await game.advance(200);
+  await page.mouse.up();
+  const state = await game.advance(300);
+  expect(state.scenes).toEqual(['Pit', 'Menu']);
+  expect(items(state)).toContain('Continue');
 });

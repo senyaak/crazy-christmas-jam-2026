@@ -12,4 +12,4 @@ out of the white. The items MUST NOT react from the press on.
 
 ## R2. A new game begins with the story, a continued one where the player was
 
-- **S1.** `#r3zbx` WHEN the player clicks "New game" THEN the story ([../intro/intro.md](../intro/intro.md)) opens out of the white; WHEN they click "Continue" THEN the betting booth ([../races/booth.md](../races/booth.md)) does.
+- **S1.** `#r3zbx` WHEN the player clicks "New game" THEN the story ([../intro/intro.md](../intro/intro.md)) opens out of the white; WHEN they click "Continue" THEN the game goes on where it was left ([../save/session.md](../save/session.md)).

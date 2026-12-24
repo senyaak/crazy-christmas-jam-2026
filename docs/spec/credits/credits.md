@@ -29,4 +29,4 @@ The credits MUST name the makers of the menu music, the sounds and the font, whi
 
 After the epilogue ([../wonderland/roses.md](../wonderland/roses.md)) "The end" MUST stand on screen, and then the credits MUST go up under it.
 
-- **S1.** `#fnwy2` WHEN "The end" has stood for a while THEN the credits follow, and at their end Space leads to the menu.
+- **S1.** `#fnwy2` WHEN "The end" has stood for a while THEN the credits follow, and at their end Space or a click leads to the menu; the same click MUST NOT press anything there.

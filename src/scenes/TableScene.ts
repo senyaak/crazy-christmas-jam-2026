@@ -9,10 +9,11 @@ import { ELFOS as SMALL } from '../tea/TeaParty';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
+import { TapOrHold } from '../ui/TapOrHold';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { mugTexture } from './mugTexture';
-import { fadeTo, isBeingLeft, open } from './open';
+import { fadeTo, isBeingLeft, open, pause } from './open';
 import { BRANCH, branchTexture, SURFACE, tableTexture } from './teaTextures';
 import { DEPTH, layTables, LINE, LYING_MUG, spillJuice } from './tables';
 import { SOLES, STILL } from './Walker';
@@ -80,6 +81,7 @@ export class TableScene extends Phaser.Scene {
   private spilled!: Phaser.GameObjects.Image;
   private speech!: Bubble;
   private hint!: Phaser.GameObjects.Text;
+  private keys!: TapOrHold;
 
   constructor() {
     super(SceneKey.Table);
@@ -103,12 +105,12 @@ export class TableScene extends Phaser.Scene {
     this.hint = this.add.text(GAME_WIDTH - 8, 38, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(1, 0).setStroke(Colour.Night, 4).setDepth(1);
     this.show(0);
     onLanguageChange(this, () => this.write());
-    onKey(this, [KeyName.Space, KeyName.Enter], () => this.next());
-    this.input.on(Phaser.Input.Events.POINTER_UP, () => this.next());
-    onKey(this, KeyName.Escape, () => this.leave());
+    this.keys = new TapOrHold(this, { tap: () => this.next(), hold: () => this.leave() });
+    onKey(this, KeyName.Escape, () => pause(this));
   }
 
   override update(_time: number, delta: number): void {
+    this.keys.update(delta);
     this.left -= delta;
     if (this.left > 0 || isBeingLeft(this)) return;
     // The tea party begins with the very picture that this ends with

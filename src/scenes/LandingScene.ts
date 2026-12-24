@@ -7,6 +7,7 @@ import { onLanguageChange, texts } from '../text/language';
 import { HealthBar } from '../ui/HealthBar';
 import { KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
 import { SCALE, SOLES, STILL, Walker } from './Walker';
@@ -58,6 +59,12 @@ export class LandingScene extends Phaser.Scene {
     return { phase: this.phase, x: this.elfos.x, y: this.elfos.y };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    const { x, y } = this.elfos;
+    return this.phase === LandingPhase.Walking ? { x, y } : null;
+  }
+
   create(): void {
     reach(Checkpoint.Landing);
     this.phase = LandingPhase.Falling;
@@ -76,6 +83,17 @@ export class LandingScene extends Phaser.Scene {
 
     this.walker = new Walker(this, this.elfos, this.shadow, FLOOR);
     onKey(this, KeyName.Escape, () => pause(this));
+    const kept = { x: 0, y: 0 };
+    if (restore(this, kept)) this.walkOn(kept);
+  }
+
+  /** He has been on his feet already. */
+  private walkOn({ x, y }: { x: number; y: number }): void {
+    this.tweens.killAll();
+    this.falling.destroy();
+    this.shadow.setScale(1);
+    this.elfos.setVisible(true).setPosition(x, y);
+    this.stand();
   }
 
   override update(_time: number, delta: number): void {
@@ -92,12 +110,17 @@ export class LandingScene extends Phaser.Scene {
       this.left = SIT_MS;
       this.elfos.setFrame(STILL[Walk.Down]).setCrop(0, 0, 32, SITTING_ROWS).setOrigin(0.5, SITTING_ROWS / 32);
     } else {
-      this.phase = LandingPhase.Walking;
-      this.elfos.setCrop().setOrigin(0.5, SOLES);
-      this.health.setVisible(true);
-      this.cameras.main.startFollow(this.elfos, true, 0.1, 0.1);
-      this.showHint();
+      this.stand();
     }
+  }
+
+  private stand(): void {
+    this.phase = LandingPhase.Walking;
+    this.elfos.setCrop().setOrigin(0.5, SOLES);
+    this.walker.stand();
+    this.health.setVisible(true);
+    this.cameras.main.startFollow(this.elfos, true, 0.1, 0.1);
+    this.showHint();
   }
 
   private showHint(): void {

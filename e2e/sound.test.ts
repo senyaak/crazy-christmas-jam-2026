@@ -1,3 +1,4 @@
+import type { GameSnapshot } from '../src/testing/testHook';
 import { expect, soundButton, test } from './game';
 
 test('sound:r1s1#j9fwe sound:r1s2#j2kk6 the music button works on the music alone', async ({ game }) => {
@@ -50,19 +51,19 @@ test('sound:r4s1#y52jj the choice is remembered', async ({ game }) => {
   expect(soundButton(state, 'effects').on).toBe(true);
 });
 
-test('sound:r5s1#sp2fr the buttons are on every screen', async ({ game }) => {
+test('sound:r5s1#sp2fr the buttons are in the menu and in the pause, and nowhere else', async ({ game }) => {
   await game.open();
-  expect((await game.advance()).soundButtons).toHaveLength(3);
+  const shown = ({ soundButtons, flags }: GameSnapshot): boolean[] => [...soundButtons, ...flags].map(({ visible }) => visible);
+  expect(shown(await game.advance())).toEqual(Array(6).fill(true));
   const credits = await game.click('Credits');
   expect(credits.scenes).toContain('Credits');
-  const off = await game.clickSoundButton('music');
-  expect(soundButton(off, 'music').on).toBe(false);
-  expect(off.audible).not.toContain('credits-music');
+  expect(shown(credits)).toEqual(Array(6).fill(false));
   await game.press('Escape');
   await game.click('New game');
   const playing = await game.advance(2500);
   expect(playing.scenes).toEqual(['Story']);
-  expect(soundButton(await game.clickSoundButton('music'), 'music').on).toBe(true);
+  expect(shown(playing)).toEqual(Array(6).fill(false));
+  expect(shown(await game.press('Escape'))).toEqual(Array(6).fill(true));
 });
 
 test('sound:r6s1#a5gws with all off nothing is heard anywhere', async ({ game }) => {
@@ -82,7 +83,7 @@ test('sound:r6s1#a5gws with all off nothing is heard anywhere', async ({ game })
   await game.click('New game');
   await listen(4000);
   expect((await game.advance()).scenes).toEqual(['Story']);
-  await game.press('Escape');
+  await game.skip();
   await listen(1000);
   await game.press('Space');
   expect((await game.press('Space')).scenes).toEqual(['Race']);

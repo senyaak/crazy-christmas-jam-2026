@@ -95,6 +95,17 @@ test('wonderland/clouds:r1s3#r8nda whoever falls into the fog is fetched by a pe
   expect(climb).toMatchObject({ x: ELFOS.start, y: GROUND, onGround: true });
 });
 
+test('wonderland/clouds:r1s3#r8nda whoever falls off the branch of the oak is brought back to it', () => {
+  const climb = new Climb(5);
+  climb.beginOnBranch();
+  climb.clouds = [];
+  climb.pelicans = [];
+  const events: ClimbEvent[] = [];
+  for (let i = 0; i < 60 * 12 && !events.includes(ClimbEvent.Dropped); i++) events.push(...climb.step(STEP, { ...STILL, run: events.includes(ClimbEvent.Lost) ? 0 : -1 }));
+  expect(events).toContain(ClimbEvent.Dropped);
+  expect(climb).toMatchObject({ y: BRANCH.y, onGround: true });
+});
+
 test('wonderland/clouds:r2s1#k56sn a pelican flies towards him in waves, and carries him back above the beginning', () => {
   const free = new Climb();
   const [before] = structuredClone(free.pelicans);

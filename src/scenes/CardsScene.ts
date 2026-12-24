@@ -17,6 +17,7 @@ import { SuitChoice, suitImage } from '../ui/SuitChoice';
 import { KeyName, onKey } from '../ui/onKey';
 import { showStage } from '../ui/StageTitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, open, pause } from './open';
 
@@ -99,9 +100,15 @@ export class CardsScene extends Phaser.Scene {
     return { turn, winner, his: hands[Side.Elfos], hers: hands[Side.Queen].length, deck: deck.length, top, hasTaken, wanted, isNaming: this.suits.isOpen, areRulesOpen: this.rules.isOpen, chosen: this.chosen };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    return this.play.winner === null ? { play: this.play } : null;
+  }
+
   create(): void {
     reach(Checkpoint.Cards);
     this.play = new CardGame(Phaser.Math.RND);
+    const goesOn = restore(this, { play: this.play });
     this.chosen = this.mocked = 0;
     this.said = this.barked = null;
     this.thinks = THINKS.first;
@@ -135,7 +142,7 @@ export class CardsScene extends Phaser.Scene {
     this.place(0);
     this.write();
     this.listen();
-    showStage(this, Stage.Cards);
+    if (!goesOn) showStage(this, Stage.Cards);
   }
 
   private enlist(card: Card): CardSoldier {

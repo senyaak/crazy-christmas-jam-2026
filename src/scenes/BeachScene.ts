@@ -7,6 +7,7 @@ import { onLanguageChange, texts } from '../text/language';
 import { HealthBar } from '../ui/HealthBar';
 import { KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
 import { raftTexture } from './riverTextures';
@@ -50,6 +51,12 @@ export class BeachScene extends Phaser.Scene {
     return { phase: this.phase, x: this.elfos.x, y: this.elfos.y };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    const { x, y } = this.elfos;
+    return this.phase === BeachPhase.Walking ? { x, y } : null;
+  }
+
   create(): void {
     reach(Checkpoint.Beach);
     this.phase = BeachPhase.Coming;
@@ -66,6 +73,14 @@ export class BeachScene extends Phaser.Scene {
     onLanguageChange(this, () => this.showHint());
     this.walker = new Walker(this, this.elfos, this.shadow, FLOOR);
     onKey(this, KeyName.Escape, () => pause(this));
+    const kept = { x: 0, y: 0 };
+    if (restore(this, kept)) this.walkOn(kept);
+  }
+
+  /** He has been on his feet already. */
+  private walkOn({ x, y }: { x: number; y: number }): void {
+    this.tweens.killAll();
+    this.stand(x, y);
   }
 
   override update(_time: number, delta: number): void {
@@ -93,11 +108,15 @@ export class BeachScene extends Phaser.Scene {
   }
 
   private land(): void {
+    playBump(this);
+    this.stand(JUMP.x, JUMP.y);
+  }
+
+  private stand(x: number, y: number): void {
     this.phase = BeachPhase.Walking;
-    this.elfos.setPosition(JUMP.x, JUMP.y);
+    this.elfos.setPosition(x, y);
     this.shadow.setVisible(true);
     this.walker.stand();
-    playBump(this);
     this.health.setVisible(true);
     this.cameras.main.startFollow(this.elfos, true, 0.1, 0.1);
     this.showHint();

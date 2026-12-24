@@ -1,7 +1,7 @@
 # Language
 
 The game speaks English, Russian and German. Their three flags stand in the top right
-corner of the screen, during a game in the pause ([../screens/pause.md](../screens/pause.md)), and the chosen one stands out.
+corner of the menu, and in the pause ([../screens/pause.md](../screens/pause.md)), and the chosen one stands out.
 
 ## R1. A click on a flag chooses its language
 
@@ -9,7 +9,7 @@ All that is written MUST be in the language, at once; only the name of the game 
 
 - **S1.** `#vkd2r` WHEN the player clicks a flag THEN the language is that of the flag, and only this flag stands out.
 - **S2.** `#n9xge` WHEN the language is Russian THEN the cashier asks and the race explains itself in Russian.
-- **S3.** `#ss357` WHEN the player clicks the Russian flag in the menu, the stages or the credits THEN they are in Russian at once.
+- **S3.** `#ss357` WHEN the player clicks the Russian flag in the menu THEN it is in Russian at once, and so are the stages and the credits.
 
 ## R2. Santa speaks each language
 

@@ -42,9 +42,22 @@ test('intro:r2s1#cd88k intro:r2s2#q5mxn Space and a click go to the next frame, 
   expect((await game.advance()).story).toEqual({ story: 'intro', frame: 3 });
 });
 
-test('intro:r2s3#jtqv6 Escape skips the story', async ({ game }) => {
+test('intro:r2s3#jtqv6 Space, held, skips the story', async ({ game }) => {
   await game.open();
   const state = await game.toBooth();
   expect(state.scenes).toEqual(['Booth']);
   expect(state.audible.filter((key) => key.startsWith('intro-'))).toEqual([]);
+});
+
+test('intro:r2s4#dwj6v Escape stops the story and Santa, and lets them go on', async ({ game }) => {
+  await game.open();
+  await game.click('New game');
+  expect((await game.advance(2000)).audible).toContain('intro-1-en');
+  const paused = await game.press('Escape');
+  expect(paused.scenes).toEqual(['Pause']);
+  expect(paused.audible).not.toContain('intro-1-en');
+  await game.advance(20_000);
+  const back = await game.press('Escape');
+  expect(back.story).toEqual({ story: 'intro', frame: 1 });
+  expect(back.audible).toContain('intro-1-en');
 });

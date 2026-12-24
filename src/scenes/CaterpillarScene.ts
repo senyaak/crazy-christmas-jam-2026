@@ -12,6 +12,7 @@ import { KeyName, onKey } from '../ui/onKey';
 import { TalkBox } from '../ui/TalkBox';
 import { NEON } from '../view';
 import { drawFogOver, FOG, partFog } from './fog';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { isBeingLeft, open, pause } from './open';
 import { SOLES } from './Walker';
@@ -60,10 +61,17 @@ export class CaterpillarScene extends Phaser.Scene {
     return { phase: this.phase, passage: this.passage, choices: this.choices().map(({ words }) => words) };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    return this.phase === CaterpillarPhase.Talking ? { passage: this.passage } : null;
+  }
+
   create(): void {
     reach(Checkpoint.Caterpillar);
     this.phase = CaterpillarPhase.Coming;
-    this.passage = CaterpillarPassage.Start;
+    const kept: { passage: string } = { passage: CaterpillarPassage.Start };
+    const goesOn = restore(this, kept);
+    this.passage = kept.passage;
     this.cameras.main.fadeIn(500, ...FOG.fade);
     playMusic(this, Asset.CaterpillarMusic);
     this.add.image(0, 0, Asset.Fog).setOrigin(0);
@@ -74,8 +82,14 @@ export class CaterpillarScene extends Phaser.Scene {
     this.add.ellipse(ELFOS.x, FLOOR - 4, 72, 12, 0x0b1026, 0.35);
     this.add.sprite(ELFOS.x, FLOOR - 4, Asset.Elfos, 'left/1').setOrigin(0.5, SOLES).setScale(ELFOS.scale);
     this.time.addEvent({ delay: BREATH.every, startAt: BREATH.every - 700, loop: true, callback: () => this.blow() });
-    partFog(this, PARTS_MS, DEPTH.fog);
-    this.time.delayedCall(PARTS_MS * 0.8, () => this.talk());
+    if (goesOn) this.talk();
+    else {
+      partFog(this, PARTS_MS, DEPTH.fog);
+      this.time.delayedCall(PARTS_MS * 0.8, () => {
+        this.talk();
+        say(this, Voice.CatStart);
+      });
+    }
     onKey(this, KeyName.Escape, () => pause(this));
   }
 
@@ -100,7 +114,6 @@ export class CaterpillarScene extends Phaser.Scene {
     this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
     this.achieved = new Note(this, NotePlace.Top, () => texts().achieved(texts().menu.collection.achievements[Achievement.LockRespect].name));
     this.say();
-    say(this, Voice.CatStart);
     onLanguageChange(this, () => this.say());
     onKey(this, KeyName.Space, () => this.box.confirm());
   }

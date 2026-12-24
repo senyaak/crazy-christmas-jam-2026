@@ -87,6 +87,10 @@ export class HostScene extends PartyScene<Duel> {
     super.create();
     this.bar = new HealthBar(this, HOST_HP, GAME_WIDTH - 8).setVisible(false);
     playMusic(this, Asset.TeaMusic);
+    if (this.goesOn) {
+      this.fightOn();
+      return;
+    }
     this.phase = TeaPhase.Opening;
     this.showHint();
     this.elfos.x = this.shadow.x = 352;
@@ -173,6 +177,14 @@ export class HostScene extends PartyScene<Duel> {
       this.tweens.add({ targets: spark, x: image.x + Math.cos(way) * 26, y: image.y + Math.sin(way) * 26, alpha: 0, duration: 320, ease: 'Quad.easeOut', onComplete: () => spark.destroy() });
     }
     image.destroy();
+  }
+
+  /** His head is a skull already, and his hat lies there. */
+  private fightOn(): void {
+    this.host.head.setTexture(Asset.TeaSkull);
+    this.add.image(HAT.lies.x, HAT.lies.y, Asset.TeaHat).setScale(HOST_SCALE).setAngle(HAT.lies.angle).setDepth(DEPTH.flying);
+    this.bar.setVisible(true).show(this.party.hostHp);
+    playMusic(this, Asset.RaceMusic);
   }
 
   private goAndPoke(): void {

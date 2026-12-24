@@ -1,11 +1,11 @@
 # The pause
 
-Everything where Elfos does or says something is a game: they can be paused.
+Everything where Elfos does or says something is a game, and so are the pictures of the story: they can be paused.
 
 ## R1. Escape pauses a game
 
-Everything in the game MUST stand still. In the pause are the buttons and the volume of [the sound](../sound/sound.md) and the flags of
-[the languages](../language/language.md); during the game itself they are not on screen.
+Everything in the game MUST stand still, also what is being said. In the pause are the buttons and the volume of [the sound](../sound/sound.md) and the flags of
+[the languages](../language/language.md); during the game itself they are not on screen, so that a click beside them does nothing in it.
 
 - **S1.** `#t4crr` WHEN the player presses Escape in a game THEN the pause opens, and the game stands still.
 - **S2.** `#a2kwx` WHEN the player clicks the pause button at the bottom left THEN the pause opens.

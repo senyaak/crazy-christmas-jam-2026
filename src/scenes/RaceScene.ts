@@ -13,6 +13,7 @@ import { Note, NotePlace } from '../ui/Note';
 import { Collectable, hasFound, keep } from '../save';
 import { Panel } from '../ui/Panel';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { open, pause } from './open';
 import type { StoryStart } from './StoryScene';
@@ -102,13 +103,21 @@ export class RaceScene extends Phaser.Scene {
     super(SceneKey.Race);
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    const { race, presses } = this;
+    return this.phase === RacePhase.Running ? { race, presses } : null;
+  }
+
   create({ own }: RaceStart): void {
     this.race = new Race(own, Phaser.Math.RND);
     this.heard = null;
     this.phase = RacePhase.HowTo;
     this.runFor = 0;
     this.shoutFor = 0;
-    this.presses = 0;
+    const kept = { race: this.race, presses: 0 };
+    if (restore(this, kept)) this.phase = RacePhase.Running;
+    this.presses = kept.presses;
     this.lockedFor = 0;
     this.addField();
     this.addRail();
@@ -119,7 +128,10 @@ export class RaceScene extends Phaser.Scene {
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.showTexts();
     this.place();
-    playAmbience(this, Asset.Crowd);
+    if (this.phase === RacePhase.Running) {
+      playAmbience(this, Asset.Gallop);
+      playMusic(this, Asset.RaceMusic);
+    } else playAmbience(this, Asset.Crowd);
 
     onLanguageChange(this, () => this.showTexts());
     onKey(this, [KeyName.A, KeyName.Left], () => this.shout(Side.Left));

@@ -1,4 +1,4 @@
-import type { Collectable } from '../src/save';
+import type { Achievement, Collectable } from '../src/save';
 import { test as base, expect, type Page } from '@playwright/test';
 import type { SoundButton } from '../src/scenes/SoundButtonsScene';
 import type { GameSnapshot, TestHook } from '../src/testing/testHook';
@@ -18,14 +18,28 @@ export class Game {
     });
   }
 
+  /** Opens the menu, although a game may have been left in the middle. */
   async open(): Promise<void> {
     await this.page.goto('/');
     await this.untilReady();
+    await this.leave();
   }
 
+  /** The page anew, and then the menu. */
   async reload(): Promise<void> {
+    await this.refresh();
+    await this.leave();
+  }
+
+  /** What F5 does. */
+  async refresh(): Promise<GameSnapshot> {
     await this.page.reload();
     await this.untilReady();
+    return this.advance();
+  }
+
+  private async leave(): Promise<void> {
+    if ((await this.advance()).scenes.includes('Pause')) await this.click('Quit to the menu');
   }
 
   advance(ms = FRAME): Promise<GameSnapshot> {
@@ -78,6 +92,20 @@ export class Game {
     return inGame ? this.press('Escape') : this.advance();
   }
 
+  /** Begins anew, although something is lost. */
+  async startOver(): Promise<GameSnapshot> {
+    await this.click('New game');
+    return this.click('Yes, start over');
+  }
+
+  /** Holds Space until the pictures of the story are skipped. */
+  async skip(): Promise<GameSnapshot> {
+    await this.page.keyboard.down('Space');
+    await this.advance(1000);
+    await this.page.keyboard.up('Space');
+    return this.advance();
+  }
+
   /** Leaves with Escape, through the pause if it is a game. */
   async toMenu(): Promise<GameSnapshot> {
     const state = await this.press('Escape');
@@ -97,7 +125,7 @@ export class Game {
     // It is the first item in every language
     await this.press('Enter');
     await this.advance(2500);
-    await this.press('Escape');
+    await this.skip();
     return this.advance(ms);
   }
 
@@ -113,6 +141,7 @@ export class Game {
   async toCellar(ms = 2500): Promise<GameSnapshot> {
     await this.open();
     await this.page.evaluate(() => {
+      localStorage.removeItem('elfos-in-wonderland/session');
       localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: 'cellar' }));
     });
     await this.reload();
@@ -121,9 +150,10 @@ export class Game {
   }
 
   /** Opens the game and goes on where a player has been, who has won the race if nothing else is said. */
-  async continueAt(checkpoint: 'landing' | 'door' | 'river' | 'beach' | 'tea' | 'host' | 'caterpillar' | 'clouds' | 'oak' | 'hollow' | 'burrow' | 'arena' | 'after-oak' | 'cards' | 'the-end', ms = 2500, found: { off?: `${Collectable}`[]; found?: `${Collectable}`[]; achievements?: 'lock-respect'[] } = { found: ['antlers'] }): Promise<GameSnapshot> {
+  async continueAt(checkpoint: 'landing' | 'door' | 'river' | 'beach' | 'tea' | 'host' | 'caterpillar' | 'clouds' | 'oak' | 'hollow' | 'burrow' | 'arena' | 'after-oak' | 'cards' | 'the-end', ms = 2500, found: { off?: `${Collectable}`[]; found?: `${Collectable}`[]; achievements?: `${Achievement}`[] } = { found: ['antlers'] }): Promise<GameSnapshot> {
     await this.open();
     await this.page.evaluate(([reached, things]) => {
+      localStorage.removeItem('elfos-in-wonderland/session');
       localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: reached, ...things }));
     }, [checkpoint, found] as const);
     await this.reload();

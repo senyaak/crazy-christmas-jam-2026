@@ -98,6 +98,13 @@ test('wonderland/cards:r2s5#fxh6y the pile lines up again when the ranks are emp
   expect(play.take(Side.Elfos).map(({ event }) => event)).toContain(CardsEvent.Shuffled);
   expect(play.pile).toEqual([KING]);
   expect(play.deck).toHaveLength(1);
+
+  // At once, so that there is always a card to click
+  const last = given([OTHER], [...HERS], KING);
+  last.deck = [card(Suit.Clubs, Rank.Jack)];
+  last.pile = [NINE, card(Suit.Hearts, Rank.Jack), KING];
+  last.take(Side.Elfos);
+  expect(last.deck).toHaveLength(2);
 });
 
 test('wonderland/cards:r3s1#rtqz7 wonderland/cards:r3s2#yqk5c wonderland/cards:r3s3#jp7vb six, seven, eight and ace do something', () => {
@@ -254,7 +261,8 @@ test('wonderland/cards:r6s1#fcc4w wonderland/cards:r6s2#cjps7 wonderland/roses:r
   // The beating, and then the white
   expect((await game.advance(5000)).scenes).toEqual([isWon ? 'Epilogue' : 'GameOver']);
   await game.advance(3000);
-  await game.press(isWon ? 'Escape' : 'Space');
+  if (isWon) await game.skip();
+  else await game.press('Space');
   const after = await game.advance(2500);
   if (isWon) expect(hasText(after, 'The end')).toBe(true);
   else expect(cardsOf(after).his).toHaveLength(DEALT);
@@ -262,7 +270,7 @@ test('wonderland/cards:r6s1#fcc4w wonderland/cards:r6s2#cjps7 wonderland/roses:r
 
 test('wonderland/roses:r1s1#svvh8 the roses lead to the Queen', async ({ game }) => {
   expect((await game.continueAt('after-oak')).scenes).toEqual(['Roses']);
-  await game.press('Escape');
+  await game.skip();
   expect((await game.advance(1500)).scenes).toEqual(['Cards']);
 });
 
@@ -309,3 +317,16 @@ test('wonderland/roses:r3s2#qws4r whoever has found everything sees the secret e
   }
 });
 
+for (const [code, found, notes] of [['wonderland/roses:r4s1#p72pb', ALL.slice(1), ['It was only a dream']], ['wonderland/roses:r4s2#b89xn', ALL, ['It was only a dream', 'Super Elfos']]] as const) {
+  test(`${code} the end earns ${notes.length === 1 ? 'an achievement, once' : 'both achievements'}`, async ({ game }) => {
+    await game.continueAt('cards', 2500, { found: [...found] });
+    for (const expected of [notes, []] as const) {
+      await game.page.evaluate((scene) => window.gameTest.show(scene), SceneKey.Epilogue);
+      await game.advance(500);
+      await game.skip();
+      const seen = new Set<string>();
+      for (let i = 0; i < 36; i++) for (const { text } of (await game.advance(250)).texts) if (text.startsWith('Achievement')) seen.add(text);
+      expect([...seen]).toEqual(expected.map((name) => `Achievement: ${name}`));
+    }
+  });
+}

@@ -26,4 +26,5 @@ after he has said it.
 
 - **S1.** `#cd88k` WHEN the player presses Space THEN the next frame comes and the line before it is cut short.
 - **S2.** `#q5mxn` WHEN the player clicks the picture THEN the next frame comes.
-- **S3.** `#jtqv6` WHEN the player presses Escape THEN the booth opens and Santa is silent.
+- **S3.** `#jtqv6` WHEN the player holds Space, Enter or the mouse THEN a bar fills, and then the booth opens and Santa is silent.
+- **S4.** `#dwj6v` WHEN the player presses Escape THEN the pause ([../screens/pause.md](../screens/pause.md)) opens and Santa is silent; WHEN it is closed THEN he goes on where he was.

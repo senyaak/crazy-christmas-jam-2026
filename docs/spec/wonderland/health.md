@@ -11,7 +11,7 @@ The health is a strip cut by black lines into cells. It MUST be on screen where 
 Elfos stands with a mug of plum juice, falls over, and spills all of it on himself.
 
 - **S1.** `#h3dsc` WHEN Elfos loses his last cell THEN the game over screen comes.
-- **S2.** `#hq2pw` WHEN the player presses Space after "GAME OVER" has come THEN Elfos is back where he lost his last cell, with all his health.
+- **S2.** `#hq2pw` WHEN the player presses Space after "GAME OVER" has come THEN Elfos is back at the beginning of that stage, with all his health; the branch of the oak and the fight with the owl are such beginnings too.
 - **S3.** `#dg4wx` WHEN the player presses Escape on the game over screen THEN the menu opens, and "Continue" is there.
 
 ## R3. Whatever is found gives Elfos a cell for good

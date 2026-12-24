@@ -20,7 +20,7 @@ pile except the top one are shuffled and line up again.
 - **S2.** `#a3a93` WHEN he tries to lay another card THEN it stays with him, and it is still his turn.
 - **S3.** `#tm8wt` WHEN he takes a card and has one that goes THEN it is still his turn, and taking once more gives the turn away without a card.
 - **S4.** `#m66mj` WHEN he takes a card and has none that goes THEN it is the turn of the Queen.
-- **S5.** `#fxh6y` WHEN the ranks are empty and somebody takes a card THEN the pile lines up again, and its top card stays.
+- **S5.** `#fxh6y` WHEN somebody takes the last card of the ranks THEN the pile lines up again at once, and its top card stays.
 
 ## R3. Five ranks do something
 
@@ -58,7 +58,7 @@ click is Space.
 
 It is so with every last card, whatever its rank does. All the cards throw themselves on the loser and beat him.
 
-- **S1.** `#fcc4w` WHEN Elfos lays his last card THEN the cards beat the Queen, and he wakes up ([roses.md](roses.md)).
+- **S1.** `#fcc4w` WHEN Elfos lays his last card THEN the cards beat the Queen, he gets her crown ([collectables.md](collectables.md)), and one of the two ends follows ([roses.md](roses.md)).
 - **S2.** `#cjps7` WHEN the Queen lays her last card THEN the cards beat him, the game is over, and he plays against her again from the beginning.
 
 ## R7. Alt shows what the cards do

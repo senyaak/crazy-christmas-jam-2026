@@ -122,14 +122,14 @@ test('wonderland/wood:r2s1#sqe6j DR-47 talks into the story', async ({ game }) =
 test('wonderland/wood:r3s1#ts33g wonderland/wood:r3s2#dvg66 the player can hurry it', async ({ game }) => {
   await toWood(game, false);
   expect(hasText(await game.press('Space'), 'the only way')).toBe(true);
-  await game.press('Escape');
+  await game.skip();
   expect((await game.advance(1000)).scenes).toEqual(['Table']);
 });
 
 /** Past the wood to the table. */
 async function toTable(game: Game, dr47: boolean): Promise<GameSnapshot> {
   await toWood(game, dr47);
-  await game.press('Escape');
+  await game.skip();
   return game.advance(1000);
 }
 
@@ -179,7 +179,7 @@ test('wonderland/table:r3s1#c7vtn wonderland/table:r3s2#heb6t the player can hur
   if (small === null) throw new Error('the table is gone');
   expect(small.beat).toBe('goes');
   expect(small.size).toBeCloseTo(1.2);
-  await game.press('Escape');
+  await game.skip();
   expect((await game.advance(1000)).scenes).toEqual(['Tea']);
 });
 

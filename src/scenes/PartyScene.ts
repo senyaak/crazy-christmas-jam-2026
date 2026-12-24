@@ -8,9 +8,10 @@ import { onLanguageChange, texts } from '../text/language';
 import { HealthBar } from '../ui/HealthBar';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
-import { acornTexture, armsTexture, BRANCH, branchTexture, CANOPY, canopyTexture, FOLIAGE, foliageTexture, nutTexture, peepTexture } from './teaTextures';
+import { acornTexture, BRANCH, branchTexture, CANOPY, canopyTexture, FOLIAGE, foliageTexture, nutTexture, peepTexture } from './teaTextures';
 import { DEPTH, layTables, LINE } from './tables';
 import { SOLES, STILL } from './Walker';
 
@@ -37,6 +38,8 @@ export function redHot(heat: number): number {
 /** The rules go in steps this small, or a fast dish would jump over a squirrel. */
 const STEP = 1 / 60;
 const DIES_MS = 1300;
+/** The number of the leap in his pictures with his arms up, and where those to the left begin. */
+const CARRYING = { leap: 3, left: 4 };
 /** Squirrels are of the same kind of sheet as Elfos, with steps, a leap and raised arms; so big they are, and so long is a step. */
 const ANIMAL = { scale: 1.5, step: 75 };
 const STEPS = [0, 1, 2, 1];
@@ -118,6 +121,8 @@ export type Shown = Map<number, Phaser.GameObjects.Image>;
 /** What the tea party and the fight at its end have in common: Elfos on tables that are far too big for him, and all that he throws. */
 export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   protected phase = TeaPhase.Playing;
+  /** From where the player has left it, not from the beginning. */
+  protected goesOn = false;
   protected party!: P;
   private rest = 0;
   private pressed = { jump: false, down: false, use: false };
@@ -133,7 +138,8 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   protected headTurn = 0;
   /** From 0 to 1. */
   protected headHeat = 0;
-  private arms!: Phaser.GameObjects.Image;
+  /** Elfos with his arms up, instead of the other one, as long as he carries something. */
+  private carrier!: Phaser.GameObjects.Image;
   private lying: Shown = new Map();
   private flying: Shown = new Map();
   private foes: Shown = new Map();
@@ -184,9 +190,15 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    return this.phase === TeaPhase.Playing ? { party: this.party } : null;
+  }
+
   create(): void {
     this.phase = TeaPhase.Playing;
     this.party = this.makeParty();
+    this.goesOn = restore(this, { party: this.party });
     this.rest = 0;
     this.pressed = { jump: false, down: false, use: false };
     this.aim = null;
@@ -194,7 +206,7 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.leaves = [];
     for (const shown of [this.lying, this.flying, this.foes, this.nuts, this.boughs, this.acorns, this.golden]) shown.clear();
     this.cameras.main.setBounds(0, this.layout.top, Math.max(this.layout.width, GAME_WIDTH), GAME_HEIGHT - this.layout.top);
-    this.level = TABLE_TOP;
+    this.level = this.goesOn ? Math.min(TABLE_TOP, this.party.y) : TABLE_TOP;
 
     this.wood = this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, this.mirroredWood()).setOrigin(0).setScrollFactor(0);
     this.canopy = this.add.tileSprite(0, 0, GAME_WIDTH, CANOPY.height, canopyTexture(this)).setOrigin(0, 1).setScrollFactor(0);
@@ -202,12 +214,13 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.hangLeaves();
     this.shadow = this.add.ellipse(0, 0, 40, 8, 0x000000, 0.35).setDepth(DEPTH.lying);
     this.elfos = this.add.sprite(this.party.x, this.party.y, Asset.Elfos, STILL[Walk.Right]).setOrigin(0.5, SOLES).setScale(ELFOS_SCALE).setDepth(DEPTH.elfos);
-    this.arms = this.add.image(0, 0, armsTexture(this)).setOrigin(0.5, 1).setDepth(DEPTH.elfos).setVisible(false);
+    this.carrier = this.add.image(0, 0, Asset.ElfosCarrying).setOrigin(0.5, SOLES).setScale(ELFOS_SCALE).setDepth(DEPTH.elfos).setVisible(false);
     this.carried = this.add.image(0, 0, Asset.TeaCup).setDepth(DEPTH.elfos).setVisible(false);
     this.peep = this.add.image(0, 0, peepTexture(this)).setDepth(DEPTH.elfos).setVisible(false);
     this.cameras.main.startFollow(this.elfos, true, 0.15, 0, -60, 0);
-    this.cameras.main.scrollY = 0;
+    this.cameras.main.scrollY = this.goesOn ? viewTop(this.level) : 0;
     this.health = new HealthBar(this, this.party.fullHp);
+    if (this.goesOn) this.health.show(this.party.hp);
     this.hint = this.add.text(GAME_WIDTH / 2, 350, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setScrollFactor(0).setDepth(DEPTH.screen);
     onLanguageChange(this, () => this.showHint());
     this.showHint();
@@ -391,7 +404,8 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   /** The rules are over: nothing is in his hands any more. */
   protected dropDish(): void {
     this.carried.setVisible(false);
-    this.arms.setVisible(false);
+    this.carrier.setVisible(false);
+    this.elfos.setVisible(true);
   }
 
   /** Whoever has jumped up into the leaves sees through them. Whoever goes by below does not learn that there is something. */
@@ -462,8 +476,11 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
       if (carries.dish === Dish.Head) this.poseHead(this.carried, party.x, top - LINE);
       else this.carried.setScale(1).setAngle(0).clearTint().setOrigin(0.5, 1).setPosition(party.x, top);
     }
-    this.arms.setVisible(carries !== null && !party.hidden).setAlpha(elfos.alpha).setPosition(party.x, top + 21);
-    this.elfos.setVisible(!party.hidden);
+    const isCarrying = carries !== null && !party.hidden;
+    // The name of a frame ends with the number of the step
+    const step = party.onGround ? Number(elfos.frame.name.slice(-1)) : CARRYING.leap;
+    this.carrier.setVisible(isCarrying).setAlpha(elfos.alpha).setPosition(elfos.x, elfos.y).setFrame(step + (party.facing < 0 ? CARRYING.left : 0));
+    this.elfos.setVisible(!party.hidden && !isCarrying);
     this.peep.setVisible(party.hidden);
     this.carried.setFlipY(party.hidden);
     if (party.hidden) this.drawHidden(time);

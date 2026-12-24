@@ -31,10 +31,11 @@ import { TeaScene } from './scenes/TeaScene';
 import { SoundButtonsScene } from './scenes/SoundButtonsScene';
 import { StoryScene } from './scenes/StoryScene';
 import { ToBeContinuedScene } from './scenes/ToBeContinuedScene';
+import { keepSessions } from './session';
 import { Colour, GAME_HEIGHT, GAME_WIDTH } from './view';
 
 function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
-  return new Phaser.Game({
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
     backgroundColor: Colour.Night,
@@ -52,6 +53,8 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
     ],
     ...(seed === undefined ? {} : { seed }),
   });
+  keepSessions(game);
+  return game;
 }
 
 async function main(): Promise<void> {

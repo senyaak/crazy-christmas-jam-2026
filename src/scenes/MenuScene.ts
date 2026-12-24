@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { Milestone, milestones } from '../milestones';
-import { readSave, startNewGame } from '../save';
+import { hasProgress, readSave, startNewGame } from '../save';
+import { goOn, readSession } from '../session';
 import { playMusic } from '../sound/music';
 import { furthestStage, Stage } from '../stages';
 import { StoryKey } from '../story/stories';
@@ -9,6 +10,7 @@ import { onLanguageChange, texts } from '../text/language';
 import { MenuItem } from '../text/texts';
 import { addGitHubMark } from '../ui/gitHubMark';
 import { ItemList, type ListItem } from '../ui/ItemList';
+import { KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { continueAt } from './continueAt';
 import { SceneKey } from './keys';
@@ -20,6 +22,8 @@ const TECHNICAL_INFO_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const REPOSITORY_URL = 'https://github.com/senyaak/crazy-christmas-jam-2026';
 
 const LIST_TOP = 116;
+/** Under the question. */
+const ANSWERS_TOP = 176;
 /** Under the longest list. */
 const NOTICE_Y = 268;
 
@@ -30,6 +34,9 @@ export class MenuScene extends Phaser.Scene {
   private notice!: Phaser.GameObjects.Text;
   /** The browser has not closed the tab. */
   private refused = false;
+  private question!: Phaser.GameObjects.Text;
+  /** Whether it is to begin anew. */
+  private asks = false;
 
   constructor() {
     super(SceneKey.Menu);
@@ -68,7 +75,11 @@ export class MenuScene extends Phaser.Scene {
       .text(GAME_WIDTH / 2, NOTICE_Y, '', { ...textStyle(FontSize.Small, Colour.Selected), align: 'center', lineSpacing: 4 })
       .setOrigin(0.5, 0)
       .setShadow(1, 1, '#000000', 0);
-    this.refused = false;
+    this.question = this.add
+      .text(GAME_WIDTH / 2, LIST_TOP, '', { ...textStyle(FontSize.Small, Colour.Text), align: 'center', lineSpacing: 8 })
+      .setOrigin(0.5, 0)
+      .setShadow(1, 1, '#000000', 0);
+    this.refused = this.asks = false;
     this.showTexts();
     onLanguageChange(this, () => this.showTexts());
     milestones.emit(Milestone.Ready, undefined);
@@ -79,15 +90,19 @@ export class MenuScene extends Phaser.Scene {
       {
         item: MenuItem.NewGame,
         press: () => {
-          startNewGame();
-          const start: StoryStart = { story: StoryKey.Intro };
-          this.fallInto(SceneKey.Story, start);
+          if (hasProgress()) this.ask();
+          else this.startOver();
         },
       },
     ];
     const save = readSave();
+    const session = readSession();
     const scene = continueAt(save);
-    if (scene !== null) items.push({ item: MenuItem.Continue, press: () => this.fallInto(scene) });
+    if (session !== null) items.push({ item: MenuItem.Continue, press: () => {
+      goOn();
+      this.fallInto(session.scene, session.data);
+    } });
+    else if (scene !== null) items.push({ item: MenuItem.Continue, press: () => this.fallInto(scene) });
     if (save !== null && furthestStage(save.furthest) > Stage.Races) items.push({ item: MenuItem.Stages, press: () => open(this, SceneKey.Stages) });
     items.push(
       { item: MenuItem.Collection, press: () => open(this, SceneKey.Collection, { game: null }) },
@@ -97,8 +112,28 @@ export class MenuScene extends Phaser.Scene {
     return items;
   }
 
+  private startOver(): void {
+    startNewGame();
+    const start: StoryStart = { story: StoryKey.Intro };
+    this.fallInto(SceneKey.Story, start);
+  }
+
+  /** What was found would be lost: "no" is selected first. */
+  private ask(): void {
+    this.list.close();
+    this.asks = true;
+    this.refused = false;
+    const back = (): void => {
+      open(this, SceneKey.Menu);
+    };
+    this.list = new ItemList(this, GAME_WIDTH / 2, ANSWERS_TOP, [{ item: MenuItem.KeepGame, press: back }, { item: MenuItem.StartOver, press: () => this.startOver() }]);
+    onKey(this, KeyName.Escape, back);
+    this.showTexts();
+  }
+
   private fallInto(scene: SceneKey, data?: object): void {
     this.list.close();
+    this.question.setVisible(false);
     this.technicalInfo.disableInteractive();
     this.gitHub.disableInteractive();
     openThroughPit(this, scene, data);
@@ -112,7 +147,8 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private showTexts(): void {
-    const { technicalInfo, cannotExit } = texts().menu;
+    const { technicalInfo, cannotExit, startOver } = texts().menu;
+    this.question.setText(this.asks ? startOver : '');
     this.technicalInfo.setText(technicalInfo);
     this.notice.setText(this.refused ? cannotExit : '');
   }

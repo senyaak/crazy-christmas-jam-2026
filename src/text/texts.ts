@@ -37,6 +37,9 @@ export enum MenuItem {
   Cards = 'cards',
   Epilogue = 'epilogue',
   Secret = 'secret',
+  /** The two answers to whether the game is to begin anew. */
+  KeepGame = 'keep-game',
+  StartOver = 'start-over',
   Resume = 'resume',
   ToMenu = 'toMenu',
 }
@@ -56,6 +59,7 @@ export interface Texts {
     items: Record<MenuItem, string>;
     technicalInfo: string;
     cannotExit: string;
+    startOver: string;
     levels: string;
     collection: {
       things: Record<Collectable, { name: string; about: string }>;

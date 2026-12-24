@@ -1,7 +1,7 @@
 # Sound
 
-Three buttons stand in the top left corner of the screen: music, effects and voices, and then the volume. During a game
-they are in the pause ([../screens/pause.md](../screens/pause.md)). Music is what plays
+Three buttons stand in the top left corner of the menu: music, effects and voices, and then the volume. They are also
+in the pause ([../screens/pause.md](../screens/pause.md)). Music is what plays
 on and on; effects are the sounds of things that happen; voices are everything that is said.
 
 ## R1. The music button turns the music off and on
@@ -30,9 +30,9 @@ All of them MUST be on at the first visit.
 
 - **S1.** `#y52jj` WHEN the player has turned the music off and reloads the page THEN the music is still off and the effects are on.
 
-## R5. The buttons are there on every screen, or in its pause
+## R5. The buttons are in the menu and in the pause, and nowhere else
 
-- **S1.** `#sp2fr` WHEN the menu, the credits or the game is open THEN the buttons are on screen, or in the pause of the game.
+- **S1.** `#sp2fr` WHEN the menu or the pause is open THEN the buttons are on screen; WHEN the credits, the story or a game is open THEN they are not.
 
 ## R6. Every sound is music, an effect or a voice
 

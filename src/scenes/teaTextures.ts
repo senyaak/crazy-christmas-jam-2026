@@ -249,21 +249,6 @@ export function peepTexture(scene: Phaser.Scene, open = true): string {
   });
 }
 
-/** Both arms stretched up, from the shoulders to what he carries. */
-export function armsTexture(scene: Phaser.Scene): string {
-  return paintTexture(scene, 'tea-arms', 36, 28, (rect) => {
-    const [edge, sleeve, shade, skin] = [0x0c1410, 0x2f8a3c, 0x1f5f2c, 0xe8a27a];
-    for (const [x, inner] of [[2, 4], [26, -4]]) {
-      rect(edge, x, 0, 8, 20);
-      rect(edge, x + inner, 16, 8, 12);
-      rect(sleeve, x + 2, 8, 4, 12);
-      rect(sleeve, x + inner + 2, 18, 4, 8);
-      rect(shade, x + (inner > 0 ? 2 : 4), 8, 2, 12);
-      rect(skin, x + 2, 2, 4, 6);
-    }
-  });
-}
-
 export const FOLIAGE = { width: 190, height: 116, kinds: 3 };
 const LEAF = { edge: 0x0d1f18, colours: [0x1c4428, 0x28592f, 0x3a7a3a, 0x56a046], berry: 0xd8343f };
 

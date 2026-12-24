@@ -2,7 +2,7 @@
 
 What the game does, seen from outside. One area per folder.
 
-- [balance/README.md](balance/README.md) — the numbers that make the game easier or harder, and the log of their changes
+- [story/README.md](story/README.md) — the scenario: the whole story in order
 - [balance/README.md](balance/README.md) — the numbers that make the game easier or harder, and the log of their changes
 - [credits/README.md](credits/README.md) — who made the game, and the AI disclosure
 - [elfos/README.md](elfos/README.md) — the hero: who he is and how he looks

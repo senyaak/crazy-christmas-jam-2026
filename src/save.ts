@@ -1,4 +1,5 @@
 import { type Health, START_HP } from './health';
+import { forgetSession } from './session';
 import { readStored, writeStored } from './storage';
 
 const STORAGE_KEY = 'elfos-in-wonderland/save';
@@ -52,6 +53,10 @@ export enum Collectable {
 export enum Achievement {
   /** To earn it in the fight with the skeleton, and to lose it before the caterpillar. */
   LockRespect = 'lock-respect',
+  /** To see the game to its end. */
+  Finished = 'finished',
+  /** To see it to the other one. */
+  SecretEnd = 'secret-end',
 }
 
 export interface Save {
@@ -145,6 +150,7 @@ function newSave(): Save {
 }
 
 export function startNewGame(): void {
+  forgetSession();
   const old = readSave();
   writeSave(old === null ? newSave() : { ...newSave(), furthest: old.furthest, achievements: old.achievements });
 }
@@ -163,6 +169,7 @@ export function reach(checkpoint: Checkpoint): void {
 
 /** To play from there, as if the player had just come there; what is found stays. */
 export function jumpTo(checkpoint: Checkpoint): void {
+  forgetSession();
   const old = savedOrNew();
   writeSave({ ...old, checkpoint, furthest: further(old.furthest, checkpoint) });
 }
@@ -186,6 +193,12 @@ export function keep(what: Collectable): void {
   writeSave({ ...old, found: [...old.found, what] });
 }
 
+/** Whether a new game would take something from the player. */
+export function hasProgress(): boolean {
+  const save = readSave();
+  return save !== null && (save.checkpoint !== Checkpoint.Booth || save.found.length > 0);
+}
+
 /** Whether nothing is left to be found. */
 export function hasFoundAll(): boolean {
   return Object.values(Collectable).every(hasFound);
@@ -196,7 +209,9 @@ export function isOn(what: Collectable): boolean {
   return save !== null && !save.off.includes(what);
 }
 
+/** It counts from the beginning of a stage: one that he is in the middle of begins again. */
 export function switchOn(what: Collectable, on: boolean): void {
+  forgetSession();
   const old = savedOrNew();
   const others = old.off.filter((one) => one !== what);
   writeSave({ ...old, off: on ? others : [...others, what] });

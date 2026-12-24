@@ -39,6 +39,8 @@ const BACK = { from: 90, gains: 130, most: 430, to: ELFOS.start + PELICAN.beak.x
 /** To the left. */
 const WAY = -1;
 /** Whoever has fallen so deep into the fog is fetched by a pelican, who flies low over it to the beginning. */
+const START = { x: ELFOS.start, y: GROUND };
+const ON_BRANCH = { x: BRANCH.from + 60, y: BRANCH.y };
 const FETCH = { depth: GROUND + 90, seconds: 1.4, speed: 1500, height: 130 };
 /** So many presses open the beak; whoever rests loses some of them again. */
 export const STRUGGLE = { presses: 8, tires: 1.4 };
@@ -132,6 +134,8 @@ export class Climb {
   /** The pelican who fetches him from the fog. */
   fetcher: Pelican | null = null;
   private fetched = { seconds: 0, x: 0 };
+  /** Where a pelican brings him from the fog: as soon as he has been on the branch, back to it. */
+  private home = START;
   /** So long he has been in the beak. */
   private carried = 0;
 
@@ -139,8 +143,9 @@ export class Climb {
 
   /** Whoever has been on the oak before begins there. */
   beginOnBranch(): void {
-    this.x = BRANCH.from + 60;
-    this.y = BRANCH.y;
+    this.home = ON_BRANCH;
+    this.x = this.home.x;
+    this.y = this.home.y;
   }
 
   get isCaught(): boolean {
@@ -210,7 +215,10 @@ export class Climb {
   private watch(seconds: number, events: ClimbEvent[]): void {
     const isThere = this.onGround && this.on === null && this.y === BRANCH.y;
     if (this.exposed === 0 && !isThere) return;
-    if (this.exposed === 0) events.push(ClimbEvent.Branch);
+    if (this.exposed === 0) {
+      this.home = ON_BRANCH;
+      events.push(ClimbEvent.Branch);
+    }
     if (this.isCaught || this.y > BRANCH.y + 250) {
       this.exposed = 0;
       return;
@@ -227,11 +235,11 @@ export class Climb {
   }
 
   private fetch(pelican: Pelican, seconds: number, events: ClimbEvent[]): void {
-    const { fetched } = this;
+    const { fetched, home } = this;
     fetched.seconds += seconds;
-    const part = Math.min(1, fetched.seconds / (FETCH.seconds + Math.abs(fetched.x - ELFOS.start) / FETCH.speed));
-    this.x = fetched.x + (ELFOS.start - fetched.x) * part * part * (3 - 2 * part);
-    this.y = FETCH.depth + (GROUND - FETCH.depth) * part - Math.sqrt(Math.sin(Math.PI * part)) * FETCH.height;
+    const part = Math.min(1, fetched.seconds / (FETCH.seconds + Math.hypot(fetched.x - home.x, GROUND - home.y) / FETCH.speed));
+    this.x = fetched.x + (home.x - fetched.x) * part * part * (3 - 2 * part);
+    this.y = FETCH.depth + (home.y - FETCH.depth) * part - Math.sqrt(Math.sin(Math.PI * part)) * FETCH.height;
     pelican.x = this.x + PELICAN.beak.x;
     pelican.y = this.y - ELFOS.height / 2 - PELICAN.beak.y;
     this.facing = -1;
@@ -241,7 +249,7 @@ export class Climb {
   }
 
   private setDown(events: ClimbEvent[]): void {
-    this.y = GROUND;
+    this.y = this.home.y;
     this.facing = 1;
     this.onGround = true;
     this.on = null;

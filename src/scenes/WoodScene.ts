@@ -8,10 +8,11 @@ import { onLanguageChange, texts } from '../text/language';
 import type { Texts } from '../text/texts';
 import { Bubble } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
+import { TapOrHold } from '../ui/TapOrHold';
 import { Subtitle } from '../ui/Subtitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
-import { fadeTo, isBeingLeft } from './open';
+import { fadeTo, isBeingLeft, pause } from './open';
 import { foliageTexture, trunkTexture } from './teaTextures';
 import { SOLES, STILL } from './Walker';
 
@@ -70,6 +71,7 @@ export class WoodScene extends Phaser.Scene {
   private subtitle!: Subtitle;
   private speech!: Bubble;
   private hint!: Phaser.GameObjects.Text;
+  private keys!: TapOrHold;
 
   constructor() {
     super(SceneKey.Wood);
@@ -97,12 +99,12 @@ export class WoodScene extends Phaser.Scene {
     this.hint = this.add.text(GAME_WIDTH - 8, 38, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(1, 0).setStroke(Colour.Night, 4).setDepth(1);
     this.show(0);
     onLanguageChange(this, () => this.write());
-    onKey(this, [KeyName.Space, KeyName.Enter], () => this.next());
-    this.input.on(Phaser.Input.Events.POINTER_UP, () => this.next());
-    onKey(this, KeyName.Escape, () => this.leave());
+    this.keys = new TapOrHold(this, { tap: () => this.next(), hold: () => this.leave() });
+    onKey(this, KeyName.Escape, () => pause(this));
   }
 
   override update(_time: number, delta: number): void {
+    this.keys.update(delta);
     const seconds = delta / 1000;
     const wanted = this.index === 0 || this.isTalking() ? SPEED.strolls : SPEED.walks;
     // He does not hurry all at once

@@ -14,4 +14,4 @@ Pictures between the wood ([wood.md](wood.md)) and the tea party ([tea.md](tea.m
 ## R3. The player can hurry it
 
 - **S1.** `#c7vtn` WHEN the player presses Space or clicks THEN the next picture comes.
-- **S2.** `#heb6t` WHEN the player presses Escape THEN the tea party begins.
+- **S2.** `#heb6t` WHEN the player holds Space THEN the tea party begins.

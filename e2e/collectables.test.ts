@@ -132,7 +132,7 @@ test('wonderland/collectables:r2s2#n5erd a stage played again keeps what was fou
   await game.click('3. The river');
   expect(await found(game)).toEqual(['dr47', 'shoe']);
   await game.reload();
-  await game.click('New game');
+  await game.startOver();
   expect(await found(game)).toEqual([]);
 });
 

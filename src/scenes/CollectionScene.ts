@@ -12,12 +12,12 @@ import { SceneKey } from './keys';
 import { open, swap } from './open';
 
 const PANEL = { width: 440, height: GAME_HEIGHT - 16 };
-const ROW = { top: 62, every: 33, icon: 146, words: 176, size: 30 };
+const ROW = { top: 50, every: 27, icon: 146, words: 176, size: 25 };
 /** The box with the tick, at the end of a row. */
 const BOX = { x: 512, size: 16 };
 const TICK = [[-5, 0], [-3, 2], [-1, 4], [1, 2], [3, 0], [5, -2]] as const;
-const STAR = { inner: 6, outer: 14 };
-const BACK_Y = 322;
+const STAR = { inner: 6, outer: 12 };
+const BACK_Y = 324;
 
 /** Everything that is hidden in the game, and what is still to be found; under it what was achieved. It is opened from the menu, or from the pause of a game.
  * In the menu everything that is found can be switched off and on. */
@@ -44,7 +44,7 @@ export class CollectionScene extends Phaser.Scene {
     // Behind the menu is the pit, which may be seen
     if (game !== null) this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x05060a, 0.8).setOrigin(0);
     this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, PANEL.width, PANEL.height, 0x0b1026, 0.94).setStrokeStyle(2, 0x8d8fb8);
-    const title = this.add.text(GAME_WIDTH / 2, 18, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5, 0);
+    const title = this.add.text(GAME_WIDTH / 2, 14, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5, 0);
     const rows = Object.values(Collectable).map((what, i) => {
       const y = ROW.top + i * ROW.every;
       new CollectableIcon(this, what, { x: ROW.icon, y, size: ROW.size });

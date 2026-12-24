@@ -1,6 +1,7 @@
 # Through the oak
 
-A platformer down the oak, inside and outside. The trunk is round: it turns while Elfos runs, and after a round he is where he was. Inside squirrels live, with beds, tables,
+A platformer down the oak, inside and outside. The trunk is round: it turns while Elfos runs, and after a round he is where he was. Outside its bark bends away from the player at both sides; inside he
+looks into the hollow of it, and the wall bends towards him: everything at the sides is nearer and bigger, and the floors bend up at both sides like a bowl. Inside squirrels live, with beds, tables,
 armchairs and portraits of squirrels and of a cat; it is dark.
 
 ## R1. The hand of Elfos shines and shoots
@@ -33,7 +34,7 @@ MUST be able to jump back up to a hollow. The ledges inside move with the wall w
 
 The edges of the picture beat red before she strikes, faster and faster; in the leaves they are a blue mist.
 
-- **S1.** `#tv4kz` WHEN Elfos is outside for six seconds THEN the owl takes two cells, as on the branch ([clouds.md](clouds.md)).
+- **S1.** `#tv4kz` WHEN Elfos is outside for six seconds THEN the owl takes two cells, and the last one too; on the branch ([clouds.md](clouds.md)) she leaves him that.
 - **S2.** `#sne9b` WHEN he is behind the leaves THEN she does not see him, and the time begins anew when he comes out.
 - **S3.** `#xakt7` WHEN her blow comes near THEN the edges are red; WHEN he is behind the leaves THEN they are blue and not red.
 

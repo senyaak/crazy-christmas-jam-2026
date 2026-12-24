@@ -55,11 +55,11 @@ test('screens:r2s1#a3m34 Escape does nothing while Elfos falls into a stage', as
   expect((await game.advance(3000)).scenes).toEqual(['Landing']);
 });
 
-test('screens:r3s1#ty5er Escape skips the story while it is still fading in', async ({ game }) => {
+test('screens:r3s1#ty5er Escape pauses the story while it is still fading in', async ({ game }) => {
   await game.open();
   await game.click('New game');
   let state = await game.advance();
   for (let i = 0; i < 40 && screens(state)[0] !== 'Story'; i++) state = await game.advance();
   await game.press('Escape');
-  expect((await game.advance(1000)).scenes).toEqual(['Booth']);
+  expect((await game.advance(1000)).scenes).toEqual(['Pause']);
 });

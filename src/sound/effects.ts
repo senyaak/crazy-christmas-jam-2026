@@ -86,13 +86,17 @@ function last(scene: Phaser.Scene, kind: LastingKind, key: string, config: Phase
   // The game asks for Web Audio, and every browser that runs it has it
   if (!(sound instanceof Phaser.Sound.WebAudioSound)) throw new Error('there is no Web Audio');
   lasting.set(sound, kind);
+  // It stands still with its scene
+  const stop = (): void => void sound.pause();
+  const goOn = (): void => void sound.resume();
   const end = (): void => {
     if (!lasting.delete(sound)) return;
-    scene.events.off(Phaser.Scenes.Events.SHUTDOWN, end);
+    scene.events.off(Phaser.Scenes.Events.SHUTDOWN, end).off(Phaser.Scenes.Events.PAUSE, stop).off(Phaser.Scenes.Events.RESUME, goOn);
     sound.destroy();
   };
   if (config.loop !== true) sound.once(Phaser.Sound.Events.COMPLETE, end);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, end);
+  scene.events.on(Phaser.Scenes.Events.PAUSE, stop).on(Phaser.Scenes.Events.RESUME, goOn);
   sound.play();
   return end;
 }

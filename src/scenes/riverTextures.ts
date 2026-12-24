@@ -4,15 +4,24 @@ import { paintTexture } from './paintTexture';
 export const WATER_TILE = 64;
 export const WATER = { deep: 0x1d5fa0, light: 0x3f97cf, foam: 0xe8faff, pale: 0x7ed6f0 };
 
-/** Little waves on the water, which can be laid side by side. */
-export function waterTexture(scene: Phaser.Scene): string {
-  return paintTexture(scene, 'river-water', WATER_TILE, WATER_TILE, (rect) => {
+/** How many pictures of the water there are, until the waves are again as at first. */
+export const WATER_FRAMES = 6;
+
+/** Little waves on the water, which can be laid side by side; they rise and sink from frame to frame. */
+export function waterTexture(scene: Phaser.Scene, frame = 0): string {
+  return paintTexture(scene, `river-water-${frame}`, WATER_TILE, WATER_TILE, (rect) => {
     rect(WATER.deep, 0, 0, WATER_TILE, WATER_TILE);
-    for (const [x, y] of [[4, 6], [36, 14], [14, 24], [46, 32], [6, 42], [30, 50], [50, 58]]) {
-      rect(WATER.light, x, y, 8, 2);
-      rect(WATER.light, x - 3, y + 2, 4, 2);
-      rect(WATER.light, x + 7, y + 2, 4, 2);
-    }
+    [[4, 6], [36, 14], [14, 24], [46, 32], [6, 42], [30, 50], [50, 58]].forEach(([x, y], i) => {
+      // Not all of them at once
+      const turn = ((frame + i * 2.5) / WATER_FRAMES) * Math.PI * 2;
+      const wide = 2 * Math.round(2 + 2 * Math.cos(turn));
+      const left = x + 2 * Math.round(Math.sin(turn));
+      if (wide === 0) return;
+      rect(WATER.light, left + 4 - wide / 2, y, wide, 2);
+      rect(WATER.light, left + 1 - wide / 2, y + 2, 4, 2);
+      rect(WATER.light, left + 3 + wide / 2, y + 2, 4, 2);
+      if (wide === 8) rect(WATER.pale, left + 2, y, 4, 2);
+    });
   });
 }
 

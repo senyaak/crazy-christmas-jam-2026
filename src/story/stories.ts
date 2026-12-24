@@ -60,6 +60,8 @@ export enum Beat {
   Worries = 'worries',
   /** A quiet music box begins to play. */
   Hope = 'hope',
+  /** A squirrel out of the dark. */
+  Leaps = 'leaps',
   Laser = 'laser',
   /** The Queen cries for her guard. */
   Treason = 'treason',
@@ -124,6 +126,7 @@ export const STORIES: Record<StoryKey, Story> = {
       { ...silent('hollow-glow', Beat.Hope), dim: 'hollow-dim' },
       { line: Line.Hollow2, picture: 'hollow-rudolph' },
       silent('hollow-wipe'),
+      silent('hollow-leap', Beat.Leaps),
       silent('hollow-laser', Beat.Laser),
       silent('hollow-burnt', Beat.Smokes),
     ],

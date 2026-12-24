@@ -76,11 +76,14 @@ export const ru: Texts = {
       [MenuItem.Cards]: 'Карты Королевы',
       [MenuItem.Epilogue]: 'Эпилог',
       [MenuItem.Secret]: 'Секретная концовка',
+      [MenuItem.KeepGame]: 'Нет, вернуться',
+      [MenuItem.StartOver]: 'Да, начать заново',
       [MenuItem.Resume]: 'Вернуться к игре',
       [MenuItem.ToMenu]: 'Выйти в меню',
     },
     technicalInfo: 'Тех. информация',
     cannotExit: 'Браузер не отпускает Эльфоса.\nЗакрой вкладку сам.',
+    startOver: 'Начать новую игру?\nВсё, что нашёл Эльфос, пропадёт.\nСтейджи и ачивки останутся.',
     levels: 'Уровни',
     collection: {
       things: {
@@ -95,6 +98,8 @@ export const ru: Texts = {
       missing: 'Ещё не найдено',
       achievements: {
         [Achievement.LockRespect]: { name: 'Уважение замка', about: 'Получить и потерять.' },
+        [Achievement.Finished]: { name: 'Это был только сон', about: 'Пройти игру.' },
+        [Achievement.SecretEnd]: { name: 'Супер-Эльфос', about: 'Пройти игру на секретную концовку.' },
       },
     },
     credits: {
@@ -120,7 +125,7 @@ export const ru: Texts = {
       last: 'Made by Senyaak',
     },
   },
-  storyHint: 'Пробел: дальше   Esc: пропустить',
+  storyHint: 'Пробел: дальше   Удерживать: пропустить   Esc: пауза',
   booth: {
     question: 'На какой номер ставите?',
     bet: (number) => `На номер ${number}!`,
@@ -161,7 +166,7 @@ export const ru: Texts = {
     wins: (number) => `Номер ${number} победил!`,
     won: 'Ставка сыграла!',
     lost: 'Плакала зарплата...',
-    next: 'Пробел: дальше   Esc: меню',
+    next: 'Пробел: дальше   Esc: пауза',
   },
   cellar: {
     howTo: [
@@ -249,5 +254,5 @@ export const ru: Texts = {
     title: 'Конец',
     hint: 'Пробел: меню',
   },
-  fallHint: 'Пробел: дальше   Esc: меню',
+  fallHint: 'Пробел: дальше   Esc: пауза',
 };

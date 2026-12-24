@@ -25,3 +25,11 @@ together, in a picture like the one at the beginning.
 
 - **S1.** `#s6sp6` WHEN the secret ending is told THEN all its pictures follow each other, and "The end" comes after it.
 - **S2.** `#qws4r` WHEN the Queen is beaten by whoever has all seven THEN the secret ending is told; WHEN one is missing THEN the epilogue is.
+
+## R4. To come to the end is an achievement
+
+There is one for either ending, and another for the secret one. They MUST be given only to whoever has beaten the Queen, not to whoever chose the ending in
+the list of levels.
+
+- **S1.** `#p72pb` WHEN "The end" comes after a won game THEN a note tells of the achievement, the first time only.
+- **S2.** `#b89xn` WHEN it comes after the secret ending THEN notes tell of both.

@@ -16,6 +16,7 @@ import { KeyName, onDigit, onKey } from '../ui/onKey';
 import { TalkBox } from '../ui/TalkBox';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { addDrowning } from './drowning';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
 import { SWELL, swellTexture, waterTexture } from './riverTextures';
@@ -116,6 +117,12 @@ export class DoorScene extends Phaser.Scene {
     };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    const { talk, lock } = this;
+    return this.phase === DoorPhase.Talking ? { talk, lock } : null;
+  }
+
   create(): void {
     reach(Checkpoint.Door);
     this.phase = DoorPhase.Talking;
@@ -123,6 +130,7 @@ export class DoorScene extends Phaser.Scene {
     this.poseLeft = 0;
     this.talk = new Talk(DoorPassage.Start);
     this.lock = new DoorLock(Phaser.Math.RND, countOf(DoorPassage.Slap), fullHp());
+    const goesOn = restore(this, { talk: this.talk, lock: this.lock });
     this.cameras.main.fadeIn(500);
     playMusic(this, Asset.WonderlandMusic);
 
@@ -132,7 +140,8 @@ export class DoorScene extends Phaser.Scene {
     this.panel = new DoorPanel(this, MIDDLE.x, MIDDLE.y, (digit) => this.type(digit));
     this.elfos = this.add.sprite(ELFOS.x, ELFOS.y, Asset.Elfos, Pose.Stand).setOrigin(0.5, SOLES).setScale(ELFOS.scale);
 
-    this.health = new HealthBar(this, this.lock.hp);
+    this.health = new HealthBar(this, fullHp());
+    if (goesOn) this.health.show(this.lock.hp);
     this.icon = new CollectableIcon(this, Collectable.Dr47);
     this.hint = this.add.text(HINT.x, HINT.y, '', textStyle(FontSize.Small, Colour.Text)).setStroke(Colour.Night, 4);
     this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
@@ -140,7 +149,7 @@ export class DoorScene extends Phaser.Scene {
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.showHint();
     this.say();
-    say(this, Voice.DoorStart);
+    if (!goesOn) say(this, Voice.DoorStart);
 
     onLanguageChange(this, () => {
       this.showHint();

@@ -55,7 +55,14 @@ export abstract class RollScene extends Phaser.Scene {
     back.on(Phaser.Input.Events.POINTER_UP, leave);
     onKey(this, KeyName.Escape, leave);
     onKey(this, [KeyName.Space, KeyName.Enter], leaveAtTheEnd);
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, leaveAtTheEnd);
+    // Only when the button is let go: the menu would take that for a click of its own. Held since before the end it was for the speed
+    let pressedAtTheEnd = false;
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
+      pressedAtTheEnd = this.hint.visible;
+    });
+    this.input.on(Phaser.Input.Events.POINTER_UP, () => {
+      if (pressedAtTheEnd) leaveAtTheEnd();
+    });
   }
 
   override update(time: number, delta: number): void {

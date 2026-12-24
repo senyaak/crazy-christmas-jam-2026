@@ -264,9 +264,9 @@ test('wonderland/hollow:r1s1#na23x wonderland/hollow:r1s2#yq2gr the story leads 
   expect(state.scenes).toEqual(['Burrow']);
 });
 
-test('wonderland/hollow:r1s3#mvjg5 Escape skips the story', async ({ game }) => {
+test('wonderland/hollow:r1s3#mvjg5 Space, held, skips the story', async ({ game }) => {
   await game.continueAt('hollow');
-  await game.press('Escape');
+  await game.skip();
   expect((await game.advance(1500)).scenes).toEqual(['Burrow']);
 });
 

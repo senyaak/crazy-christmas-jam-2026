@@ -29,7 +29,7 @@ test('screens/stages:r1s3#s5xp2 the oak announces itself on its branch', async (
 
 test('menu/stages:r2s4#shj9e the stage of the oak begins on its branch', async ({ game }) => {
   await game.continueAt('hollow');
-  await game.press('Escape');
+  await game.skip();
   await game.advance(1500);
   await game.open();
   await game.click('Stages');

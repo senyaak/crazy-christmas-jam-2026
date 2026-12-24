@@ -14,6 +14,7 @@ import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { peepTexture } from './teaTextures';
 import { Smoker } from './CaterpillarScene';
 import { FOG, partFog } from './fog';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
 import { Edges } from './edges';
@@ -127,19 +128,25 @@ export class CloudsScene extends Phaser.Scene {
     return { phase: this.phase, time, x, y, caught: isCaught, struggle, hp, danger: this.edges.shown.red, seen: { elfos: this.elfos.visible, pouch: this.filled, eyes: this.peep.visible }, scroll: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY } };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    return this.phase === CloudsPhase.Climbing ? { climb: this.climb } : null;
+  }
+
   create(): void {
     const save = readSave();
     const onBranch = save !== null && save.checkpoint === Checkpoint.Oak;
-    if (!onBranch) reach(Checkpoint.Clouds);
     this.onOak = onBranch;
+    if (!onBranch) reach(Checkpoint.Clouds);
     this.phase = CloudsPhase.Climbing;
     this.climb = new Climb(fullHp());
     if (onBranch) this.climb.beginOnBranch();
+    const goesOn = restore(this, { climb: this.climb });
     this.clouds.clear();
     this.jumps = false;
     const camera = this.cameras.main;
     camera.setBounds(0, 0, SKY.width, SKY.height).fadeIn(400, ...FOG.fade);
-    this.view = onBranch ? { x: this.climb.x - VIEW.aside, y: BRANCH.y - VIEW.below } : { x: 0, y: SKY.height - GAME_HEIGHT };
+    this.view = onBranch || goesOn ? { x: this.climb.x - VIEW.aside, y: this.climb.y - VIEW.below } : { x: 0, y: SKY.height - GAME_HEIGHT };
     camera.setScroll(this.view.x, this.view.y);
     playMusic(this, Asset.SkyMusic);
 
@@ -160,7 +167,8 @@ export class CloudsScene extends Phaser.Scene {
     this.struggle = this.add.text(0, 0, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5).setStroke(Colour.Night, 6).setDepth(DEPTH.bubble).setVisible(false);
     this.bar = this.add.graphics().setDepth(DEPTH.bubble);
     this.edges = new Edges(this, DEPTH.bubble);
-    this.health = new HealthBar(this, this.climb.hp);
+    this.health = new HealthBar(this, fullHp());
+    if (goesOn) this.health.show(this.climb.hp);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setScrollFactor(0).setDepth(DEPTH.bubble);
     const write = (): void => {
       this.hint.setText(texts().clouds.hint);
@@ -181,7 +189,7 @@ export class CloudsScene extends Phaser.Scene {
       if (this.climb.isCaught || pointer.y + camera.scrollY < this.climb.y - ABOVE) this.jumps = true;
     });
     onKey(this, KeyName.Escape, () => pause(this));
-    showStage(this, onBranch ? Stage.Oak : Stage.Clouds);
+    if (!goesOn) showStage(this, onBranch ? Stage.Oak : Stage.Clouds);
   }
 
   override update(time: number, delta: number): void {

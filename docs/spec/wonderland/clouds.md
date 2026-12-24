@@ -10,7 +10,7 @@ small ones, and whoever falls from the high one may land on the low one. Both MU
 
 - **S1.** `#xhty6` WHEN Elfos stands on a cloud that drifts, or on smoke that she has just blown out, THEN it takes him along.
 - **S2.** `#he3d3` WHEN he stands on a thin cloud THEN it gets smaller and bursts; WHEN he leaves it before THEN it stays as small as it is; four seconds after it has burst a new whole one is there.
-- **S3.** `#r8nda` WHEN he falls into the fog THEN a pelican fetches him from it and carries him to the beginning.
+- **S3.** `#r8nda` WHEN he falls into the fog THEN a pelican fetches him from it and carries him to the beginning, or to the branch of the oak once he has been there.
 - **S4.** `#kq6qn` WHEN the player holds the mouse button beside Elfos THEN he runs there; WHEN they click above him THEN he jumps.
 - **S5.** `#qkg55` WHEN he takes only the low way THEN he gets to the oak.
 - **S6.** `#nm9kw` WHEN he takes only the high way THEN he gets to the oak.

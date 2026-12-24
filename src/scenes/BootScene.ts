@@ -6,7 +6,10 @@ import { loadSpoken } from '../sound/voices';
 import { STORIES } from '../story/stories';
 import { language } from '../text/language';
 import { FONT } from '../view';
+import { Milestone, milestones } from '../milestones';
+import { goOn, readSession } from '../session';
 import { SceneKey } from './keys';
+import { pause } from './open';
 
 const BEYOND_THE_RIVER = [
   Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaChicken, Asset.TeaBones, Asset.TeaBody, Asset.TeaHead, Asset.TeaSkull, Asset.TeaHat, Asset.TeaChair,
@@ -29,6 +32,7 @@ export class BootScene extends Phaser.Scene {
     this.load.atlas(Asset.TeaSquirrel, fileUrl('gen/tea-squirrel.png'), fileUrl('gen/tea-squirrel.atlas.json'));
     this.load.spritesheet(Asset.TeaChipmunk, fileUrl('gen/tea-chipmunk.png'), { frameWidth: 72, frameHeight: 56 });
     this.load.animation(Asset.ElfosAnimations, fileUrl('gen/elfos.anims.json'));
+    this.load.spritesheet(Asset.ElfosCarrying, fileUrl('gen/elfos-carrying.png'), { frameWidth: 32, frameHeight: 32 });
     this.load.spritesheet(Asset.ElfosPoke, fileUrl('gen/elfos-poke.png'), { frameWidth: 40, frameHeight: 32 });
     this.load.spritesheet(Asset.ElfosFalling, fileUrl('gen/elfos-falling.png'), { frameWidth: 128, frameHeight: 128 });
     this.load.spritesheet(Asset.SoundButtons, fileUrl('gen/sound-buttons.png'), SOUND_BUTTON);
@@ -63,6 +67,19 @@ export class BootScene extends Phaser.Scene {
     // Else the page around the game scrolls with them
     if (this.input.keyboard !== null) this.input.keyboard.addCapture('SPACE,UP,DOWN,LEFT,RIGHT');
     this.scene.launch(SceneKey.SoundButtons);
-    this.scene.start(SceneKey.Menu);
+    const session = readSession();
+    if (session === null || !session.isOpen) {
+      this.scene.start(SceneKey.Menu);
+      return;
+    }
+    // The page was loaded anew in the middle of a game: it waits there for the player
+    goOn();
+    const game = this.scene.get(session.scene);
+    game.events.once(Phaser.Scenes.Events.CREATE, () => {
+      game.cameras.main.resetFX();
+      pause(game);
+      milestones.emit(Milestone.Ready, undefined);
+    });
+    this.scene.start(session.scene, session.data);
   }
 }

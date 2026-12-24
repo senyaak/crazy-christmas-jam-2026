@@ -43,7 +43,7 @@ test('wonderland/caterpillar:r2s1#j54jz menu/collection:r1s3#c45my save:r1s2#xwr
   await game.press('Escape');
   expect(hasText(await game.click('Collection'), 'Earned, and lost.')).toBe(true);
   await game.toMenu();
-  await game.click('New game');
+  await game.startOver();
   await game.reload();
   await game.advance();
   expect(hasText(await game.click('Collection'), "The lock's respect")).toBe(true);

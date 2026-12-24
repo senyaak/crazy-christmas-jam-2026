@@ -24,11 +24,11 @@ test('menu/start:r1s2#m3c2h the items do not react during the fall', async ({ ga
   expect((await game.advance(2000)).scenes).toEqual(['Story']);
 });
 
-test('menu/start:r2s1#r3zbx "New game" opens the story, "Continue" the booth', async ({ game }) => {
+test('menu/start:r2s1#r3zbx "New game" opens the story, "Continue" goes on in it', async ({ game }) => {
   await game.open();
   await game.click('New game');
   expect((await game.advance(2500)).scenes).toEqual(['Story']);
   await game.reload();
   await game.click('Continue');
-  expect((await game.advance(2500)).scenes).toEqual(['Booth']);
+  expect((await game.advance(2500)).scenes).toEqual(['Story']);
 });

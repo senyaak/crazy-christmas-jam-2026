@@ -16,9 +16,11 @@ import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { showStage } from '../ui/StageTitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, NEON, textStyle } from '../view';
 import { addDrowning } from './drowning';
+import { FOAM_FRAMES, foamOf, foamOfEllipse } from './foamTexture';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
-import { displayTexture, raftTexture, rampTexture, WATER, waterTexture } from './riverTextures';
+import { displayTexture, raftTexture, rampTexture, WATER, WATER_FRAMES, waterTexture } from './riverTextures';
 
 /** The usual height of Elfos in the picture. */
 const ELFOS_Y = 250;
@@ -56,6 +58,12 @@ const PICTURE: Record<ObstacleKind, Asset> = {
   [ObstacleKind.Boulder]: Asset.RiverBoulders,
   [ObstacleKind.Dodo]: Asset.RiverDodo,
 };
+/** What of a picture is below this part of its height stands in the water; the boulders are seen from above. */
+const WATERLINE: Record<ObstacleKind, number> = { [ObstacleKind.Rock]: 0.55, [ObstacleKind.Crab]: 0.6, [ObstacleKind.Gull]: 0.6, [ObstacleKind.Boulder]: 0, [ObstacleKind.Dodo]: 0.78 };
+/** What the dodo and his fire are on. */
+const ISLAND = { width: 54, height: 12 };
+/** How long a picture of the waves is seen. */
+const WAVES_MS = { water: 190, foam: 130 };
 /** There are so many different boulders. */
 const BOULDERS = 5;
 const DANCE = { squash: 0.9, ms: 240 };
@@ -91,6 +99,14 @@ export interface RiverSnapshot {
 }
 
 /** All is under water, and Elfos flees from the wave on the door DR-47, seen from above. */
+/** Something in the river, with the foam around it. */
+interface Obstructs {
+  at: number;
+  pale: Phaser.GameObjects.Image;
+  white: Phaser.GameObjects.Image;
+  parts: Phaser.GameObjects.Image[];
+}
+
 export class RiverScene extends Phaser.Scene {
   private phase = RiverPhase.Floundering;
   private river!: River;
@@ -102,7 +118,7 @@ export class RiverScene extends Phaser.Scene {
   /** All that sticks out of the water; it moves as one. */
   private course!: Phaser.GameObjects.Container;
   /** What is seen of each obstacle; only those in the picture are drawn. */
-  private obstacles: { at: number; parts: Phaser.GameObjects.Components.Visible[] }[] = [];
+  private obstacles: Obstructs[] = [];
   private shoe!: Phaser.GameObjects.Image;
   private shine!: Phaser.GameObjects.Ellipse;
   /** DR-47 on the door, and adrift. */
@@ -134,6 +150,12 @@ export class RiverScene extends Phaser.Scene {
     return { phase: this.phase, at, x, y: this.doorY, speed, hp, ahead, way: course.laneAt(at + LOOK), detour: course.detourAt(at + LOOK), rock: rock === undefined ? x : rock.x, ramp: ramp === undefined ? null : { at: ramp.at, x: ramp.x }, height, shoe: shoe.taken ? null : { at: shoe.at, x: shoe.x } };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    const { river, drifted, lived, pocketed, hasSpoken } = this;
+    return this.phase === RiverPhase.Riding ? { river, drifted, lived, pocketed, hasSpoken } : null;
+  }
+
   create(): void {
     reach(Checkpoint.River);
     this.phase = RiverPhase.Floundering;
@@ -143,6 +165,9 @@ export class RiverScene extends Phaser.Scene {
     this.pocketed = hasDr47();
     this.hasSpoken = false;
     this.river = new River(Phaser.Math.RND, healthFor(Collectable.Shoe));
+    const kept = { river: this.river, drifted: 0, lived: 0, pocketed: this.pocketed, hasSpoken: false };
+    const goesOn = restore(this, kept);
+    if (goesOn) ({ drifted: this.drifted, lived: this.lived, pocketed: this.pocketed, hasSpoken: this.hasSpoken } = kept);
     this.cameras.main.fadeIn(600, 29, 95, 160);
     playMusic(this, Asset.SurfMusic);
     playAmbience(this, Asset.River);
@@ -166,6 +191,7 @@ export class RiverScene extends Phaser.Scene {
     this.health = new HealthBar(this, this.river.fullHp);
     this.icon = new CollectableIcon(this, Collectable.Shoe);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4);
+    if (goesOn) this.rideOn();
     onLanguageChange(this, () => this.showHint());
     this.draw(0);
 
@@ -192,30 +218,35 @@ export class RiverScene extends Phaser.Scene {
   private layCourse(): Phaser.GameObjects.GameObject[] {
     const ramps = this.river.course.ramps.map(({ at, x }) => this.add.image(x, -at, rampTexture(this)));
     // What is further off lies behind
-    const things = [...this.river.course.obstacles].reverse().map((obstacle, i) => ({ at: obstacle.at, ...this.addObstacle(obstacle, i) }));
-    this.obstacles = things.map(({ at, foam, parts }) => ({ at, parts: [...foam, ...parts] }));
+    this.obstacles = [...this.river.course.obstacles].reverse().map((obstacle, i) => ({ at: obstacle.at, ...this.addObstacle(obstacle, i) }));
     // All foam lies under all rocks, so that the boulders of a reef grow together
-    const foamOf = (colour: number): Phaser.GameObjects.Ellipse[] => things.flatMap(({ foam }) => foam.filter(({ fillColor }) => fillColor === colour));
-    return [...ramps, ...this.addShoe(), ...foamOf(WATER.pale), ...foamOf(WATER.foam), ...things.flatMap(({ parts }) => parts)];
+    return [...ramps, ...this.addShoe(), ...this.obstacles.map(({ pale }) => pale), ...this.obstacles.map(({ white }) => white), ...this.obstacles.flatMap(({ parts }) => parts)];
   }
 
   /** The middle of the picture is the middle of the obstacle. */
-  private addObstacle({ at, x, kind }: Obstacle, i: number): { foam: Phaser.GameObjects.Ellipse[]; parts: Phaser.GameObjects.Image[] } {
+  private addObstacle({ at, x, kind }: Obstacle, i: number): Omit<Obstructs, 'at'> {
     const image = this.add.image(x, -at, PICTURE[kind]);
     if (kind === ObstacleKind.Boulder) {
       image.setFrame(i % BOULDERS).setFlipX(i % 3 === 0);
-      return { foam: [this.add.ellipse(x, 2 - at, 36, 36, WATER.pale), this.add.ellipse(x, 2 - at, 30, 30, WATER.foam)], parts: [image] };
+      return { ...this.addFoam(image, foamOf(this, PICTURE[kind], WATERLINE[kind], i % BOULDERS)), parts: [image] };
     }
     const bottom = Math.round(-at + image.height / 2);
     image.setOrigin(0.5, 1).setY(bottom);
-    const isDodo = kind === ObstacleKind.Dodo;
-    const foam = [[WATER.pale, 8, 14], [WATER.foam, 4, 11]].map(([colour, wider, height]) => this.add.ellipse(x, bottom - 5, image.width + (isDodo ? 18 : 0) + wider, height, colour));
-    if (!isDodo) return { foam, parts: [image] };
+    if (kind !== ObstacleKind.Dodo) return { ...this.addFoam(image, foamOf(this, PICTURE[kind], WATERLINE[kind], image.frame.name)), parts: [image] };
     // The bird dances by his fire
     image.setX(x - 9);
     const fire = this.add.image(x + 15, bottom + 1, Asset.RiverFire).setOrigin(0.5, 1);
     this.tweens.add({ targets: image, scaleY: DANCE.squash, duration: DANCE.ms, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onRepeat: () => image.toggleFlipX() });
-    return { foam, parts: [image, fire] };
+    const island = this.add.zone(x, bottom - ISLAND.height / 2, ISLAND.width, ISLAND.height);
+    return { ...this.addFoam(island, foamOfEllipse(this, ISLAND.width, ISLAND.height)), parts: [image, fire] };
+  }
+
+  /** Around this thing, and turned as it is. */
+  private addFoam(thing: Phaser.GameObjects.Image | Phaser.GameObjects.Zone, texture: string): Pick<Obstructs, 'pale' | 'white'> {
+    const { x, y } = thing.getCenter();
+    const flip = thing instanceof Phaser.GameObjects.Image && thing.flipX;
+    const [pale, white] = [0, FOAM_FRAMES].map((frame) => this.add.image(x, y, texture, frame).setFlipX(flip));
+    return { pale, white };
   }
 
   private addShoe(): Phaser.GameObjects.GameObject[] {
@@ -246,6 +277,19 @@ export class RiverScene extends Phaser.Scene {
     say(this, Voice.DrMistress);
     this.tweens.add({ targets: this.adrift, x: this.raft.x - WASHED.aside, duration: WASHED.ms, ease: 'Quad.easeOut' });
     this.tweens.add({ targets: this.adrift, y: GAME_HEIGHT + 40, angle: -300, scale: WASHED.scale, duration: WASHED.ms, ease: 'Sine.easeIn', onComplete: () => this.adrift.setVisible(false) });
+  }
+
+  /** On the door already. */
+  private rideOn(): void {
+    this.phase = RiverPhase.Riding;
+    this.tweens.killTweensOf(this.raft);
+    this.raft.setY(ELFOS_Y);
+    this.swimmer.setVisible(false);
+    this.rider.setVisible(true);
+    this.mounted.setVisible(false);
+    this.shoe.setVisible(!this.river.course.shoe.taken);
+    this.shine.setVisible(!this.river.course.shoe.taken);
+    this.health.show(this.river.hp);
   }
 
   private climb(): void {
@@ -362,11 +406,17 @@ export class RiverScene extends Phaser.Scene {
     const at = this.river.gone + this.drifted;
     // In the pixels of the texture, two to one on the screen
     this.water.tilePositionY = -Math.round(at) * 2;
-    for (const obstacle of this.obstacles) {
+    this.water.setTexture(waterTexture(this, Math.floor(time / WAVES_MS.water) % WATER_FRAMES));
+    this.obstacles.forEach((obstacle, i) => {
       const ahead = obstacle.at - this.river.gone;
       const seen = ahead < SEEN.ahead && ahead > -SEEN.behind;
-      for (const part of obstacle.parts) part.setVisible(seen);
-    }
+      for (const part of [obstacle.pale, obstacle.white, ...obstacle.parts]) part.setVisible(seen);
+      if (!seen) return;
+      // Each has waves of its own
+      const frame = (Math.floor(time / WAVES_MS.foam) + i * 3) % FOAM_FRAMES;
+      obstacle.pale.setFrame(frame);
+      obstacle.white.setFrame(FOAM_FRAMES + frame);
+    });
     this.course.setY(Math.round(ELFOS_Y + this.river.gone));
     this.drawWave(time);
   }

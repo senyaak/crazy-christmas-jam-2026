@@ -76,11 +76,14 @@ export const en: Texts = {
       [MenuItem.Cards]: 'The cards of the Queen',
       [MenuItem.Epilogue]: 'Epilogue',
       [MenuItem.Secret]: 'Secret ending',
+      [MenuItem.KeepGame]: 'No, go back',
+      [MenuItem.StartOver]: 'Yes, start over',
       [MenuItem.Resume]: 'Back to the game',
       [MenuItem.ToMenu]: 'Quit to the menu',
     },
     technicalInfo: 'Technical Info',
     cannotExit: 'Your browser will not let Elfos go.\nClose this tab yourself.',
+    startOver: 'Start a new game?\nEverything Elfos has found will be lost.\nThe stages and achievements stay.',
     levels: 'Levels',
     collection: {
       things: {
@@ -95,6 +98,8 @@ export const en: Texts = {
       missing: 'Not found yet',
       achievements: {
         [Achievement.LockRespect]: { name: "The lock's respect", about: 'Earned, and lost.' },
+        [Achievement.Finished]: { name: 'It was only a dream', about: 'Finish the game.' },
+        [Achievement.SecretEnd]: { name: 'Super Elfos', about: 'Finish the game with the secret ending.' },
       },
     },
     credits: {
@@ -120,7 +125,7 @@ export const en: Texts = {
       last: 'Made by Senyaak',
     },
   },
-  storyHint: 'Space: next   Esc: skip',
+  storyHint: 'Space: next   Hold: skip   Esc: pause',
   booth: {
     question: 'Which number are you betting on?',
     bet: (number) => `On number ${number}!`,
@@ -161,7 +166,7 @@ export const en: Texts = {
     wins: (number) => `Number ${number} wins!`,
     won: 'Your bet is in the money!',
     lost: 'There goes the pay...',
-    next: 'Space: next   Esc: menu',
+    next: 'Space: next   Esc: pause',
   },
   cellar: {
     howTo: [
@@ -249,5 +254,5 @@ export const en: Texts = {
     title: 'The end',
     hint: 'Space: menu',
   },
-  fallHint: 'Space: next   Esc: menu',
+  fallHint: 'Space: next   Esc: pause',
 };

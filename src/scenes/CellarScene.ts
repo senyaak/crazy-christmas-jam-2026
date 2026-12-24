@@ -15,6 +15,7 @@ import { Panel } from '../ui/Panel';
 import { Subtitle } from '../ui/Subtitle';
 import { showStage } from '../ui/StageTitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
 import { glowTexture, peaTexture } from './peaTextures';
@@ -89,10 +90,17 @@ export class CellarScene extends Phaser.Scene {
     return { phase: this.phase, sorted: this.sorting.sorted, pea: this.sorting.peas[0].bowl, isGolden: this.sorting.peas[0].isGolden, elfosX: this.elfos.x };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    return this.phase === CellarPhase.Sorting ? { sorting: this.sorting } : null;
+  }
+
   create(): void {
     reach(Checkpoint.Cellar);
     this.phase = CellarPhase.HowTo;
     this.sorting = new Sorting(Phaser.Math.RND, !hasFound(Collectable.Pea));
+    const goesOn = restore(this, { sorting: this.sorting });
+    if (goesOn) this.phase = CellarPhase.Sorting;
     this.cameras.main.fadeIn(500);
     playMusic(this, Asset.CellarMusic);
 
@@ -109,7 +117,7 @@ export class CellarScene extends Phaser.Scene {
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.showTexts();
     this.showPeas();
-    this.tell(Line.Cellar);
+    if (!goesOn) this.tell(Line.Cellar);
 
     onLanguageChange(this, () => {
       this.showTexts();
@@ -120,7 +128,7 @@ export class CellarScene extends Phaser.Scene {
     onKey(this, [KeyName.S, KeyName.Down], () => this.pocket());
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.begin());
     onKey(this, KeyName.Escape, () => pause(this));
-    showStage(this, Stage.Cellar);
+    if (!goesOn) showStage(this, Stage.Cellar);
     this.goesRight = holdKeys(this, [KeyName.D, KeyName.Right]);
     this.goesLeft = holdKeys(this, [KeyName.A, KeyName.Left]);
     this.input.on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {

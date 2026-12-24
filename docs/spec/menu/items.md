@@ -1,7 +1,5 @@
 # The menu items
 
-> **Incomplete.** Whether "New game" asks before it replaces a save.
-
 The menu opens as soon as the game has loaded; there is no screen before it. The items are "New game", "Continue",
 "Collection" ([collection.md](collection.md)), "Credits" and "Exit", and "Technical Info" in the bottom left corner, and the mark of GitHub in the right one.
 
@@ -37,3 +35,11 @@ MUST then say that the player has to close it.
 ## R5. The mark of GitHub leads to the code
 
 - **S1.** `#x2q7c` WHEN the player clicks the mark THEN `https://github.com/senyaak/crazy-christmas-jam-2026` opens in a new tab and the menu stays open.
+
+## R6. "New game" asks before something is lost
+
+Once Elfos has come further than the booth or has found something, the menu MUST ask whether to begin anew, say what is lost and what stays, and
+have "no" selected first.
+
+- **S1.** `#ry79w` WHEN there is something to lose and the player clicks "New game" THEN the menu asks; WHEN he says no or presses Escape THEN the save is as it was.
+- **S2.** `#hrh2k` WHEN he says yes THEN the new game begins.

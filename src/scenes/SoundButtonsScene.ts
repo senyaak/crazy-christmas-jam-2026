@@ -19,8 +19,11 @@ const GAP = 4;
 /** Where the volume begins, from the first button. */
 const BAR_AT = 122;
 
-/** The games: they can be paused, and the buttons are only in the pause. */
+/** The pictures of the story, with words at the bottom. */
+const PICTURES_OF_STORY: readonly SceneKey[] = [SceneKey.Story, SceneKey.Wood, SceneKey.Table, SceneKey.Hollow, SceneKey.Roses, SceneKey.Epilogue];
+/** What can be paused. */
 const GAMES: readonly SceneKey[] = [
+  ...PICTURES_OF_STORY, SceneKey.Fall,
   SceneKey.Booth, SceneKey.Race, SceneKey.Cellar, SceneKey.Landing, SceneKey.Door, SceneKey.River, SceneKey.Beach, SceneKey.Tea,
   SceneKey.Host, SceneKey.Caterpillar, SceneKey.Clouds, SceneKey.Burrow, SceneKey.Cards,
 ];
@@ -30,17 +33,20 @@ const PAUSE_TEXTURE = 'pause-button';
 const PAUSE_SIZE = 24;
 /** The pause button is at the bottom left; higher where words stand there. */
 const PAUSE_Y = 328;
+const PAUSE_TOP = 8;
 const PAUSE_ABOVE: Partial<Record<SceneKey, number>> = { [SceneKey.Door]: 210, [SceneKey.Caterpillar]: 210, [SceneKey.Tea]: 312, [SceneKey.Host]: 312 };
 
 /** "elfos", typed anywhere, leads to all the levels. */
 const CHEAT = ['KeyE', 'KeyL', 'KeyF', 'KeyO', 'KeyS'];
 
 enum Layout {
-  /** In the corners. */
+  /** In the corners of the menu. */
   Corners = 'corners',
   InPause = 'inPause',
   /** Only the button that pauses. */
   Game = 'game',
+  /** Other screens have none of it. */
+  Nothing = 'nothing',
 }
 
 /** From left to right. */
@@ -64,7 +70,7 @@ export interface SoundButton {
   visible: boolean;
 }
 
-/** The buttons for the music, the effects and the voices, and the flags of the languages, on top of every other scene; during a game only a button for the pause. */
+/** The buttons for the music, the effects and the voices, and the flags of the languages, in the menu and in the pause; during a game and the story only a button for the pause. */
 export class SoundButtonsScene extends Phaser.Scene {
   private images!: Record<SoundKind, Phaser.GameObjects.Image>;
   private flags!: Flags;
@@ -114,10 +120,16 @@ export class SoundButtonsScene extends Phaser.Scene {
   }
 
   override update(): void {
-    const layout = this.scene.isActive(SceneKey.Pause) ? Layout.InPause : this.running() === undefined ? Layout.Corners : Layout.Game;
+    const layout = this.layout();
     if (layout !== this.placed) this.place(layout);
     const game = this.running();
-    if (game !== undefined) this.pauseButton.setY(PAUSE_ABOVE[game] ?? PAUSE_Y);
+    if (game !== undefined) this.pauseButton.setY(PICTURES_OF_STORY.includes(game) ? PAUSE_TOP : (PAUSE_ABOVE[game] ?? PAUSE_Y));
+  }
+
+  private layout(): Layout {
+    if (this.scene.isActive(SceneKey.Pause)) return Layout.InPause;
+    if (this.scene.isActive(SceneKey.Menu)) return Layout.Corners;
+    return this.running() === undefined ? Layout.Nothing : Layout.Game;
   }
 
   /** With the arrow keys, where nothing else uses them. */
@@ -136,12 +148,13 @@ export class SoundButtonsScene extends Phaser.Scene {
 
   private place(layout: Layout): void {
     this.placed = layout;
+    const isShown = layout === Layout.Corners || layout === Layout.InPause;
     const { left, top } = layout === Layout.InPause ? IN_PAUSE : { left: LEFT, top: TOP };
-    KINDS.forEach((kind, i) => this.images[kind].setPosition(left + i * PITCH, top).setVisible(layout !== Layout.Game));
-    this.volumeBar.place(left + BAR_AT, top + 4).setVisible(layout !== Layout.Game);
+    KINDS.forEach((kind, i) => this.images[kind].setPosition(left + i * PITCH, top).setVisible(isShown));
+    this.volumeBar.place(left + BAR_AT, top + 4).setVisible(isShown);
     if (layout === Layout.InPause) this.flags.place(IN_PAUSE.flags);
     else this.flags.place();
-    this.flags.setVisible(layout !== Layout.Game);
+    this.flags.setVisible(isShown);
     this.pauseButton.setVisible(layout === Layout.Game);
   }
 

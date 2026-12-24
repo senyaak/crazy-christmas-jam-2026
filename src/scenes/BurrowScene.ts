@@ -1,8 +1,8 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { Burrow, BurrowEvent, ELFOS, Mood, NOSE, type Squirrel, THROWER, WATCH } from '../oak/Burrow';
-import { OWL_HP, OwlMood } from '../oak/Owl';
-import { ARENA, BREAKS, DOORS, GATES, GRIN, LEAVES, LEDGES, PERCHES, RADIUS, ROUND, Side } from '../oak/shaft';
+import { Owl, OWL_HP, OwlMood } from '../oak/Owl';
+import { ARENA, BREAKS, DOORS, GATES, GRIN, LEAVES, LEDGES, PERCHES, ROUND, Side } from '../oak/shaft';
 import { Checkpoint, Collectable, hasDr47, healthFor, keep, reach, readSave } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { say, Voice } from '../sound/voices';
@@ -16,11 +16,12 @@ import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, NEON, textStyle } from '../view';
 import { darkTexture, LIGHT } from './dark';
 import { Edges } from './edges';
+import { restore } from '../session';
 import { SceneKey } from './keys';
 import { fadeTo, open, pause } from './open';
 import { castShadow, strikeThrough } from './owl';
 import { nutTexture } from './teaTextures';
-import { MIDDLE, type Seen, seen, STICKS_OUT, Trunk } from './trunk';
+import { heightOf, MIDDLE, type Seen, seen, Trunk } from './trunk';
 import { SOLES, STILL } from './Walker';
 
 const DEPTH = { sky: 0, behind: 1, wall: 2, rooms: 3, ledges: 4, squirrels: 5, elfos: 6, leaves: 7, dark: 8, glow: 9, head: 9.5, beam: 10, edges: 11, words: 12, veil: 14 };
@@ -52,6 +53,8 @@ const CLICK = 46;
 const GATE = { width: 128, height: 172, head: 1.25, y: 84 };
 /** The light of the moon in the holes to the outside is seen from far away; the part of their picture that is open. */
 const MOONLIGHT = { colour: 0x5f7fd8, alpha: 0.3, width: 0.56, height: 0.62 };
+/** The floors go so far to both sides, in so long pieces; their colours, from the top down. */
+const FLOOR = { sees: 370, step: 10, boards: [[0x2a140c, 0, 22], [0xd98f4e, 0, 3], [0x8a4f2a, 3, 14], [0x5c3018, 11, 15]] } as const;
 const SKY = { y: -60, sinks: 0.1, far: 0.35, moon: { x: 470, y: 95 } };
 
 /** The squirrels live here. */
@@ -96,6 +99,8 @@ interface Fixture {
   /** Zero is flat on the wall: that gets narrower where the trunk turns away. */
   out: number;
   depth: number;
+  /** Of its picture in the middle; a ledge is cut to its width instead. */
+  size?: { x: number; y: number };
 }
 
 /** Through the dark oak, floor by floor, in and out, and down to the owl. */
@@ -107,7 +112,6 @@ export class BurrowScene extends Phaser.Scene {
   private moon!: Phaser.GameObjects.Image;
   private fixtures: Fixture[] = [];
   private floors!: Phaser.GameObjects.Graphics;
-  private gates: Phaser.GameObjects.Image[] = [];
   private head!: Phaser.GameObjects.Image;
   private grin!: { eyes: Phaser.GameObjects.Image; smile: Phaser.GameObjects.Image; glass: Phaser.GameObjects.Graphics };
   private throwers: Phaser.GameObjects.Image[] = [];
@@ -150,6 +154,12 @@ export class BurrowScene extends Phaser.Scene {
     };
   }
 
+  /** For the session. */
+  keepState(): object | null {
+    const { burrow, hintSeen } = this;
+    return this.phase === BurrowPhase.Playing ? { owl: burrow.owl, hasOwl: burrow.owl !== null, burrow: { ...burrow, owl: null }, hintSeen } : null;
+  }
+
   create(): void {
     const save = readSave();
     const inArena = save !== null && save.checkpoint === Checkpoint.Arena;
@@ -157,9 +167,13 @@ export class BurrowScene extends Phaser.Scene {
     this.phase = BurrowPhase.Playing;
     this.burrow = new Burrow(healthFor(Collectable.Marbles));
     if (inArena) this.burrow.beginInArena();
+    const kept = { owl: new Owl(), hasOwl: false, burrow: this.burrow, hintSeen: false };
+    const goesOn = restore(this, kept);
+    this.burrow.owl = kept.hasOwl ? kept.owl : null;
     this.top = this.wantedTop();
     this.pressed = { jump: false, shoot: false, enter: false };
-    this.hintSeen = this.lures = false;
+    this.hintSeen = kept.hintSeen;
+    this.lures = false;
     this.owlHealth = null;
     this.fixtures = [];
     this.squirrels.clear();
@@ -180,14 +194,21 @@ export class BurrowScene extends Phaser.Scene {
     this.beam = this.add.graphics().setDepth(DEPTH.beam);
     this.edges = new Edges(this, DEPTH.edges);
     this.veil = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000).setOrigin(0).setAlpha(0).setDepth(DEPTH.veil);
-    this.health = new HealthBar(this, this.burrow.hp);
+    this.health = new HealthBar(this, this.burrow.full);
+    if (goesOn) this.health.show(this.burrow.hp);
+    if (kept.hasOwl) {
+      this.showOwlHealth(kept.owl.hp);
+      this.breakLedges((fixture) => {
+        fixture.y = ARENA + 200;
+      });
+    }
     this.icon = new CollectableIcon(this, Collectable.Marbles);
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setDepth(DEPTH.words);
     this.time.delayedCall(HINT_MS, () => {
       this.hintSeen = true;
     });
-    if (hasDr47() && !inArena) this.boast();
+    if (hasDr47() && !inArena && !goesOn) this.boast();
     this.listen();
     this.draw(0);
   }
@@ -212,8 +233,8 @@ export class BurrowScene extends Phaser.Scene {
   private click({ x, y }: Phaser.Input.Pointer): void {
     const { burrow } = this;
     const isAt = (at: number, down: number, near = CLICK): boolean => {
-      const { left, right } = seen(burrow.side, burrow.x, at, 0, 0);
-      return Math.abs((left + right) / 2 - x) < near && Math.abs(down - this.top - y) < near;
+      const spot = this.spotOf(at, down);
+      return Math.abs(spot.x - x) < near && Math.abs(spot.y - y) < near;
     };
     const isEnemy = burrow.side === Side.Inside && burrow.squirrels.some((squirrel) => isAt(squirrel.x, squirrel.y - 12));
     const isOwl = burrow.owl !== null && isAt(GATES[burrow.owl.gate], ARENA - GATE.y, 80);
@@ -231,7 +252,7 @@ export class BurrowScene extends Phaser.Scene {
     };
     for (const [asset, x, floor, up = 0] of ROOMS) fix(Side.Inside, asset, x, floor - up, DEPTH.rooms, 1);
     for (const { x, y } of DOORS) for (const side of [Side.Inside, Side.Outside]) fix(side, Asset.Hollow, x, y + 6, DEPTH.rooms, 1).setScale(0.86);
-    this.gates = GATES.map((x) => fix(Side.Inside, Asset.Hollow, x, ARENA + 4, DEPTH.rooms, 1).setDisplaySize(GATE.width, GATE.height));
+    for (const x of GATES) fix(Side.Inside, Asset.Hollow, x, ARENA + 4, DEPTH.rooms, 1).setDisplaySize(GATE.width, GATE.height);
     this.head = fix(Side.Inside, Asset.OwlHead, 0, 0, DEPTH.glow, 0.5, 60).setVisible(false);
     fix(Side.Inside, Asset.CatFrame, GRIN.x, GRIN.y, DEPTH.rooms, 0.5);
     this.grin = {
@@ -251,6 +272,7 @@ export class BurrowScene extends Phaser.Scene {
       const image = this.add.image(0, 0, Asset.OakLedge).setOrigin(0, LEDGE.top / 28).setData('ledge', true).setData('perch', true);
       this.fixtures.push({ image, side: Side.Inside, x, y, out: 60, depth: DEPTH.ledges });
     }
+    for (const fixture of this.fixtures) if (fixture.image.getData('ledge') !== true) fixture.size = { x: fixture.image.scaleX, y: fixture.image.scaleY };
     this.throwers = PERCHES.map(() => this.add.image(0, 0, Asset.TeaSquirrel, 'left/1').setOrigin(0.5, SOLES).setScale(SQUIRREL.scale).setDepth(DEPTH.squirrels).setVisible(false));
   }
 
@@ -387,8 +409,7 @@ export class BurrowScene extends Phaser.Scene {
   private shine(): void {
     const { burrow, beam } = this;
     playEffect(this, Asset.Laser);
-    const { left, right } = seen(burrow.side, burrow.x, burrow.aim.x, 0, 0);
-    const to = burrow.hitsOwl && this.head.visible ? { x: this.head.x, y: this.head.y } : { x: (left + right) / 2, y: burrow.aim.y - this.top };
+    const to = burrow.hitsOwl && this.head.visible ? { x: this.head.x, y: this.head.y } : this.spotOf(burrow.aim.x, burrow.aim.y);
     const from = this.handAt();
     this.tweens.killTweensOf(beam);
     beam.clear().setAlpha(1);
@@ -414,8 +435,8 @@ export class BurrowScene extends Phaser.Scene {
   private breakGlass(): void {
     playEffect(this, Asset.Smash);
     this.cameras.main.shake(160, 0.01);
-    const x = this.middleOf(GRIN.x);
-    for (let i = 0; i < 26; i++) this.spark(x + Phaser.Math.RND.between(-22, 22), GRIN.y - this.top + Phaser.Math.RND.between(-22, 22), i % 3 === 0 ? 0xffffff : 0xb8e4f4, 4);
+    const { x, y } = this.spotOf(GRIN.x, GRIN.y);
+    for (let i = 0; i < 26; i++) this.spark(x + Phaser.Math.RND.between(-22, 22), y + Phaser.Math.RND.between(-22, 22), i % 3 === 0 ? 0xffffff : 0xb8e4f4, 4);
     // The smile sinks, still smiling, and is gone
     const smile = this.fixtures.find(({ image }) => image === this.grin.smile);
     if (smile === undefined) throw new Error('the smile is not there');
@@ -436,16 +457,27 @@ export class BurrowScene extends Phaser.Scene {
     playMusic(this, Asset.BossMusic);
     playEffect(this, Asset.Rumble);
     this.cameras.main.shake(400, 0.01);
-    this.owlHealth = new HealthBar(this, OWL_HP, GAME_WIDTH - 52);
+    this.showOwlHealth(OWL_HP);
     this.hintSeen = true;
     this.lures = true;
     this.time.delayedCall(HINT_MS, () => {
       this.lures = false;
     });
-    // The lowest ledges break off
+    this.breakLedges((fixture) => {
+      this.tweens.add({ targets: fixture, y: ARENA + 200, duration: 700, delay: Phaser.Math.RND.between(0, 200), ease: 'Quad.easeIn' });
+    });
+  }
+
+  private showOwlHealth(hp: number): void {
+    this.owlHealth = new HealthBar(this, OWL_HP, GAME_WIDTH - 52);
+    if (hp < OWL_HP) this.owlHealth.show(hp);
+  }
+
+  /** The lowest ones break off when the owl comes. */
+  private breakLedges(fall: (fixture: Fixture) => void): void {
     for (const fixture of this.fixtures) {
       if (fixture.side !== Side.Inside || fixture.image.getData('ledge') !== true || fixture.image.getData('perch') === true || fixture.y <= BREAKS) continue;
-      this.tweens.add({ targets: fixture, y: ARENA + 200, duration: 700, delay: Phaser.Math.RND.between(0, 200), ease: 'Quad.easeIn' });
+      fall(fixture);
     }
   }
 
@@ -488,9 +520,9 @@ export class BurrowScene extends Phaser.Scene {
   }
 
   /** Where something on the wall is in the picture. */
-  private middleOf(x: number): number {
-    const { left, right } = seen(this.burrow.side, this.burrow.x, x, 0, 0);
-    return (left + right) / 2;
+  private spotOf(x: number, y: number): { x: number; y: number; facing: number; scale: number } {
+    const { left, right, facing, scale } = seen(this.burrow.side, this.burrow.x, x, 0, 0);
+    return { x: (left + right) / 2, y: heightOf(y - this.top, scale), facing, scale };
   }
 
   /** He holds his hand out for a moment. */
@@ -527,7 +559,7 @@ export class BurrowScene extends Phaser.Scene {
     this.moon.setVisible(outside).setX(Phaser.Math.Wrap(SKY.moon.x - Math.round(this.burrow.x * SKY.far), -80, ROUND * SKY.far + 200));
   }
 
-  private drawFixture({ image, side, x, y, out, depth }: Fixture): void {
+  private drawFixture({ image, side, x, y, out, depth, size }: Fixture): void {
     const { burrow } = this;
     const down = y - Math.round(this.top);
     if (image === this.head) return;
@@ -537,17 +569,28 @@ export class BurrowScene extends Phaser.Scene {
       return;
     }
     if (isLedge) {
-      // Inside everything goes round just as the wall does
-      const at = seen(side, burrow.x, x, out, side === Side.Inside ? 0 : STICKS_OUT);
-      const isSeen = at.facing > (side === Side.Inside ? 0 : -0.35);
+      if (side === Side.Inside) {
+        this.bendLedge(image, x, y, out, depth);
+        return;
+      }
+      const at = seen(side, burrow.x, x, out);
+      const isSeen = at.facing > -0.35;
       image.setVisible(isSeen).setPosition(Math.round(at.left), down).setDisplaySize(Math.max(4, Math.round(at.right - at.left)), 28).setDepth(at.facing > 0 ? depth : DEPTH.behind);
       return;
     }
     const at = seen(side, burrow.x, x, 0, out);
     const isSeen = at.facing > (out > 0 ? -0.35 : 0.06);
     const place = out > 0 ? this.outerEnd(at) : (at.left + at.right) / 2;
-    image.setVisible(isSeen).setPosition(Math.round(place), down).setDepth(at.facing > 0 ? depth : DEPTH.behind);
-    if (out === 0) image.scaleX = image.scaleY * Math.max(0.05, at.facing) * (this.gates.includes(image) ? GATE.width / 70 / (GATE.height / 106) : 1);
+    image.setVisible(isSeen).setPosition(Math.round(place), Math.round(heightOf(down, at.scale))).setDepth(at.facing > 0 ? depth : DEPTH.behind);
+    if (size !== undefined) image.setScale(size.x * at.scale * (out === 0 ? Math.max(0.05, at.facing) : 1), size.y * at.scale);
+  }
+
+  /** On the hollow wall each end of it is at a height of its own. */
+  private bendLedge(image: Phaser.GameObjects.Image, x: number, y: number, width: number, depth: number): void {
+    const { facing, scale } = this.spotOf(x, y);
+    const [left, right] = [-1, 1].map((end) => this.spotOf(x + (end * width) / 2, y));
+    image.setVisible(facing > 0).setDepth(depth).setPosition(Math.round(left.x), Math.round(left.y));
+    image.setDisplaySize(Math.max(4, Math.hypot(right.x - left.x, right.y - left.y)), 28 * scale).setRotation(Math.atan2(right.y - left.y, right.x - left.x));
   }
 
   private outerEnd({ left, right }: Seen): number {
@@ -562,13 +605,17 @@ export class BurrowScene extends Phaser.Scene {
     for (const { y, width } of LEDGES) {
       const down = Math.round(y - this.top);
       if (width !== ROUND || down < -30 || down > GAME_HEIGHT) continue;
-      const left = Math.round(MIDDLE - RADIUS);
-      const wide = Math.round(RADIUS * 2);
-      floors.fillStyle(0x2a140c).fillRect(left, down, wide, 22).fillStyle(0xd98f4e).fillRect(left, down, wide, 3).fillStyle(0x8a4f2a).fillRect(left, down + 3, wide, 11).fillStyle(0x5c3018).fillRect(left, down + 11, wide, 4);
+      // Up at both sides, where the wall is nearer
+      const spots: { x: number; scale: number }[] = [];
+      for (let aside = -FLOOR.sees; aside <= FLOOR.sees; aside += FLOOR.step) spots.push(this.spotOf(burrow.x + aside, y));
+      for (const [colour, from, to] of FLOOR.boards) {
+        const edge = (at: number) => ({ x, scale }: { x: number; scale: number }) => new Phaser.Math.Vector2(x, Math.round(heightOf(down + at, scale)));
+        floors.fillStyle(colour).fillPoints([...spots.map(edge(from)), ...spots.map(edge(to)).reverse()], true);
+      }
       floors.fillStyle(0x2a140c);
       for (let x = 0; x < ROUND; x += 80) {
-        const { left: at, facing } = seen(Side.Inside, burrow.x, x, 0, 0);
-        if (facing > 0.1) floors.fillRect(Math.round(at), down + 3, 2, 12);
+        const { x: at, facing, scale } = this.spotOf(x, y);
+        if (facing > 0.1) floors.fillRect(Math.round(at), heightOf(down + 3, scale), 2, 12 * scale);
       }
     }
   }
@@ -581,17 +628,16 @@ export class BurrowScene extends Phaser.Scene {
     grin.smile.setVisible(grin.smile.visible && (!gone || grin.smile.alpha < 1) && !(gone && slaps === 0));
     grin.eyes.setVisible(grin.eyes.visible && !gone);
     if (burrow.side !== Side.Inside) return;
-    if (eyes !== null) grin.eyes.setY(Math.round(eyes.y - this.top) - 12);
-    const { facing } = seen(Side.Inside, burrow.x, GRIN.x, 0, 0);
+    if (eyes !== null) grin.eyes.setY(Math.round(this.spotOf(GRIN.x, eyes.y).y) - 12);
+    const { facing, scale, ...at } = this.spotOf(GRIN.x, GRIN.y);
     if (facing < 0.1 || eyes !== null || gone) return;
     // The glass shines, and has a crack for every slap
-    const at = { x: this.middleOf(GRIN.x), y: GRIN.y - this.top };
     glass.fillStyle(0xd8f0ff, 0.22);
-    for (let i = 0; i < 12; i++) glass.fillRect(at.x + (-14 + i * 1.5) * facing, at.y + 14 - i * 3, 6 * facing, 3);
+    for (let i = 0; i < 12; i++) glass.fillRect(at.x + (-14 + i * 1.5) * scale, at.y + (14 - i * 3) * scale, 6 * scale, 3 * scale);
     glass.lineStyle(1, 0xffffff, 0.9);
     for (let i = 0; i < slaps * 4; i++) {
       const angle = i * 1.7 + 0.4;
-      glass.lineBetween(at.x, at.y, at.x + Math.cos(angle) * 19 * facing, at.y + Math.sin(angle) * 19);
+      glass.lineBetween(at.x, at.y, at.x + Math.cos(angle) * 19 * scale, at.y + Math.sin(angle) * 19 * scale);
     }
   }
 
@@ -601,14 +647,14 @@ export class BurrowScene extends Phaser.Scene {
     head.setVisible(false);
     if (owl === null || this.phase === BurrowPhase.Won) return;
     const { inside, mood, gate } = owl;
-    const { left, right, facing } = seen(Side.Inside, burrow.x, GATES[gate], 0, 70 * inside);
+    const { left, right, facing, scale: near } = seen(Side.Inside, burrow.x, GATES[gate], 0, 70 * inside);
     if (facing < 0.05) return;
     const x = this.outerEndOfHead(left, right, inside);
-    const y = ARENA - GATE.y - this.top;
+    const y = heightOf(ARENA - GATE.y - this.top, near);
     if (inside > 0) {
-      const scale = GATE.head * (0.55 + 0.45 * inside);
+      const scale = near * GATE.head * (0.55 + 0.45 * inside);
       const shakes = mood === OwlMood.Bites ? Math.sin(time / 45) * 5 : 0;
-      head.setVisible(true).setPosition(Math.round(x), Math.round(y + 18 * inside + shakes)).setScale(scale * Math.max(0.7, facing), scale).setDepth(DEPTH.head);
+      head.setVisible(true).setPosition(Math.round(x), Math.round(y + 18 * inside + shakes)).setScale(scale).setDepth(DEPTH.head);
     }
   }
 
@@ -641,23 +687,25 @@ export class BurrowScene extends Phaser.Scene {
   }
 
   private drawSquirrel(image: Phaser.GameObjects.Image, { id, x, y, vx, mood, seconds, facing }: Squirrel, time: number): void {
-    const { eyes, burrow } = this;
-    const { left, right, facing: turned } = seen(Side.Inside, burrow.x, x, 0, 0);
-    const at = { x: Math.round((left + right) / 2), y: Math.round(y - this.top) + 4 };
+    const { eyes } = this;
+    const spot = this.spotOf(x, y);
+    const { facing: turned, scale } = spot;
+    const size = SQUIRREL.scale * scale;
+    const at = { x: Math.round(spot.x), y: Math.round(spot.y) + 4 };
     const isSeen = turned > 0.08 && at.y > -30 && at.y < GAME_HEIGHT + 40;
     const way = (mood === Mood.Leaps ? vx > 0 : facing > 0) ? 'right' : 'left';
     const step = mood === Mood.Runs && vx !== 0 ? STEPS[Math.floor(time / SQUIRREL.step) % STEPS.length] : 1;
     const shakes = mood === Mood.Threatens || mood === Mood.Burnt ? Math.sin(time / 16) * 1.5 : 0;
-    image.setVisible(isSeen).setPosition(at.x + shakes, at.y).setFrame(mood === Mood.Leaps ? `jump_${way}/0` : `${way}/${step}`);
+    image.setVisible(isSeen).setPosition(at.x + shakes, at.y).setFrame(mood === Mood.Leaps ? `jump_${way}/0` : `${way}/${step}`).setScale(size);
     if (!isSeen) return;
     if (mood === Mood.Burnt) {
       // Black, and its fur stands on end
-      image.setTint(0x1c1820).setTintMode(Phaser.TintModes.FILL).setScale(SQUIRREL.scale * 1.12, SQUIRREL.scale * (1.2 + Math.sin(time / 30) * 0.04)).setAlpha(Math.min(1, (1 - seconds) * 4));
+      image.setTint(0x1c1820).setTintMode(Phaser.TintModes.FILL).setScale(size * 1.12, size * (1.2 + Math.sin(time / 30) * 0.04)).setAlpha(Math.min(1, (1 - seconds) * 4));
       eyes.fillStyle(0xffffff).fillCircle(at.x - 5, at.y - 26, 4).fillCircle(at.x + 5, at.y - 26, 4).fillStyle(0x140a14).fillRect(at.x - 6, at.y - 27, 2, 3).fillRect(at.x + 4, at.y - 27, 2, 3);
       if (Math.random() < 0.3) this.spark(at.x, at.y - 34, 0x6a6470, 3);
       return;
     }
-    this.drawEyes(at.x, at.y - (mood === Mood.Leaps ? 28 : 25), way === 'right' ? 1 : -1, mood !== Mood.Waits, time + id * 730);
+    this.drawEyes(at.x, at.y - (mood === Mood.Leaps ? 28 : 25) * scale, way === 'right' ? 1 : -1, mood !== Mood.Waits, time + id * 730);
   }
 
   /** Only in the dark: they go out where the light comes. */
@@ -677,13 +725,13 @@ export class BurrowScene extends Phaser.Scene {
     const isFight = owl !== null && burrow.side === Side.Inside;
     throwers.forEach((image, i) => {
       const { x, y } = PERCHES[i];
-      const { facing } = seen(Side.Inside, burrow.x, x, 0, 0);
-      const at = { x: Math.round(this.middleOf(x)), y: Math.round(y - this.top) + 4 };
+      const { facing, scale, ...spot } = this.spotOf(x, y);
+      const at = { x: Math.round(spot.x), y: Math.round(spot.y) + 4 };
       const looks = at.x > MIDDLE ? -1 : 1;
       const way = looks > 0 ? 'right' : 'left';
       const swings = thrower.perch === i && thrower.wait < THROWER.swings && this.phase === BurrowPhase.Playing;
-      image.setVisible(isFight && facing > 0.08).setPosition(at.x, at.y - (swings ? 6 : 0)).setFrame(swings ? `jump_${way}/0` : `${way}/1`);
-      if (image.visible) this.drawEyes(at.x, at.y - (swings ? 34 : 25), looks, swings, time + i * 610);
+      image.setVisible(isFight && facing > 0.08).setPosition(at.x, at.y - (swings ? 6 : 0)).setFrame(swings ? `jump_${way}/0` : `${way}/1`).setScale(SQUIRREL.scale * scale);
+      if (image.visible) this.drawEyes(at.x, at.y - (swings ? 34 : 25) * scale, looks, swings, time + i * 610);
     });
     for (const [id, image] of nuts) {
       if (burrow.nuts.some((nut) => nut.id === id)) continue;
@@ -698,18 +746,18 @@ export class BurrowScene extends Phaser.Scene {
         image = this.add.image(0, 0, nutTexture(this)).setScale(NUT.scale).setDepth(DEPTH.glow);
         nuts.set(id, image);
       }
-      image.setPosition(Math.round(this.middleOf(x)), Math.round(y - this.top)).setAngle((time * NUT.turns) / 1000);
+      const spot = this.spotOf(x, y);
+      image.setPosition(Math.round(spot.x), Math.round(spot.y)).setScale(NUT.scale * spot.scale).setAngle((time * NUT.turns) / 1000);
     }
   }
 
   private drawMoonlight(): void {
-    const { eyes, burrow } = this;
+    const { eyes } = this;
     eyes.fillStyle(MOONLIGHT.colour, MOONLIGHT.alpha);
     const holes = [...DOORS.map(({ x, y }) => ({ x, y: y + 6, width: 60, height: 91 })), ...GATES.map((x) => ({ x, y: ARENA + 4, width: GATE.width, height: GATE.height }))];
     for (const { x, y, width, height } of holes) {
-      const { facing } = seen(Side.Inside, burrow.x, x, 0, 0);
-      const middle = y - height / 2 - this.top;
-      if (facing > 0.06 && middle > -height && middle < GAME_HEIGHT + height) eyes.fillEllipse(this.middleOf(x), middle, width * MOONLIGHT.width * facing, height * MOONLIGHT.height, 24);
+      const { x: middle, y: down, facing, scale } = this.spotOf(x, y - height / 2);
+      if (facing > 0 && down > -height && down < GAME_HEIGHT + height) eyes.fillEllipse(middle, down, width * MOONLIGHT.width * scale, height * MOONLIGHT.height * scale, 24);
     }
   }
 
@@ -718,15 +766,13 @@ export class BurrowScene extends Phaser.Scene {
     const { burrow, eyes } = this;
     const { owl } = burrow;
     if (owl === null || owl.mood !== OwlMood.Glares || this.phase === BurrowPhase.Won) return;
-    const { facing } = seen(Side.Inside, burrow.x, GATES[owl.gate], 0, 0);
-    if (facing < 0.05) return;
-    const x = this.middleOf(GATES[owl.gate]);
-    const y = ARENA - GATE.y - this.top - 8;
-    const size = 9 + Math.sin(time / 50) * 1.5;
+    const { x, y, facing, scale } = this.spotOf(GATES[owl.gate], ARENA - GATE.y - 8);
+    if (facing === 0) return;
+    const size = (9 + Math.sin(time / 50) * 1.5) * scale;
     for (const side of [-1, 1]) {
-      const at = x + side * 20 * facing;
-      eyes.fillStyle(0xffd23f, 0.25).fillCircle(at, y, size + 7).fillStyle(0xffe23f).fillEllipse(at, y, size * 2 * facing, size * 2).fillStyle(0x140a14).fillCircle(at, y, 3);
-      eyes.fillStyle(0x040208).fillTriangle(at - side * 14 * facing, y - 2, at + side * 14 * facing, y - 14, at - side * 14 * facing, y - 16);
+      const at = x + side * 20 * scale;
+      eyes.fillStyle(0xffd23f, 0.25).fillCircle(at, y, size + 7).fillStyle(0xffe23f).fillEllipse(at, y, size * 2, size * 2).fillStyle(0x140a14).fillCircle(at, y, 3);
+      eyes.fillStyle(0x040208).fillTriangle(at - side * 14 * scale, y - 2 * scale, at + side * 14 * scale, y - 14 * scale, at - side * 14 * scale, y - 16 * scale);
     }
   }
 

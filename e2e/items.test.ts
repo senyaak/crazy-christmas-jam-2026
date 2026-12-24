@@ -66,3 +66,19 @@ test('menu/items:r5s1#x2q7c the mark of GitHub opens the code in a new tab', asy
   await (await opened).waitForURL('https://github.com/senyaak/crazy-christmas-jam-2026');
   expect((await game.advance()).scenes).toContain('Menu');
 });
+
+test('menu/items:r6s1#ry79w menu/items:r6s2#hrh2k "New game" asks when there is something to lose', async ({ game }) => {
+  const saved = async (): Promise<string | null> => game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'));
+  await game.continueAt('river', 2500, { found: ['shoe'] });
+  await game.toMenu();
+  const before = await saved();
+  expect(hasText(await game.click('New game'), 'will be lost')).toBe(true);
+  expect(items(await game.press('Escape'))).toContain('Continue');
+  await game.click('New game');
+  // "No" is selected first
+  expect(items(await game.press('Enter'))).toContain('Continue');
+  expect(await saved()).toBe(before);
+  await game.startOver();
+  expect((await game.advance(2500)).scenes).toEqual(['Story']);
+  expect(await saved()).toContain('"found":[]');
+});

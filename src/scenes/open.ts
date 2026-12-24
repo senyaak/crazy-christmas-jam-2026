@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { fadeOutMusic } from '../sound/music';
+import { keepNow } from '../session';
 import { SceneKey } from './keys';
 import { DROP_MS, type PitScene } from './PitScene';
 
@@ -21,10 +22,10 @@ export function open(from: Phaser.Scene, to: SceneKey, data?: object): void {
 }
 
 /** Opens the next screen once the picture has faded. Tells whether the screen was not being left already. */
-export function fadeTo(from: Phaser.Scene, to: SceneKey, { ms, colour: [red, green, blue] = [0, 0, 0] }: Fade): boolean {
+export function fadeTo(from: Phaser.Scene, to: SceneKey, { ms, colour: [red, green, blue] = [0, 0, 0] }: Fade, data?: object): boolean {
   if (!takeControls(from)) return false;
   const camera = from.cameras.main;
-  camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => show(from, to));
+  camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => show(from, to, data));
   // Forced: else the camera ignores it while the screen is still fading in, and the next one never comes
   camera.fade(ms, red, green, blue, true);
   return true;
@@ -52,6 +53,7 @@ function takeControls(scene: Phaser.Scene): boolean {
 /** Stops a game where it is, and lays the pause over it. */
 export function pause(game: Phaser.Scene): void {
   if (isBeingLeft(game)) return;
+  keepNow(game.game);
   game.scene.pause();
   game.scene.launch(SceneKey.Pause, { game: game.scene.key });
 }

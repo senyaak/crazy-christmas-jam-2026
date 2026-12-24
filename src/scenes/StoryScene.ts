@@ -9,10 +9,12 @@ import { Beat, type Frame, Line, STORIES, StoryKey } from '../story/stories';
 import { Bubble } from '../ui/Bubble';
 import { onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
+import { TapOrHold } from '../ui/TapOrHold';
 import { Subtitle } from '../ui/Subtitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, NEON, textStyle } from '../view';
+import { restore } from '../session';
 import { SceneKey } from './keys';
-import { fadeTo, isBeingLeft } from './open';
+import { fadeTo, isBeingLeft, pause } from './open';
 
 const MUSIC: Record<StoryKey, Track | null> = {
   [StoryKey.Intro]: Asset.IntroMusic,
@@ -81,6 +83,7 @@ export class StoryScene extends Phaser.Scene {
   private picture: Phaser.GameObjects.Image | null = null;
   private subtitle!: Subtitle;
   private hint!: Phaser.GameObjects.Text;
+  private keys!: TapOrHold;
   private stopLine: () => void = () => undefined;
 
   constructor(key = SceneKey.Story) {
@@ -89,6 +92,11 @@ export class StoryScene extends Phaser.Scene {
 
   snapshot(): StorySnapshot {
     return { story: this.story, frame: this.index + 1 };
+  }
+
+  /** For the session. */
+  keepState(): object | null {
+    return isBeingLeft(this) ? null : { index: this.index };
   }
 
   create({ story }: StoryStart): void {
@@ -109,15 +117,17 @@ export class StoryScene extends Phaser.Scene {
     this.speech = new Bubble(this, undefined, 2);
     const track = MUSIC[story];
     if (track !== null) playMusic(this, track);
-    this.show(0);
-    onKey(this, [KeyName.Space, KeyName.Enter], () => this.next());
-    this.input.on(Phaser.Input.Events.POINTER_UP, () => this.next());
-    onKey(this, KeyName.Escape, () => this.leave());
+    const kept = { index: 0 };
+    restore(this, kept);
+    this.show(kept.index);
+    this.keys = new TapOrHold(this, { tap: () => this.next(), hold: () => this.leave() });
+    onKey(this, KeyName.Escape, () => pause(this));
     // Santa ends the line in the language he has begun it in
     onLanguageChange(this, () => this.write());
   }
 
   override update(_time: number, delta: number): void {
+    this.keys.update(delta);
     this.left -= delta;
     if (this.left <= 0) this.next();
   }
@@ -131,8 +141,14 @@ export class StoryScene extends Phaser.Scene {
     else this.leave();
   }
 
+  /** What the next screen is told. */
+  protected end(): object | undefined {
+    return undefined;
+  }
+
   private leave(): void {
-    if (!fadeTo(this, STORIES[this.story].next, { ms: FADE_MS })) return;
+    if (isBeingLeft(this)) return;
+    fadeTo(this, STORIES[this.story].next, { ms: FADE_MS }, this.end());
     this.stopLine();
     hush(this);
     if (isMusicOn()) fadeOutMusic(this, FADE_MS);
@@ -177,6 +193,10 @@ export class StoryScene extends Phaser.Scene {
         this.left = Math.max(this.left, say(this, Voice.QueenTreason) + REST_MS);
       });
     } else if (beat === Beat.Smokes) playEffect(this, Asset.Sizzle);
+    else if (beat === Beat.Leaps) {
+      playEffect(this, Asset.Squeak);
+      playEffect(this, Asset.Whoosh);
+    }
     else if (beat === Beat.Laser) {
       playEffect(this, Asset.Laser);
       this.cameras.main.flash(260, 255, 60, 60).shake(260, 0.012);

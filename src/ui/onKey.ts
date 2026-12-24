@@ -55,6 +55,19 @@ export function onKey(scene: Phaser.Scene, keys: KeyName | readonly KeyName[], p
   });
 }
 
+/** Calls back whenever one of the keys is let go. */
+export function onRelease(scene: Phaser.Scene, keys: readonly KeyName[], released: () => void): void {
+  const { keyboard } = scene.input;
+  const names: readonly string[] = keys;
+  if (keyboard === null) {
+    console.warn(`No keyboard input: ${names.join(', ')} does nothing in ${scene.scene.key}`);
+    return;
+  }
+  keyboard.on('keyup', (event: KeyboardEvent) => {
+    if (scene.input.enabled && names.includes(event.code)) released();
+  });
+}
+
 /** Calls back when these keys are pressed one after another, with no other between them. */
 export function onWord(scene: Phaser.Scene, word: readonly string[], typed: () => void): void {
   const { keyboard } = scene.input;

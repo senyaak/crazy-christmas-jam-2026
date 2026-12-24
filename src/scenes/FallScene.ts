@@ -7,7 +7,7 @@ import { onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
-import { open, openThroughPit } from './open';
+import { openThroughPit, pause } from './open';
 
 /** The keys of the game before do not skip the end. */
 const LOCK_MS = 1500;
@@ -37,9 +37,7 @@ export class FallScene extends Phaser.Scene {
     this.showTexts();
     onLanguageChange(this, () => this.showTexts());
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.goOn());
-    onKey(this, KeyName.Escape, () => {
-      if (this.lockedFor <= 0) open(this, SceneKey.Menu);
-    });
+    onKey(this, KeyName.Escape, () => pause(this));
     this.input.on(Phaser.Input.Events.POINTER_UP, () => this.goOn());
   }
 
