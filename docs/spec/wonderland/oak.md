@@ -1,7 +1,7 @@
 # Through the oak
 
 A platformer down the oak, inside and outside. The trunk is round: it turns while Elfos runs, and after a round he is where he was. Outside its bark bends away from the player at both sides; inside he
-looks into the hollow of it, and the wall bends towards him: everything at the sides is nearer and bigger, and the floors bend up at both sides like a bowl. Inside squirrels live, with beds, tables,
+looks into the hollow of it, and the wall bends towards him: everything at the sides is nearer and higher, but turned sideways and so narrower, and the floors bend up a little at both sides like a bowl. Inside squirrels live, with beds, tables,
 armchairs and portraits of squirrels and of a cat; it is dark.
 
 ## R1. The hand of Elfos shines and shoots
@@ -15,7 +15,7 @@ It glows red, and lights a circle around him. The laser MUST find its mark by it
 
 ## R2. Squirrels hunt him
 
-Their eyes glow in the dark, and MUST go out where the light of his hand comes. One that has seen him gets ready, and leaps.
+Their eyes glow in the dark, right on their faces, and MUST go out where the light of his hand comes: whoever sees the squirrel sees its own eyes. One that has seen him gets ready, and leaps.
 
 - **S1.** `#y23wz` WHEN a squirrel gets Elfos THEN he loses a cell; WHEN it is burnt THEN it is black, and then it is gone.
 

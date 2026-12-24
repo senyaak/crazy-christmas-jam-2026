@@ -4,8 +4,8 @@ import { asideOf, RADIUS, ROUND, Side } from '../oak/shaft';
 import { GAME_HEIGHT, GAME_WIDTH } from '../view';
 
 // A round trunk without a third dimension. Outside it is seen from far away: what is on it is as far from the middle of the picture
-// as the sine of its angle, and as narrow as the cosine. Inside he is seen from across the shaft: the wall bends towards us at both
-// sides, so that everything there is nearer and bigger. Elfos stays in the middle, and the trunk turns.
+// as the sine of its angle, and as narrow as the cosine. Inside he is seen from beyond the shaft, through the wall in front: the wall bends towards us at both
+// sides, so that everything there is nearer and higher, but turned sideways, and so narrower. Elfos stays in the middle, and the trunk turns.
 
 export const MIDDLE = GAME_WIDTH / 2;
 /** Columns of the wall are so wide. */
@@ -18,8 +18,8 @@ const DYE = { [Side.Inside]: 'rgb(190, 112, 84)', [Side.Outside]: 'rgb(150, 150,
 /** What sticks out of the wall sticks out so far, to the outside or into the shaft. */
 export const STICKS_OUT = 46;
 
-/** Inside, the eye is so many radii behind the middle of the trunk, and so high in the picture: below the floors, so that they bend up at both sides, like a bowl. */
-const EYE = { back: 1, y: 340 };
+/** Inside, the eye is so many radii behind the middle of the trunk (at 1 nothing gets narrower at the sides; the further away, the flatter are the floors and the narrower the things; from 4 on the wall no longer fills the picture), and so high in the picture: below most floors, so that they bend up a little at both sides, like a bowl. */
+const EYE = { back: 3, y: 300 };
 /** Further round the wall is out of the picture, or behind the eye. */
 const SIDEWAYS = 1.5;
 
@@ -30,10 +30,17 @@ export interface Seen {
   facing: number;
   /** How much bigger it is than in the middle. */
   scale: number;
+  /** How much narrower than high it is, since it is seen from the side: 1 in the middle. */
+  squeeze: number;
 }
 
 function scaleAt(side: Side, angle: number, radius = RADIUS): number {
   return side === Side.Inside ? (1 + EYE.back) / ((radius / RADIUS) * Math.cos(angle) + EYE.back) : 1;
+}
+
+/** How wide something flat on the wall is seen there, by how high. */
+function squeezeAt(side: Side, angle: number): number {
+  return side === Side.Inside ? Math.max(0, (1 + EYE.back * Math.cos(angle)) / (Math.cos(angle) + EYE.back)) : Math.max(0, Math.cos(angle));
 }
 
 /** Where something is seen that is so wide and sticks out so far, from `x` of Elfos. */
@@ -48,12 +55,47 @@ export function seen(side: Side, from: number, x: number, width: number, out = S
     return MIDDLE + radius * Math.sin(seenAt) * scaleAt(side, seenAt, radius);
   }));
   const facing = isInside ? Number(Math.abs(angle) < SIDEWAYS) : Math.cos(angle);
-  return { left: Math.min(...corners), right: Math.max(...corners), facing, scale: scaleAt(side, Phaser.Math.Clamp(angle, -most, most)) };
+  return { left: Math.min(...corners), right: Math.max(...corners), facing, scale: scaleAt(side, Phaser.Math.Clamp(angle, -most, most)), squeeze: squeezeAt(side, Phaser.Math.Clamp(angle, -most, most)) };
 }
 
 /** Inside, what is nearer is further from the height of the eye, too. */
 export function heightOf(down: number, scale: number): number {
   return EYE.y + (down - EYE.y) * scale;
+}
+
+/** A strip of a bent picture is so wide. */
+const STRIP = 8;
+
+/** A picture that lies on the hollow wall and is bent with it: in upright strips, each as narrow and as high as the wall is there. */
+export class BentPicture {
+  private readonly strips: Phaser.GameObjects.Image[] = [];
+
+  /** So wide and so high it is in the middle of the picture. */
+  constructor(scene: Phaser.Scene, private readonly source: Phaser.GameObjects.Image, private readonly width: number, private readonly height: number) {
+    source.setVisible(false);
+    const count = Math.ceil(width / STRIP);
+    for (let i = 0; i < count; i++) this.strips.push(scene.add.image(0, 0, source.texture.key).setOrigin(0, source.originY).setVisible(false));
+  }
+
+  hide(): void {
+    for (const strip of this.strips) strip.setVisible(false);
+  }
+
+  draw(from: number, x: number, down: number, depth: number): void {
+    const { strips, width, height, source } = this;
+    const edges = [...strips, null].map((_strip, i) => seen(Side.Inside, from, x + (i / strips.length - 0.5) * width, 0, 0));
+    strips.forEach((strip, i) => {
+      const left = Math.round(edges[i].left);
+      const wide = Math.round(edges[i + 1].left) - left;
+      strip.setVisible(wide > 0);
+      if (wide <= 0) return;
+      const scale = (edges[i].scale + edges[i + 1].scale) / 2;
+      const part = source.width / strips.length;
+      const scaleX = wide / part;
+      strip.setCrop(i * part, 0, part, source.height).setScale(scaleX, (height / source.height) * scale);
+      strip.setPosition(left - i * part * scaleX, Math.round(heightOf(down, scale))).setDepth(depth);
+    });
+  }
 }
 
 /** The wall itself, painted column by column. */

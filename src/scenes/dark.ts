@@ -11,6 +11,9 @@ export const LIGHT = { near: 105, far: 235, steps: 7, darkest: 0.985 };
 const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 /** Darkness with a round hole of light in the middle. */
+/** How dark it is so far from the middle of the light, from 0 to 1. */
+export const darkAt = (away: number): number => Math.min(1, Math.max(0, (away - LIGHT.near) / (LIGHT.far - LIGHT.near)));
+
 export function darkTexture(scene: Phaser.Scene): string {
   if (scene.textures.exists(KEY)) return KEY;
   const canvas = scene.textures.createCanvas(KEY, SIZE.width, SIZE.height);
@@ -18,7 +21,7 @@ export function darkTexture(scene: Phaser.Scene): string {
   for (let y = 0; y < SIZE.height; y += CELL) {
     for (let x = 0; x < SIZE.width; x += CELL) {
       const away = Math.hypot(x - SIZE.width / 2, y - SIZE.height / 2);
-      const part = Math.min(1, Math.max(0, (away - LIGHT.near) / (LIGHT.far - LIGHT.near)));
+      const part = darkAt(away);
       const early = (DITHER[((y / CELL) % 4) * 4 + ((x / CELL) % 4)] + 0.5) / 16;
       const step = Math.min(LIGHT.steps, Math.floor(part * LIGHT.steps + early));
       canvas.context.fillStyle = `rgba(4, 2, 8, ${(LIGHT.darkest * step) / LIGHT.steps})`;
