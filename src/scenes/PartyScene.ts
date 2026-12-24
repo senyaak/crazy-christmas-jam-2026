@@ -26,6 +26,14 @@ const THIN = 0.4;
 const INSIDE = 50;
 /** The host and his head are drawn bigger than all others. */
 export const HOST_SCALE = 1.5;
+/** The middle of the skull is so high over the table when it rolls. */
+export const HEAD_MIDDLE = 26;
+
+/** The tint of a skull that is so hot, from 0 to 1. */
+export function redHot(heat: number): number {
+  return Phaser.Display.Color.GetColor(255, Math.round(255 - heat * 185), Math.round(255 - heat * 215));
+}
+
 /** The rules go in steps this small, or a fast dish would jump over a squirrel. */
 const STEP = 1 / 60;
 const DIES_MS = 1300;
@@ -96,6 +104,9 @@ export interface TeaSnapshot {
 export interface HostSnapshot {
   /** Whether he still has his hat on. */
   hat: boolean;
+  /** How hot the head is on his neck, and off it, from 0 to 1. */
+  boiling: number;
+  heat: number;
   hp: number;
   head: HeadPlace;
   shots: { kind: string; x: number; y: number; vx: number; vy: number; rolling: boolean }[];
@@ -119,6 +130,9 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
   protected elfos!: Phaser.GameObjects.Sprite;
   protected shadow!: Phaser.GameObjects.Ellipse;
   protected carried!: Phaser.GameObjects.Image;
+  protected headTurn = 0;
+  /** From 0 to 1. */
+  protected headHeat = 0;
   private arms!: Phaser.GameObjects.Image;
   private lying: Shown = new Map();
   private flying: Shown = new Map();
@@ -399,12 +413,29 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     const { party } = this;
     this.drawElfos(time);
     this.sync(this.boughs, party.boughs.filter(({ gone }) => gone === 0), DEPTH.table, (bough) => branchTexture(this, bough), (image, { from, y, strain }) => image.setOrigin(0, 0).setPosition(from + (strain > 0 ? Math.sin(time / 18) * 2 : 0), y - BRANCH.feet), (image) => this.dropBough(image));
-    this.sync(this.lying, party.lying, DEPTH.lying, ({ dish }) => DISH_PICTURE[dish], (image, { dish, x, y }) => image.setOrigin(0.5, 1).setPosition(x, y + LINE).setScale(dish === Dish.Head ? HOST_SCALE : 1), null);
-    this.sync(this.flying, party.flying, DEPTH.flying, ({ dish }) => DISH_PICTURE[dish], (image, { dish, x, y, vx }) => image.setScale(dish === Dish.Head ? HOST_SCALE : 1).setPosition(x, y - 10).setAngle(dish === Dish.Plate ? Math.sin(time / 40) * 12 : (time * (vx < 0 ? -0.7 : 0.7)) % 360), (image) => this.shatter(image));
+    this.sync(this.lying, party.lying, DEPTH.lying, ({ dish }) => DISH_PICTURE[dish], (image, { dish, x, y }) => {
+      if (dish === Dish.Head) this.poseHead(image, x, y);
+      else image.setOrigin(0.5, 1).setPosition(x, y + LINE);
+    }, null);
+    this.sync(this.flying, party.flying, DEPTH.flying, ({ dish }) => DISH_PICTURE[dish], (image, { dish, x, y, vx }) => {
+      if (dish === Dish.Head) this.rollHead(image, x, y, vx);
+      else image.setPosition(x, y - 10).setAngle(dish === Dish.Plate ? Math.sin(time / 40) * 12 : (time * (vx < 0 ? -0.7 : 0.7)) % 360);
+    }, (image) => this.shatter(image));
     this.sync(this.foes, party.foes, DEPTH.foes, ({ kind }) => FOE_PICTURE[kind], (image, foe) => this.drawFoe(image, foe, time), (image) => this.knockOut(image));
     this.sync(this.acorns, party.acorns, DEPTH.lying, () => acornTexture(this), (image, { x, y }) => image.setOrigin(0.5, 1).setPosition(x, y + Math.round(Math.sin(time / 260 + x) * 3)).setAngle(Math.sin(time / 420 + x) * 8), (image) => this.eatAcorn(image));
     this.sync(this.golden, party.golden === null ? [] : [party.golden], DEPTH.lying, () => acornTexture(this, true), (image, { x, y }) => image.setOrigin(0.5, 1).setPosition(x, y + LINE).setAngle(Math.sin(time / 420) * 6), (image) => this.eatAcorn(image));
     this.sync(this.nuts, party.nuts, DEPTH.flying, () => nutTexture(this), (image, { x, y }) => image.setPosition(x, y - 6).setAngle((time * 0.5) % 360), null);
+  }
+
+  /** The skull stays turned as it was when it stopped, whether it lies, is carried or flies; hot it is red. */
+  protected poseHead(image: Phaser.GameObjects.Image, x: number, y: number): void {
+    image.setOrigin(0.5).setScale(HOST_SCALE).setPosition(x, y - HEAD_MIDDLE).setAngle(this.headTurn).setTint(redHot(this.headHeat));
+  }
+
+  /** As far round as it goes. */
+  protected rollHead(image: Phaser.GameObjects.Image, x: number, y: number, vx: number): void {
+    this.headTurn += (vx / 60) * 2.2;
+    this.poseHead(image, x, y);
   }
 
   private drawElfos(time: number): void {
@@ -425,8 +456,13 @@ export abstract class PartyScene<P extends TeaParty> extends Phaser.Scene {
     this.shadow.setPosition(party.x, (ground === null ? TABLE_TOP : ground) + LINE - 1).setVisible(ground !== null).setScale(party.onGround ? 1 : 0.6);
     const { carries } = party;
     this.carried.setVisible(carries !== null);
-    if (carries !== null) this.carried.setTexture(DISH_PICTURE[carries.dish]).setScale(carries.dish === Dish.Head ? HOST_SCALE : 1).setOrigin(0.5, 1).setPosition(party.x, party.y - (party.onGround ? 39 : 36) + (party.running ? Math.round(Math.sin(time / 60)) : 0));
-    this.arms.setVisible(carries !== null && !party.hidden).setAlpha(elfos.alpha).setPosition(party.x, this.carried.y + 21);
+    const top = party.y - (party.onGround ? 39 : 36) + (party.running ? Math.round(Math.sin(time / 60)) : 0);
+    if (carries !== null) {
+      this.carried.setTexture(DISH_PICTURE[carries.dish]);
+      if (carries.dish === Dish.Head) this.poseHead(this.carried, party.x, top - LINE);
+      else this.carried.setScale(1).setAngle(0).clearTint().setOrigin(0.5, 1).setPosition(party.x, top);
+    }
+    this.arms.setVisible(carries !== null && !party.hidden).setAlpha(elfos.alpha).setPosition(party.x, top + 21);
     this.elfos.setVisible(!party.hidden);
     this.peep.setVisible(party.hidden);
     this.carried.setFlipY(party.hidden);

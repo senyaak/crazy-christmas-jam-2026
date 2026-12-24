@@ -73,6 +73,7 @@ export enum Asset {
   Buzz = 'buzz',
   Sizzle = 'sizzle',
   Hop = 'hop',
+  Kettle = 'kettle',
   Bump1 = 'bump-1',
   Bump2 = 'bump-2',
   Bump3 = 'bump-3',

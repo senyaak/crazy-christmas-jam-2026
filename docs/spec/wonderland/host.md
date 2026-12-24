@@ -21,6 +21,7 @@ cell of his health ([health.md](health.md)). There MUST always be a way to win.
 - **S7.** `#dd9bn` WHEN his head is off through the air or over the table THEN a glare comes out of its eye and flies after Elfos, a little faster than he runs.
 - **S8.** `#mxcg9` WHEN Elfos jumps over the glare THEN it flies on past him, since it turns only slowly; it ends when it meets the table, or after a few seconds.
 - **S9.** `#g8ezz` WHEN his head has come down THEN it rolls a little or as far as the end of the table, by chance, and hurts Elfos as long as it rolls.
+- **S10.** `#k382d` WHEN he is about to throw his head THEN it boils: it gets red, steams and whistles like a kettle. It stays red until it lies still, as it has come to rest, and then cools down; Elfos carries and throws it turned like that.
 
 ## R3. Only his own head hurts him
 

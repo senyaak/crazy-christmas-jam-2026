@@ -4,14 +4,14 @@ import { Checkpoint, healthFor, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { Duel, GLARE, HeadPlace, HOST_HP, ShotKind } from '../tea/Duel';
-import { HOST, HOSTS_TABLE, TABLE_TOP, TEA_PARTY } from '../tea/layout';
+import { Dish, HOST, HOSTS_TABLE, TABLE_TOP, TEA_PARTY } from '../tea/layout';
 import { TeaEvent } from '../tea/TeaParty';
 import { HealthBar } from '../ui/HealthBar';
 import { GAME_WIDTH } from '../view';
-import { addHost, type Host } from './host';
+import { addHost, HEAD, type Host } from './host';
 import { SceneKey } from './keys';
 import { fadeTo } from './open';
-import { HOST_SCALE, type HostSnapshot, PartyScene, type Shown, TeaPhase, FEET } from './PartyScene';
+import { HEAD_MIDDLE, HOST_SCALE, type HostSnapshot, PartyScene, redHot, type Shown, TeaPhase, FEET } from './PartyScene';
 import { DEPTH } from './tables';
 import { glareTexture } from './teaTextures';
 import { SOLES, STILL } from './Walker';
@@ -31,6 +31,9 @@ const FALLS = { x: 372, ms: 520, lies: 1100, home: 600 };
 const HAT = { right: -3, over: 36, rises: 46, ms: 1100, lies: { x: 598, y: 338, angle: -13 } };
 /** Behind a glare. */
 const SPARKS = { every: 45, ms: 420, colours: [0xb05cff, 0xe3b8ff, 0x7a2fc0] };
+/** A head that lies still cools down in this time. */
+const COOLS_MS = 1200;
+const STEAM = { every: 60, ms: 620 };
 const JUMPS_BACK = { x: 300, ms: 420 };
 const RAGES_MS = 900;
 const WON_MS = 3200;
@@ -43,6 +46,7 @@ export class HostScene extends PartyScene<Duel> {
   private shots: Shown = new Map();
   private glares: Shown = new Map();
   private untilSpark = 0;
+  private untilSteam = 0;
 
   constructor() {
     super(SceneKey.Host, HOSTS_TABLE, TEA_PARTY.width - GAME_WIDTH);
@@ -53,8 +57,8 @@ export class HostScene extends PartyScene<Duel> {
   }
 
   protected override hostSnapshot(): HostSnapshot {
-    const { hostHp, head, shots, glares } = this.party;
-    return { hat: this.host.head.texture.key === Asset.TeaHead, hp: hostHp, head, shots: shots.map(({ kind, x, y, vx, vy, rolling }) => ({ kind, x, y, vx, vy, rolling })), glares: glares.map(({ x, y, vx, vy }) => ({ x, y, vx, vy })) };
+    const { hostHp, head, shots, glares, boiling } = this.party;
+    return { boiling, heat: this.headHeat, hat: this.host.head.texture.key === Asset.TeaHead, hp: hostHp, head, shots: shots.map(({ kind, x, y, vx, vy, rolling }) => ({ kind, x, y, vx, vy, rolling })), glares: glares.map(({ x, y, vx, vy }) => ({ x, y, vx, vy })) };
   }
 
   protected override targets(): readonly { x: number; y: number }[] {
@@ -65,7 +69,8 @@ export class HostScene extends PartyScene<Duel> {
     reach(Checkpoint.Host);
     this.shots.clear();
     this.glares.clear();
-    this.untilSpark = 0;
+    this.untilSpark = this.untilSteam = 0;
+    this.headTurn = this.headHeat = 0;
     this.host = addHost(this, HOST.x, HOST.foot);
     super.create();
     this.bar = new HealthBar(this, HOST_HP, GAME_WIDTH - 8).setVisible(false);
@@ -78,6 +83,7 @@ export class HostScene extends PartyScene<Duel> {
 
   protected handle(event: TeaEvent): void {
     if (event === TeaEvent.HeadOff) playEffect(this, Asset.Whoosh);
+    else if (event === TeaEvent.Boil) playEffect(this, Asset.Kettle);
     else if (event === TeaEvent.Glare) playEffect(this, Asset.Shock);
     else if (event === TeaEvent.Fizzle) playEffect(this, Asset.Sizzle);
     else if (event === TeaEvent.HostHit) this.shake();
@@ -85,20 +91,56 @@ export class HostScene extends PartyScene<Duel> {
   }
 
   protected override draw(time = 0): void {
+    this.heat(time);
     super.draw(time);
     const { party, host } = this;
     this.sync(this.shots, party.shots, DEPTH.flying, ({ kind }) => (kind === ShotKind.Head ? Asset.TeaSkull : Asset.TeaCup), (image, { kind, x, y, vx }) => {
-      const isHead = kind === ShotKind.Head;
-      // It rolls: as far round as it goes
-      image.setScale(isHead ? HOST_SCALE : 0.8).setPosition(x, y - (isHead ? 26 : 8)).setAngle(isHead ? image.angle + (vx / 60) * 2.2 : (time * -0.6) % 360);
+      if (kind === ShotKind.Head) this.rollHead(image, x, y, vx);
+      else image.setScale(0.8).setPosition(x, y - 8).setAngle((time * -0.6) % 360);
     }, (image) => this.shatter(image));
     this.drawGlares(time);
     host.body.setAngle(party.windup * (party.head === HeadPlace.On ? 5 : 3));
-    host.head.setVisible(party.head !== HeadPlace.Off).setAngle(party.windup * 14 + Math.sin(time / 260) * 2);
+    host.head.setVisible(party.head !== HeadPlace.Off).setAngle(party.windup * 14 + Math.sin(time / 260) * 2).setOrigin(HEAD.x, HEAD.y).setTint(redHot(party.head === HeadPlace.On ? party.boiling : this.headHeat));
     const { x, y, done } = party.homeward;
     if (party.head === HeadPlace.Home) {
-      host.head.setPosition(Phaser.Math.Linear(x, host.neck.x, done), Phaser.Math.Linear(y, host.neck.y, done) - Math.sin(done * Math.PI) * 70).setAngle((1 - done) * -540);
-    } else host.head.setPosition(host.neck.x, host.neck.y);
+      // It starts from where it lies, as it lies, and comes to the neck upright
+      const { Linear } = Phaser.Math;
+      host.head.setOrigin(Linear(0.5, HEAD.x, done), Linear(0.5, HEAD.y, done));
+      host.head.setPosition(Linear(x, host.neck.x, done), Linear(y - HEAD_MIDDLE, host.neck.y, done) - Math.sin(done * Math.PI) * 70).setAngle((1 - done) * (this.headTurn - 720));
+    } else {
+      // He trembles with rage
+      host.head.setPosition(host.neck.x + Math.sin(time / 14) * 2 * party.boiling, host.neck.y);
+      if (party.head === HeadPlace.On) this.headTurn = 0;
+    }
+  }
+
+  /** Off his neck the head stays red until it lies still; then it cools down. A hot head steams. */
+  private heat(time: number): void {
+    const { party } = this;
+    const thrown = party.shots.find(({ kind }) => kind === ShotKind.Head);
+    if (thrown !== undefined) this.headHeat = 1;
+    else {
+      if (this.headHeat === 1) playEffect(this, Asset.Sizzle);
+      this.headHeat = Math.max(0, this.headHeat - this.game.loop.delta / COOLS_MS);
+    }
+    const heat = Math.max(this.headHeat, party.boiling);
+    if (heat === 0 || time < this.untilSteam) return;
+    // The hotter, the more
+    this.untilSteam = time + STEAM.every / (0.4 + heat);
+    const lying = party.lying.find(({ dish }) => dish === Dish.Head);
+    if (thrown !== undefined) this.steam(thrown.x, thrown.y - HEAD_MIDDLE, 1);
+    else if (lying !== undefined) this.steam(lying.x, lying.y - HEAD_MIDDLE * 1.6, 1);
+    else if (party.boiling > 0) {
+      // Out of both ears
+      this.steam(this.host.neck.x - 20, this.host.neck.y - 40, -1);
+      this.steam(this.host.neck.x + 26, this.host.neck.y - 34, 1);
+    }
+  }
+
+  private steam(x: number, y: number, side: number): void {
+    const { RND } = Phaser.Math;
+    const puff = this.add.rectangle(x, y, 8, 8, RND.pick([0xffffff, 0xdfe6f4, 0xb9c4dc]), 0.9).setDepth(DEPTH.flying);
+    this.tweens.add({ targets: puff, x: x + side * RND.between(8, 34), y: y - RND.between(30, 64), scale: 2.2, alpha: 0, duration: STEAM.ms, ease: 'Quad.easeOut', onComplete: () => puff.destroy() });
   }
 
   /** They leave a trail of sparks. */

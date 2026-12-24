@@ -29,6 +29,8 @@ const REST = { slow: 2.3, fast: 1.5, hit: 1.8, first: 1.2 };
 const BLIND = { off: 110, slower: 1.3 };
 /** After so many mugs he throws the head. */
 const MUGS = 2;
+/** For so long before that it boils: it must fit into the shortest rest. */
+const BOILS = 1.35;
 /** The head goes home when nobody takes it. */
 const HOME = { after: 7, seconds: 0.8 };
 const SQUIRREL = { from: -40, first: 7, every: { from: 14, to: 20 }, run: 70 };
@@ -89,6 +91,11 @@ export class Duel extends TeaParty {
     this.x = START;
   }
 
+  /** How hot his head is on his neck, from 0 to 1, when he throws it. */
+  get boiling(): number {
+    return this.head === HeadPlace.On && this.mugs >= MUGS ? Math.min(1, Math.max(0, 1 - this.wait / BOILS)) : 0;
+  }
+
   /** How near the next throw is, from 0 to 1. */
   get windup(): number {
     return Math.max(0, 1 - this.wait / 0.45);
@@ -102,7 +109,9 @@ export class Duel extends TeaParty {
     this.moveShots(seconds, events);
     this.moveGlares(seconds, events);
     this.bringHome(seconds);
+    const wasBoiling = this.boiling > 0;
     this.wait -= seconds;
+    if (!wasBoiling && this.boiling > 0) events.push(TeaEvent.Boil);
     if (this.wait <= 0 && this.hostHp > 0) this.throwSomething(events);
     if (this.hp <= 0 && !events.includes(TeaEvent.Dead)) events.push(TeaEvent.Dead);
     return events;

@@ -9,7 +9,7 @@ import { expect, type Game, hasText, test } from './game';
 const STILL: Controls = { run: 0, up: false, down: false, hide: false, jump: false, use: false };
 const middle = { realInRange: (min: number, max: number): number => (min + max) / 2 };
 const KEYS = { [-1]: 'a', [1]: 'd' };
-const FRAME = 100;
+const FRAME = 50;
 
 function teaOf(state: GameSnapshot): TeaSnapshot {
   if (state.tea === null) throw new Error(`this is not the fight: ${state.scenes.join(', ')}`);
@@ -95,7 +95,7 @@ test('wonderland/host:r3s1#rz23e his own head hurts him, and nothing else', () =
 test('wonderland/host:r3s2#fjdd3 the fight can be won', async ({ game, page }) => {
   // A whole fight, move by move: with other tests beside it it takes nearly all the time that a test has
   test.slow();
-  // With all that can be found: the hand of the test is slower than that of a player
+  // With all that can be found: the hand of the test is not as steady as that of a player
   let tea = teaOf(await game.toActTwo('host', 9500, { found: ['dr47', 'shoe', 'acorn'] }));
   let held: 'a' | 'd' | null = null;
   while (tea.phase === 'playing') {
@@ -140,6 +140,24 @@ function headWay(part: number): { x: number; y: number }[] {
   });
   return way;
 }
+
+test('wonderland/host:r2s10#k382d the head boils before he throws it, is hot until it lies, and cools down', async ({ game }) => {
+  let tea = teaOf(await game.toActTwo('host', 9500, { found: ['dr47', 'shoe', 'acorn'] }));
+  const hostOf = (): NonNullable<TeaSnapshot['host']> => {
+    if (tea.host === null) throw new Error('there is no host');
+    return tea.host;
+  };
+  const on = async (while_: () => boolean): Promise<void> => {
+    for (let i = 0; i < 200 && while_(); i++) tea = teaOf(await game.advance(50));
+    expect(while_()).toBe(false);
+  };
+  expect(hostOf()).toMatchObject({ boiling: 0, heat: 0 });
+  await on(() => hostOf().boiling < 0.9);
+  await on(() => hostOf().heat === 0);
+  expect(hostOf()).toMatchObject({ heat: 1, boiling: 0 });
+  await on(() => hostOf().shots.some(({ kind }) => kind === 'head'));
+  await on(() => hostOf().heat > 0);
+});
 
 test('wonderland/host:r2s5#dzhp8 he throws his head high', () => {
   const way = headWay(0.7);

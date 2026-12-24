@@ -5,7 +5,7 @@ import { DEPTH } from './tables';
 
 /** Where the neck is in the picture of the body, and in that of the head, as a part of its size. */
 const NECK = { x: 42 / 99, y: 41 / 109 };
-const HEAD = { x: 22 / 40, y: 41 / 46 };
+export const HEAD = { x: 22 / 40, y: 41 / 46 };
 
 export interface Host {
   body: Phaser.GameObjects.Image;

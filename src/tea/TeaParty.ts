@@ -99,6 +99,8 @@ export enum TeaEvent {
   /** The host throws a mug, or his head. */
   Mug = 'mug',
   HeadOff = 'headOff',
+  /** His head gets hot before he throws it. */
+  Boil = 'boil',
   /** What flies out of the eye of his head after Elfos, and its end. */
   Glare = 'glare',
   Fizzle = 'fizzle',
