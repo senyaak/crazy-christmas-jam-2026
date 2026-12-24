@@ -9,13 +9,15 @@ The rules MUST be on screen before the start.
 - **S1.** `#z5bks` WHEN the race has opened THEN no reindeer moves until the player presses Space or clicks.
 
 - **S2.** `#kyxa7` WHEN the race starts THEN hard rock plays in place of the music of the lobby, and the crowd is heard.
-- **S3.** `#zr5y5` WHEN nobody shouts THEN the reindeer run in spurts of their own and pass each other.
+- **S3.** `#zr5y5` WHEN the player does not shout THEN the reindeer still pass each other.
 
 ## R2. The reindeer doubt, and the player shouts an answer
 
 Now and then a bubble comes up over one of them: it is tired, does not know why it does this, or has forgotten what it is
 there for. The player MUST get two answers, on A and on D: one that helps and one that throws it off. What helps MUST
 make the reindeer faster for a while, what throws it off slower, whoever it is. The longer the question has been open, the less an answer MUST do.
+Each of the other reindeer has a player of its own, who is not seen or heard. They MUST answer by the same rules as the
+player, some better and some worse, and MUST NOT answer the reindeer of the player.
 One voice is heard after the other, each to its end, however long it is in the language of the game; only then the next one MUST ask.
 
 - **S1.** `#mrwe9` WHEN the player's reindeer doubts and gets the answer that helps THEN it runs faster.
@@ -26,6 +28,7 @@ One voice is heard after the other, each to its end, however long it is in the l
 - **S6.** `#jgb7n` WHEN the player clicks an answer THEN it is shouted.
 - **S7.** `#jbza2` WHEN the player answers late THEN the answer does less than one given at once.
 - **S8.** `#zv73c` WHEN Elfos has shouted THEN nobody asks before he has been heard to the end.
+- **S9.** `#q989n` WHEN another player answers their own reindeer THEN it runs faster or slower and shows a sign for it.
 
 ## R3. On the home stretch the player cheers against the other fans
 

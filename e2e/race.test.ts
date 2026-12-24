@@ -77,6 +77,29 @@ test('races/race:r2s5#vd37k an own reindeer that gets no answer slows down', asy
   expect(waited.spirit[0]).toBeLessThan(-10);
 });
 
+test('races/race:r2s9#q989n the players of the other reindeer make them faster and slower, and never that of the player', async ({ game }) => {
+  await game.open();
+  await game.toRace();
+  let before = raceOf(await game.advance(0)).spirit;
+  const signs = new Set<string>();
+  // Nobody shouts for the player in this test
+  for (let i = 0; i < 300 && signs.size < 2; i++) {
+    const state = await game.advance(100);
+    const { spirit, onHomeStretch, own } = raceOf(state);
+    if (onHomeStretch) break;
+    expect(spirit[own] - before[own]).toBeLessThan(5);
+    spirit.forEach((now, racer) => {
+      const change = now - before[racer];
+      if (racer === own || Math.abs(change) < 5) return;
+      const sign = change > 0 ? '>>>' : '...';
+      expect(hasText(state, sign)).toBe(true);
+      signs.add(sign);
+    });
+    before = spirit;
+  }
+  expect([...signs].sort()).toEqual(['...', '>>>']);
+});
+
 test('races/race:r2s7#jbza2 the longer the answer takes, the less it does', async ({ game }) => {
   await game.open();
   await game.toRace();
@@ -207,8 +230,20 @@ test('sound:r8s4#d4bf3 a reindeer complains in its own voice', async ({ game }) 
   await game.open();
   await game.unlockSound();
   await game.toRace(2);
-  const { question } = await untilAsked(game, false);
-  const complaints = (await game.advance(0)).audible.filter((key) => key.startsWith('deer-'));
-  expect(complaints).toHaveLength(1);
-  expect(complaints[0]).toMatch(new RegExp(`^deer-(tired|why|lost)-${question.racer + 1}-en$`));
+  // The sound runs in real time and not by the clock of the test: what was said before may still be heard, so only what is new counts
+  let before: string[] = [];
+  for (let i = 0; i < 400; i++) {
+    const state = await game.advance(100);
+    const complaints = state.audible.filter((key) => key.startsWith('deer-'));
+    const { question } = raceOf(state);
+    if (question === null) {
+      before = complaints;
+      continue;
+    }
+    const said = complaints.filter((key) => !before.includes(key));
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(new RegExp(`^deer-(tired|why|lost)-${question.racer + 1}-en$`));
+    return;
+  }
+  throw new Error('nobody asked');
 });

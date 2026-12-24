@@ -18,6 +18,9 @@ export enum RaceEventKind {
   HomeStretch = 'homeStretch',
   /** The other fans filled their bar first. */
   OutCheered = 'outCheered',
+  /** Another player has shouted the right thing at their own reindeer, or the wrong one. */
+  RivalHelped = 'rivalHelped',
+  RivalHarmed = 'rivalHarmed',
   Finished = 'finished',
 }
 
@@ -46,6 +49,14 @@ export interface Random {
   between(min: number, max: number): number;
 }
 
+/** Whoever has bet on another reindeer. They are not seen, only what their shouts do. */
+interface Rival {
+  /** How many of a hundred answers are right. */
+  skill: number;
+  /** How long until their next answer, in ms. */
+  answersIn: number;
+}
+
 interface Racer {
   progress: number;
   /** Pixels per second when nobody shouts. */
@@ -69,7 +80,7 @@ const HOME_STRETCH = 4100;
 
 const PACE = 140;
 /** The others are a little faster by themselves: a race that is only watched is lost. */
-const RIVAL_LEAD = { min: 1, max: 8 };
+const RIVAL_LEAD = { min: 1, max: 3 };
 const SPIRIT_WEARS_OFF_MS = 2000;
 /** For an answer at once: much, as there are only about seven questions in a race while everybody is heard to the end. One in the last moment is worth LATE of it. */
 const ANSWERED = 42;
@@ -77,8 +88,14 @@ const LATE = 0.2;
 const UNANSWERED = -18;
 const OUT_CHEERED = 23;
 
+/** The players of the other reindeer: how good each is comes out anew in every race. */
+const RIVAL_SKILL = { min: 55, max: 90 };
+const RIVAL_ANSWERS_MS = { min: 3000, max: 6000 };
+/** How fast they answer, as a part of ANSWER_MS in percent. */
+const RIVAL_THINKS = { min: 20, max: 90 };
+
 /** The reindeer pass each other now and then, but what one sees must come from the shouts, not from luck: the further ahead one is, the more likely it eases off. */
-const SPURT = 10;
+const SPURT = 6;
 const SPURT_MS = { min: 2000, max: 4500 };
 const SPURT_CHANGES_MS = 400;
 const EASES_OFF = 0.5;
@@ -104,6 +121,8 @@ export class Race {
   /** How long somebody is still heard, in ms. */
   talking = 0;
   private fansFillMs: number;
+  /** By the number of their reindeer; null for that of the player. */
+  private rivals: (Rival | null)[];
 
   /** `own` is the reindeer the player has bet on. */
   constructor(readonly own: number, private readonly random: Random) {
@@ -116,6 +135,9 @@ export class Race {
       spurtLeft: 0,
       ahead: 0,
     }));
+    this.rivals = this.racers.map((_, i) =>
+      i === own ? null : { skill: random.between(RIVAL_SKILL.min, RIVAL_SKILL.max), answersIn: random.between(FIRST_QUESTION_MS, RIVAL_ANSWERS_MS.max) },
+    );
     this.fansFillMs = random.between(FANS_FILL_MS.min, FANS_FILL_MS.max);
   }
 
@@ -132,7 +154,7 @@ export class Race {
       racer.progress += ((racer.pace + racer.spirit + racer.spurt) * ms) / 1000;
       racer.spirit *= Math.exp(-ms / SPIRIT_WEARS_OFF_MS);
     }
-    const events = this.onHomeStretch ? this.stepFans(ms) : this.stepQuestion(ms);
+    const events = this.onHomeStretch ? this.stepFans(ms) : [...this.stepQuestion(ms), ...this.stepRivals(ms)];
 
     const leader = this.leader(() => true);
     if (!this.onHomeStretch && this.racers[leader].progress >= HOME_STRETCH) {
@@ -153,8 +175,7 @@ export class Race {
     if (this.question === null) return null;
     const { racer, options, left } = this.question;
     const { helps } = options[side];
-    const effect = ANSWERED * (LATE + (1 - LATE) * (left / ANSWER_MS));
-    this.racers[racer].spirit += helps ? effect : -effect;
+    this.answer(racer, helps, left);
     this.endQuestion();
     return { racer, helps, good: helps === (racer === this.own) };
   }
@@ -167,6 +188,28 @@ export class Race {
     this.racers[this.own].spirit += OUT_CHEERED;
     this.restartCheering();
     return true;
+  }
+
+  private answer(racer: number, helps: boolean, left: number): void {
+    const effect = ANSWERED * (LATE + (1 - LATE) * (left / ANSWER_MS));
+    this.racers[racer].spirit += helps ? effect : -effect;
+  }
+
+  /** The other players answer their own reindeer by the same rules as the player. */
+  private stepRivals(ms: number): RaceEvent[] {
+    const events: RaceEvent[] = [];
+    this.rivals.forEach((rival, racer) => {
+      // While a reindeer asks aloud, the player answers it
+      if (rival === null || (this.question !== null && this.question.racer === racer)) return;
+      rival.answersIn -= ms;
+      if (rival.answersIn > 0) return;
+      const helps = this.random.between(1, 100) <= rival.skill;
+      const thinks = this.random.between(RIVAL_THINKS.min, RIVAL_THINKS.max) / 100;
+      this.answer(racer, helps, ANSWER_MS * (1 - thinks));
+      rival.answersIn = this.random.between(RIVAL_ANSWERS_MS.min, RIVAL_ANSWERS_MS.max);
+      events.push({ kind: helps ? RaceEventKind.RivalHelped : RaceEventKind.RivalHarmed, racer });
+    });
+    return events;
   }
 
   private stepSpurt(racer: Racer, ms: number): void {

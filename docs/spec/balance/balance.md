@@ -16,12 +16,15 @@ File: `src/race/Race.ts`
 | Number | Value | What it is | Decided by | Why |
 |---|---|---|---|---|
 | `PACE` | `140` | pixels a second of the player's reindeer when nobody shouts | Claude | a race lasts about 40 seconds |
-| `RIVAL_LEAD` | `{ min: 1, max: 8 }` | so much faster the others are by themselves | Claude | a race that is only watched must be lost |
+| `RIVAL_LEAD` | `{ min: 1, max: 3 }` | so much faster the others are by themselves | Claude | a race that is only watched must be lost |
 | `ANSWERED` | `42` | what an answer given at once adds to the pace | Claude | there are only about seven questions in a race while everybody is heard to the end, and playing well must decide it |
 | `LATE` | `0.2` | the part of it that an answer in the last moment is worth | Senyaak | the longer the question has been open, the less an answer does; the number is Claude's |
 | `UNANSWERED` | `-18` | what silence takes from the pace | Claude | weaker than an answer, so that a missed question does not lose the race |
 | `OUT_CHEERED` | `23` | what a full bar on the home stretch adds | Senyaak | twice as much was too strong a push |
-| `SPURT` | `10` | so much faster or slower a reindeer gets by itself | Senyaak | they pass each other, but the shouts decide, and one must see that they do; the number is Claude's |
+| `RIVAL_SKILL` | `{ min: 55, max: 90 }` | how many of a hundred answers of another player are right; drawn for each of the three in every race | Senyaak | three more players take part, each with a reindeer; the numbers are Claude's |
+| `RIVAL_ANSWERS_MS` | `{ min: 3000, max: 6000 }` | the time between two answers of another player | Claude | about as often as the player is asked |
+| `RIVAL_THINKS` | `{ min: 20, max: 90 }` | how long another player thinks, in percent of `ANSWER_MS` | Claude | people are not equally quick each time |
+| `SPURT` | `6` | so much faster or slower a reindeer gets by itself | Senyaak | a little chance is wanted, but the shouts decide; the number is Claude's |
 | `EASES_OFF` | `0.5` | how much a lead slows the next spurt | Claude | luck alone must not decide the race |
 | `ANSWER_MS` | `4500` | how long a reindeer waits for an answer | Claude | enough to read both answers |
 | `CHEERS_TO_FILL` | `12` | presses of Space for a full bar | Claude | see the log |
@@ -158,3 +161,5 @@ Newest last. Taken from the history of the code until 2026-12-24.
 | 2026-12-24 | `START_HP` | `2` → `1` | Senyaak | the golden antlers and the golden pea are two more cells to be won before Wonderland |
 | 2026-12-24 | `GOLDEN_AFTER` | new | Claude | the golden pea is Senyaak's |
 | 2026-12-24 | `SPURT` | `40` → `10`, and a new one every `1200`–`3000` → `2000`–`4500` ms | Senyaak | they passed each other so wildly that the shouts seemed to do nothing. In 400 simulated races a reindeer ran on average 22 pixels a second faster or slower by itself, and 4 because of the shouts; now it is 8 against 4. Who wins stays as it was: a perfect player always, a good one three times in four, a slow one hardly ever, and whoever only watches never |
+| 2026-12-24 | `RIVAL_SKILL`, `RIVAL_ANSWERS_MS`, `RIVAL_THINKS` | new | Senyaak | when a reindeer gets faster or slower, there must be a reason: three more players shout at their own. The numbers are Claude's |
+| 2026-12-24 | `SPURT`, `RIVAL_LEAD` | `10` → `6`, `1`–`8` → `1`–`3` | Claude | the other players bring the change and the speed now. In 400 simulated races a perfect player won 100 %, a good one 68 %, one who guesses 13 %, a slow one and whoever only watches none |

@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
-const url = 'http://localhost:5199';
+/** Another one lets two working copies be tested at once. */
+const port = process.env.TEST_PORT ?? '5199';
+const url = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -13,7 +15,7 @@ export default defineConfig({
   webServer: {
     // The test mode compiles in the test hook (src/testing)
     // The lock is bypassed so that tests run while the game is open; the cache of its own keeps the two servers apart
-    command: 'npx vite --mode test --port 5199 --strictPort --bypass-lock',
+    command: `npx vite --mode test --port ${port} --strictPort --bypass-lock`,
     url,
   },
 });
