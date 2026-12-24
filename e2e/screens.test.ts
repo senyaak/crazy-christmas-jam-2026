@@ -64,7 +64,7 @@ test('screens:r3s1#ty5er Escape pauses the story while it is still fading in', a
   expect((await game.advance(1000)).scenes).toEqual(['Pause']);
 });
 
-test('screens/screens:r4s1#bcvp5 the right button does nothing', async ({ game, page }) => {
+test('screens:r4s1#bcvp5 the right button does nothing', async ({ game, page }) => {
   await game.open();
   const menu = await game.advance(1000);
   await page.evaluate(() => {
