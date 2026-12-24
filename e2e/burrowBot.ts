@@ -19,17 +19,17 @@ const on = (side: Side, places: readonly (readonly [number, number])[]): Place[]
 /** Down through the first flat, and up to its hole. */
 const FIRST = on(Inside, [[150, 75], [300, 150], [450, 225], [600, 300], [1000, 360], [1000, 300], [900, 235], [800, 170]]);
 /** The way round over the crown of leaves, and the shorter one, which leads past the cat. */
-const RIGHT = [...on(Outside, [[930, 110], [1060, 60], [1190, 120], [1310, 190], [1430, 260], [1540, 340], [1440, 420], [1320, 500]]), ...on(Inside, [[1180, 575], [1040, 650], [900, 725]])];
+const RIGHT = [...on(Outside, [[930, 110], [1060, 60], [1190, 120], [1310, 196], [1430, 272], [1540, 348], [1440, 424], [1320, 500]]), ...on(Inside, [[1180, 575], [1040, 650], [900, 725]])];
 const LEFT = [...on(Outside, [[680, 240], [560, 310], [440, 380], [320, 440], [440, 505]]), ...on(Inside, [[590, 540]])];
 const REST = [
   ...on(Inside, [[480, 800], [420, 740], [310, 690], [200, 640]]), ...on(Outside, [[80, 700], [1540, 770], [1420, 840], [1300, 910], [1180, 980]]),
-  ...on(Inside, [[1040, 1050], [900, 1120], [760, 1190], [900, 1265], [1040, 1345], [1180, 1420], [1300, 1500]]),
+  ...on(Inside, [[1040, 1050], [900, 1120], [760, 1196], [900, 1272], [1040, 1348], [1180, 1424], [1300, 1500]]),
 ];
 export const WAYS = { right: [...FIRST, ...RIGHT, ...REST], left: [...FIRST, ...LEFT, { side: Inside, x: 700, y: 800 }, ...REST] };
 export const TO_THE_CAT = [...FIRST, ...LEFT];
 
 /** So high he can jump. */
-export const JUMPS = 85;
+export const JUMPS = 78;
 export const STEP = 1 / 60;
 
 /** One step towards a place: he runs there, and jumps where the ledge under him ends or the next one is higher. */

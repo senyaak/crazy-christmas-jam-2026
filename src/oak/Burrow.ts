@@ -6,7 +6,7 @@ import { ARENA, asideOf, BREAKS, DOORS, GATES, GRIN, LEAVES, LEDGES, NESTS, PERC
 
 export const ELFOS = { width: 18, height: 44 };
 const RUN = 170;
-const JUMP = 465;
+const JUMP = 445;
 const CUT = 0.45;
 const GRAVITY = 1150;
 const FASTEST = 560;
