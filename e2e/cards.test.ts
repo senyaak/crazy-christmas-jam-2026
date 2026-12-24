@@ -1,3 +1,4 @@
+import { SceneKey } from '../src/scenes/keys';
 import { type Card, CardGame, CardsEvent, DEALT, otherOf, Rank, Side, Suit } from '../src/cards/CardGame';
 import type { CardsSnapshot } from '../src/scenes/CardsScene';
 import type { GameSnapshot } from '../src/testing/testHook';
@@ -281,3 +282,30 @@ test('wonderland/cards:r7s3#fr9hq the words at the edge show the rules to the mo
   expect(cardsOf(await game.click('Alt: rules')).areRulesOpen).toBe(true);
   expect(cardsOf(await game.clickAt(20, 200)).areRulesOpen).toBe(false);
 });
+
+const ALL = ['antlers', 'golden-pea', 'dr47', 'shoe', 'acorn', 'marbles', 'crown'] as const;
+
+for (const [code, level, frames, isSecret] of [['r2s1', 'Epilogue', 8, false], ['r3s1', 'Secret ending', 6, true]] as const) {
+  test(`wonderland/roses:${code} ${isSecret ? 'the secret ending' : 'the epilogue'} is told to its end`, async ({ game }) => {
+    await game.open();
+    for (const letter of 'elfos') await game.press(letter);
+    await game.advance(300);
+    await game.click(level);
+    let state = await game.advance(1500);
+    for (let frame = 1; frame <= frames; frame++) {
+      expect(state.story).toMatchObject({ story: isSecret ? 'secret' : 'epilogue', frame });
+      await game.press('Space');
+      state = await game.advance(900);
+    }
+    expect(hasText(state, 'The end')).toBe(true);
+  });
+}
+
+test('wonderland/roses:r3s2#qws4r whoever has found everything sees the secret ending, and nobody else', async ({ game }) => {
+  for (const [found, story] of [[ALL, 'secret'], [ALL.slice(1), 'epilogue']] as const) {
+    await game.continueAt('cards', 2500, { found: [...found] });
+    await game.page.evaluate((scene) => window.gameTest.show(scene), SceneKey.Epilogue);
+    expect((await game.advance(500)).story).toMatchObject({ story });
+  }
+});
+

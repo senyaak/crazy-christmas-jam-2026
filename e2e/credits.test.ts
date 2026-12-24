@@ -18,7 +18,10 @@ async function read(game: Game, step: number): Promise<{ words: Set<string>; ms:
 test('credits:r1s1#qp9bf credits:r1s2#rby5m credits:r1s3#gnx3v credits:r2s1#t5ktv the credits name the AI, the meatbag and the people', async ({ game }) => {
   await game.open();
   const first = await game.click('Credits');
-  for (const part of ['made by an AI', 'Claude', 'meatbag', 'Senyaak']) expect(hasText(first, part), part).toBe(true);
+  const alone = first.texts.filter(({ y }) => y > 0 && y < 360).map(({ text }) => text);
+  expect(alone).toEqual(['Credits']);
+  const next = await game.advance(8000);
+  for (const part of ['made by an AI', 'Claude', 'meatbag', 'Senyaak']) expect(hasText(next, part), part).toBe(true);
   const all = [...(await read(game, 4000)).words].join('\n');
   for (const part of ['FLUX.2 klein', 'Qwen3-TTS', 'ACE-Step', 'Gamemaster Audio', 'Press Start 2P']) expect(all).toContain(part);
   expect(hasText(await game.advance(2000), 'Made by Senyaak')).toBe(true);
@@ -52,6 +55,7 @@ test('credits:r4s1#fnwy2 the credits follow the end of the game', async ({ game,
 test('credits:r3s1#fg6v5 "Back" leads to the menu', async ({ game }) => {
   await game.open();
   await game.click('Credits');
+  await game.advance(3000);
   expect(items(await game.click('Back'))).toContain('New game');
 });
 

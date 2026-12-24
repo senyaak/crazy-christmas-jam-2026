@@ -3,6 +3,9 @@ import { Asset } from '../assets';
 import { Collectable, hasFound } from '../save';
 import { displayTexture } from '../scenes/riverTextures';
 import { acornTexture, marblesTexture } from '../scenes/teaTextures';
+import { Bowl } from '../cellar/Sorting';
+import { peaTexture } from '../scenes/peaTextures';
+import { antlersTexture, crownTexture } from '../scenes/treasureTextures';
 import { GAME_WIDTH } from '../view';
 
 const SIZE = 34;
@@ -23,9 +26,12 @@ export enum IconState {
   Found = 'found',
 }
 
-function pictureOf(scene: Phaser.Scene, what: Collectable): { texture: string; scale: number } {
+export function pictureOf(scene: Phaser.Scene, what: Collectable): { texture: string; scale: number } {
   if (what === Collectable.Dr47) return { texture: displayTexture(scene), scale: 2 };
   if (what === Collectable.Marbles) return { texture: marblesTexture(scene), scale: 1 };
+  if (what === Collectable.Antlers) return { texture: antlersTexture(scene), scale: 1 };
+  if (what === Collectable.Pea) return { texture: peaTexture(scene, { bowl: Bowl.Good, look: 0, isGolden: true }), scale: 1 };
+  if (what === Collectable.Crown) return { texture: crownTexture(scene), scale: 1 };
   return { texture: what === Collectable.Shoe ? Asset.RiverShoe : acornTexture(scene, true), scale: 1 };
 }
 
@@ -34,11 +40,11 @@ export class CollectableIcon {
   private readonly slot: Phaser.GameObjects.Rectangle;
   private readonly picture: Phaser.GameObjects.Image;
 
-  constructor(private readonly scene: Phaser.Scene, what: Collectable, { x, y }: { x: number; y: number } = CORNER) {
+  constructor(private readonly scene: Phaser.Scene, what: Collectable, { x, y, size = SIZE, depth = DEPTH }: { x: number; y: number; size?: number; depth?: number } = CORNER) {
     const { texture, scale } = pictureOf(scene, what);
-    this.slot = scene.add.rectangle(x, y, SIZE, SIZE).setScrollFactor(0).setDepth(DEPTH);
-    scene.add.image(x, y, texture).setScale(scale).setTint(SILHOUETTE).setTintMode(Phaser.TintModes.FILL).setScrollFactor(0).setDepth(DEPTH);
-    this.picture = scene.add.image(x, y, texture).setScale(scale).setName(ICON_NAME).setScrollFactor(0).setDepth(DEPTH);
+    this.slot = scene.add.rectangle(x, y, size, size).setScrollFactor(0).setDepth(depth);
+    scene.add.image(x, y, texture).setScale(scale).setTint(SILHOUETTE).setTintMode(Phaser.TintModes.FILL).setScrollFactor(0).setDepth(depth);
+    this.picture = scene.add.image(x, y, texture).setScale(scale).setName(ICON_NAME).setScrollFactor(0).setDepth(depth);
     this.mark(hasFound(what));
     this.picture.setVisible(this.isFound);
   }

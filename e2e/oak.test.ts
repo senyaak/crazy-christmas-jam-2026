@@ -57,7 +57,7 @@ test('wonderland/oak:r1s1#vq78x wonderland/oak:r1s2#enz2d the hand burns a squir
 });
 
 test('wonderland/oak:r1s4#zew6q DR-47 tells of his killer mode, if he is there', async ({ game }) => {
-  expect(hasText(await game.continueAt('burrow', 2500, { found: ['dr47'] }), 'Killer mode')).toBe(true);
+  expect(hasText(await game.continueAt('burrow', 2500, { found: ['antlers', 'dr47'] }), 'Killer mode')).toBe(true);
   expect(hasText(await game.continueAt('burrow'), 'Killer mode')).toBe(false);
 });
 
@@ -231,7 +231,7 @@ test('wonderland/oak:r6s4#fnd8x the fifth hit wins', async ({ game }) => {
   // The whole fight: he lures her, runs, and shoots when her head is inside
   test.slow();
   const { keyboard } = game.page;
-  let state = await game.continueAt('arena', 2500, { found: ['dr47', 'shoe', 'acorn', 'marbles'] });
+  let state = await game.continueAt('arena', 2500, { found: ['antlers', 'dr47', 'shoe', 'acorn', 'marbles'] });
   let run = 0;
   for (let i = 0; i < 1500 && burrowOf(state).phase === 'playing'; i++) {
     const wanted = fight(burrowOf(state));
@@ -249,7 +249,7 @@ test('wonderland/oak:r6s4#fnd8x the fifth hit wins', async ({ game }) => {
 });
 
 test('wonderland/hollow:r1s1#na23x wonderland/hollow:r1s2#yq2gr the story leads into the oak, and DR-47 worries', async ({ game }) => {
-  await game.continueAt('hollow', 2500, { found: ['dr47'] });
+  await game.continueAt('hollow', 2500, { found: ['antlers', 'dr47'] });
   let isAsked = false;
   let quiet = 0;
   let state = await game.advance();

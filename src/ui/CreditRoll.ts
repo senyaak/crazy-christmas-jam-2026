@@ -8,16 +8,17 @@ const SPEED = 26;
 const FASTER = 6;
 const LINE = 14;
 const BETWEEN = 26;
+/** The title has gone up so far before the first line comes from below. */
+const BEHIND = 60;
 /** The lines come and go within so many pixels of the edges. */
 const FADES = 22;
 
 export interface RollPlace {
   top: number;
   bottom: number;
-  /** Where the first line is at the beginning, and how long it stands still there. */
-  from: number;
+  /** How long the title stands still, alone in the middle. */
   waits: number;
-  /** What stands over the credits. */
+  /** What comes before the credits. */
   title: () => string;
 }
 
@@ -27,13 +28,20 @@ export class CreditRoll {
   private gone = 0;
   private end = 0;
   private waits: number;
+  private readonly from: number;
   private readonly hurries: () => boolean;
 
   constructor(private readonly scene: Phaser.Scene, private readonly place: RollPlace) {
     this.waits = place.waits;
+    this.from = (place.top + place.bottom) / 2;
     this.hurries = holdKeys(scene, [KeyName.Space, KeyName.Down, KeyName.S]);
     this.write();
     onLanguageChange(scene, () => this.write());
+  }
+
+  /** Nothing moves yet. */
+  get isWaiting(): boolean {
+    return this.waits > 0;
   }
 
   get isOver(): boolean {
@@ -56,7 +64,7 @@ export class CreditRoll {
       at += height;
     };
     const { sections, last } = texts().menu.credits;
-    add(this.place.title(), FontSize.Normal, Colour.Selected, 24 + BETWEEN);
+    add(this.place.title(), FontSize.Title, Colour.Selected, this.place.bottom - this.from + BEHIND);
     for (const { role, names } of sections) {
       add(role, FontSize.Small, Colour.Selected, LINE + 2);
       for (const name of names) add(name, FontSize.Small, Colour.Text, LINE);
@@ -64,14 +72,14 @@ export class CreditRoll {
     }
     at += BETWEEN;
     add(last, FontSize.Normal, Colour.Selected, 0);
-    this.end = this.place.from + at - (this.place.top + this.place.bottom) / 2;
+    this.end = at;
     this.move();
   }
 
   private move(): void {
-    const { top, bottom, from } = this.place;
+    const { top, bottom } = this.place;
     for (const { text, at } of this.lines) {
-      const y = Math.round(from + at - this.gone);
+      const y = Math.round(this.from - 16 + at - this.gone);
       text.setY(y).setAlpha(Phaser.Math.Clamp(Math.min(y - top, bottom - y - text.height) / FADES, 0, 1));
     }
   }

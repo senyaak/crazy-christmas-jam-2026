@@ -1,13 +1,13 @@
 # The collection
 
-A list of all [collectables](../wonderland/collectables.md): DR-47, the shoe of Alice, the nuts of the chipmunk, which is the golden acorn, and the marbles of the cat, which are its eyes.
+A list of all [collectables](../wonderland/collectables.md), all seven of them. The golden acorn is called the nuts of the chipmunk there, and the eyes of the cat its marbles.
 
 ## R1. It shows what is found, and that there is more
 
 What is found MUST be there with its picture, its name and a line about it; anything else only as a silhouette without a name.
 
-- **S1.** `#aex44` WHEN nothing is found THEN there are three silhouettes, and no names.
-- **S2.** `#m8ehh` WHEN the shoe is found THEN its name and its line are there, and the other two have no names.
+- **S1.** `#aex44` WHEN nothing is found THEN there are seven silhouettes, and no names.
+- **S2.** `#m8ehh` WHEN the shoe is found THEN its name and its line are there, and the others have no names.
 - **S3.** `#c45my` WHEN an achievement is done THEN it is under the collectables with its name and a line about it; WHEN it is not THEN nothing tells of it.
 
 ## R2. It is opened from the menu and from the pause

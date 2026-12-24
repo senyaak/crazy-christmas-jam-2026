@@ -3,13 +3,14 @@ import { Asset } from '../assets';
 import { lineLength, playEffect, speak } from '../sound/effects';
 import { hush, say, spokenFile, Voice } from '../sound/voices';
 import { fadeOutMusic, isMusicOn, playMusic, type Track } from '../sound/music';
-import { hasDr47, isMaster } from '../save';
+import { Collectable, hasDr47, isMaster } from '../save';
+import { pictureOf } from '../ui/CollectableIcon';
 import { Beat, type Frame, Line, STORIES, StoryKey } from '../story/stories';
 import { Bubble } from '../ui/Bubble';
 import { onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
 import { Subtitle } from '../ui/Subtitle';
-import { Colour, FontSize, GAME_WIDTH, NEON, textStyle } from '../view';
+import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, NEON, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { fadeTo, isBeingLeft } from './open';
 
@@ -21,6 +22,7 @@ const MUSIC: Record<StoryKey, Track | null> = {
   [StoryKey.Hollow]: null,
   [StoryKey.Roses]: Asset.RosesMusic,
   [StoryKey.Epilogue]: Asset.EpilogueMusic,
+  [StoryKey.Secret]: Asset.EpilogueMusic,
 };
 const FADE_MS = 500;
 /** How long a frame stays after its line. */
@@ -39,6 +41,11 @@ const BEHIND = -1;
 const WORRY = { x: 150, y: 275, after: 350 };
 /** Something under his shirt begins to glow, flickers, and then burns. */
 const GLOWS = { after: 700, ms: 2600, flickers: 5, stays: 1600 };
+/** They come out of Elfos one after the other, turn around him faster and faster, and all gets white. */
+const CHAOS = { x: 320, y: 172, wide: 190, high: 92, after: 700, every: 260, out: 900, turns: 0.16, faster: 0.2, white: 5200, ms: 7000 };
+const QUAKES = [0, 1500, 3000, 4500] as const;
+const SUPER = { white: 900, ms: 5200 };
+const WHITE_DEPTH = 0.5;
 /** The pictures stand a little higher, so that the bar hides less of them. */
 const PICTURE_Y = -24;
 
@@ -160,6 +167,8 @@ export class StoryScene extends Phaser.Scene {
       const { dim } = this.frames[this.index];
       if (dim !== undefined) this.kindle(dim);
     }
+    else if (beat === Beat.Chaos) this.unleash();
+    else if (beat === Beat.Super) this.shine();
     else if (beat === Beat.March) playEffect(this, Asset.Whoosh);
     else if (beat === Beat.Treason) {
       this.cries = true;
@@ -198,6 +207,62 @@ export class StoryScene extends Phaser.Scene {
         if (dim.active) dim.setAlpha(Phaser.Math.Clamp(1 - part * part + flicker, 0, 1));
       },
     });
+  }
+
+  /** The earth quakes, and everything that he has found flies out of him. */
+  private unleash(): void {
+    if (isMusicOn()) fadeOutMusic(this, 600);
+    this.cameras.main.shake(CHAOS.ms, 0.006);
+    for (const at of QUAKES) {
+      this.time.delayedCall(at, () => {
+        if (this.frames[this.index].beat === Beat.Chaos) playEffect(this, Asset.Rumble);
+      });
+    }
+    const all = Object.values(Collectable).map((what) => {
+      const { texture, scale } = pictureOf(this, what);
+      const glow = this.add.star(CHAOS.x, CHAOS.y, 8, 12, 26, 0xffe27a, 0.4).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
+      return { glow, scale, image: this.add.image(CHAOS.x, CHAOS.y, texture).setVisible(false) };
+    });
+    const white = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0xffffff).setOrigin(0).setAlpha(0).setDepth(WHITE_DEPTH);
+    this.extras.push(white, ...all.flatMap(({ glow, image }) => [glow, image]));
+    this.tweens.add({ targets: white, alpha: 1, delay: CHAOS.white, duration: CHAOS.ms - CHAOS.white - 300, ease: 'Quad.easeIn' });
+    let flown = 0;
+    this.tweens.addCounter({
+      from: 0, to: CHAOS.ms, duration: CHAOS.ms,
+      onUpdate: (tween) => {
+        if (!white.active) return;
+        const now = tween.getValue() ?? 0;
+        const seconds = now / 1000;
+        all.forEach(({ glow, image, scale }, i) => {
+          const since = now - CHAOS.after - i * CHAOS.every;
+          if (since < 0) return;
+          if (i >= flown) {
+            flown = i + 1;
+            playEffect(this, Asset.Pop);
+          }
+          const out = Phaser.Math.Easing.Back.Out(Math.min(1, since / CHAOS.out));
+          const angle = Math.PI * 2 * (i / all.length + seconds * CHAOS.turns + seconds * seconds * CHAOS.faster / 2);
+          const x = CHAOS.x + Math.sin(angle) * CHAOS.wide * out;
+          const y = CHAOS.y - Math.cos(angle) * CHAOS.high * out;
+          image.setPosition(Math.round(x), Math.round(y)).setScale(scale * (0.4 + out)).setVisible(true);
+          glow.setPosition(x, y).setAngle(now / 8).setVisible(true);
+        });
+      },
+    });
+  }
+
+  /** Out of the white comes the golden one. */
+  private shine(): void {
+    playMusic(this, Asset.SuperMusic);
+    playEffect(this, Asset.Won);
+    const white = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0xffffff).setOrigin(0).setDepth(WHITE_DEPTH);
+    this.extras.push(white);
+    this.tweens.add({ targets: white, alpha: 0, delay: 250, duration: SUPER.white });
+    if (this.picture === null) return;
+    // It comes nearer, and trembles with power
+    this.picture.setOrigin(0.5).setPosition(GAME_WIDTH / 2, PICTURE_Y + GAME_HEIGHT / 2);
+    this.tweens.add({ targets: this.picture, scale: { from: 1, to: 1.08 }, duration: SUPER.ms, ease: 'Sine.easeOut' });
+    this.cameras.main.shake(SUPER.ms, 0.0025);
   }
 
   /** The opening is cut out of the picture: the sky and the owl are behind it. */
@@ -266,7 +331,7 @@ export class StoryScene extends Phaser.Scene {
     this.stopLine = (): void => undefined;
     const { line, beat } = this.frames[this.index];
     if (line === null) {
-      this.left = beat === Beat.Hope ? GLOWS.after + GLOWS.ms + GLOWS.stays : SILENT_MS;
+      this.left = beat === Beat.Hope ? GLOWS.after + GLOWS.ms + GLOWS.stays : beat === Beat.Chaos ? CHAOS.ms : beat === Beat.Super ? SUPER.ms : SILENT_MS;
       return;
     }
     const sound = spokenFile(this, line);

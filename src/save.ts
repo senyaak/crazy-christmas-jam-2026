@@ -33,6 +33,10 @@ export enum Checkpoint {
 
 /** What is hidden in the game. */
 export enum Collectable {
+  /** For the winner of the race. */
+  Antlers = 'antlers',
+  /** The golden pea, which he keeps for himself. */
+  Pea = 'golden-pea',
   Dr47 = 'dr47',
   /** Of Alice, in the river. */
   Shoe = 'shoe',
@@ -40,6 +44,8 @@ export enum Collectable {
   Acorn = 'acorn',
   /** The eyes of the cat of whom only the smile is seen, in the oak. */
   Marbles = 'marbles',
+  /** Of the Queen, for whoever beats her. */
+  Crown = 'crown',
 }
 
 /** What the player has managed to do. Nobody tells that there is such a thing, until it is done. */
@@ -178,6 +184,11 @@ export function keep(what: Collectable): void {
   if (hasFound(what)) return;
   const old = savedOrNew();
   writeSave({ ...old, found: [...old.found, what] });
+}
+
+/** Whether nothing is left to be found. */
+export function hasFoundAll(): boolean {
+  return Object.values(Collectable).every(hasFound);
 }
 
 export function isOn(what: Collectable): boolean {

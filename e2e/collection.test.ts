@@ -4,7 +4,7 @@ test('menu/collection:r1s1#aex44 menu/collection:r2s1#w2s34 nothing is found yet
   await game.open();
   const state = await game.click('Collection');
   expect(state.scenes).toEqual(['Pit', 'Collection']);
-  expect(state.texts.filter(({ text }) => text === '???')).toHaveLength(4);
+  expect(state.texts.filter(({ text }) => text === '???')).toHaveLength(7);
   expect(hasText(state, 'DR-47')).toBe(false);
   expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Menu']);
 });
@@ -16,7 +16,7 @@ test('menu/collection:r1s2#m8ehh menu/collection:r2s2#pvkg3 what is found has a 
   expect(state.scenes).toEqual(['Collection']);
   expect(hasText(state, "Alice's shoe")).toBe(true);
   expect(hasText(state, 'But she never lost it')).toBe(true);
-  expect(state.texts.filter(({ text }) => text === '???')).toHaveLength(3);
+  expect(state.texts.filter(({ text }) => text === '???')).toHaveLength(6);
   await game.advance(3000);
   expect((await game.click('Back')).scenes).toEqual(['Pause']);
   const after = (await game.click('Back to the game')).river;
@@ -51,7 +51,7 @@ test('menu/collection:r3s1#gdd3r menu/collection:r3s2#kt946 wonderland/health:r3
   if (talk === null) throw new Error('this is not the caterpillar');
   expect(talk.choices).toEqual(['go on']);
   const { tea } = await game.continueAt('tea', 2500, { found: ['dr47', 'shoe'], off: ['dr47'] });
-  expect(tea).toMatchObject({ hp: 3 });
+  expect(tea).toMatchObject({ hp: 2 });
 });
 
 test('menu/collection:r3s1#gdd3r the mouse switches off and on', async ({ game }) => {

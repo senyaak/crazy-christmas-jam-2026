@@ -1,13 +1,15 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { Bowl, Outcome, type Pea, PEAS_TO_SORT, Sorting, WAITING } from '../cellar/Sorting';
-import { Checkpoint, reach } from '../save';
+import { Checkpoint, Collectable, hasFound, keep, reach } from '../save';
 import { lineLength, playEffect, speak } from '../sound/effects';
 import { fadeOutMusic, playMusic } from '../sound/music';
 import { spokenFile } from '../sound/voices';
 import { Line } from '../story/stories';
 import { Stage } from '../stages';
 import { onLanguageChange, texts } from '../text/language';
+import { CollectableIcon } from '../ui/CollectableIcon';
+import { Note, NotePlace } from '../ui/Note';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Panel } from '../ui/Panel';
 import { Subtitle } from '../ui/Subtitle';
@@ -29,6 +31,9 @@ const BOWL_X: Record<Bowl, number> = { [Bowl.Good]: 130, [Bowl.Bad]: GAME_WIDTH 
 const BOWL_COLOUR: Record<Bowl, number> = { [Bowl.Good]: 0x3f9a34, [Bowl.Bad]: 0x7a3a3a };
 const PATIENCE = { y: 346, width: 100 };
 
+/** A click so near to a golden pea keeps it. */
+const PEA_REACH = 34;
+
 const ELFOS = { x: 330, y: 292, scale: 3 };
 const WALK_SPEED = 75;
 const ROLL_MS = 2600;
@@ -49,6 +54,7 @@ export interface CellarSnapshot {
   sorted: number;
   /** The bowl of the pea that is to be sorted. */
   pea: Bowl;
+  isGolden: boolean;
   elfosX: number;
 }
 
@@ -66,6 +72,8 @@ export class CellarScene extends Phaser.Scene {
   private count!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
   private panel!: Panel;
+  private icon!: CollectableIcon;
+  private found!: Note;
   private subtitle!: Subtitle;
   private told: Line | null = null;
   private tellingFor = 0;
@@ -78,13 +86,13 @@ export class CellarScene extends Phaser.Scene {
   }
 
   snapshot(): CellarSnapshot {
-    return { phase: this.phase, sorted: this.sorting.sorted, pea: this.sorting.peas[0].bowl, elfosX: this.elfos.x };
+    return { phase: this.phase, sorted: this.sorting.sorted, pea: this.sorting.peas[0].bowl, isGolden: this.sorting.peas[0].isGolden, elfosX: this.elfos.x };
   }
 
   create(): void {
     reach(Checkpoint.Cellar);
     this.phase = CellarPhase.HowTo;
-    this.sorting = new Sorting(Phaser.Math.RND);
+    this.sorting = new Sorting(Phaser.Math.RND, !hasFound(Collectable.Pea));
     this.cameras.main.fadeIn(500);
     playMusic(this, Asset.CellarMusic);
 
@@ -97,6 +105,8 @@ export class CellarScene extends Phaser.Scene {
     this.hint = this.add.text(GAME_WIDTH / 2, 40, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5, 0).setStroke(Colour.Night, 6).setDepth(5);
     this.panel = new Panel(this, 10);
     this.subtitle = new Subtitle(this, 9);
+    this.icon = new CollectableIcon(this, Collectable.Pea);
+    this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.showTexts();
     this.showPeas();
     this.tell(Line.Cellar);
@@ -107,6 +117,7 @@ export class CellarScene extends Phaser.Scene {
     });
     onKey(this, [KeyName.A, KeyName.Left], () => this.sort(Bowl.Good));
     onKey(this, [KeyName.D, KeyName.Right], () => this.sort(Bowl.Bad));
+    onKey(this, [KeyName.S, KeyName.Down], () => this.pocket());
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.begin());
     onKey(this, KeyName.Escape, () => pause(this));
     showStage(this, Stage.Cellar);
@@ -114,6 +125,7 @@ export class CellarScene extends Phaser.Scene {
     this.goesLeft = holdKeys(this, [KeyName.A, KeyName.Left]);
     this.input.on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
       if (this.phase === CellarPhase.HowTo) this.begin();
+      else if (Phaser.Math.Distance.Between(pointer.x, pointer.y, HAND.x, HAND.y) < PEA_REACH && this.pocket()) return;
       else this.sort(pointer.x < GAME_WIDTH / 2 ? Bowl.Good : Bowl.Bad);
     });
   }
@@ -178,6 +190,21 @@ export class CellarScene extends Phaser.Scene {
     this.settle(this.sorting.peas[0], this.sorting.sort(bowl), bowl);
   }
 
+  /** The golden pea goes into his pocket. Tells whether it was one. */
+  private pocket(): boolean {
+    if (this.phase !== CellarPhase.Sorting) return false;
+    const [pea] = this.sorting.peas;
+    if (!this.sorting.pocket()) return false;
+    keep(Collectable.Pea);
+    playEffect(this, Asset.Won);
+    const flying = this.add.image(HAND.x, HAND.y, peaTexture(this, pea)).setScale(2).setDepth(5);
+    this.tweens.add({ targets: flying, y: GAME_HEIGHT + 30, duration: 380, ease: 'Back.easeIn', onComplete: () => flying.destroy() });
+    this.found.show();
+    this.icon.fill();
+    this.showPeas();
+    return true;
+  }
+
   /** Shows what became of a pea; without a bowl it has waited too long. */
   private settle(pea: Pea, outcome: Outcome | null, bowl: Bowl | null): void {
     if (outcome === null) return;
@@ -205,7 +232,7 @@ export class CellarScene extends Phaser.Scene {
     this.tell(Line.Pea);
     this.hand.setVisible(false);
     this.tweens.add({ targets: this.table, y: GAME_HEIGHT - TABLE_TOP, duration: 600, ease: 'Quad.easeIn' });
-    const pea = this.add.image(ELFOS.x + 30, 240, peaTexture(this, { bowl: Bowl.Good, look: 0 })).setDepth(2);
+    const pea = this.add.image(ELFOS.x + 30, 240, peaTexture(this, { bowl: Bowl.Good, look: 0, isGolden: false })).setDepth(2);
     this.tweens.add({ targets: pea, y: ELFOS.y - 10, duration: 700, ease: 'Bounce.easeOut' });
     this.tweens.add({
       targets: pea,

@@ -3,6 +3,8 @@ export enum Milestone {
   Ready = 'ready',
   /** The browser lets the game be heard: it does not before the first gesture. */
   SoundOn = 'soundOn',
+  /** The voices of another language, which the player has chosen, are there. */
+  Voices = 'voices',
   /** Something was reported as a failure. */
   Failed = 'failed',
 }
@@ -10,6 +12,7 @@ export enum Milestone {
 export interface MilestonePayloads {
   [Milestone.Ready]: undefined;
   [Milestone.SoundOn]: undefined;
+  [Milestone.Voices]: undefined;
   [Milestone.Failed]: string;
 }
 

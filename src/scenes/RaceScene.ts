@@ -8,6 +8,9 @@ import { StoryKey } from '../story/stories';
 import { onLanguageChange, texts } from '../text/language';
 import { Bubble, Tail } from '../ui/Bubble';
 import { KeyName, onKey } from '../ui/onKey';
+import { CollectableIcon } from '../ui/CollectableIcon';
+import { Note, NotePlace } from '../ui/Note';
+import { Collectable, hasFound, keep } from '../save';
 import { Panel } from '../ui/Panel';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 import { SceneKey } from './keys';
@@ -89,6 +92,8 @@ export class RaceScene extends Phaser.Scene {
   private bars!: Record<'you' | 'fans', { label: Phaser.GameObjects.Text; fill: Phaser.GameObjects.Rectangle }>;
   private cheerHint!: Phaser.GameObjects.Text;
   private panel!: Panel;
+  private icon!: CollectableIcon;
+  private found!: Note;
   /** What is shown while the reindeer ask, and what on the home stretch. */
   private answerParts: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text)[] = [];
   private cheerParts: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text)[] = [];
@@ -110,6 +115,8 @@ export class RaceScene extends Phaser.Scene {
     this.complaint = new Bubble(this, Tail.Down, 5);
     this.shouted = new Bubble(this, Tail.Down, 5);
     this.panel = new Panel(this, 10);
+    this.icon = new CollectableIcon(this, Collectable.Antlers);
+    this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.showTexts();
     this.place();
     playAmbience(this, Asset.Crowd);
@@ -358,6 +365,11 @@ export class RaceScene extends Phaser.Scene {
   private end(): void {
     this.phase = RacePhase.Over;
     this.lockedFor = RESULT_LOCK_MS;
+    if (this.race.winner === this.race.own && !hasFound(Collectable.Antlers)) {
+      keep(Collectable.Antlers);
+      this.found.show();
+      this.icon.fill();
+    }
     playEffect(this, this.race.winner === this.race.own ? Asset.Won : Asset.Bad);
     this.showPanel();
   }

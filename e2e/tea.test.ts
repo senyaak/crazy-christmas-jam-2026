@@ -420,7 +420,7 @@ test('wonderland/tea:r9s2#kbt4w the golden acorn behind the leaves is kept', asy
   // The whole way up, move by move: with other tests beside it it takes all the time that a test has
   test.slow();
   // With what he can have found before
-  await game.continueAt('tea', 1500, { found: ['dr47', 'shoe'] });
+  await game.continueAt('tea', 1500, { found: ['antlers', 'dr47', 'shoe'] });
   const climber = new Climber([...CROWN.filter(({ from }) => from < NOOK.from), { ...NOOK, from: GOLDEN.x - 15, to: GOLDEN.x + 15 }]);
   let state = teaOf(await game.advance());
   expect(state.golden).not.toBe(null);
@@ -441,8 +441,8 @@ test('wonderland/tea:r9s2#kbt4w the golden acorn behind the leaves is kept', asy
   }
   expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
   const save = await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'));
-  expect(save).toContain('"found":["dr47","shoe","acorn"]');
-  expect(teaOf(await game.continueAt('tea', 1500, { found: ['acorn'] })).golden).not.toBe(null);
+  expect(save).toContain('"found":["antlers","dr47","shoe","acorn"]');
+  expect(teaOf(await game.continueAt('tea', 1500, { found: ['antlers', 'acorn'] })).golden).not.toBe(null);
 });
 
 test('wonderland/tea:r9s3#z8539 the golden acorn gives a cell back, and a new one the first time', () => {

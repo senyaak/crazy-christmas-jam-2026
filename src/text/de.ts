@@ -37,6 +37,10 @@ export const de: Texts = {
     [Line.Epilogue5]: 'Er ging in die Werkstatt und baute kleine Rudolphs. Mit roten Nasen!',
     [Line.Epilogue6]: 'Damit jedes Kind seine eigene Hoffnung hat.',
     [Line.Epilogue7]: 'Frohe Weihnachten! Und den Pflaumensaft? Den trank er trotzdem. Nach der Arbeit.',
+    [Line.Crown]: 'Elfos hat gewonnen! Und die Krone der Königin gehörte ihm.',
+    [Line.Secret1]: 'Und Elfos wurde der Herrscher des Wunderlands.',
+    [Line.Secret2]: 'Aber er vergaß nicht, was ihm in schweren Zeiten geholfen hatte.',
+    [Line.Secret3]: 'Und seitdem helfen die Bewohner des Wunderlands dem Weihnachtsmann, Spielzeug zu bauen.',
   },
   menu: {
     items: {
@@ -71,6 +75,7 @@ export const de: Texts = {
       [MenuItem.Roses]: 'Die Rosen',
       [MenuItem.Cards]: 'Die Karten der Königin',
       [MenuItem.Epilogue]: 'Epilog',
+      [MenuItem.Secret]: 'Geheimes Ende',
       [MenuItem.Resume]: 'Zurück zum Spiel',
       [MenuItem.ToMenu]: 'Zum Menü',
     },
@@ -79,10 +84,13 @@ export const de: Texts = {
     levels: 'Level',
     collection: {
       things: {
+        [Collectable.Antlers]: { name: 'Goldenes Geweih', about: 'Es wächst nach. Wahrscheinlich.' },
+        [Collectable.Pea]: { name: 'Goldene Erbse', about: 'Eine hat er doch behalten.' },
         [Collectable.Dr47]: { name: 'DR-47', about: 'Das Assassinenschloss.' },
         [Collectable.Shoe]: { name: 'Alices Schuh', about: 'Den hat sie doch gar nicht verloren...' },
         [Collectable.Acorn]: { name: 'Hörnchens Nüsse', about: 'Armer Kerl. Wo wohl die zweite ist?' },
         [Collectable.Marbles]: { name: 'Katzenmurmeln', about: 'Und wo ist das Lächeln hin?' },
+        [Collectable.Crown]: { name: 'Krone der Königin', about: 'Sie war ihr sowieso zu eng.' },
       },
       missing: 'Noch nicht gefunden',
       achievements: {

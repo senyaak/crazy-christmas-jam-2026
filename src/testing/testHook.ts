@@ -5,10 +5,11 @@ import { BoothScene } from '../scenes/BoothScene';
 import { CellarScene, type CellarSnapshot } from '../scenes/CellarScene';
 import { StagesScene } from '../scenes/StagesScene';
 import { CollectionScene } from '../scenes/CollectionScene';
-import { CreditsScene } from '../scenes/CreditsScene';
 import { DoorScene, type DoorSnapshot } from '../scenes/DoorScene';
 import { LandingScene, type LandingSnapshot } from '../scenes/LandingScene';
 import { LevelsScene } from '../scenes/LevelsScene';
+import { SceneKey } from '../scenes/keys';
+import { open } from '../scenes/open';
 import { MenuScene } from '../scenes/MenuScene';
 import { PauseScene } from '../scenes/PauseScene';
 import { PitScene, type PitSnapshot } from '../scenes/PitScene';
@@ -84,9 +85,13 @@ export interface TestHook {
   failed(): Promise<string>;
   /** Resolves when the browser lets the game be heard. */
   soundOn(): Promise<void>;
+  /** Resolves when the voices of the first other language are loaded. */
+  voices(): Promise<void>;
   /** Runs game time forward by hand, in 1/60 s steps, and returns the state after. */
   advance(ms: number): GameSnapshot;
   state(): GameSnapshot;
+  /** Goes to a screen at once. */
+  show(scene: SceneKey): void;
   /** The mean brightness, 0 to 255, of a band of the picture; heights are in game pixels. */
   brightness(top: number, height: number): number;
   /** How many different frames each walk of Elfos has. */
@@ -140,7 +145,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
         const { centerX, centerY } = text.getBounds();
         return { text: text.text, x: centerX, y: centerY };
       });
-    const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof StagesScene || scene instanceof CreditsScene || scene instanceof CollectionScene || scene instanceof LevelsScene || scene instanceof PauseScene);
+    const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof StagesScene || scene instanceof CollectionScene || scene instanceof LevelsScene || scene instanceof PauseScene);
     const pit = scenes.find((scene) => scene instanceof PitScene);
     const music = game.sound.get<Phaser.Sound.WebAudioSound>(Asset.MenuMusic);
     const story = scenes.find((scene) => scene instanceof StoryScene);
@@ -202,11 +207,30 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     }),
     failed: () => milestones.when(Milestone.Failed),
     soundOn: () => milestones.when(Milestone.SoundOn),
+    async voices() {
+      let loaded = false;
+      const done = milestones.when(Milestone.Voices).then(() => {
+        loaded = true;
+      });
+      // The loader asks for its next files only when the game runs
+      const run = (): void => {
+        if (loaded) return;
+        step();
+        requestAnimationFrame(run);
+      };
+      run();
+      await done;
+    },
     advance(ms) {
       for (let t = 0; t < ms; t += STEP_MS) step();
       return state();
     },
     state,
+    show(scene) {
+      const now = game.scene.getScenes(true).find(({ sys }) => sys.settings.key !== SceneKey.SoundButtons && sys.settings.key !== SceneKey.Pit);
+      if (now === undefined) throw new Error('there is no screen to leave');
+      open(now, scene);
+    },
     brightness(top, height) {
       // WebGL keeps the picture only until the browser shows it: draw it anew and copy it at once
       step();

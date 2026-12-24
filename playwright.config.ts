@@ -5,8 +5,8 @@ const url = 'http://localhost:5199';
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  // All of them load the game from one server: more at once only wait for each other
-  workers: 5,
+  // The PC is in use while they run: more browsers take the whole processor
+  workers: 2,
   // The only timeout: a bug guard for a promise that never settles, not a way to wait
   timeout: 30_000,
   use: { baseURL: url, viewport: { width: 1280, height: 720 } },

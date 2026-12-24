@@ -36,6 +36,7 @@ export enum MenuItem {
   Roses = 'roses',
   Cards = 'cards',
   Epilogue = 'epilogue',
+  Secret = 'secret',
   Resume = 'resume',
   ToMenu = 'toMenu',
 }

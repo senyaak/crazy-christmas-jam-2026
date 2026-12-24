@@ -55,7 +55,9 @@ test('sound:r5s1#sp2fr the buttons are on every screen', async ({ game }) => {
   expect((await game.advance()).soundButtons).toHaveLength(3);
   const credits = await game.click('Credits');
   expect(credits.scenes).toContain('Credits');
-  expect((await game.clickSoundButton('music')).music.mute).toBe(true);
+  const off = await game.clickSoundButton('music');
+  expect(soundButton(off, 'music').on).toBe(false);
+  expect(off.audible).not.toContain('credits-music');
   await game.press('Escape');
   await game.click('New game');
   const playing = await game.advance(2500);

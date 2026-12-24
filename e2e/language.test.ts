@@ -13,6 +13,7 @@ test('language:r1s1#vkd2r language:r2s1#w944m language:r2s2#wfw6h a flag chooses
   expect(russian.audible).toContain('intro-1-en');
   expect(russian.audible).not.toContain('intro-1-ru');
 
+  await game.page.evaluate(() => window.gameTest.voices());
   const next = await game.press('Space');
   expect(next.audible).toContain('intro-2-ru');
   expect(next.audible).not.toContain('intro-1-en');
@@ -26,8 +27,8 @@ test('language:r1s3#ss357 the menu, the stages and the credits change with the f
   for (const words of ['Новая игра', 'Продолжить', 'Стейджи', 'Титры', 'Выход', 'Тех. информация']) expect(hasText(menu, words)).toBe(true);
   expect(hasText(menu, 'Credits')).toBe(false);
   await game.click('Титры');
-  expect(hasText(await game.advance(), 'Эту игру сделал ИИ.')).toBe(true);
-  expect(hasText(await game.clickFlag('de'), 'Dieses Spiel hat eine KI gemacht.')).toBe(true);
+  expect(hasText(await game.advance(8000), 'Эту игру сделал ИИ')).toBe(true);
+  expect(hasText(await game.clickFlag('de'), 'Dieses Spiel hat eine KI gemacht')).toBe(true);
   await game.press('Escape');
   await game.click('Stages');
   expect(hasText(await game.advance(), '3. Der Fluss')).toBe(true);

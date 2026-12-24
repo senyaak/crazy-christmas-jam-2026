@@ -27,6 +27,8 @@ const LOOKS: Record<Bowl, readonly [Look, Look]> = {
   ],
 };
 
+const GOLDEN: Look = { body: '#ffd23f', shade: '#e09a1c', shine: '#ffffff', spots: [], dents: [], spot: '' };
+
 function draw(context: CanvasRenderingContext2D, look: Look): void {
   const inside = (x: number, y: number, radius: number): boolean => {
     const middle = (PEA_SIZE - 1) / 2;
@@ -46,12 +48,12 @@ function draw(context: CanvasRenderingContext2D, look: Look): void {
 }
 
 /** The key of the picture of a pea, which is drawn at its first use. */
-export function peaTexture(scene: Phaser.Scene, { bowl, look }: Pea): string {
-  const key = `pea-${bowl}-${look}`;
+export function peaTexture(scene: Phaser.Scene, { bowl, look, isGolden }: Pea): string {
+  const key = isGolden ? 'pea-golden' : `pea-${bowl}-${look}`;
   if (scene.textures.exists(key)) return key;
   const canvas = scene.textures.createCanvas(key, PEA_SIZE, PEA_SIZE);
   if (canvas === null) throw new Error(`cannot create the texture ${key}`);
-  draw(canvas.context, LOOKS[bowl][look]);
+  draw(canvas.context, isGolden ? GOLDEN : LOOKS[bowl][look]);
   canvas.refresh();
   return key;
 }

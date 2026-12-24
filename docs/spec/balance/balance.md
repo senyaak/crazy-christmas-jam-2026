@@ -33,7 +33,7 @@ File: `src/health.ts`
 
 | Number | Value | What it is | Decided by | Why |
 |---|---|---|---|---|
-| `START_HP` | `2` | cells of health at the start | Senyaak | every collectable that is found gives one more |
+| `START_HP` | `1` | cells of health at the start | Senyaak | every collectable that is found gives one more |
 
 ### The peas in the cellar
 
@@ -43,6 +43,7 @@ File: `src/cellar/Sorting.ts`
 |---|---|---|---|---|
 | `PEAS_TO_SORT` | `24` | peas to sort | Claude | a first guess |
 | `PATIENCE_MS` | `{ first: 2800, last: 1000 }` | how long the first pea waits, and the last | Claude | it gets faster to the end |
+| `GOLDEN_AFTER` | `{ min: 7, max: 11 }` | after how many peas a golden one comes, again and again | Claude | two or three chances in a game |
 
 ### The river
 
@@ -154,3 +155,5 @@ Newest last. Taken from the history of the code until 2026-12-24.
 | 2026-12-24 | how the owl hides and glares | `2.4` and `1.3` → `1.2` and `0.85` seconds | Senyaak | the fight was too easy; the numbers are Claude's |
 | 2026-12-24 | `JUMP` in the oak | `445` → `465` → `445` | Senyaak | Claude raised it because two ledges were too high; the ledges were lowered instead |
 | 2026-12-24 | `ANSWERED` | `23` → `42` | Claude | since everybody is heard to the end there are about half as many questions. In 300 simulated races with long lines a perfect player won 51 % before and 88 % after, a good one 21 % and 50 %, a slow one 0 % and 1 %, and whoever only watches 0 % both times |
+| 2026-12-24 | `START_HP` | `2` → `1` | Senyaak | the golden antlers and the golden pea are two more cells to be won before Wonderland |
+| 2026-12-24 | `GOLDEN_AFTER` | new | Claude | the golden pea is Senyaak's |

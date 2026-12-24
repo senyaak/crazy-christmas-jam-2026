@@ -33,6 +33,10 @@ export enum Line {
   Epilogue5 = 'epilogue-5',
   Epilogue6 = 'epilogue-6',
   Epilogue7 = 'epilogue-7',
+  Crown = 'crown',
+  Secret1 = 'secret-1',
+  Secret2 = 'secret-2',
+  Secret3 = 'secret-3',
 }
 
 export enum StoryKey {
@@ -42,6 +46,8 @@ export enum StoryKey {
   Hollow = 'hollow',
   Roses = 'roses',
   Epilogue = 'epilogue',
+  /** Instead of the epilogue, when everything has been found. */
+  Secret = 'secret',
 }
 
 /** What else happens while a frame is seen. */
@@ -60,6 +66,10 @@ export enum Beat {
   /** The cards line up. */
   March = 'march',
   Smokes = 'smokes',
+  /** The earth shakes, and all that he has found flies around Elfos. */
+  Chaos = 'chaos',
+  /** He is golden. */
+  Super = 'super',
 }
 
 export interface Frame {
@@ -124,7 +134,11 @@ export const STORIES: Record<StoryKey, Story> = {
     next: SceneKey.Cards,
   },
   [StoryKey.Epilogue]: {
-    frames: [Line.Epilogue1, Line.Epilogue2, Line.Epilogue3, Line.Epilogue4, Line.Epilogue5, Line.Epilogue6, Line.Epilogue7].map(withOwnPicture),
+    frames: [Line.Crown, Line.Epilogue1, Line.Epilogue2, Line.Epilogue3, Line.Epilogue4, Line.Epilogue5, Line.Epilogue6, Line.Epilogue7].map(withOwnPicture),
+    next: SceneKey.ToBeContinued,
+  },
+  [StoryKey.Secret]: {
+    frames: [withOwnPicture(Line.Crown), silent('secret-glow', Beat.Chaos), silent('secret-super', Beat.Super), ...[Line.Secret1, Line.Secret2, Line.Secret3].map(withOwnPicture)],
     next: SceneKey.ToBeContinued,
   },
 };

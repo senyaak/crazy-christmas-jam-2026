@@ -37,6 +37,10 @@ export const en: Texts = {
     [Line.Epilogue5]: 'He went to the workshop, and began to make little Rudolphs. With red noses!',
     [Line.Epilogue6]: 'So that every child would have some hope of its own.',
     [Line.Epilogue7]: 'Merry Christmas! And the plum juice? He drank it all the same. After work.',
+    [Line.Crown]: 'Elfos won! And the crown of the Queen was his.',
+    [Line.Secret1]: 'And Elfos became the ruler of Wonderland.',
+    [Line.Secret2]: 'But he did not forget what had helped him through his troubles.',
+    [Line.Secret3]: 'And ever since, the people of Wonderland have helped Santa to make toys.',
   },
   menu: {
     items: {
@@ -71,6 +75,7 @@ export const en: Texts = {
       [MenuItem.Roses]: 'The roses',
       [MenuItem.Cards]: 'The cards of the Queen',
       [MenuItem.Epilogue]: 'Epilogue',
+      [MenuItem.Secret]: 'Secret ending',
       [MenuItem.Resume]: 'Back to the game',
       [MenuItem.ToMenu]: 'Quit to the menu',
     },
@@ -79,10 +84,13 @@ export const en: Texts = {
     levels: 'Levels',
     collection: {
       things: {
+        [Collectable.Antlers]: { name: 'Golden antlers', about: 'He will grow new ones. Probably.' },
+        [Collectable.Pea]: { name: 'Golden pea', about: 'He kept one after all.' },
         [Collectable.Dr47]: { name: 'DR-47', about: 'The assassin lock.' },
         [Collectable.Shoe]: { name: "Alice's shoe", about: 'But she never lost it...' },
         [Collectable.Acorn]: { name: "Chipmunk's nuts", about: 'Poor fellow. And where is the other one?' },
         [Collectable.Marbles]: { name: "Cat's marbles", about: 'And where did the smile go?' },
+        [Collectable.Crown]: { name: 'Queen\'s crown', about: 'It was too tight for her anyway.' },
       },
       missing: 'Not found yet',
       achievements: {

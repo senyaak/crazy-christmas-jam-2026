@@ -104,7 +104,7 @@ test('wonderland/door:r2s1#wkm8e wonderland/door:r2s2#jb45x wonderland/door:r4s3
   await game.press('Enter');
   expect(doorOf(await game.press('Enter')).phase).toBe('opening');
   expect((await game.advance(6000)).scenes).toEqual(['River']);
-  expect(await saved(game)).toMatchObject({ checkpoint: 'river', found: [] });
+  expect(await saved(game)).toMatchObject({ checkpoint: 'river', found: ['antlers'] });
 });
 
 test('wonderland/door:r2s4#c9z6z DR-47 remembers every slap', async ({ game }) => {
@@ -176,7 +176,7 @@ async function takeAlong(game: Game, code: string): Promise<void> {
   await game.press('Enter');
   expect(hasText(await game.advance(2000), 'Collectable found')).toBe(true);
   expect((await game.advance(6000)).scenes).toEqual(['River']);
-  expect(await saved(game)).toMatchObject({ checkpoint: 'river', found: ['dr47'] });
+  expect(await saved(game)).toMatchObject({ checkpoint: 'river', found: ['antlers', 'dr47'] });
 }
 
 test('wonderland/door:r4s1#a3vgq the code of the owner takes DR-47 along', async ({ game }) => {

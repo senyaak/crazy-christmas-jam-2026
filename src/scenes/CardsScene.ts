@@ -1,13 +1,15 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { type Card, CardGame, CardsEvent, type Happening, Rank, Side, type Suit } from '../cards/CardGame';
-import { Checkpoint, reach } from '../save';
+import { Checkpoint, Collectable, hasFound, keep, reach } from '../save';
 import { playEffect } from '../sound/effects';
 import { fadeOutMusic, playMusic } from '../sound/music';
 import { LAID, say, Voice, WAITS, WANTS } from '../sound/voices';
 import { Stage } from '../stages';
 import { onLanguageChange, texts } from '../text/language';
 import type { Texts } from '../text/texts';
+import { CollectableIcon } from '../ui/CollectableIcon';
+import { Note, NotePlace } from '../ui/Note';
 import { Bubble } from '../ui/Bubble';
 import { CardSoldier } from '../ui/CardSoldier';
 import { RulesTable } from '../ui/RulesTable';
@@ -40,6 +42,7 @@ const ENDS_MS = 3400;
 const BEAT = { every: 22, first: 500, hits: 170 };
 const HINT_MS = 9000;
 const RED = 0xd83030;
+const CROWN = { x: 615, y: 25 };
 
 type Said = (from: Texts['cards']) => string;
 
@@ -72,6 +75,8 @@ export class CardsScene extends Phaser.Scene {
   private ranks!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
   private suits!: SuitChoice;
+  private icon!: CollectableIcon;
+  private found!: Note;
   private rules!: RulesTable;
   /** The suit that is asked for, at the pile. */
   private wish: Phaser.GameObjects.Image | null = null;
@@ -125,6 +130,8 @@ export class CardsScene extends Phaser.Scene {
     this.wish = null;
     this.suits = new SuitChoice(this, DEPTH.words, (suit) => this.name(suit));
     this.rules = new RulesTable(this, DEPTH.words);
+    this.icon = new CollectableIcon(this, Collectable.Crown, { ...CROWN, depth: DEPTH.words });
+    this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.place(0);
     this.write();
     this.listen();
@@ -392,6 +399,11 @@ export class CardsScene extends Phaser.Scene {
       return;
     }
     reach(Checkpoint.End);
+    if (!hasFound(Collectable.Crown)) {
+      keep(Collectable.Crown);
+      this.found.show();
+      this.icon.fill();
+    }
     playEffect(this, Asset.Won);
     this.shout(({ wrong }) => wrong, Voice.QueenWrong);
     this.time.delayedCall(ENDS_MS, () => fadeTo(this, SceneKey.Epilogue, { ms: 1200, colour: [255, 255, 255] }));

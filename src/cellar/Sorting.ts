@@ -14,6 +14,8 @@ export interface Pea {
   bowl: Bowl;
   /** Which of the pictures of its kind. */
   look: 0 | 1;
+  /** Elfos can keep it for himself. */
+  isGolden: boolean;
 }
 
 export interface Random {
@@ -26,6 +28,8 @@ export const PEAS_TO_SORT = 24;
 export const WAITING = 5;
 /** How long a pea waits to be sorted: the first one, and the last. */
 const PATIENCE_MS = { first: 2800, last: 1000 };
+/** After so many peas comes a golden one, and again and again until he keeps it. */
+const GOLDEN_AFTER = { min: 7, max: 11 };
 
 export class Sorting {
   /** The first one is to be sorted, the others come after it. */
@@ -34,7 +38,10 @@ export class Sorting {
   /** How long the first pea still waits, in ms. */
   left = PATIENCE_MS.first;
 
-  constructor(private readonly random: Random) {
+  private untilGolden: number;
+
+  constructor(private readonly random: Random, private hasGolden: boolean) {
+    this.untilGolden = random.between(GOLDEN_AFTER.min, GOLDEN_AFTER.max);
     this.peas = Array.from({ length: WAITING + 1 }, () => this.pick());
   }
 
@@ -59,6 +66,16 @@ export class Sorting {
     return this.finish(this.peas[0].bowl === bowl ? Outcome.Right : Outcome.Wrong);
   }
 
+  /** Elfos keeps the golden pea, which counts for nothing. False when it is another one. */
+  pocket(): boolean {
+    if (this.done || !this.peas[0].isGolden) return false;
+    this.hasGolden = false;
+    this.peas.shift();
+    this.peas.push(this.pick());
+    this.left = this.patience;
+    return true;
+  }
+
   /** A mistake costs a pea that was sorted. */
   private finish(outcome: Outcome): Outcome {
     this.sorted = Math.max(0, this.sorted + (outcome === Outcome.Right ? 1 : -1));
@@ -69,6 +86,11 @@ export class Sorting {
   }
 
   private pick(): Pea {
-    return { bowl: this.random.between(0, 1) === 0 ? Bowl.Good : Bowl.Bad, look: this.random.between(0, 1) === 0 ? 0 : 1 };
+    this.untilGolden -= 1;
+    if (this.hasGolden && this.untilGolden <= 0) {
+      this.untilGolden = this.random.between(GOLDEN_AFTER.min, GOLDEN_AFTER.max);
+      return { bowl: Bowl.Good, look: 0, isGolden: true };
+    }
+    return { isGolden: false, bowl: this.random.between(0, 1) === 0 ? Bowl.Good : Bowl.Bad, look: this.random.between(0, 1) === 0 ? 0 : 1 };
   }
 }

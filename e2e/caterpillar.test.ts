@@ -33,7 +33,7 @@ async function saysBatman(game: Game): Promise<CaterpillarSnapshot> {
 }
 
 test('wonderland/caterpillar:r2s1#j54jz menu/collection:r1s3#c45my save:r1s2#xwr8q DR-47 is sent to attack her, and respects him no more', async ({ game }) => {
-  await game.continueAt('caterpillar', 5000, { found: ['dr47'] });
+  await game.continueAt('caterpillar', 5000, { found: ['antlers', 'dr47'] });
   expect(await saysBatman(game)).toMatchObject({ passage: 'Batman', choices: ['DR-47, attack!'] });
   await game.press('Enter');
   const state = await game.advance(1500);
@@ -50,7 +50,7 @@ test('wonderland/caterpillar:r2s1#j54jz menu/collection:r1s3#c45my save:r1s2#xwr
 });
 
 test('wonderland/caterpillar:r2s2#bq2hh the second time there is no note', async ({ game }) => {
-  await game.continueAt('caterpillar', 5000, { found: ['dr47'], achievements: ['lock-respect'] });
+  await game.continueAt('caterpillar', 5000, { found: ['antlers', 'dr47'], achievements: ['lock-respect'] });
   await saysBatman(game);
   await game.press('Enter');
   const state = await game.advance(1500);

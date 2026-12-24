@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { Asset, SOUND_BUTTON } from '../assets';
 import { applyLasting } from '../sound/effects';
+import { Milestone, milestones } from '../milestones';
 import { loadSpoken } from '../sound/voices';
 import { applyMusicSetting } from '../sound/music';
 import { applyVolume, isOn, setOn, SoundKind } from '../sound/settings';
@@ -99,6 +100,7 @@ export class SoundButtonsScene extends Phaser.Scene {
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
       reportFailure(`loading ${file.key}`, `cannot load ${String(file.url)}`);
     });
+    this.load.on(Phaser.Loader.Events.COMPLETE, () => milestones.emit(Milestone.Voices, undefined));
     onLanguageChange(this, () => {
       loadSpoken(this, language());
       this.load.start();

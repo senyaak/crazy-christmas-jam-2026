@@ -37,6 +37,10 @@ export const ru: Texts = {
     [Line.Epilogue5]: 'Он пошёл в мастерскую и стал делать маленьких Рудольфов. С красными носами!',
     [Line.Epilogue6]: 'Чтобы у каждого ребёнка была своя надежда.',
     [Line.Epilogue7]: 'С Рождеством! А сливовый сок он всё-таки выпил. После работы.',
+    [Line.Crown]: 'Эльфос победил! И корона Королевы досталась ему.',
+    [Line.Secret1]: 'И стал Эльфос правителем Страны чудес.',
+    [Line.Secret2]: 'Но он не забыл, что помогло ему преодолеть трудности.',
+    [Line.Secret3]: 'И жители Страны чудес с тех пор стали помогать Санте делать игрушки.',
   },
   menu: {
     items: {
@@ -71,6 +75,7 @@ export const ru: Texts = {
       [MenuItem.Roses]: 'Розы',
       [MenuItem.Cards]: 'Карты Королевы',
       [MenuItem.Epilogue]: 'Эпилог',
+      [MenuItem.Secret]: 'Секретная концовка',
       [MenuItem.Resume]: 'Вернуться к игре',
       [MenuItem.ToMenu]: 'Выйти в меню',
     },
@@ -79,10 +84,13 @@ export const ru: Texts = {
     levels: 'Уровни',
     collection: {
       things: {
+        [Collectable.Antlers]: { name: 'Золотые рога', about: 'Олень ещё отрастит. Наверное.' },
+        [Collectable.Pea]: { name: 'Золотая горошина', about: 'Одну он всё-таки припрятал.' },
         [Collectable.Dr47]: { name: 'DR-47', about: 'Замок-ассасин.' },
         [Collectable.Shoe]: { name: 'Башмачок Алисы', about: 'Она же его не теряла...' },
         [Collectable.Acorn]: { name: 'Орешки бурундука', about: 'Бедняга. Интересно, а где второй?' },
         [Collectable.Marbles]: { name: 'Кошачьи шарики', about: 'А улыбка куда делась?' },
+        [Collectable.Crown]: { name: 'Корона Королевы', about: 'Ей она всё равно жала.' },
       },
       missing: 'Ещё не найдено',
       achievements: {

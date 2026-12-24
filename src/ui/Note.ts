@@ -13,7 +13,8 @@ const HEIGHT = 22;
 const IN_MS = 250;
 const STAYS_MS = 2600;
 const OUT_MS = 500;
-const DEPTH = 30;
+/** Before the giant cards too. */
+const DEPTH = 450;
 
 /** A note that comes and goes: what somebody will remember, or what was found. */
 export class Note {

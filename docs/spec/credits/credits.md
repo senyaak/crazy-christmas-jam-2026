@@ -1,15 +1,15 @@
 # Credits
 
 The jam's rule 7 asks for an AI disclosure inside the game. The credits are it. They go up the screen like those of a film,
-the same ones from the menu and after the end of the game.
+the same ones from the menu and after the end of the game. They MUST be a screen of their own, with snow and with a Christmas track that plays nowhere else.
 
 ## R1. The credits say first of all that AI made the game
 
-The first part MUST say that an AI (Claude, by Anthropic) made the game with Senyaak, the meatbag who typed the prompts, and MUST be on screen
-from the beginning. After it each part of the work MUST have its makers: the design of the game, the story, the levels, the code, the design of the
+The title MUST stand alone in the middle for a moment, and go up before anything else comes from below. The first part MUST say that an AI (Claude, by Anthropic) made the game with Senyaak, the meatbag who typed the prompts.
+After it each part of the work MUST have its makers: the design of the game, the story, the levels, the code, the design of the
 assets, the pictures, the voices, the music and the sounds; every AI model whose output is in the game MUST be named with what it was used for.
 
-- **S1.** `#qp9bf` WHEN the player opens the credits THEN the text names Claude as the maker and Senyaak as the meatbag who wrote the prompts.
+- **S1.** `#qp9bf` WHEN the player opens the credits THEN only the title is there, and the first text after it names Claude as the maker and Senyaak as the meatbag who wrote the prompts.
 - **S2.** `#rby5m` WHEN the credits go on THEN they name the models of the pictures, the voices and the music.
 - **S3.** `#gnx3v` WHEN the credits have come to their end THEN "Made by Senyaak" stays on screen.
 - **S4.** `#tvjm2` WHEN the player holds Space THEN the credits go faster.

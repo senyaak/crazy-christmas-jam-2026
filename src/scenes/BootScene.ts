@@ -47,7 +47,7 @@ export class BootScene extends Phaser.Scene {
     const pictures = Object.values(STORIES).flatMap((story) => story.frames.flatMap(({ picture, dim }) => [picture, dim ?? null]));
     for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, fileUrl(`gen/${picture}.png`));
     loadSpoken(this, language());
-    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic, Asset.JingleMusic, Asset.OakMusic, Asset.BossMusic, Asset.CardsMusic, Asset.RosesMusic, Asset.EpilogueMusic, Asset.EndMusic]) this.load.audio(track, fileUrl(`gen/${track}.mp3`));
+    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic, Asset.JingleMusic, Asset.OakMusic, Asset.BossMusic, Asset.CardsMusic, Asset.RosesMusic, Asset.EpilogueMusic, Asset.CreditsMusic, Asset.SuperMusic]) this.load.audio(track, fileUrl(`gen/${track}.mp3`));
     for (const sound of [Asset.Kettle, Asset.Pop, Asset.Laser]) this.load.audio(sound, fileUrl(`gen/${sound}.mp3`));
     this.load.audio(Asset.MenuMusic, soundUrls('bundle/menu-circus'));
     for (const effect of [

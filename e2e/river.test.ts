@@ -121,7 +121,7 @@ test('wonderland/river:r4s2#gcx8y without the ramps the wave gets him', async ({
 });
 
 test('wonderland/river:r6s1#pjta7 DR-47 speaks from the pocket', async ({ game }) => {
-  const state = await game.continueAt('river', 3300, { found: ['dr47'] });
+  const state = await game.continueAt('river', 3300, { found: ['antlers', 'dr47'] });
   expect(hasText(state, 'Conclusion: I like it.')).toBe(true);
   expect(hasText(await game.advance(5000), 'Conclusion')).toBe(false);
 });
@@ -139,9 +139,9 @@ test('wonderland/river:r7s1#j23e6 wonderland/river:r7s2#y2s5y the shoe of Alice 
   const state = await steer(game, (river) => overRamps(river, river.detour), (river) => river.shoe !== null);
   expect(riverOf(state).shoe).toBeNull();
   expect(hasText(await game.advance(300), 'Collectable found')).toBe(true);
-  expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"found":["shoe"]');
+  expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"found":["antlers","shoe"]');
 
-  expect(riverOf(await game.continueAt('river', 3000, { found: ['shoe'] })).shoe).not.toBeNull();
+  expect(riverOf(await game.continueAt('river', 3000, { found: ['antlers', 'shoe'] })).shoe).not.toBeNull();
 });
 
 test('wonderland/river:r7s3#qth5j the shoe gives a cell back, and a new one the first time', () => {
