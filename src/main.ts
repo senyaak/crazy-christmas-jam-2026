@@ -35,6 +35,7 @@ import { keepSessions } from './session';
 import { Colour, GAME_HEIGHT, GAME_WIDTH } from './view';
 
 function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
+  onlyLeftButton();
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
@@ -55,6 +56,18 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
   });
   keepSessions(game);
   return game;
+}
+
+/** The other buttons of the mouse do nothing in the game, and there is no menu of the browser over it. */
+function onlyLeftButton(): void {
+  window.addEventListener('contextmenu', (event) => event.preventDefault());
+  for (const press of ['mousedown', 'mouseup']) {
+    window.addEventListener(press, (event) => {
+      if (!(event instanceof MouseEvent) || event.button === 0) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { capture: true });
+  }
 }
 
 async function main(): Promise<void> {

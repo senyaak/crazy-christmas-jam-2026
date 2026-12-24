@@ -63,3 +63,17 @@ test('screens:r3s1#ty5er Escape pauses the story while it is still fading in', a
   await game.press('Escape');
   expect((await game.advance(1000)).scenes).toEqual(['Pause']);
 });
+
+test('screens/screens:r4s1#bcvp5 the right button does nothing', async ({ game, page }) => {
+  await game.open();
+  const menu = await game.advance(1000);
+  await page.evaluate(() => {
+    window.addEventListener('contextmenu', (event) => {
+      document.title = event.defaultPrevented ? 'no menu' : 'a menu';
+    });
+  });
+  const { x, y } = await game.locate('Collection');
+  await page.mouse.click(x, y, { button: 'right' });
+  expect((await game.advance(2500)).scenes).toEqual(menu.scenes);
+  expect(await page.title()).toBe('no menu');
+});

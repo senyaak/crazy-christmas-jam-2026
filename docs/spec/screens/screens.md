@@ -19,3 +19,9 @@ sound and the flags work all the time.
 ## R3. A screen can be left as soon as it is there
 
 - **S1.** `#ty5er` WHEN the player presses Escape while the story is still coming out of the white THEN the pause opens.
+
+## R4. Only the left button of the mouse does something
+
+The other buttons MUST do nothing, and the browser MUST NOT show its menu over the game.
+
+- **S1.** `#bcvp5` WHEN the player clicks an item with the right button THEN nothing is chosen, and no menu of the browser comes.
