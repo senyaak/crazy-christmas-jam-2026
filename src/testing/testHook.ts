@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { Milestone, milestones } from '../milestones';
+import { BootScene } from '../scenes/BootScene';
 import { BoothScene } from '../scenes/BoothScene';
 import { CellarScene, type CellarSnapshot } from '../scenes/CellarScene';
 import { StagesScene } from '../scenes/StagesScene';
@@ -88,6 +89,8 @@ export interface TestHook {
   soundOn(): Promise<void>;
   /** Resolves when the voices of the first other language are loaded. */
   voices(): Promise<void>;
+  /** What the screen shows before the game is ready: its words, null until there are letters for them, and the part of the bar that is full. */
+  loading(): { words: string | null; part: number } | null;
   /** Runs game time forward by hand, in 1/60 s steps, and returns the state after. */
   advance(ms: number): GameSnapshot;
   state(): GameSnapshot;
@@ -221,6 +224,11 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       };
       run();
       await done;
+    },
+    loading() {
+      const boot = game.scene.getScenes(false).find((scene) => scene instanceof BootScene);
+      if (boot === undefined || boot.loading === undefined) return null;
+      return { words: boot.loading.words, part: boot.loading.part };
     },
     advance(ms) {
       for (let t = 0; t < ms; t += STEP_MS) step();

@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, BIRD, REINDEER, SMOKER, SOUND_BUTTON } from '../assets';
+import { Loading } from '../ui/Loading';
 import { reportFailure } from '../failures';
 import { fileUrl, soundUrls } from '../files';
 import { loadSpoken } from '../sound/voices';
@@ -17,8 +18,15 @@ const BEYOND_THE_RIVER = [
   Asset.OakLedge, Asset.OakLeaves, Asset.OwlHead, Asset.CardsLawn, Asset.CardsBody, Asset.CardsLegs, Asset.CardHearts, Asset.CardSpades, Asset.CardDiamonds, Asset.CardClubs, Asset.CardBack, Asset.Queen, Asset.OakBed, Asset.OakTable, Asset.OakDresser, Asset.OakArmchair, Asset.OakPortrait, Asset.OakPortrait2, Asset.Cat1, Asset.Cat2, Asset.CatFrame, Asset.CatEyes, Asset.CatSmile,
 ];
 
+const MUSIC = [
+  Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic,
+  Asset.JingleMusic, Asset.OakMusic, Asset.BossMusic, Asset.CardsMusic, Asset.RosesMusic, Asset.EpilogueMusic, Asset.CreditsMusic, Asset.SuperMusic,
+];
+
 /** Loads everything, then opens the menu. */
 export class BootScene extends Phaser.Scene {
+  loading!: Loading;
+
   constructor() {
     super(SceneKey.Boot);
   }
@@ -27,14 +35,15 @@ export class BootScene extends Phaser.Scene {
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
       reportFailure(`loading ${file.key}`, `cannot load ${String(file.url)}`);
     });
+    this.loading = new Loading(this, [...MUSIC, Asset.MenuMusic]);
     this.load.font(FONT, fileUrl('fonts/PressStart2P-Regular.ttf'), 'truetype');
+    this.load.spritesheet(Asset.ElfosFalling, fileUrl('gen/elfos-falling.png'), { frameWidth: 128, frameHeight: 128 });
     this.load.atlas(Asset.Elfos, fileUrl('gen/elfos.png'), fileUrl('gen/elfos.atlas.json'));
     this.load.atlas(Asset.TeaSquirrel, fileUrl('gen/tea-squirrel.png'), fileUrl('gen/tea-squirrel.atlas.json'));
     this.load.spritesheet(Asset.TeaChipmunk, fileUrl('gen/tea-chipmunk.png'), { frameWidth: 72, frameHeight: 56 });
     this.load.animation(Asset.ElfosAnimations, fileUrl('gen/elfos.anims.json'));
     this.load.spritesheet(Asset.ElfosCarrying, fileUrl('gen/elfos-carrying.png'), { frameWidth: 32, frameHeight: 32 });
     this.load.spritesheet(Asset.ElfosPoke, fileUrl('gen/elfos-poke.png'), { frameWidth: 40, frameHeight: 32 });
-    this.load.spritesheet(Asset.ElfosFalling, fileUrl('gen/elfos-falling.png'), { frameWidth: 128, frameHeight: 128 });
     this.load.spritesheet(Asset.SoundButtons, fileUrl('gen/sound-buttons.png'), SOUND_BUTTON);
     this.load.spritesheet(Asset.Caterpillar, fileUrl('gen/caterpillar.png'), SMOKER);
     this.load.spritesheet(Asset.Pelican, fileUrl('gen/pelican.png'), BIRD);
@@ -51,7 +60,7 @@ export class BootScene extends Phaser.Scene {
     const pictures = Object.values(STORIES).flatMap((story) => story.frames.flatMap(({ picture, dim }) => [picture, dim ?? null]));
     for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, fileUrl(`gen/${picture}.png`));
     loadSpoken(this, language());
-    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic, Asset.JingleMusic, Asset.OakMusic, Asset.BossMusic, Asset.CardsMusic, Asset.RosesMusic, Asset.EpilogueMusic, Asset.CreditsMusic, Asset.SuperMusic]) this.load.audio(track, fileUrl(`gen/${track}.mp3`));
+    for (const track of MUSIC) this.load.audio(track, fileUrl(`gen/${track}.mp3`));
     for (const sound of [Asset.Kettle, Asset.Pop, Asset.Laser]) this.load.audio(sound, fileUrl(`gen/${sound}.mp3`));
     this.load.audio(Asset.MenuMusic, soundUrls('bundle/menu-circus'));
     for (const effect of [

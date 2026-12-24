@@ -61,6 +61,8 @@ export interface Answers {
 /** All that the game says in the player's language. */
 export interface Texts {
   santa: Record<Line, string>;
+  /** Before a number of percent. */
+  loading: string;
   menu: {
     items: Record<MenuItem, string>;
     technicalInfo: string;

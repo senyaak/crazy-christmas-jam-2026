@@ -42,6 +42,7 @@ export const de: Texts = {
     [Line.Secret2]: 'Aber er vergaß nicht, was ihm in schweren Zeiten geholfen hatte.',
     [Line.Secret3]: 'Und seitdem helfen die Bewohner des Wunderlands dem Weihnachtsmann, Spielzeug zu bauen.',
   },
+  loading: 'Lädt',
   menu: {
     items: {
       [MenuItem.NewGame]: 'Neues Spiel',

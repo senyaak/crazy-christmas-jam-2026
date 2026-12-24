@@ -42,6 +42,7 @@ export const en: Texts = {
     [Line.Secret2]: 'But he did not forget what had helped him through his troubles.',
     [Line.Secret3]: 'And ever since, the people of Wonderland have helped Santa to make toys.',
   },
+  loading: 'Loading',
   menu: {
     items: {
       [MenuItem.NewGame]: 'New game',
