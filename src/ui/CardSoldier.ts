@@ -86,6 +86,11 @@ export class CardSoldier extends Phaser.GameObjects.Container {
     this.blink();
   }
 
+  /** The whole picture, and not a piece of it. */
+  get isWhole(): boolean {
+    return this.front.frame.name === '__BASE' && this.back.frame.name === '__BASE';
+  }
+
   write(): void {
     const { rank } = this.card;
     const { letters } = texts().cards;

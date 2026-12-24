@@ -63,6 +63,8 @@ export interface CardsSnapshot {
   areRulesOpen: boolean;
   /** From 0; past his last card are the ranks. */
   chosen: number;
+  /** All soldiers are seen from head to foot. */
+  areWhole: boolean;
 }
 
 /** The game with the Queen, seen with the eyes of the giant Elfos: his cards stand before him, and hers beside her. */
@@ -97,7 +99,7 @@ export class CardsScene extends Phaser.Scene {
 
   snapshot(): CardsSnapshot {
     const { turn, winner, hands, deck, top, hasTaken, wanted } = this.play;
-    return { turn, winner, his: hands[Side.Elfos], hers: hands[Side.Queen].length, deck: deck.length, top, hasTaken, wanted, isNaming: this.suits.isOpen, areRulesOpen: this.rules.isOpen, chosen: this.chosen };
+    return { turn, winner, his: hands[Side.Elfos], hers: hands[Side.Queen].length, deck: deck.length, top, hasTaken, wanted, isNaming: this.suits.isOpen, areRulesOpen: this.rules.isOpen, chosen: this.chosen, areWhole: [...this.soldiers.values()].every(({ isWhole }) => isWhole) };
   }
 
   /** For the session. */

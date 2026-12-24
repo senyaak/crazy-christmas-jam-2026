@@ -62,6 +62,7 @@ It is so with every last card, whatever its rank does. All the cards throw thems
 
 - **S1.** `#fcc4w` WHEN Elfos lays his last card THEN the cards beat the Queen, he gets her crown ([collectables.md](collectables.md)), and one of the two ends follows ([roses.md](roses.md)).
 - **S2.** `#cjps7` WHEN the Queen lays her last card THEN the cards beat him, the game is over, and he plays against her again from the beginning.
+- **S3.** `#t35d2` WHEN the game with her begins a second time THEN all cards are whole soldiers again.
 
 ## R7. Alt shows what the cards do
 

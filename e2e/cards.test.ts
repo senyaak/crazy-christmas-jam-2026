@@ -348,3 +348,10 @@ for (const [code, found, notes] of [['wonderland/roses:r4s1#p72pb', ALL.slice(1)
     }
   });
 }
+
+test('wonderland/cards:r6s3#t35d2 in a second game the cards are whole soldiers again', async ({ game }) => {
+  expect(cardsOf(await game.continueAt('cards')).areWhole).toBe(true);
+  await game.toMenu();
+  await game.click('Continue');
+  expect(cardsOf(await game.advance(2500)).areWhole).toBe(true);
+});

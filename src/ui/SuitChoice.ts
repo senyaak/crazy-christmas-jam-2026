@@ -18,7 +18,12 @@ const ROW = { x: 320, y: 168, every: 44, rises: 8 };
 export function suitImage(scene: Phaser.Scene, suit: Suit): Phaser.GameObjects.Image {
   const { picture, x, y } = SIGNS[suit];
   const texture = scene.textures.get(picture);
-  if (!texture.has(FRAME)) texture.add(FRAME, 0, x, y, SIZE, SIZE);
+  if (!texture.has(FRAME)) {
+    const whole = texture.firstFrame;
+    texture.add(FRAME, 0, x, y, SIZE, SIZE);
+    // Else a soldier who is made after this is only his sign
+    texture.firstFrame = whole;
+  }
   return scene.add.image(0, 0, picture, FRAME);
 }
 
