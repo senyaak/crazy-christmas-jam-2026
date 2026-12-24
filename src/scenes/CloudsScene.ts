@@ -53,7 +53,7 @@ const BIRD_ORIGIN = [60 / 123, 72 / 121] as const;
 const FLAPS = [0, 1, 2, 3, 2, 1];
 const FLAP_MS = { flies: 95, carries: 50 };
 /** Where the pouch hangs, from the middle of a pelican; how fast it fills and gets empty; and where in it the eyes are. */
-const POUCH = { x: 26, y: -8, fills: 9, empties: 14, eyes: 0.62 };
+const POUCH = { x: 40, y: -11, fills: 9, empties: 14, eyes: 0.56 };
 const NEAR = 8;
 const ABOVE = 34;
 const HINT_MS = 9000;
@@ -404,7 +404,7 @@ export class CloudsScene extends Phaser.Scene {
     peep.setVisible(isSeen && !this.elfos.visible);
     if (carrier === null) return;
     const kick = Math.sin(time / 28) * (0.02 + climb.struggle * 0.1);
-    pouch.setPosition(Math.round(carrier.x) - POUCH.x, Math.round(carrier.y) + POUCH.y).setScale(filled * (1 + kick), filled * (1 - kick)).setFlipX(true);
+    pouch.setPosition(Math.round(carrier.x) - POUCH.x, Math.round(carrier.y) + POUCH.y).setScale(1 + kick / 3, filled * (1 - kick)).setFlipX(true);
     const looks = Math.round(Math.sin(time / 500)) * 2;
     peep.setTexture(peepTexture(this, time % 2100 > 130)).setPosition(pouch.x + looks, Math.round(pouch.y + pouch.displayHeight * POUCH.eyes));
   }
