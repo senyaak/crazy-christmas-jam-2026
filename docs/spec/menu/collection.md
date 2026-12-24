@@ -8,7 +8,7 @@ What is found MUST be there with its picture, its name and a line about it; anyt
 
 - **S1.** `#aex44` WHEN nothing is found THEN there are seven silhouettes, and no names.
 - **S2.** `#m8ehh` WHEN the shoe is found THEN its name and its line are there, and the others have no names.
-- **S3.** `#c45my` WHEN an achievement is done THEN it is under the collectables with its name and a line about it; WHEN it is not THEN nothing tells of it.
+- **S3.** `#c45my` WHEN an achievement is done THEN it is on the second tab with its name and a line about it; WHEN it is not THEN there is a dark star without a name.
 
 ## R2. It is opened from the menu and from the pause
 
@@ -23,3 +23,10 @@ DR-47 is not in his pocket. It MUST NOT be possible in the pause.
 - **S1.** `#gdd3r` WHEN the player clicks the row of a collectable that is found, or selects it and presses Enter THEN it is switched off, or on again.
 - **S2.** `#kt946` WHEN DR-47 is switched off THEN he says nothing in the stages, and there is no choice that needs him.
 - **S3.** `#mn8xw` WHEN the collection is opened from the pause THEN there are no boxes.
+
+## R4. It has two tabs, the collectables and the achievements
+
+It opens with the collectables. The other tab MUST be reached by a click on its name, or with the arrow keys to the left and to the right.
+
+- **S1.** `#dmz6z` WHEN the player clicks the name of the achievements, or presses the right arrow THEN the achievements are there and the collectables are not.
+- **S2.** `#s6yrp` WHEN the player presses the left arrow then THEN the collectables are there again.

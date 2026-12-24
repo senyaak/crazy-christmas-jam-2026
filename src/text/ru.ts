@@ -2,7 +2,7 @@ import { Rank, Suit } from '../cards/CardGame';
 import { Complaint } from '../race/Race';
 import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
-import { MenuItem, type Texts } from './texts';
+import { CollectionTab, MenuItem, type Texts } from './texts';
 
 export const ru: Texts = {
   santa: {
@@ -96,6 +96,8 @@ export const ru: Texts = {
         [Collectable.Crown]: { name: 'Корона Королевы', about: 'Ей она всё равно жала.' },
       },
       missing: 'Ещё не найдено',
+      locked: 'Ещё не получено',
+      tabs: { [CollectionTab.Things]: 'Находки', [CollectionTab.Achievements]: 'Ачивки' },
       achievements: {
         [Achievement.LockRespect]: { name: 'Уважение замка', about: 'Получить и потерять.' },
         [Achievement.Finished]: { name: 'Это был только сон', about: 'Пройти игру.' },

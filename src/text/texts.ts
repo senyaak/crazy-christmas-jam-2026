@@ -4,6 +4,12 @@ import type { Achievement, Collectable } from '../save';
 import type { Line } from '../story/stories';
 
 /** What can be chosen in the menu, the stages and the credits. */
+/** The two lists of the collection. */
+export enum CollectionTab {
+  Things = 'things',
+  Achievements = 'achievements',
+}
+
 export enum MenuItem {
   NewGame = 'newGame',
   Continue = 'continue',
@@ -65,7 +71,9 @@ export interface Texts {
       things: Record<Collectable, { name: string; about: string }>;
       /** Instead of it, as long as it is not found. */
       missing: string;
-      /** Not there at all, as long as it is not done. */
+      /** Instead of an achievement, as long as it is not done. */
+      locked: string;
+      tabs: Record<CollectionTab, string>;
       achievements: Record<Achievement, { name: string; about: string }>;
     };
     /** Also the AI disclosure that rule 7 of the jam asks for. */

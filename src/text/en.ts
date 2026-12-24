@@ -2,7 +2,7 @@ import { Rank, Suit } from '../cards/CardGame';
 import { Complaint } from '../race/Race';
 import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
-import { MenuItem, type Texts } from './texts';
+import { CollectionTab, MenuItem, type Texts } from './texts';
 
 export const en: Texts = {
   santa: {
@@ -96,6 +96,8 @@ export const en: Texts = {
         [Collectable.Crown]: { name: 'Queen\'s crown', about: 'It was too tight for her anyway.' },
       },
       missing: 'Not found yet',
+      locked: 'Not earned yet',
+      tabs: { [CollectionTab.Things]: 'Collectables', [CollectionTab.Achievements]: 'Achievements' },
       achievements: {
         [Achievement.LockRespect]: { name: "The lock's respect", about: 'Earned, and lost.' },
         [Achievement.Finished]: { name: 'It was only a dream', about: 'Finish the game.' },

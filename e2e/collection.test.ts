@@ -67,3 +67,21 @@ test('menu/collection:r3s3#mn8xw nothing can be switched off in the pause', asyn
   await game.press('Escape');
   expect((await game.click('Collection')).switches).toEqual([]);
 });
+
+test('menu/collection:r1s3#c45my menu/collection:r4s1#dmz6z menu/collection:r4s2#s6yrp the achievements are on a tab of their own', async ({ game }) => {
+  await game.continueAt('river', 2500, { found: ['dr47'], achievements: ['finished'] });
+  await game.toMenu();
+  expect(hasText(await game.click('Collection'), 'It was only a dream')).toBe(false);
+  const state = await game.click('Achievements');
+  expect(hasText(state, 'It was only a dream')).toBe(true);
+  expect(hasText(state, 'DR-47')).toBe(false);
+  // The two others are there without their names
+  expect(state.texts.filter(({ text }) => text === '???')).toHaveLength(2);
+  expect(state.switches).toEqual([]);
+
+  const back = await game.press('ArrowLeft');
+  expect(hasText(back, 'It was only a dream')).toBe(false);
+  expect(hasText(back, 'DR-47')).toBe(true);
+  expect(hasText(await game.press('ArrowRight'), 'It was only a dream')).toBe(true);
+  expect((await game.press('Escape')).scenes).toEqual(['Pit', 'Menu']);
+});
