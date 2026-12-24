@@ -1,7 +1,7 @@
 # Over the clouds
 
 A platformer from left to right, and higher and higher: from the caterpillar ([caterpillar.md](caterpillar.md)), over the clouds of her smoke, to a branch of a very tall oak.
-No ground is seen, only fog. The higher Elfos gets, the less of the wood and the more of the sky is behind him. He does not lose health here.
+No ground is seen, only fog. The higher Elfos gets, the less of the wood and the more of the sky is behind him. The clouds do not hurt him, but an owl does.
 
 ## R1. The clouds bear Elfos from above
 
@@ -23,6 +23,14 @@ They fly from right to left, towards Elfos, in small waves: up with a beat of th
 - **S2.** `#kdjd8` WHEN the player presses Space quickly many times in the beak THEN Elfos gets free, and for a moment no pelican wants him.
 - **S3.** `#j4xks` WHEN a pelican has Elfos THEN the pouch along the whole beak is blown up, and of Elfos only the eyes are seen in it.
 
-## R3. The way ends on the oak
+## R3. The way ends in a hollow of the oak
 
-- **S1.** `#ee3nv` WHEN Elfos has gone along the branch to the middle of the trunk of the oak, which is nearly as wide as the screen, THEN the picture shows all of it, the stage is won, and the save says so.
+- **S1.** `#ee3nv` WHEN Elfos has gone along the branch to the hollow in the trunk THEN he jumps into it, the save says so, and what happens there is told ([hollow.md](hollow.md)).
+
+## R4. Outside the owl gets him
+
+On the branch the owl MUST take two cells after seven seconds, and two again every four seconds. She is too fast to be seen: her shadow comes first, with a hoot, then dark
+ghosts of her cross the picture, and three cuts of her claws glow and fade.
+
+- **S1.** `#t9m3e` WHEN Elfos stays on the branch for seven seconds THEN he loses two cells, and four seconds later two more.
+- **S2.** `#d3p2c` WHEN his cells are gone THEN the game is over ([health.md](health.md)), and he begins again on the branch.

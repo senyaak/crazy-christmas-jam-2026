@@ -11,6 +11,8 @@ A mad wonderland at the bottom of the pit.
 - [host.md](host.md) — the fight with the skeleton with the hat
 - [caterpillar.md](caterpillar.md) — the talk with the smoking caterpillar in the fog
 - [clouds.md](clouds.md) — the climb over her smoke to the oak
+- [hollow.md](hollow.md) — in the dark hollow Rudolph gives Elfos hope
+- [oak.md](oak.md) — through the oak and around it, down to the owl
 - [health.md](health.md) — the cells of health, and the game over
 - [collectables.md](collectables.md) — what is hidden in the stages, and its icons
 - [door.md](door.md) — the door DR-47: talking, slapping, the code

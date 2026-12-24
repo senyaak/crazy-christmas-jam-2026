@@ -23,6 +23,8 @@ export const ru: Texts = {
     [Line.Boss]: 'И сказал хозяин таверны: «Всё до копейки отработаешь!»',
     [Line.Cellar]: 'И посадили его в подвал, перебирать горох.',
     [Line.Pea]: 'Но одна горошина упала и покатилась. И Эльфос пошёл её поднять.',
+    [Line.Hollow1]: 'Эльфос совсем отчаялся... И казалось, помощи ждать было неоткуда.',
+    [Line.Hollow2]: 'Сувенир, который Эльфос получил ещё ребёнком, наполнился духом Рождества и дал ему надежду.',
   },
   menu: {
     items: {
@@ -37,6 +39,7 @@ export const ru: Texts = {
       [MenuItem.StageRiver]: '3. Река',
       [MenuItem.StageTea]: '4. Чаепитие',
       [MenuItem.StageClouds]: '5. Облака',
+      [MenuItem.StageOak]: '6. Дуб',
       [MenuItem.Back]: 'Назад',
       [MenuItem.Booth]: 'Ставки',
       [MenuItem.Cellar]: 'Подвал',
@@ -48,6 +51,10 @@ export const ru: Texts = {
       [MenuItem.Skeleton]: 'Скелет',
       [MenuItem.Caterpillar]: 'Гусеница',
       [MenuItem.Clouds]: 'Облака',
+      [MenuItem.Owl]: 'Сова',
+      [MenuItem.Hollow]: 'Дупло',
+      [MenuItem.Burrow]: 'Внутри дуба',
+      [MenuItem.Arena]: 'Бой с совой',
       [MenuItem.Resume]: 'Вернуться к игре',
       [MenuItem.ToMenu]: 'Выйти в меню',
     },
@@ -59,6 +66,7 @@ export const ru: Texts = {
         [Collectable.Dr47]: { name: 'DR-47', about: 'Замок-ассасин.' },
         [Collectable.Shoe]: { name: 'Башмачок Алисы', about: 'Она же его не теряла...' },
         [Collectable.Acorn]: { name: 'Орешки бурундука', about: 'Бедняга. Интересно, а где второй?' },
+        [Collectable.Marbles]: { name: 'Кошачьи шарики', about: 'А улыбка куда делась?' },
       },
       missing: 'Ещё не найдено',
       achievements: {
@@ -166,6 +174,14 @@ export const ru: Texts = {
   clouds: {
     hint: 'A/D: бежать   W или пробел: прыжок',
     struggle: 'ПРОБЕЛ! ПРОБЕЛ!',
+  },
+  oak: {
+    hint: 'A/D: бежать   W: прыжок   Пробел: лазер',
+    inside: 'S: войти в дупло',
+    outside: 'S: выйти наружу',
+    master: 'Вопрос: мастер?',
+    meatbag: 'Вопрос: мясной мешок?',
+    killer: 'Информация: режим убийцы\nактивирован...',
   },
   door: {
     hint: 'Пробел: шлёпнуть дверь   0-9: код   Enter: сказать',

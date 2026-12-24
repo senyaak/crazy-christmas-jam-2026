@@ -18,6 +18,8 @@ export enum SceneKey {
   Host = 'Host',
   Caterpillar = 'Caterpillar',
   Clouds = 'Clouds',
+  Hollow = 'Hollow',
+  Burrow = 'Burrow',
   GameOver = 'GameOver',
   ToBeContinued = 'ToBeContinued',
   Stages = 'Stages',

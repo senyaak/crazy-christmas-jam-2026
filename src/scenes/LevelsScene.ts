@@ -14,7 +14,7 @@ import { open } from './open';
 const LEVELS = [
   [MenuItem.Booth, Checkpoint.Booth], [MenuItem.Cellar, Checkpoint.Cellar], [MenuItem.Pit, Checkpoint.Landing], [MenuItem.Door, Checkpoint.Door],
   [MenuItem.River, Checkpoint.River], [MenuItem.Beach, Checkpoint.Beach], [MenuItem.Tea, Checkpoint.Tea], [MenuItem.Skeleton, Checkpoint.Host],
-  [MenuItem.Caterpillar, Checkpoint.Caterpillar], [MenuItem.Clouds, Checkpoint.Clouds],
+  [MenuItem.Caterpillar, Checkpoint.Caterpillar], [MenuItem.Clouds, Checkpoint.Clouds], [MenuItem.Owl, Checkpoint.Oak], [MenuItem.Hollow, Checkpoint.Hollow], [MenuItem.Burrow, Checkpoint.Burrow], [MenuItem.Arena, Checkpoint.Arena],
 ] as const;
 
 /** A cheat: from here one gets to every level at once. See SoundButtonsScene for the way in. */
@@ -32,7 +32,7 @@ export class LevelsScene extends Phaser.Scene {
   create(): void {
     playMusic(this, Asset.MenuMusic);
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x0b1026).setOrigin(0);
-    const title = this.add.text(GAME_WIDTH / 2, 36, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5, 0);
+    const title = this.add.text(GAME_WIDTH / 2, 8, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5, 0);
     const show = (): void => {
       title.setText(texts().menu.levels);
     };
@@ -48,7 +48,7 @@ export class LevelsScene extends Phaser.Scene {
         open(this, CONTINUE_AT[checkpoint]);
       },
     }));
-    this.list = new ItemList(this, GAME_WIDTH / 2, 76, [...levels, { item: MenuItem.Back, press: back }]);
+    this.list = new ItemList(this, GAME_WIDTH / 2, 28, [...levels, { item: MenuItem.Back, press: back }]);
     onKey(this, KeyName.Escape, back);
   }
 }

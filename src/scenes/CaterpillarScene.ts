@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import type { Choice, Passage } from '../dialogue/Dialogue';
-import { achieve, Achievement, Checkpoint, hasDr47, reach } from '../save';
+import { achieve, Achievement, Checkpoint, hasDr47, reach, setLostRespect } from '../save';
 import { playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
 import { caterpillarDialogue, CaterpillarPassage } from '../text/dialogue/caterpillar';
@@ -117,7 +117,9 @@ export class CaterpillarScene extends Phaser.Scene {
     }
     this.passage = this.choices()[choice].to;
     this.say();
-    if (this.passage !== CaterpillarPassage.Attack || !achieve(Achievement.LockRespect)) return;
+    if (this.passage !== CaterpillarPassage.Attack) return;
+    setLostRespect(true);
+    if (!achieve(Achievement.LockRespect)) return;
     playEffect(this, Asset.Won);
     this.achieved.show();
   }

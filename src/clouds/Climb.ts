@@ -44,6 +44,9 @@ const FETCH = { depth: GROUND + 90, seconds: 1.4, speed: 1500, height: 130 };
 export const STRUGGLE = { presses: 8, tires: 1.4 };
 const FREED = { up: 300, safe: 1.6 };
 
+/** Whoever stays outside on the oak is struck by the owl, again and again; one hears her so long before. */
+export const OWL = { first: 7, every: 4, warns: 1.2, hits: 2 };
+
 export enum ClimbEvent {
   Jump = 'jump',
   Land = 'land',
@@ -57,6 +60,12 @@ export enum ClimbEvent {
   Dropped = 'dropped',
   /** He has fallen into the fog, and a pelican fetches him. */
   Lost = 'lost',
+  /** He has come to the branch of the oak. */
+  Branch = 'branch',
+  OwlComes = 'owlComes',
+  OwlStrikes = 'owlStrikes',
+  Dead = 'dead',
+  /** He is in the hollow. */
   Oak = 'oak',
 }
 
@@ -111,6 +120,8 @@ export class Climb {
   struggle = 0;
   /** No pelican wants him for so long. */
   safe = 0;
+  /** How long he has been outside on the oak. */
+  exposed = 0;
   private late = 0;
   private early = 0;
   private untilPuff = 0;
@@ -120,6 +131,14 @@ export class Climb {
   private fetched = { seconds: 0, x: 0 };
   /** So long he has been in the beak. */
   private carried = 0;
+
+  constructor(public hp = 5) {}
+
+  /** Whoever has been on the oak before begins there. */
+  beginOnBranch(): void {
+    this.x = BRANCH.from + 60;
+    this.y = BRANCH.y;
+  }
 
   get isCaught(): boolean {
     return this.pelicans.some(({ holds }) => holds);
@@ -144,11 +163,34 @@ export class Climb {
       this.vx = this.vy = 0;
       events.push(ClimbEvent.Lost);
     }
-    if (this.onGround && this.y === BRANCH.y && this.x > BRANCH.goal) {
+    this.watch(seconds, events);
+    if (!this.over && this.onGround && this.y === BRANCH.y && this.x > BRANCH.goal) {
       this.over = true;
       events.push(ClimbEvent.Oak);
     }
     return events;
+  }
+
+  private watch(seconds: number, events: ClimbEvent[]): void {
+    const isThere = this.onGround && this.on === null && this.y === BRANCH.y;
+    if (this.exposed === 0 && !isThere) return;
+    if (this.exposed === 0) events.push(ClimbEvent.Branch);
+    if (this.isCaught || this.y > BRANCH.y + 250) {
+      this.exposed = 0;
+      return;
+    }
+    const before = this.exposed;
+    this.exposed += seconds;
+    /** How often she has done it by then. */
+    const times = (at: number, first: number): number => Math.max(0, Math.floor((at - first) / OWL.every) + 1);
+    const passes = (first: number): boolean => times(this.exposed, first) > times(before, first);
+    if (passes(OWL.first - OWL.warns)) events.push(ClimbEvent.OwlComes);
+    if (!passes(OWL.first)) return;
+    this.hp = Math.max(0, this.hp - OWL.hits);
+    events.push(ClimbEvent.OwlStrikes);
+    if (this.hp > 0) return;
+    this.over = true;
+    events.push(ClimbEvent.Dead);
   }
 
   private fetch(pelican: Pelican, seconds: number, events: ClimbEvent[]): void {

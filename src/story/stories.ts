@@ -21,16 +21,36 @@ export enum Line {
   Boss = 'boss',
   Cellar = 'cellar',
   Pea = 'pea',
+  Hollow1 = 'hollow-1',
+  Hollow2 = 'hollow-2',
 }
+
+/** They are only read, as long as Santa has not said them. */
+export const UNSPOKEN: ReadonlySet<Line> = new Set([Line.Hollow1, Line.Hollow2]);
 
 export enum StoryKey {
   Intro = 'intro',
   Won = 'won',
   Lost = 'lost',
+  Hollow = 'hollow',
+}
+
+/** What else happens while a frame is seen. */
+export enum Beat {
+  /** Eyes blink in the dark. */
+  Eyes = 'eyes',
+  /** DR-47 is worried. */
+  Worries = 'worries',
+  /** A quiet music box begins to play. */
+  Hope = 'hope',
+  Laser = 'laser',
+  Smokes = 'smokes',
 }
 
 export interface Frame {
-  line: Line;
+  /** Null when there is nothing to say. */
+  line: Line | null;
+  beat?: Beat;
   /** The key of the picture; without one the screen is dark. */
   picture: string | null;
 }
@@ -45,6 +65,8 @@ const withOwnPicture = (line: Line): Frame => ({ line, picture: line });
 
 /** However the bet ends, the morning after is the same. */
 const morning = (line: Line): Frame[] => [{ line, picture: 'morning' }, withOwnPicture(Line.Boss)];
+
+const silent = (picture: string, beat?: Beat): Frame => ({ line: null, picture, ...(beat === undefined ? {} : { beat }) });
 
 export const STORIES: Record<StoryKey, Story> = {
   [StoryKey.Intro]: {
@@ -66,6 +88,19 @@ export const STORIES: Record<StoryKey, Story> = {
   [StoryKey.Lost]: {
     frames: [...[Line.Lost1, Line.Lost2, Line.Lost3].map(withOwnPicture), ...morning(Line.Lost4)],
     next: SceneKey.Cellar,
+  },
+  [StoryKey.Hollow]: {
+    frames: [
+      silent('hollow-peek'),
+      silent('hollow-eyes', Beat.Eyes),
+      { line: Line.Hollow1, picture: 'hollow-cry', beat: Beat.Worries },
+      silent('hollow-glow', Beat.Hope),
+      { line: Line.Hollow2, picture: 'hollow-rudolph' },
+      silent('hollow-wipe'),
+      silent('hollow-laser', Beat.Laser),
+      silent('hollow-burnt', Beat.Smokes),
+    ],
+    next: SceneKey.Burrow,
   },
 };
 

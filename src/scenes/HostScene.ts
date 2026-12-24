@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Checkpoint, hasDr47, healthFor, reach } from '../save';
+import { Checkpoint, hasDr47, healthFor, reach, setLostRespect } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { fadeOutMusic, playMusic } from '../sound/music';
 import { Duel, GLARE, HeadPlace, HOST_HP, ShotKind } from '../tea/Duel';
@@ -293,6 +293,7 @@ export class HostScene extends PartyScene<Duel> {
   /** DR-47 speaks from the pocket. */
   private impress(): void {
     playEffect(this, Asset.Robot);
+    setLostRespect(false);
     const speech = new Bubble(this, undefined, DEPTH.screen);
     const say = (): void => speech.say(texts().impressed, this.elfos.x, TABLE_TOP - POCKET, NEON);
     say();

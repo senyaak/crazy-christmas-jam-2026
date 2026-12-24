@@ -221,6 +221,19 @@ export function flameTexture(scene: Phaser.Scene): string {
   });
 }
 
+/** Two yellow balls with slits: the eyes of a cat. */
+export function marblesTexture(scene: Phaser.Scene): string {
+  return paintTexture(scene, 'cat-marbles', 28, 16, (rect) => {
+    for (const x of [0, 14]) {
+      rect(0x5a3a08, x + 2, 1, 10, 14);
+      rect(0x5a3a08, x, 3, 14, 10);
+      rect(0xe8b820, x + 2, 3, 10, 10);
+      rect(0xffe27a, x + 3, 4, 3, 3);
+      rect(0x140a14, x + 6, 4, 2, 8);
+    }
+  });
+}
+
 /** Two eyes, which look out of the middle of a cup. */
 export function peepTexture(scene: Phaser.Scene, open = true): string {
   return paintTexture(scene, open ? 'tea-peep' : 'tea-peep-shut', 24, 12, (rect) => {

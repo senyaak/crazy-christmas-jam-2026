@@ -2,14 +2,15 @@ import * as Phaser from 'phaser';
 import { Asset, BIRD, REINDEER, SMOKER, SOUND_BUTTON } from '../assets';
 import { reportFailure } from '../failures';
 import { fileUrl, soundUrls } from '../files';
-import { Line, spoken, STORIES } from '../story/stories';
+import { Line, spoken, STORIES, UNSPOKEN } from '../story/stories';
 import { Language } from '../text/language';
 import { FONT } from '../view';
 import { SceneKey } from './keys';
 
 const BEYOND_THE_RIVER = [
   Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaChicken, Asset.TeaBones, Asset.TeaBody, Asset.TeaHead, Asset.TeaSkull, Asset.TeaHat, Asset.TeaChair,
-  Asset.Cloud, Asset.SmallCloud, Asset.Pouch, Asset.Smoke, Asset.Fog, Asset.Sky, Asset.Moon, Asset.Trunk, Asset.Branch, Asset.Log, Asset.Twig,
+  Asset.Cloud, Asset.SmallCloud, Asset.Pouch, Asset.Smoke, Asset.Fog, Asset.Sky, Asset.Moon, Asset.Trunk, Asset.Branch, Asset.Log, Asset.Twig, Asset.Hollow, Asset.Owl,
+  Asset.OakLedge, Asset.OakLeaves, Asset.OwlHead, Asset.OakBed, Asset.OakTable, Asset.OakDresser, Asset.OakArmchair, Asset.OakPortrait, Asset.OakPortrait2, Asset.Cat1, Asset.Cat2, Asset.CatFrame, Asset.CatEyes, Asset.CatSmile,
 ];
 
 /** Loads everything, then opens the menu. */
@@ -44,16 +45,16 @@ export class BootScene extends Phaser.Scene {
     for (const picture of [Asset.Landing, Asset.DoorOpen, Asset.DoorLeaf, Asset.FloodWave, Asset.RiverFire, Asset.RiverRock, Asset.RiverCrab, Asset.RiverGull, Asset.RiverDodo, Asset.RiverShoe, ...BEYOND_THE_RIVER]) this.load.image(picture, fileUrl(`gen/${picture}.png`));
     const pictures = Object.values(STORIES).flatMap((story) => story.frames.map((frame) => frame.picture));
     for (const picture of new Set(pictures)) if (picture !== null) this.load.image(picture, fileUrl(`gen/${picture}.png`));
-    for (const line of Object.values(Line)) {
+    for (const line of Object.values(Line).filter((one) => !UNSPOKEN.has(one))) {
       for (const language of Object.values(Language)) this.load.audio(spoken(line, language), fileUrl(`gen/voice/${spoken(line, language)}.mp3`));
     }
-    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic]) this.load.audio(track, fileUrl(`gen/${track}.mp3`));
-    for (const sound of [Asset.Kettle, Asset.Pop]) this.load.audio(sound, fileUrl(`gen/${sound}.mp3`));
+    for (const track of [Asset.IntroMusic, Asset.LobbyMusic, Asset.RaceMusic, Asset.CellarMusic, Asset.SurfMusic, Asset.TeaMusic, Asset.WonderlandMusic, Asset.CaterpillarMusic, Asset.SkyMusic, Asset.JingleMusic, Asset.OakMusic, Asset.BossMusic]) this.load.audio(track, fileUrl(`gen/${track}.mp3`));
+    for (const sound of [Asset.Kettle, Asset.Pop, Asset.Laser]) this.load.audio(sound, fileUrl(`gen/${sound}.mp3`));
     this.load.audio(Asset.MenuMusic, soundUrls('bundle/menu-circus'));
     for (const effect of [
       Asset.Bump1, Asset.Bump2, Asset.Bump3, Asset.Crowd, Asset.Chatter, Asset.Gallop, Asset.Good, Asset.Bad, Asset.Won, Asset.Fall,
       Asset.Slap, Asset.Shock, Asset.Key, Asset.Robot, Asset.Hatch, Asset.Clank, Asset.Splash, Asset.Rumble, Asset.Wave, Asset.River, Asset.Whoosh,
-      Asset.Smash, Asset.Squeak, Asset.Buzz, Asset.Sizzle, Asset.Hop,
+      Asset.Smash, Asset.Squeak, Asset.Buzz, Asset.Sizzle, Asset.Hop, Asset.Hoot, Asset.Claws,
     ]) {
       this.load.audio(effect, soundUrls(`bundle/${effect}`));
     }

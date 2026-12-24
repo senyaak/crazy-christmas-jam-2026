@@ -15,8 +15,16 @@ export enum Checkpoint {
   Host = 'host',
   Caterpillar = 'caterpillar',
   Clouds = 'clouds',
+  /** On the branch, in sight of the owl. */
+  Oak = 'oak',
+  /** The story in the hollow of the oak. */
+  Hollow = 'hollow',
+  /** The dark way down. */
+  Burrow = 'burrow',
+  /** The fight with the owl. */
+  Arena = 'arena',
   /** All there is has been played. */
-  End = 'after-clouds',
+  End = 'after-oak',
 }
 
 /** What is hidden in the game. */
@@ -26,6 +34,8 @@ export enum Collectable {
   Shoe = 'shoe',
   /** The golden one, in the crowns. */
   Acorn = 'acorn',
+  /** The eyes of the cat of whom only the smile is seen, in the oak. */
+  Marbles = 'marbles',
 }
 
 /** What the player has managed to do. Nobody tells that there is such a thing, until it is done. */
@@ -44,6 +54,8 @@ export interface Save {
   found: readonly Collectable[];
   /** What of it the player has switched off: it is found, but Elfos does not have it with him. */
   off: readonly Collectable[];
+  /** DR-47 calls Elfos a meatbag again, after he has called him a master. */
+  lostRespect: boolean;
   /** A new game keeps them. */
   achievements: readonly Achievement[];
 }
@@ -55,7 +67,7 @@ function further(one: Checkpoint, other: Checkpoint): Checkpoint {
 }
 
 /** What stood in the save when there was no more of the game yet: these go on now. */
-const OLD_ENDS: ReadonlyMap<unknown, Checkpoint> = new Map([['end', Checkpoint.Beach], ['after-tea', Checkpoint.Host], ['after-host', Checkpoint.Caterpillar]]);
+const OLD_ENDS: ReadonlyMap<unknown, Checkpoint> = new Map([['end', Checkpoint.Beach], ['after-tea', Checkpoint.Host], ['after-host', Checkpoint.Caterpillar], ['after-clouds', Checkpoint.Oak]]);
 
 function parseCheckpoint(value: unknown): Checkpoint {
   const now = OLD_ENDS.get(value);
@@ -104,6 +116,7 @@ function parseSave(data: unknown): Save {
     furthest: parseFurthest(data, checkpoint),
     found: parseFound(data),
     off: parseOff(data),
+    lostRespect: 'lostRespect' in data && data.lostRespect === true,
     achievements: parseAchievements(data),
   };
 }
@@ -118,7 +131,7 @@ function writeSave(save: Save): void {
 }
 
 function newSave(): Save {
-  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, furthest: Checkpoint.Booth, found: [], off: [], achievements: [] };
+  return { startedAt: Date.now(), checkpoint: Checkpoint.Booth, furthest: Checkpoint.Booth, found: [], off: [], lostRespect: false, achievements: [] };
 }
 
 export function startNewGame(): void {
@@ -177,6 +190,16 @@ export function switchOn(what: Collectable, on: boolean): void {
 /** Whether DR-47 is in the pocket of Elfos. */
 export function hasDr47(): boolean {
   return hasFound(Collectable.Dr47) && isOn(Collectable.Dr47);
+}
+
+export function setLostRespect(lost: boolean): void {
+  writeSave({ ...savedOrNew(), lostRespect: lost });
+}
+
+/** Whether DR-47 takes Elfos for his master. */
+export function isMaster(): boolean {
+  const save = readSave();
+  return save !== null && !save.lostRespect;
 }
 
 export function hasAchieved(what: Achievement): boolean {

@@ -15,6 +15,7 @@ export enum MenuItem {
   StageRiver = 'stageRiver',
   StageTea = 'stageTea',
   StageClouds = 'stageClouds',
+  StageOak = 'stageOak',
   Back = 'back',
   Booth = 'booth',
   Cellar = 'cellar',
@@ -26,6 +27,10 @@ export enum MenuItem {
   Skeleton = 'skeleton',
   Caterpillar = 'caterpillar',
   Clouds = 'clouds',
+  Owl = 'owl',
+  Hollow = 'hollow',
+  Burrow = 'burrow',
+  Arena = 'arena',
   Resume = 'resume',
   ToMenu = 'toMenu',
 }
@@ -119,6 +124,17 @@ export interface Texts {
     hint: string;
     /** In the beak of a pelican. */
     struggle: string;
+  };
+  oak: {
+    hint: string;
+    /** At a hole in the wall, seen from outside and from inside. */
+    inside: string;
+    outside: string;
+    /** DR-47, while Elfos cries: it asks for its master, or for a meatbag. */
+    master: string;
+    meatbag: string;
+    /** DR-47, when Rudolph has shot. */
+    killer: string;
   };
   door: {
     hint: string;

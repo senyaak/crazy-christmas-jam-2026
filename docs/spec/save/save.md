@@ -15,7 +15,7 @@ A new game MUST replace the save that is there. The stages the player has come t
 - **S2.** `#n7rpr` WHEN the player has come to the cellar ([../tavern/cellar.md](../tavern/cellar.md)), reloads the page and continues THEN the cellar opens.
 - **S3.** `#tta88` WHEN the player has come to the door ([../wonderland/door.md](../wonderland/door.md)), reloads the page and continues THEN the door is there.
 - **S4.** `#r4tde` WHEN the wave has come ([../wonderland/river.md](../wonderland/river.md)) THEN "Continue" goes on in the river.
-- **S5.** `#vn6j3` WHEN all there is of the game has been played THEN "Continue" opens the climb ([../wonderland/clouds.md](../wonderland/clouds.md)) again.
+- **S5.** `#vn6j3` WHEN all there is of the game has been played THEN "Continue" opens the fight with the owl ([../wonderland/oak.md](../wonderland/oak.md)) again.
 - **S6.** `#wxe7t` WHEN the save says that the fight with the skeleton is won THEN "Continue" opens the talk with the caterpillar ([../wonderland/caterpillar.md](../wonderland/caterpillar.md)).
 
 ## R3. A save that cannot be read is reported and counts as none

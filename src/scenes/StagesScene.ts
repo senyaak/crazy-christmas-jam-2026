@@ -19,6 +19,7 @@ const STARTS: readonly { stage: Stage; item: MenuItem; from: Checkpoint; story: 
   { stage: Stage.River, item: MenuItem.StageRiver, from: Checkpoint.Landing, story: null },
   { stage: Stage.Tea, item: MenuItem.StageTea, from: Checkpoint.Beach, story: null },
   { stage: Stage.Clouds, item: MenuItem.StageClouds, from: Checkpoint.Caterpillar, story: null },
+  { stage: Stage.Oak, item: MenuItem.StageOak, from: Checkpoint.Hollow, story: null },
 ];
 
 /** The stages the player has come to; the scene is there once there is more than one. */

@@ -1,6 +1,6 @@
 # The collection
 
-A list of all [collectables](../wonderland/collectables.md): DR-47, the shoe of Alice, and the nuts of the chipmunk, which is the golden acorn.
+A list of all [collectables](../wonderland/collectables.md): DR-47, the shoe of Alice, the nuts of the chipmunk, which is the golden acorn, and the marbles of the cat, which are its eyes.
 
 ## R1. It shows what is found, and that there is more
 

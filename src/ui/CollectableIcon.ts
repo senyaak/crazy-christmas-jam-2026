@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { Collectable, hasFound } from '../save';
 import { displayTexture } from '../scenes/riverTextures';
-import { acornTexture } from '../scenes/teaTextures';
+import { acornTexture, marblesTexture } from '../scenes/teaTextures';
 import { GAME_WIDTH } from '../view';
 
 const SIZE = 34;
@@ -25,6 +25,7 @@ export enum IconState {
 
 function pictureOf(scene: Phaser.Scene, what: Collectable): { texture: string; scale: number } {
   if (what === Collectable.Dr47) return { texture: displayTexture(scene), scale: 2 };
+  if (what === Collectable.Marbles) return { texture: marblesTexture(scene), scale: 1 };
   return { texture: what === Collectable.Shoe ? Asset.RiverShoe : acornTexture(scene, true), scale: 1 };
 }
 

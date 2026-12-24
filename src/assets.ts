@@ -62,6 +62,27 @@ export enum Asset {
   Log = 'log',
   /** A short branch, for the sides. */
   Twig = 'twig',
+  /** The way into the oak. */
+  Hollow = 'hollow',
+  /** She strikes to the left. */
+  Owl = 'owl',
+  /** The old toy of Elfos. */
+  OakLedge = 'oak-ledge',
+  OakLeaves = 'oak-leaves',
+  OwlHead = 'owl-head',
+  OakBed = 'oak-bed',
+  OakTable = 'oak-table',
+  OakDresser = 'oak-dresser',
+  OakArmchair = 'oak-armchair',
+  OakPortrait = 'oak-portrait',
+  OakPortrait2 = 'oak-portrait-2',
+  /** Portraits of a cat without a face. */
+  Cat1 = 'cat-1',
+  Cat2 = 'cat-2',
+  /** The face of the cat without the cat, and the frame it is in. */
+  CatFrame = 'cat-frame',
+  CatEyes = 'cat-eyes',
+  CatSmile = 'cat-smile',
   ElfosDrowning = 'elfos-drowning',
   MenuMusic = 'menu-music',
   IntroMusic = 'intro-music',
@@ -73,6 +94,9 @@ export enum Asset {
   WonderlandMusic = 'wonderland-music',
   CaterpillarMusic = 'caterpillar-music',
   SkyMusic = 'sky-music',
+  JingleMusic = 'jingle-music',
+  OakMusic = 'oak-music',
+  BossMusic = 'boss-music',
   Crowd = 'crowd',
   Chatter = 'chatter',
   Gallop = 'gallop',
@@ -98,6 +122,9 @@ export enum Asset {
   Hop = 'hop',
   Kettle = 'kettle',
   Pop = 'pop',
+  Hoot = 'hoot',
+  Claws = 'claws',
+  Laser = 'laser',
   Bump1 = 'bump-1',
   Bump2 = 'bump-2',
   Bump3 = 'bump-3',

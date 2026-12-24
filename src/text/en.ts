@@ -23,6 +23,8 @@ export const en: Texts = {
     [Line.Boss]: 'And the owner of the tavern said: "You will work off every last penny!"',
     [Line.Cellar]: 'And they put him in the cellar, to sort peas.',
     [Line.Pea]: 'But one pea fell down and rolled away. And Elfos went to pick it up.',
+    [Line.Hollow1]: 'Elfos was in utter despair... And it seemed there was no help to hope for.',
+    [Line.Hollow2]: 'The souvenir Elfos had been given as a child filled with the spirit of Christmas, and gave him hope.',
   },
   menu: {
     items: {
@@ -37,6 +39,7 @@ export const en: Texts = {
       [MenuItem.StageRiver]: '3. The river',
       [MenuItem.StageTea]: '4. The tea party',
       [MenuItem.StageClouds]: '5. The clouds',
+      [MenuItem.StageOak]: '6. The oak',
       [MenuItem.Back]: 'Back',
       [MenuItem.Booth]: 'The bets',
       [MenuItem.Cellar]: 'The cellar',
@@ -48,6 +51,10 @@ export const en: Texts = {
       [MenuItem.Skeleton]: 'The skeleton',
       [MenuItem.Caterpillar]: 'The caterpillar',
       [MenuItem.Clouds]: 'The clouds',
+      [MenuItem.Owl]: 'The owl',
+      [MenuItem.Hollow]: 'The hollow',
+      [MenuItem.Burrow]: 'Inside the oak',
+      [MenuItem.Arena]: 'The fight with the owl',
       [MenuItem.Resume]: 'Back to the game',
       [MenuItem.ToMenu]: 'Quit to the menu',
     },
@@ -59,6 +66,7 @@ export const en: Texts = {
         [Collectable.Dr47]: { name: 'DR-47', about: 'The assassin lock.' },
         [Collectable.Shoe]: { name: "Alice's shoe", about: 'But she never lost it...' },
         [Collectable.Acorn]: { name: "Chipmunk's nuts", about: 'Poor fellow. And where is the other one?' },
+        [Collectable.Marbles]: { name: "Cat's marbles", about: 'And where did the smile go?' },
       },
       missing: 'Not found yet',
       achievements: {
@@ -166,6 +174,14 @@ export const en: Texts = {
   clouds: {
     hint: 'A/D: run   W or Space: jump',
     struggle: 'SPACE! SPACE!',
+  },
+  oak: {
+    hint: 'A/D: run   W: jump   Space: laser',
+    inside: 'S: into the hollow',
+    outside: 'S: outside',
+    master: 'Query: Master?',
+    meatbag: 'Query: Meatbag?',
+    killer: 'Information: Killer mode\nactivated...',
   },
   door: {
     hint: 'Space: slap the door   0-9: code   Enter: say',

@@ -1,4 +1,4 @@
-import { Climb, ClimbEvent, type Controls, ELFOS, STRUGGLE, THIN } from '../src/clouds/Climb';
+import { Climb, ClimbEvent, type Controls, ELFOS, OWL, STRUGGLE, THIN } from '../src/clouds/Climb';
 import { BRANCH, CloudKind, GROUND, PUFF, SMALL } from '../src/clouds/sky';
 import type { CloudsSnapshot } from '../src/scenes/CloudsScene';
 import type { GameSnapshot } from '../src/testing/testHook';
@@ -196,7 +196,7 @@ async function replay(game: Game, pressed: readonly Controls[]): Promise<GameSna
   return state;
 }
 
-test('wonderland/clouds:r3s1#ee3nv there is a way to the oak', async ({ game, page }) => {
+test('wonderland/clouds:r3s1#ee3nv there is a way to the hollow in the oak', async ({ game, page }) => {
   // The whole climb, jump by jump
   test.slow();
   const { time } = cloudsOf(await game.continueAt('clouds', 3500));
@@ -205,8 +205,8 @@ test('wonderland/clouds:r3s1#ee3nv there is a way to the oak', async ({ game, pa
   const pressed = climbUp(climb, 150);
   expect(climb).toMatchObject({ over: true, y: BRANCH.y });
   expect(cloudsOf(await replay(game, pressed))).toMatchObject({ phase: 'arrived', y: BRANCH.y });
-  expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"after-clouds"');
-  expect((await game.advance(6000)).scenes).toEqual(['ToBeContinued']);
+  expect(await page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"hollow"');
+  expect((await game.advance(3000)).scenes).toEqual(['Hollow']);
 });
 
 test('wonderland/clouds:r1s5#qkg55 the low way alone leads to the oak, too', () => {
@@ -222,4 +222,26 @@ test('wonderland/clouds:r1s6#nm9kw so does the high way over the small clouds', 
   climb.clouds = climb.clouds.filter(({ width, x }) => width < SMALL || x < 1000 || (x > 2750 && x < 2900) || x > 4250);
   climbUp(climb, 150);
   expect(climb).toMatchObject({ over: true });
+});
+
+test('wonderland/clouds:r4s1#t9m3e on the branch the owl takes two cells, and then two more', () => {
+  const climb = new Climb(5);
+  climb.beginOnBranch();
+  const wait = (seconds: number): number => {
+    for (let i = 0; i < seconds * FRAMES_PER_SECOND; i++) climb.step(STEP, STILL);
+    return climb.hp;
+  };
+  expect(wait(OWL.first - 0.2)).toBe(5);
+  expect(wait(0.4)).toBe(3);
+  expect(wait(OWL.every)).toBe(1);
+});
+
+test('wonderland/clouds:r4s2#d3p2c the owl ends the game, and he begins again on the branch', async ({ game }) => {
+  const begun = cloudsOf(await game.continueAt('oak'));
+  expect(begun.y).toBe(BRANCH.y);
+  // With two cells the first time is enough
+  expect((await game.advance(9500)).scenes).toEqual(['GameOver']);
+  await game.advance(4000);
+  await game.press('Space');
+  expect(cloudsOf(await game.advance(1500))).toMatchObject({ y: BRANCH.y, hp: 2 });
 });

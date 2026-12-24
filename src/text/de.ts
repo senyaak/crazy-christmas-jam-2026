@@ -23,6 +23,8 @@ export const de: Texts = {
     [Line.Boss]: 'Und der Wirt der Taverne sagte: „Das arbeitest du ab, bis auf den letzten Cent!“',
     [Line.Cellar]: 'Und sie steckten ihn in den Keller, zum Erbsensortieren.',
     [Line.Pea]: 'Aber eine Erbse fiel herunter und rollte davon. Und Elfos ging ihr nach.',
+    [Line.Hollow1]: 'Elfos war völlig verzweifelt... Und es schien, als käme von nirgendwo Hilfe.',
+    [Line.Hollow2]: 'Das Andenken, das Elfos als Kind bekommen hatte, füllte sich mit dem Geist der Weihnacht und gab ihm Hoffnung.',
   },
   menu: {
     items: {
@@ -37,6 +39,7 @@ export const de: Texts = {
       [MenuItem.StageRiver]: '3. Der Fluss',
       [MenuItem.StageTea]: '4. Die Teeparty',
       [MenuItem.StageClouds]: '5. Die Wolken',
+      [MenuItem.StageOak]: '6. Die Eiche',
       [MenuItem.Back]: 'Zurück',
       [MenuItem.Booth]: 'Die Wetten',
       [MenuItem.Cellar]: 'Der Keller',
@@ -48,6 +51,10 @@ export const de: Texts = {
       [MenuItem.Skeleton]: 'Das Skelett',
       [MenuItem.Caterpillar]: 'Die Raupe',
       [MenuItem.Clouds]: 'Die Wolken',
+      [MenuItem.Owl]: 'Die Eule',
+      [MenuItem.Hollow]: 'Die Baumhöhle',
+      [MenuItem.Burrow]: 'In der Eiche',
+      [MenuItem.Arena]: 'Der Kampf mit der Eule',
       [MenuItem.Resume]: 'Zurück zum Spiel',
       [MenuItem.ToMenu]: 'Zum Menü',
     },
@@ -59,6 +66,7 @@ export const de: Texts = {
         [Collectable.Dr47]: { name: 'DR-47', about: 'Das Assassinenschloss.' },
         [Collectable.Shoe]: { name: 'Alices Schuh', about: 'Den hat sie doch gar nicht verloren...' },
         [Collectable.Acorn]: { name: 'Hörnchens Nüsse', about: 'Armer Kerl. Wo wohl die zweite ist?' },
+        [Collectable.Marbles]: { name: 'Katzenmurmeln', about: 'Und wo ist das Lächeln hin?' },
       },
       missing: 'Noch nicht gefunden',
       achievements: {
@@ -166,6 +174,14 @@ export const de: Texts = {
   clouds: {
     hint: 'A/D: laufen   W oder Leertaste: springen',
     struggle: 'LEERTASTE! LEERTASTE!',
+  },
+  oak: {
+    hint: 'A/D: laufen   W: springen   Leertaste: Laser',
+    inside: 'S: in die Höhle',
+    outside: 'S: hinaus',
+    master: 'Frage: Meister?',
+    meatbag: 'Frage: Fleischsack?',
+    killer: 'Information: Killermodus\naktiviert...',
   },
   door: {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',

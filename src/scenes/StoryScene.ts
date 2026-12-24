@@ -1,18 +1,26 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
-import { lineLength, speak } from '../sound/effects';
-import { fadeOutMusic, playMusic } from '../sound/music';
-import { type Frame, Line, spoken, STORIES, StoryKey } from '../story/stories';
+import { lineLength, playEffect, speak } from '../sound/effects';
+import { fadeOutMusic, isMusicOn, playMusic } from '../sound/music';
+import { hasDr47, isMaster } from '../save';
+import { Beat, type Frame, Line, spoken, STORIES, StoryKey, UNSPOKEN } from '../story/stories';
+import { Bubble } from '../ui/Bubble';
 import { language, onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
 import { Subtitle } from '../ui/Subtitle';
-import { Colour, FontSize, GAME_WIDTH, textStyle } from '../view';
+import { Colour, FontSize, GAME_WIDTH, NEON, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { fadeTo, isBeingLeft } from './open';
 
 const FADE_MS = 500;
 /** How long a frame stays after its line. */
 const REST_MS = 900;
+/** A frame without words stays so long, and one that Santa does not say as long as it takes to read. */
+const SILENT_MS = 3200;
+const READING_MS = { first: 1800, letter: 55 };
+/** Eyes in the dark shaft, and what of the picture is dark. */
+const EYES = { count: 15, x: 335, y: 150, width: 150, height: 105 };
+const WORRY = { x: 150, y: 275, after: 900 };
 /** The pictures stand a little higher, so that the bar hides less of them. */
 const PICTURE_Y = -24;
 
@@ -36,6 +44,11 @@ export interface StorySnapshot {
 /** A part of the story: pictures, and Santa who tells it. */
 export class StoryScene extends Phaser.Scene {
   private story = StoryKey.Intro;
+  /** What belongs to one frame only. */
+  private extras: Phaser.GameObjects.GameObject[] = [];
+  private speech!: Bubble;
+  /** What DR-47 says now. */
+  private worries = false;
   private index = 0;
   private left = 0;
   private picture: Phaser.GameObjects.Image | null = null;
@@ -43,8 +56,8 @@ export class StoryScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private stopLine: () => void = () => undefined;
 
-  constructor() {
-    super(SceneKey.Story);
+  constructor(key = SceneKey.Story) {
+    super(key);
   }
 
   snapshot(): StorySnapshot {
@@ -54,6 +67,8 @@ export class StoryScene extends Phaser.Scene {
   create({ story }: StoryStart): void {
     this.story = story;
     this.picture = null;
+    this.extras = [];
+    this.worries = false;
     // The first story opens out of the white light of the pit
     const from = story === StoryKey.Intro ? 255 : 0;
     this.cameras.main.setBackgroundColor('#000000').fadeIn(FADE_MS * 2, from, from, from);
@@ -64,7 +79,8 @@ export class StoryScene extends Phaser.Scene {
       .setStroke(Colour.Night, 4)
       .setDepth(1);
 
-    playMusic(this, Asset.IntroMusic);
+    this.speech = new Bubble(this, undefined, 2);
+    if (story !== StoryKey.Hollow) playMusic(this, Asset.IntroMusic);
     this.show(0);
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.next());
     this.input.on(Phaser.Input.Events.POINTER_UP, () => this.next());
@@ -90,7 +106,7 @@ export class StoryScene extends Phaser.Scene {
   private leave(): void {
     if (!fadeTo(this, STORIES[this.story].next, { ms: FADE_MS })) return;
     this.stopLine();
-    fadeOutMusic(this, FADE_MS);
+    if (isMusicOn()) fadeOutMusic(this, FADE_MS);
   }
 
   private show(index: number): void {
@@ -105,7 +121,50 @@ export class StoryScene extends Phaser.Scene {
       this.tweens.killTweensOf(old);
       this.tweens.add({ targets: old, alpha: 0, duration: FADE_MS, onComplete: () => old.destroy() });
     }
+    for (const extra of this.extras) extra.destroy();
+    this.extras = [];
+    this.worries = false;
+    this.speech.hide();
+    this.beat(this.frames[index].beat);
     this.tell();
+  }
+
+  private beat(beat: Beat | undefined): void {
+    if (beat === Beat.Eyes) this.openEyes();
+    else if (beat === Beat.Hope) playMusic(this, Asset.JingleMusic);
+    else if (beat === Beat.Smokes) playEffect(this, Asset.Sizzle);
+    else if (beat === Beat.Laser) {
+      playEffect(this, Asset.Laser);
+      this.cameras.main.flash(260, 255, 60, 60).shake(260, 0.012);
+    } else if (beat === Beat.Worries && hasDr47()) {
+      const timer = this.time.delayedCall(WORRY.after, () => {
+        if (this.frames[this.index].beat !== Beat.Worries) return;
+        playEffect(this, Asset.Robot);
+        this.worries = true;
+        this.write();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => timer.remove());
+    }
+  }
+
+  /** Pair after pair, first deep down, and then nearer and nearer. */
+  private openEyes(): void {
+    const { RND } = Phaser.Math;
+    for (let i = 0; i < EYES.count; i++) {
+      const angle = i * 2.4;
+      const far = Math.sqrt((i + 0.5) / EYES.count);
+      const size = 1 + Math.round(far * 2);
+      const eyes = this.add.container(EYES.x + Math.cos(angle) * far * EYES.width, EYES.y + Math.sin(angle) * far * EYES.height).setVisible(false);
+      for (const side of [-1, 1]) {
+        const eye = this.add.rectangle(side * size * 4, 0, size * 4, size * 2, i % 3 === 0 ? 0xffd23f : 0xff3b2f).setAngle(side * 18);
+        eyes.add([eye, this.add.rectangle(side * size * 4 - side, 0, size, size * 2, 0x140a14)]);
+      }
+      this.extras.push(eyes);
+      this.tweens.add({ targets: eyes, scaleY: { from: 1, to: 0.1 }, delay: RND.between(900, 2600), duration: 70, yoyo: true, repeat: -1, repeatDelay: RND.between(900, 2400) });
+      this.time.delayedCall(350 + i * 120, () => {
+        if (eyes.active) eyes.setVisible(true);
+      });
+    }
   }
 
   /** The camera moves away from the house, and there is a factory behind it. */
@@ -123,14 +182,27 @@ export class StoryScene extends Phaser.Scene {
   private write(): void {
     const { line, picture } = this.frames[this.index];
     this.hint.setText(texts().storyHint);
-    this.subtitle.show(texts().santa[line], picture === null);
+    if (line === null) this.subtitle.hide();
+    else this.subtitle.show(texts().santa[line], picture === null);
+    const { master, meatbag } = texts().oak;
+    if (this.worries) this.speech.say(isMaster() ? master : meatbag, WORRY.x, WORRY.y, NEON);
   }
 
   private tell(): void {
     if (isBeingLeft(this)) return;
     this.write();
     this.stopLine();
-    const sound = spoken(this.frames[this.index].line, language());
+    this.stopLine = (): void => undefined;
+    const { line } = this.frames[this.index];
+    if (line === null) {
+      this.left = SILENT_MS;
+      return;
+    }
+    if (UNSPOKEN.has(line)) {
+      this.left = READING_MS.first + texts().santa[line].length * READING_MS.letter + REST_MS;
+      return;
+    }
+    const sound = spoken(line, language());
     this.stopLine = speak(this, sound);
     this.left = lineLength(this, sound) + REST_MS;
   }

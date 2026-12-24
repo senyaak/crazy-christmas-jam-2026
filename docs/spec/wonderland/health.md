@@ -16,7 +16,7 @@ Elfos stands with a mug of plum juice, falls over, and spills all of it on himse
 
 ## R3. Whatever is found gives Elfos a cell for good
 
-He MUST begin with two cells. Every collectable ([collectables.md](collectables.md)) that the save holds MUST give him one more: five with all three. The strip gets longer as soon as he finds
+He MUST begin with two cells. Every collectable ([collectables.md](collectables.md)) that the save holds MUST give him one more: six with all four. The strip gets longer as soon as he finds
 one, and the new cell is full.
 
 - **S1.** `#j8k4h` WHEN nothing is found THEN Elfos has two cells.

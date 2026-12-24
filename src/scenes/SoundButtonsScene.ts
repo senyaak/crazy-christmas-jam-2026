@@ -18,7 +18,7 @@ const BAR_AT = 82;
 /** The games: they can be paused, and the buttons are only in the pause. */
 const GAMES: readonly SceneKey[] = [
   SceneKey.Booth, SceneKey.Race, SceneKey.Cellar, SceneKey.Landing, SceneKey.Door, SceneKey.River, SceneKey.Beach, SceneKey.Tea,
-  SceneKey.Host, SceneKey.Caterpillar, SceneKey.Clouds,
+  SceneKey.Host, SceneKey.Caterpillar, SceneKey.Clouds, SceneKey.Burrow,
 ];
 /** Where all is in the pause. */
 const IN_PAUSE = { left: 166, top: 142, flags: { right: 474, y: 149 } };

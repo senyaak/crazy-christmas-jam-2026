@@ -7,7 +7,7 @@ export const SKY = { width: 5830, height: 1750 };
 export const GROUND = 1690;
 export const BANK = 440;
 /** A branch of the oak leads from the last cloud to the trunk, and goes on across it. In the middle the way ends. */
-export const BRANCH = { from: 4445, y: 236, goal: TRUNK.x + 250 };
+export const BRANCH = { from: 4445, y: 236, goal: TRUNK.x + 260 };
 
 export enum CloudKind {
   /** Drifts from side to side. */

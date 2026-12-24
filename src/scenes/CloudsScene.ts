@@ -1,10 +1,10 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Climb, ClimbEvent, type Cloud, ELFOS, type Pelican, strokeOf, THIN } from '../clouds/Climb';
+import { Climb, ClimbEvent, type Cloud, ELFOS, OWL, type Pelican, strokeOf, THIN } from '../clouds/Climb';
 import { BANK, BRANCH, CloudKind, GROUND, SKY, SMALL, TRUNK } from '../clouds/sky';
-import { Checkpoint, fullHp, reach } from '../save';
+import { Checkpoint, fullHp, reach, readSave } from '../save';
 import { playBump, playEffect } from '../sound/effects';
-import { playMusic } from '../sound/music';
+import { fadeOutMusic, playMusic } from '../sound/music';
 import { Stage } from '../stages';
 import { onLanguageChange, texts } from '../text/language';
 import { HealthBar } from '../ui/HealthBar';
@@ -15,7 +15,8 @@ import { peepTexture } from './teaTextures';
 import { Smoker } from './CaterpillarScene';
 import { FOG, partFog } from './fog';
 import { SceneKey } from './keys';
-import { fadeTo, pause } from './open';
+import { fadeTo, open, pause } from './open';
+import { castShadow, strikeThrough } from './owl';
 import { SOLES, STILL } from './Walker';
 
 const DEPTH = { sea: 0, oak: 1, puffs: 2, clouds: 3, elfos: 5, pelicans: 6, caught: 7, grass: 8, bubble: 9, fog: 15 };
@@ -46,8 +47,8 @@ const SEA = [
 const DISTANT = { every: 430, far: 0.55, above: -165, below: 95, alpha: 0.3, tint: 0xb9a6e6 };
 /** The bank at the beginning is a row of clouds. */
 const BANK_EVERY = 74;
-/** At the end the picture shows how big the trunk is. */
-const TRUNK_SEEN = { scroll: TRUNK.x + (TRUNK.width - GAME_WIDTH) / 2, ms: 2200 };
+/** Where the hollow stands on the branch, and how long he needs to be gone in it. */
+const HOLLOW = { x: BRANCH.goal, y: BRANCH.y + 8, ms: 420 };
 /** The middle of a pelican in his frame. */
 const BIRD_ORIGIN = [60 / 123, 72 / 121] as const;
 /** The frames of the wings from one beat to the next, and until when each is seen: down fast, up, and then he glides. */
@@ -57,12 +58,14 @@ const POUCH = { x: 40, y: -11, fills: 9, empties: 14, eyes: 0.56 };
 const NEAR = 8;
 const ABOVE = 34;
 const HINT_MS = 9000;
-const ARRIVES_MS = 4200;
+const ARRIVES_MS = 900;
+const DIES_MS = 1100;
 const BAR = { width: 60, height: 6 };
 
 export enum CloudsPhase {
   Climbing = 'climbing',
   Arrived = 'arrived',
+  Dead = 'dead',
 }
 
 export interface CloudsSnapshot {
@@ -72,6 +75,7 @@ export interface CloudsSnapshot {
   y: number;
   caught: boolean;
   struggle: number;
+  hp: number;
   /** What there is to see of him: himself, or a pouch, which is so full, and his eyes in it. */
   seen: { elfos: boolean; pouch: number; eyes: boolean };
   /** The upper left corner of the picture. */
@@ -101,6 +105,7 @@ export class CloudsScene extends Phaser.Scene {
   private carrier: Pelican | null = null;
   private smoker!: Phaser.GameObjects.Sprite;
   private elfos!: Phaser.GameObjects.Sprite;
+  private health!: HealthBar;
   private hint!: Phaser.GameObjects.Text;
   private struggle!: Phaser.GameObjects.Text;
   private bar!: Phaser.GameObjects.Graphics;
@@ -114,19 +119,22 @@ export class CloudsScene extends Phaser.Scene {
   }
 
   snapshot(): CloudsSnapshot {
-    const { time, x, y, isCaught, struggle } = this.climb;
-    return { phase: this.phase, time, x, y, caught: isCaught, struggle, seen: { elfos: this.elfos.visible, pouch: this.filled, eyes: this.peep.visible }, scroll: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY } };
+    const { time, x, y, isCaught, struggle, hp } = this.climb;
+    return { phase: this.phase, time, x, y, caught: isCaught, struggle, hp, seen: { elfos: this.elfos.visible, pouch: this.filled, eyes: this.peep.visible }, scroll: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY } };
   }
 
   create(): void {
-    reach(Checkpoint.Clouds);
+    const save = readSave();
+    const onBranch = save !== null && save.checkpoint === Checkpoint.Oak;
+    if (!onBranch) reach(Checkpoint.Clouds);
     this.phase = CloudsPhase.Climbing;
-    this.climb = new Climb();
+    this.climb = new Climb(fullHp());
+    if (onBranch) this.climb.beginOnBranch();
     this.clouds.clear();
     this.jumps = false;
     const camera = this.cameras.main;
     camera.setBounds(0, 0, SKY.width, SKY.height).fadeIn(400, ...FOG.fade);
-    this.view = { x: 0, y: SKY.height - GAME_HEIGHT };
+    this.view = onBranch ? { x: this.climb.x - VIEW.aside, y: BRANCH.y - VIEW.below } : { x: 0, y: SKY.height - GAME_HEIGHT };
     camera.setScroll(this.view.x, this.view.y);
     playMusic(this, Asset.SkyMusic);
 
@@ -146,7 +154,7 @@ export class CloudsScene extends Phaser.Scene {
     this.elfos = this.add.sprite(this.climb.x, GROUND, Asset.Elfos, STILL[Walk.Right]).setOrigin(0.5, SOLES).setScale(SCALE).setDepth(DEPTH.elfos);
     this.struggle = this.add.text(0, 0, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5).setStroke(Colour.Night, 6).setDepth(DEPTH.bubble).setVisible(false);
     this.bar = this.add.graphics().setDepth(DEPTH.bubble);
-    new HealthBar(this, fullHp());
+    this.health = new HealthBar(this, this.climb.hp);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setScrollFactor(0).setDepth(DEPTH.bubble);
     const write = (): void => {
       this.hint.setText(texts().clouds.hint);
@@ -210,7 +218,14 @@ export class CloudsScene extends Phaser.Scene {
     } else if (event === ClimbEvent.Lost) {
       playEffect(this, Asset.Whoosh);
       playEffect(this, Asset.Squeak);
-    } else if (event === ClimbEvent.Oak) this.arrive();
+    } else if (event === ClimbEvent.Branch) reach(Checkpoint.Oak);
+    else if (event === ClimbEvent.OwlComes) {
+      playEffect(this, Asset.Hoot);
+      castShadow(this, OWL.warns * 1000, DEPTH.bubble);
+    }
+    else if (event === ClimbEvent.OwlStrikes) this.strike();
+    else if (event === ClimbEvent.Dead) this.die();
+    else if (event === ClimbEvent.Oak) this.arrive();
   }
 
   /** In turns above the way and below it, as it rises from the caterpillar to the oak. */
@@ -236,6 +251,7 @@ export class CloudsScene extends Phaser.Scene {
     for (const y of TWIGS.left) this.add.image(TRUNK.x + 20 - twig.x, y - twig.y, Asset.Twig).setOrigin(0).setDepth(DEPTH.oak);
     for (const y of TWIGS.right) this.add.image(right - 20 + twig.x, y - twig.y, Asset.Twig).setOrigin(1, 0).setFlipX(true).setDepth(DEPTH.oak);
     this.add.tileSprite(TRUNK.x, 0, TRUNK.width, SKY.height, Asset.Trunk).setOrigin(0).setDepth(DEPTH.oak);
+    this.add.image(HOLLOW.x, HOLLOW.y, Asset.Hollow).setOrigin(0.5, 1).setDepth(DEPTH.oak);
     this.add.image(TRUNK.x - long.x, BRANCH.y - long.y, Asset.Branch).setOrigin(0).setDepth(DEPTH.oak);
     this.add.image(TRUNK.x - log.x, BRANCH.y - log.y, Asset.Log).setOrigin(0).setFlipX(true).setDepth(DEPTH.oak);
   }
@@ -262,19 +278,36 @@ export class CloudsScene extends Phaser.Scene {
     }
   }
 
+  private strike(): void {
+    playEffect(this, Asset.Claws);
+    this.health.show(this.climb.hp);
+    strikeThrough(this, this.climb.x, this.climb.y - ELFOS.height / 2, DEPTH.bubble);
+    this.elfos.setTint(0xff7070);
+    this.time.delayedCall(300, () => this.elfos.clearTint());
+  }
+
+  private die(): void {
+    this.phase = CloudsPhase.Dead;
+    fadeOutMusic(this, DIES_MS);
+    this.elfos.stop();
+    this.elfos.setFrame('lie/0');
+    this.time.delayedCall(DIES_MS, () => open(this, SceneKey.GameOver));
+  }
+
   private arrive(): void {
     this.phase = CloudsPhase.Arrived;
-    reach(Checkpoint.End);
-    playEffect(this, Asset.Won);
+    reach(Checkpoint.Hollow);
+    playEffect(this, Asset.Hop);
     this.elfos.stop();
-    this.elfos.setFrame('cheer/0');
+    this.elfos.setFrame('up/1');
     this.hint.setVisible(false);
-    this.tweens.add({ targets: this.cameras.main, scrollX: TRUNK_SEEN.scroll, delay: 500, duration: TRUNK_SEEN.ms, ease: 'Sine.easeInOut' });
-    this.time.delayedCall(ARRIVES_MS, () => fadeTo(this, SceneKey.ToBeContinued, { ms: 900, colour: [255, 240, 180] }));
+    this.tweens.add({ targets: this.elfos, scale: SCALE * 0.8, alpha: 0, duration: HOLLOW.ms });
+    fadeOutMusic(this, ARRIVES_MS);
+    this.time.delayedCall(ARRIVES_MS / 2, () => fadeTo(this, SceneKey.Hollow, { ms: ARRIVES_MS / 2 }));
   }
 
   private follow(seconds: number): void {
-    if (this.phase === CloudsPhase.Arrived) return;
+    if (this.phase !== CloudsPhase.Climbing) return;
     const { climb, view } = this;
     const part = Math.min(1, seconds * VIEW.follows);
     view.x = nearer(view.x, Phaser.Math.Clamp(climb.x - VIEW.aside, 0, SKY.width - GAME_WIDTH), part);

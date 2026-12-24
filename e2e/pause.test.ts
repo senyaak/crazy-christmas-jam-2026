@@ -6,6 +6,7 @@ const OPENS: readonly { stage: string; open: (game: Game) => Promise<unknown>; w
   { stage: 'the river', open: (game) => game.continueAt('river', -1), words: 'STAGE 3' },
   { stage: 'the tea party', open: (game) => game.continueAt('tea', -1), words: 'STAGE 4' },
   { stage: 'the climb', open: (game) => game.continueAt('clouds', -1), words: 'STAGE 5' },
+  { stage: 'the oak', open: (game) => game.continueAt('burrow', -1), words: 'STAGE 6' },
 ];
 
 for (const { stage, open, words } of OPENS) {

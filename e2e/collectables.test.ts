@@ -8,7 +8,7 @@ async function found(game: Game): Promise<unknown> {
 }
 
 /** The silhouette, and the picture for whoever has found it before. */
-async function showsIcon(game: Game, stage: 'door' | 'river' | 'tea', what: 'dr47' | 'shoe' | 'acorn'): Promise<void> {
+async function showsIcon(game: Game, stage: 'door' | 'river' | 'tea' | 'burrow', what: 'dr47' | 'shoe' | 'acorn' | 'marbles'): Promise<void> {
   expect((await game.continueAt(stage)).collectable).toBe('missing');
   expect((await game.continueAt(stage, 2500, { found: [what] })).collectable).toBe('found');
 }
@@ -24,6 +24,10 @@ test('wonderland/collectables:r1s1#gdf3f the river shows whether the shoe is fou
 test('wonderland/collectables:r1s1#gdf3f the tea party shows whether the acorn is found, and the fight has no icon', async ({ game }) => {
   await showsIcon(game, 'tea', 'acorn');
   expect((await game.continueAt('host')).collectable).toBe(null);
+});
+
+test('wonderland/collectables:r1s1#gdf3f the oak shows whether the eyes of the cat are found', async ({ game }) => {
+  await showsIcon(game, 'burrow', 'marbles');
 });
 
 /** Opens the door with the code of the owner; ends when DR-47 is in the pocket. */
