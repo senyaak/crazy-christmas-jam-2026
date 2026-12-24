@@ -90,8 +90,9 @@ export class CardGame {
     return this.pile[this.pile.length - 1];
   }
 
+  /** A queen goes on every card. */
   goes(card: Card): boolean {
-    return card.suit === (this.wanted ?? this.top.suit) || card.rank === this.top.rank;
+    return card.rank === Rank.Queen || card.suit === (this.wanted ?? this.top.suit) || card.rank === this.top.rank;
   }
 
   /** Nothing happens when it is not his turn, or the card does not go. With a queen he names a suit. */

@@ -34,7 +34,7 @@ async function hisTurn(game: Game): Promise<CardsSnapshot> {
   return state;
 }
 
-const goes = ({ top, wanted }: CardsSnapshot, { suit, rank }: Card): boolean => suit === (wanted ?? top.suit) || rank === top.rank;
+const goes = ({ top, wanted }: CardsSnapshot, { suit, rank }: Card): boolean => rank === Rank.Queen || suit === (wanted ?? top.suit) || rank === top.rank;
 
 /** Lays the chosen card; for a queen the first suit that is offered. */
 async function lays(game: Game): Promise<void> {
@@ -130,6 +130,13 @@ test('wonderland/cards:r3s4#n5ck4 a queen asks for a suit', () => {
   expect(play.hands[Side.Queen].map((one) => play.goes(one))).toEqual([false, true, true]);
   play.lay(Side.Queen, play.hands[Side.Queen][1]);
   expect(play.wanted).toBeNull();
+});
+
+test('wonderland/cards:r2s6#sy5em a queen goes on every card', () => {
+  const queen = card(Suit.Hearts, Rank.Queen);
+  const play = given([queen, OTHER], [...HERS], card(Suit.Clubs, Rank.Seven));
+  play.lay(Side.Elfos, queen, Suit.Diamonds);
+  expect(play).toMatchObject({ top: queen, wanted: Suit.Diamonds, turn: Side.Queen });
 });
 
 test('wonderland/cards:r6s1#fcc4w the last card wins, even an eight, and every game comes to an end', () => {

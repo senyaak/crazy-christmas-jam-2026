@@ -11,7 +11,7 @@ Between them stand his cards, and opposite the Queen with hers, whose faces he d
 - **S1.** `#j6pkp` WHEN the game begins THEN each has six cards, a nine lies on the pile, and nobody listens to Elfos before the Queen has gone.
 - **S2.** `#c4d5p` WHEN the Queen goes for the first time THEN she lays a nine on the nine and says "I will destroy you!", and it is his turn.
 
-## R2. A card goes on the same suit or the same rank
+## R2. A card goes on the same suit or the same rank, and a queen on every card
 
 Whoever cannot lay a card, or does not want to, takes one from the ranks. If he can lay one then, he may; else it is the other's turn. When the ranks are empty, the cards of the
 pile except the top one are shuffled and line up again.
@@ -21,6 +21,7 @@ pile except the top one are shuffled and line up again.
 - **S3.** `#tm8wt` WHEN he takes a card and has one that goes THEN it is still his turn, and taking once more gives the turn away without a card.
 - **S4.** `#m66mj` WHEN he takes a card and has none that goes THEN it is the turn of the Queen.
 - **S5.** `#fxh6y` WHEN somebody takes the last card of the ranks THEN the pile lines up again at once, and its top card stays.
+- **S6.** `#sy5em` WHEN neither the suit nor the rank of a queen fits THEN it goes all the same.
 
 ## R3. Five ranks do something
 
@@ -29,7 +30,7 @@ pile except the top one are shuffled and line up again.
 | 6 | the other gets a card |
 | 7 | the other gets two cards |
 | 8 | both change hands |
-| queen | whoever lays it names a suit: only this suit goes on it, or another queen |
+| queen | goes on every card; whoever lays it names a suit: only this suit goes on it, or another queen |
 | ace | the other misses a turn |
 
 Whoever gets cards MUST NOT lose his turn by it. The other ranks do nothing.
