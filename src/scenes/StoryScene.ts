@@ -1,23 +1,32 @@
 import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { lineLength, playEffect, speak } from '../sound/effects';
-import { fadeOutMusic, isMusicOn, playMusic } from '../sound/music';
+import { hush, say, spokenFile, Voice } from '../sound/voices';
+import { fadeOutMusic, isMusicOn, playMusic, type Track } from '../sound/music';
 import { hasDr47, isMaster } from '../save';
-import { Beat, type Frame, Line, spoken, STORIES, StoryKey, UNSPOKEN } from '../story/stories';
+import { Beat, type Frame, Line, STORIES, StoryKey } from '../story/stories';
 import { Bubble } from '../ui/Bubble';
-import { language, onLanguageChange, texts } from '../text/language';
+import { onLanguageChange, texts } from '../text/language';
 import { KeyName, onKey } from '../ui/onKey';
 import { Subtitle } from '../ui/Subtitle';
 import { Colour, FontSize, GAME_WIDTH, NEON, textStyle } from '../view';
 import { SceneKey } from './keys';
 import { fadeTo, isBeingLeft } from './open';
 
+const MUSIC: Record<StoryKey, Track | null> = {
+  [StoryKey.Intro]: Asset.IntroMusic,
+  [StoryKey.Won]: Asset.IntroMusic,
+  [StoryKey.Lost]: Asset.IntroMusic,
+  // What played before plays on
+  [StoryKey.Hollow]: null,
+  [StoryKey.Roses]: Asset.RosesMusic,
+  [StoryKey.Epilogue]: Asset.EpilogueMusic,
+};
 const FADE_MS = 500;
 /** How long a frame stays after its line. */
 const REST_MS = 900;
 /** A frame without words stays so long, and one that Santa does not say as long as it takes to read. */
 const SILENT_MS = 3200;
-const READING_MS = { first: 1800, letter: 55 };
 /** Eyes in the dark shaft, and what of the picture is dark. */
 const EYES = { count: 15, x: 335, y: 150, width: 150, height: 105 };
 const WORRY = { x: 150, y: 275, after: 900 };
@@ -80,7 +89,8 @@ export class StoryScene extends Phaser.Scene {
       .setDepth(1);
 
     this.speech = new Bubble(this, undefined, 2);
-    if (story !== StoryKey.Hollow) playMusic(this, Asset.IntroMusic);
+    const track = MUSIC[story];
+    if (track !== null) playMusic(this, track);
     this.show(0);
     onKey(this, [KeyName.Space, KeyName.Enter], () => this.next());
     this.input.on(Phaser.Input.Events.POINTER_UP, () => this.next());
@@ -106,6 +116,7 @@ export class StoryScene extends Phaser.Scene {
   private leave(): void {
     if (!fadeTo(this, STORIES[this.story].next, { ms: FADE_MS })) return;
     this.stopLine();
+    hush(this);
     if (isMusicOn()) fadeOutMusic(this, FADE_MS);
   }
 
@@ -125,6 +136,7 @@ export class StoryScene extends Phaser.Scene {
     this.extras = [];
     this.worries = false;
     this.speech.hide();
+    hush(this);
     this.beat(this.frames[index].beat);
     this.tell();
   }
@@ -142,6 +154,7 @@ export class StoryScene extends Phaser.Scene {
         playEffect(this, Asset.Robot);
         this.worries = true;
         this.write();
+        this.left = Math.max(this.left, say(this, isMaster() ? Voice.DrMaster : Voice.DrMeatbag) + REST_MS);
       });
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => timer.remove());
     }
@@ -198,11 +211,7 @@ export class StoryScene extends Phaser.Scene {
       this.left = SILENT_MS;
       return;
     }
-    if (UNSPOKEN.has(line)) {
-      this.left = READING_MS.first + texts().santa[line].length * READING_MS.letter + REST_MS;
-      return;
-    }
-    const sound = spoken(line, language());
+    const sound = spokenFile(this, line);
     this.stopLine = speak(this, sound);
     this.left = lineLength(this, sound) + REST_MS;
   }

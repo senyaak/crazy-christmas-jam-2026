@@ -113,7 +113,7 @@ export class Game {
   }
 
   /** Opens the game and goes on where a player has been. */
-  async continueAt(checkpoint: 'landing' | 'door' | 'river' | 'beach' | 'tea' | 'host' | 'caterpillar' | 'clouds' | 'oak' | 'hollow' | 'burrow' | 'arena' | 'after-oak', ms = 2500, found: { off?: ('dr47' | 'shoe' | 'acorn' | 'marbles')[]; found?: ('dr47' | 'shoe' | 'acorn' | 'marbles')[]; achievements?: 'lock-respect'[] } = {}): Promise<GameSnapshot> {
+  async continueAt(checkpoint: 'landing' | 'door' | 'river' | 'beach' | 'tea' | 'host' | 'caterpillar' | 'clouds' | 'oak' | 'hollow' | 'burrow' | 'arena' | 'after-oak' | 'cards' | 'the-end', ms = 2500, found: { off?: ('dr47' | 'shoe' | 'acorn' | 'marbles')[]; found?: ('dr47' | 'shoe' | 'acorn' | 'marbles')[]; achievements?: 'lock-respect'[] } = {}): Promise<GameSnapshot> {
     await this.open();
     await this.page.evaluate(([reached, things]) => {
       localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 12345, checkpoint: reached, ...things }));

@@ -8,6 +8,7 @@ export enum Stage {
   Tea = 4,
   Clouds = 5,
   Oak = 6,
+  Cards = 7,
 }
 
 const STAGE_OF: Record<Checkpoint, Stage> = {
@@ -25,7 +26,9 @@ const STAGE_OF: Record<Checkpoint, Stage> = {
   [Checkpoint.Hollow]: Stage.Oak,
   [Checkpoint.Burrow]: Stage.Oak,
   [Checkpoint.Arena]: Stage.Oak,
-  [Checkpoint.End]: Stage.Oak,
+  [Checkpoint.Roses]: Stage.Cards,
+  [Checkpoint.Cards]: Stage.Cards,
+  [Checkpoint.End]: Stage.Cards,
 };
 
 export function furthestStage(furthest: Checkpoint): Stage {

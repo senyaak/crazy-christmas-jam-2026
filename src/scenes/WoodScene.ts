@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { hasDr47 } from '../save';
 import { playEffect } from '../sound/effects';
+import { hush, say, Voice } from '../sound/voices';
 import { playMusic } from '../sound/music';
 import { onLanguageChange, texts } from '../text/language';
 import type { Texts } from '../text/texts';
@@ -38,6 +39,8 @@ const IN_WOOD_MS = 1500;
 const POCKET = 74;
 
 type Words = keyof Texts['wood'];
+const WORDS: Record<Words, Voice> = { lost: Voice.WoodLost, dr47: Voice.DrWood, answer: Voice.WoodAnswer, onlyWay: Voice.WoodWay };
+const REST_MS = 700;
 
 const ALONE: readonly Words[] = ['lost', 'onlyWay'];
 /** DR-47 hears Santa, and Santa hears him. */
@@ -162,6 +165,7 @@ export class WoodScene extends Phaser.Scene {
   }
 
   private leave(): void {
+    hush(this);
     fadeTo(this, SceneKey.Table, { ms: FADE_MS });
   }
 
@@ -171,7 +175,7 @@ export class WoodScene extends Phaser.Scene {
     const words = this.beats[index];
     if (this.isTalking()) playEffect(this, Asset.Robot);
     this.elfos.play(Walk.Right, true);
-    const reads = READING.least + texts().wood[words].length * READING.letter;
+    const reads = Math.max(READING.least + texts().wood[words].length * READING.letter, say(this, WORDS[words]) + REST_MS);
     const arrives = ((PICTURE - this.scroll + ELFOS.to - this.elfos.x) / SPEED.walks) * 1000 + IN_WOOD_MS;
     this.left = index + 1 === this.beats.length ? Math.max(reads, arrives) : reads;
     this.write();

@@ -1,3 +1,4 @@
+import { Order } from '../cards/Orders';
 import { Complaint } from '../race/Race';
 import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
@@ -25,6 +26,17 @@ export const de: Texts = {
     [Line.Pea]: 'Aber eine Erbse fiel herunter und rollte davon. Und Elfos ging ihr nach.',
     [Line.Hollow1]: 'Elfos war völlig verzweifelt... Und es schien, als käme von nirgendwo Hilfe.',
     [Line.Hollow2]: 'Das Andenken, das Elfos als Kind bekommen hatte, füllte sich mit dem Geist der Weihnacht und gab ihm Hoffnung.',
+    [Line.Roses1]: 'Hinter dem Wald lag ein Garten. Und Spielkarten malten dort weiße Rosen rot an.',
+    [Line.Roses2]: 'Elfos wollte helfen. Und er verschüttete die ganze Farbe!',
+    [Line.Roses3]: 'Die Königin war sehr wütend. Und sie warf ihn ins Gefängnis.',
+    [Line.Roses4]: 'Und im Gefängnis gaben sie ihm einen Pilz zu essen. Und er begann zu wachsen... und zu wachsen... und zu wachsen!',
+    [Line.Epilogue1]: 'Und da wachte Elfos auf.',
+    [Line.Epilogue2]: 'Es gab kein Wunderland, keine Königin und keine Eule. Es war nur ein Traum gewesen.',
+    [Line.Epilogue3]: 'Es war Morgen, und wieder war es Zeit für die Arbeit.',
+    [Line.Epilogue4]: 'Aber dieses Mal ging er nicht zum Rennen.',
+    [Line.Epilogue5]: 'Er ging in die Werkstatt und baute kleine Rudolphs. Mit roten Nasen!',
+    [Line.Epilogue6]: 'Damit jedes Kind seine eigene Hoffnung hat.',
+    [Line.Epilogue7]: 'Frohe Weihnachten! Und den Pflaumensaft? Den trank er trotzdem. Nach der Arbeit.',
   },
   menu: {
     items: {
@@ -40,6 +52,7 @@ export const de: Texts = {
       [MenuItem.StageTea]: '4. Die Teeparty',
       [MenuItem.StageClouds]: '5. Die Wolken',
       [MenuItem.StageOak]: '6. Die Eiche',
+      [MenuItem.StageCards]: '7. Die Karten',
       [MenuItem.Back]: 'Zurück',
       [MenuItem.Booth]: 'Die Wetten',
       [MenuItem.Cellar]: 'Der Keller',
@@ -55,6 +68,8 @@ export const de: Texts = {
       [MenuItem.Hollow]: 'Die Baumhöhle',
       [MenuItem.Burrow]: 'In der Eiche',
       [MenuItem.Arena]: 'Der Kampf mit der Eule',
+      [MenuItem.Roses]: 'Die Rosen',
+      [MenuItem.Cards]: 'Die Karten der Königin',
       [MenuItem.Resume]: 'Zurück zum Spiel',
       [MenuItem.ToMenu]: 'Zum Menü',
     },
@@ -79,7 +94,7 @@ export const de: Texts = {
       'Code, Spezifikationen und Tests',
       'Claude Opus 5.6 von Anthropic, in Claude Code',
       '',
-      'Pixel-Art, Stimme des Weihnachtsmanns, Musik',
+      'Pixel-Art, alle Stimmen, Musik',
       'FLUX.2 klein von Black Forest Labs, mit',
       'Pixel-Art-LoRAs von svntax und Limbicnation;',
       'Kokoro, Piper, Chatterbox, Qwen3-TTS; ACE-Step 1.5',
@@ -183,6 +198,15 @@ export const de: Texts = {
     meatbag: 'Frage: Fleischsack?',
     killer: 'Information: Killermodus\naktiviert...',
   },
+  cards: {
+    begin: 'Karten, stillgestanden!',
+    good: 'Nicht schlecht...\nNoch einmal!',
+    faster: 'Schneller! Noch schneller!',
+    wrong: 'Falsch! Alles falsch!',
+    yourTurn: 'Du bist dran!',
+    orders: { [Order.Left]: 'Nach links!', [Order.Right]: 'Nach rechts!', [Order.Stand]: 'Aufstehen!', [Order.Lie]: 'Hinlegen!', [Order.Turn]: 'Gesicht nach unten!' },
+    keys: { [Order.Left]: 'A: links', [Order.Right]: 'D: rechts', [Order.Stand]: 'W: stehen', [Order.Lie]: 'S: liegen', [Order.Turn]: 'Leertaste:\numdrehen' },
+  },
   door: {
     hint: 'Leertaste: Tür schlagen   0-9: Code   Enter: sagen',
     next: 'Enter: weiter',
@@ -192,7 +216,7 @@ export const de: Texts = {
     hint: 'Leertaste: nochmal   Esc: Menü',
   },
   toBeContinued: {
-    title: 'Fortsetzung folgt...',
+    title: 'Ende',
     hint: 'Leertaste: Menü',
   },
   fallHint: 'Leertaste: weiter   Esc: Menü',

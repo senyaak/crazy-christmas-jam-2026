@@ -3,6 +3,7 @@ import { Asset } from '../assets';
 import type { Choice, Passage } from '../dialogue/Dialogue';
 import { achieve, Achievement, Checkpoint, hasDr47, reach, setLostRespect } from '../save';
 import { playEffect } from '../sound/effects';
+import { CATERPILLAR_VOICES, say, Voice } from '../sound/voices';
 import { playMusic } from '../sound/music';
 import { caterpillarDialogue, CaterpillarPassage } from '../text/dialogue/caterpillar';
 import { onLanguageChange, texts } from '../text/language';
@@ -99,6 +100,7 @@ export class CaterpillarScene extends Phaser.Scene {
     this.box = new TalkBox(this, () => playEffect(this, Asset.Key), (choice) => this.answer(choice));
     this.achieved = new Note(this, NotePlace.Top, () => texts().achieved(texts().menu.collection.achievements[Achievement.LockRespect].name));
     this.say();
+    say(this, Voice.CatStart);
     onLanguageChange(this, () => this.say());
     onKey(this, KeyName.Space, () => this.box.confirm());
   }
@@ -115,8 +117,12 @@ export class CaterpillarScene extends Phaser.Scene {
       this.leave();
       return;
     }
-    this.passage = this.choices()[choice].to;
+    const { to } = this.choices()[choice];
+    // He insists on his name to her, but only DR-47 has an answer to an attack
+    const asked = this.passage === 'Elfos' ? Voice.ElfElfos : CATERPILLAR_VOICES.choices.get(to);
+    this.passage = to;
     this.say();
+    say(this, asked, CATERPILLAR_VOICES.answers.get(to));
     if (this.passage !== CaterpillarPassage.Attack) return;
     setLostRespect(true);
     if (!achieve(Achievement.LockRespect)) return;

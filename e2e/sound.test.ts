@@ -105,3 +105,19 @@ test('sound:r7s1#ze8va sound:r7s2#ht469 the volume is half at first, can be set,
   for (let i = 0; i < 4; i++) await game.press('ArrowLeft');
   expect((await game.advance()).volume).toBe(0);
 });
+
+test('sound:r8s1#a9yp3 sound:r8s2#g2tz7 Elfos asks the door, the door answers, and the next words cut it short', async ({ game }) => {
+  await game.continueAt('door');
+  await game.unlockSound();
+  // The first press ends the words that are being written
+  await game.press('Enter');
+  const asked = await game.press('Enter');
+  expect(asked.audible).toContain('elf-who-en');
+  let state = asked;
+  for (let i = 0; i < 40 && !state.audible.includes('door-who-en'); i++) state = await game.advance(100);
+  expect(state.audible).toContain('door-who-en');
+  await game.press('Space');
+  const slapped = await game.advance(100);
+  expect(slapped.audible).toContain('door-slap-1-en');
+  expect(slapped.audible).not.toContain('door-who-en');
+});

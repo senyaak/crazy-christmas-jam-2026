@@ -22,6 +22,9 @@ import { WoodScene } from './scenes/WoodScene';
 import { CaterpillarScene } from './scenes/CaterpillarScene';
 import { CloudsScene } from './scenes/CloudsScene';
 import { BurrowScene } from './scenes/BurrowScene';
+import { CardsScene } from './scenes/CardsScene';
+import { EpilogueScene } from './scenes/EpilogueScene';
+import { RosesScene } from './scenes/RosesScene';
 import { HollowScene } from './scenes/HollowScene';
 import { HostScene } from './scenes/HostScene';
 import { TeaScene } from './scenes/TeaScene';
@@ -45,7 +48,7 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
     scene: [
       BootScene, PitScene, MenuScene, StagesScene, CreditsScene,
       StoryScene, BoothScene, RaceScene, CellarScene, FallScene,
-      LandingScene, DoorScene, RiverScene, BeachScene, WoodScene, TableScene, TeaScene, HostScene, CaterpillarScene, CloudsScene, HollowScene, BurrowScene, GameOverScene, ToBeContinuedScene, PauseScene, CollectionScene, LevelsScene, SoundButtonsScene,
+      LandingScene, DoorScene, RiverScene, BeachScene, WoodScene, TableScene, TeaScene, HostScene, CaterpillarScene, CloudsScene, HollowScene, BurrowScene, RosesScene, CardsScene, EpilogueScene, GameOverScene, ToBeContinuedScene, PauseScene, CollectionScene, LevelsScene, SoundButtonsScene,
     ],
     ...(seed === undefined ? {} : { seed }),
   });

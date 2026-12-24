@@ -15,7 +15,11 @@ const LEVELS = [
   [MenuItem.Booth, Checkpoint.Booth], [MenuItem.Cellar, Checkpoint.Cellar], [MenuItem.Pit, Checkpoint.Landing], [MenuItem.Door, Checkpoint.Door],
   [MenuItem.River, Checkpoint.River], [MenuItem.Beach, Checkpoint.Beach], [MenuItem.Tea, Checkpoint.Tea], [MenuItem.Skeleton, Checkpoint.Host],
   [MenuItem.Caterpillar, Checkpoint.Caterpillar], [MenuItem.Clouds, Checkpoint.Clouds], [MenuItem.Owl, Checkpoint.Oak], [MenuItem.Hollow, Checkpoint.Hollow], [MenuItem.Burrow, Checkpoint.Burrow], [MenuItem.Arena, Checkpoint.Arena],
+  [MenuItem.Roses, Checkpoint.Roses], [MenuItem.Cards, Checkpoint.Cards],
 ] as const;
+
+/** There are so many that they stand close together. */
+const LINE = 19;
 
 /** A cheat: from here one gets to every level at once. See SoundButtonsScene for the way in. */
 export class LevelsScene extends Phaser.Scene {
@@ -48,7 +52,7 @@ export class LevelsScene extends Phaser.Scene {
         open(this, CONTINUE_AT[checkpoint]);
       },
     }));
-    this.list = new ItemList(this, GAME_WIDTH / 2, 28, [...levels, { item: MenuItem.Back, press: back }]);
+    this.list = new ItemList(this, GAME_WIDTH / 2, 28, [...levels, { item: MenuItem.Back, press: back }], undefined, LINE);
     onKey(this, KeyName.Escape, back);
   }
 }

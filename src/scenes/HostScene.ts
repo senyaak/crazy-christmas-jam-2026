@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { Checkpoint, hasDr47, healthFor, reach, setLostRespect } from '../save';
 import { playBump, playEffect } from '../sound/effects';
+import { say, Voice } from '../sound/voices';
 import { fadeOutMusic, playMusic } from '../sound/music';
 import { Duel, GLARE, HeadPlace, HOST_HP, ShotKind } from '../tea/Duel';
 import { Dish, HOST, HOSTS_TABLE, TABLE_TOP, TEA_PARTY } from '../tea/layout';
@@ -295,10 +296,10 @@ export class HostScene extends PartyScene<Duel> {
     playEffect(this, Asset.Robot);
     setLostRespect(false);
     const speech = new Bubble(this, undefined, DEPTH.screen);
-    const say = (): void => speech.say(texts().impressed, this.elfos.x, TABLE_TOP - POCKET, NEON);
-    say();
-    onLanguageChange(this, say);
-    this.time.delayedCall(IMPRESSED_MS, () => this.veil());
+    const write = (): void => speech.say(texts().impressed, this.elfos.x, TABLE_TOP - POCKET, NEON);
+    write();
+    onLanguageChange(this, write);
+    this.time.delayedCall(Math.max(IMPRESSED_MS, say(this, Voice.DrImpressed) + 700), () => this.veil());
   }
 
   private veil(): void {

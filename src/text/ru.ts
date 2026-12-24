@@ -1,3 +1,4 @@
+import { Order } from '../cards/Orders';
 import { Complaint } from '../race/Race';
 import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
@@ -25,6 +26,17 @@ export const ru: Texts = {
     [Line.Pea]: 'Но одна горошина упала и покатилась. И Эльфос пошёл её поднять.',
     [Line.Hollow1]: 'Эльфос совсем отчаялся... И казалось, помощи ждать было неоткуда.',
     [Line.Hollow2]: 'Сувенир, который Эльфос получил ещё ребёнком, наполнился духом Рождества и дал ему надежду.',
+    [Line.Roses1]: 'За лесом был сад. И карты красили там белые розы в красный цвет.',
+    [Line.Roses2]: 'Эльфос хотел помочь. И разлил всю краску!',
+    [Line.Roses3]: 'Королева очень рассердилась. И посадила его в тюрьму.',
+    [Line.Roses4]: 'А в тюрьме его накормили грибом. И он начал расти... и расти... и расти!',
+    [Line.Epilogue1]: 'И тут Эльфос проснулся.',
+    [Line.Epilogue2]: 'Не было ни страны чудес, ни королевы, ни совы. Это был только сон.',
+    [Line.Epilogue3]: 'Было утро, и снова пора было на работу.',
+    [Line.Epilogue4]: 'Но на этот раз он не пошёл на бега.',
+    [Line.Epilogue5]: 'Он пошёл в мастерскую и стал делать маленьких Рудольфов. С красными носами!',
+    [Line.Epilogue6]: 'Чтобы у каждого ребёнка была своя надежда.',
+    [Line.Epilogue7]: 'С Рождеством! А сливовый сок он всё-таки выпил. После работы.',
   },
   menu: {
     items: {
@@ -40,6 +52,7 @@ export const ru: Texts = {
       [MenuItem.StageTea]: '4. Чаепитие',
       [MenuItem.StageClouds]: '5. Облака',
       [MenuItem.StageOak]: '6. Дуб',
+      [MenuItem.StageCards]: '7. Карты',
       [MenuItem.Back]: 'Назад',
       [MenuItem.Booth]: 'Ставки',
       [MenuItem.Cellar]: 'Подвал',
@@ -55,6 +68,8 @@ export const ru: Texts = {
       [MenuItem.Hollow]: 'Дупло',
       [MenuItem.Burrow]: 'Внутри дуба',
       [MenuItem.Arena]: 'Бой с совой',
+      [MenuItem.Roses]: 'Розы',
+      [MenuItem.Cards]: 'Карты Королевы',
       [MenuItem.Resume]: 'Вернуться к игре',
       [MenuItem.ToMenu]: 'Выйти в меню',
     },
@@ -79,7 +94,7 @@ export const ru: Texts = {
       'Код, спецификации и тесты',
       'Claude Opus 5.6 от Anthropic, в Claude Code',
       '',
-      'Пиксель-арт, голос Санты, музыка игры',
+      'Пиксель-арт, все голоса, музыка игры',
       'FLUX.2 klein от Black Forest Labs, с LoRA',
       'для пиксель-арта от svntax и Limbicnation;',
       'Kokoro, Piper, Chatterbox, Qwen3-TTS; ACE-Step 1.5',
@@ -183,6 +198,15 @@ export const ru: Texts = {
     meatbag: 'Вопрос: мясной мешок?',
     killer: 'Информация: режим убийцы\nактивирован...',
   },
+  cards: {
+    begin: 'Карты, смирно!',
+    good: 'Недурно... Ещё раз!',
+    faster: 'Быстрее! Ещё быстрее!',
+    wrong: 'Неправильно!\nВсё неправильно!',
+    yourTurn: 'Твой ход!',
+    orders: { [Order.Left]: 'Налево!', [Order.Right]: 'Направо!', [Order.Stand]: 'Встать!', [Order.Lie]: 'Лечь!', [Order.Turn]: 'Лицом вниз!' },
+    keys: { [Order.Left]: 'A: влево', [Order.Right]: 'D: вправо', [Order.Stand]: 'W: встать', [Order.Lie]: 'S: лечь', [Order.Turn]: 'Пробел:\nлицом вниз' },
+  },
   door: {
     hint: 'Пробел: шлёпнуть дверь   0-9: код   Enter: сказать',
     next: 'Enter: дальше',
@@ -192,7 +216,7 @@ export const ru: Texts = {
     hint: 'Пробел: ещё раз   Esc: меню',
   },
   toBeContinued: {
-    title: 'Продолжение следует...',
+    title: 'Конец',
     hint: 'Пробел: меню',
   },
   fallHint: 'Пробел: дальше   Esc: меню',

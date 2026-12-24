@@ -4,7 +4,7 @@ import { Milestone, milestones } from '../milestones';
 import { SceneKey } from '../scenes/keys';
 import { isOn, SoundKind } from './settings';
 
-export type Track = Asset.MenuMusic | Asset.IntroMusic | Asset.LobbyMusic | Asset.RaceMusic | Asset.CellarMusic | Asset.SurfMusic | Asset.TeaMusic | Asset.WonderlandMusic | Asset.CaterpillarMusic | Asset.SkyMusic | Asset.JingleMusic | Asset.OakMusic | Asset.BossMusic;
+export type Track = Asset.MenuMusic | Asset.IntroMusic | Asset.LobbyMusic | Asset.RaceMusic | Asset.CellarMusic | Asset.SurfMusic | Asset.TeaMusic | Asset.WonderlandMusic | Asset.CaterpillarMusic | Asset.SkyMusic | Asset.JingleMusic | Asset.OakMusic | Asset.BossMusic | Asset.CardsMusic | Asset.RosesMusic | Asset.EpilogueMusic | Asset.EndMusic;
 
 /** The music of the story lies under a voice, that of the lobby under the talk of the crowd. */
 const VOLUME: Record<Track, number> = {
@@ -21,6 +21,10 @@ const VOLUME: Record<Track, number> = {
   [Asset.JingleMusic]: 0.35,
   [Asset.OakMusic]: 0.22,
   [Asset.BossMusic]: 0.25,
+  [Asset.CardsMusic]: 0.22,
+  [Asset.RosesMusic]: 0.1,
+  [Asset.EpilogueMusic]: 0.1,
+  [Asset.EndMusic]: 0.3,
 };
 /** The music comes in slowly, so that nobody is startled; for a race it is wanted at once. */
 const FADE_IN_MS: Record<Track, number> = {
@@ -37,6 +41,10 @@ const FADE_IN_MS: Record<Track, number> = {
   [Asset.JingleMusic]: 3000,
   [Asset.OakMusic]: 1500,
   [Asset.BossMusic]: 300,
+  [Asset.CardsMusic]: 600,
+  [Asset.RosesMusic]: 1500,
+  [Asset.EpilogueMusic]: 2500,
+  [Asset.EndMusic]: 1500,
 };
 
 /** The track that plays; `leaving` while it fades out for good: nothing may bring it back then. */

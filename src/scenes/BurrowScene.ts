@@ -5,6 +5,7 @@ import { OWL_HP, OwlMood } from '../oak/Owl';
 import { ARENA, DOORS, GATES, GRIN, LEAVES, LEDGES, RADIUS, ROUND, Side } from '../oak/shaft';
 import { Checkpoint, Collectable, hasDr47, healthFor, keep, reach, readSave } from '../save';
 import { playBump, playEffect } from '../sound/effects';
+import { say, Voice } from '../sound/voices';
 import { fadeOutMusic, playMusic } from '../sound/music';
 import { Stage } from '../stages';
 import { texts } from '../text/language';
@@ -138,7 +139,7 @@ export class BurrowScene extends Phaser.Scene {
 
   create(): void {
     const save = readSave();
-    const inArena = save !== null && (save.checkpoint === Checkpoint.Arena || save.checkpoint === Checkpoint.End);
+    const inArena = save !== null && save.checkpoint === Checkpoint.Arena;
     if (!inArena) reach(Checkpoint.Burrow);
     this.phase = BurrowPhase.Playing;
     this.burrow = new Burrow(healthFor(Collectable.Marbles));
@@ -239,7 +240,7 @@ export class BurrowScene extends Phaser.Scene {
     playEffect(this, Asset.Robot);
     const speech = new Bubble(this, undefined, DEPTH.words);
     this.speech = speech;
-    this.time.delayedCall(KILLER_MS, () => {
+    this.time.delayedCall(Math.max(KILLER_MS, say(this, Voice.DrKiller)), () => {
       speech.hide();
       this.speech = null;
     });
@@ -425,7 +426,7 @@ export class BurrowScene extends Phaser.Scene {
   /** As black as the squirrels, she falls out of the hole. */
   private win(): void {
     this.phase = BurrowPhase.Won;
-    reach(Checkpoint.End);
+    reach(Checkpoint.Roses);
     this.hurtOwl();
     fadeOutMusic(this, 900);
     const { head } = this;
@@ -437,7 +438,7 @@ export class BurrowScene extends Phaser.Scene {
     this.time.delayedCall(1300, () => playEffect(this, Asset.Fall));
     this.time.delayedCall(1900, () => playEffect(this, Asset.Won));
     this.tweens.add({ targets: this.dark, alpha: 0.25, delay: 1500, duration: 1200 });
-    this.time.delayedCall(WINS_MS, () => fadeTo(this, SceneKey.ToBeContinued, { ms: 900, colour: [255, 240, 180] }));
+    this.time.delayedCall(WINS_MS, () => fadeTo(this, SceneKey.Roses, { ms: 900, colour: [255, 240, 180] }));
   }
 
   private die(): void {

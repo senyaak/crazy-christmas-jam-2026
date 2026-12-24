@@ -1,3 +1,4 @@
+import { Order } from '../cards/Orders';
 import { Complaint } from '../race/Race';
 import { Achievement, Collectable } from '../save';
 import { Line } from '../story/stories';
@@ -25,6 +26,17 @@ export const en: Texts = {
     [Line.Pea]: 'But one pea fell down and rolled away. And Elfos went to pick it up.',
     [Line.Hollow1]: 'Elfos was in utter despair... And it seemed there was no help to hope for.',
     [Line.Hollow2]: 'The souvenir Elfos had been given as a child filled with the spirit of Christmas, and gave him hope.',
+    [Line.Roses1]: 'Behind the forest there was a garden. And playing cards were painting the white roses red.',
+    [Line.Roses2]: 'Elfos wanted to help. And he spilled all the paint!',
+    [Line.Roses3]: 'The Queen was very angry. And she threw him into prison.',
+    [Line.Roses4]: 'And in prison they fed him a mushroom. And he began to grow... and grow... and grow!',
+    [Line.Epilogue1]: 'And then Elfos woke up.',
+    [Line.Epilogue2]: 'There was no Wonderland, no Queen, and no owl. It had only been a dream.',
+    [Line.Epilogue3]: 'It was morning, and once again it was time to go to work.',
+    [Line.Epilogue4]: 'But this time he did not go to the races.',
+    [Line.Epilogue5]: 'He went to the workshop, and began to make little Rudolphs. With red noses!',
+    [Line.Epilogue6]: 'So that every child would have some hope of its own.',
+    [Line.Epilogue7]: 'Merry Christmas! And the plum juice? He drank it all the same. After work.',
   },
   menu: {
     items: {
@@ -40,6 +52,7 @@ export const en: Texts = {
       [MenuItem.StageTea]: '4. The tea party',
       [MenuItem.StageClouds]: '5. The clouds',
       [MenuItem.StageOak]: '6. The oak',
+      [MenuItem.StageCards]: '7. The cards',
       [MenuItem.Back]: 'Back',
       [MenuItem.Booth]: 'The bets',
       [MenuItem.Cellar]: 'The cellar',
@@ -55,6 +68,8 @@ export const en: Texts = {
       [MenuItem.Hollow]: 'The hollow',
       [MenuItem.Burrow]: 'Inside the oak',
       [MenuItem.Arena]: 'The fight with the owl',
+      [MenuItem.Roses]: 'The roses',
+      [MenuItem.Cards]: 'The cards of the Queen',
       [MenuItem.Resume]: 'Back to the game',
       [MenuItem.ToMenu]: 'Quit to the menu',
     },
@@ -79,7 +94,7 @@ export const en: Texts = {
       'Code, design notes and tests',
       'Claude Opus 5.6 by Anthropic, in Claude Code',
       '',
-      'Pixel art, voice of Santa, music of the game',
+      'Pixel art, all voices, music of the game',
       'FLUX.2 klein by Black Forest Labs, with',
       'pixel-art LoRAs by svntax and Limbicnation;',
       'Kokoro, Piper, Chatterbox, Qwen3-TTS; ACE-Step 1.5',
@@ -183,6 +198,15 @@ export const en: Texts = {
     meatbag: 'Query: Meatbag?',
     killer: 'Information: Killer mode\nactivated...',
   },
+  cards: {
+    begin: 'Cards, attention!',
+    good: 'Not bad... Once more!',
+    faster: 'Faster! Even faster!',
+    wrong: 'Wrong! All wrong!',
+    yourTurn: 'Your turn!',
+    orders: { [Order.Left]: 'To the left!', [Order.Right]: 'To the right!', [Order.Stand]: 'Stand up!', [Order.Lie]: 'Lie down!', [Order.Turn]: 'Face down!' },
+    keys: { [Order.Left]: 'A: left', [Order.Right]: 'D: right', [Order.Stand]: 'W: stand', [Order.Lie]: 'S: lie', [Order.Turn]: 'Space:\nface down' },
+  },
   door: {
     hint: 'Space: slap the door   0-9: code   Enter: say',
     next: 'Enter: next',
@@ -192,7 +216,7 @@ export const en: Texts = {
     hint: 'Space: again   Esc: menu',
   },
   toBeContinued: {
-    title: 'To be continued...',
+    title: 'The end',
     hint: 'Space: menu',
   },
   fallHint: 'Space: next   Esc: menu',

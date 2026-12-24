@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { hasDr47 } from '../save';
 import { playEffect } from '../sound/effects';
+import { hush, say, Voice } from '../sound/voices';
 import { playMusic } from '../sound/music';
 import { BEGINNING, Dish, MUG_X, TABLE_TOP } from '../tea/layout';
 import { ELFOS as SMALL } from '../tea/TeaParty';
@@ -150,7 +151,8 @@ export class TableScene extends Phaser.Scene {
     this.tweens.killAll();
     this.time.removeAllEvents();
     const beat = this.beats[index];
-    this.left = beat === TableBeat.Says ? READING.least + texts().shrunk.length * READING.letter : LASTS[beat];
+    hush(this);
+    this.left = beat === TableBeat.Says ? Math.max(READING.least + texts().shrunk.length * READING.letter, say(this, Voice.DrShrunk) + 700) : LASTS[beat];
     const isSmall = index > this.beats.indexOf(TableBeat.Shrinks);
     const hasDrunk = index > this.beats.indexOf(TableBeat.Drinks);
     this.cameras.main.setZoom(1).setScroll(0, 0);

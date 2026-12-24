@@ -1,8 +1,11 @@
 import * as Phaser from 'phaser';
 import { Asset, SOUND_BUTTON } from '../assets';
 import { applyEffectsSetting } from '../sound/effects';
+import { loadSpoken } from '../sound/voices';
 import { applyMusicSetting } from '../sound/music';
 import { applyVolume, isOn, setOn, SoundKind } from '../sound/settings';
+import { language, onLanguageChange } from '../text/language';
+import { reportFailure } from '../failures';
 import { type Flag, Flags } from '../ui/Flags';
 import { KeyName, onKey, onWord } from '../ui/onKey';
 import { VolumeBar } from '../ui/VolumeBar';
@@ -18,7 +21,7 @@ const BAR_AT = 82;
 /** The games: they can be paused, and the buttons are only in the pause. */
 const GAMES: readonly SceneKey[] = [
   SceneKey.Booth, SceneKey.Race, SceneKey.Cellar, SceneKey.Landing, SceneKey.Door, SceneKey.River, SceneKey.Beach, SceneKey.Tea,
-  SceneKey.Host, SceneKey.Caterpillar, SceneKey.Clouds, SceneKey.Burrow,
+  SceneKey.Host, SceneKey.Caterpillar, SceneKey.Clouds, SceneKey.Burrow, SceneKey.Cards,
 ];
 /** Where all is in the pause. */
 const IN_PAUSE = { left: 166, top: 142, flags: { right: 474, y: 149 } };
@@ -87,6 +90,13 @@ export class SoundButtonsScene extends Phaser.Scene {
         if (game !== undefined) pause(this.scene.get(game));
       });
     this.placed = Layout.Corners;
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
+      reportFailure(`loading ${file.key}`, `cannot load ${String(file.url)}`);
+    });
+    onLanguageChange(this, () => {
+      loadSpoken(this, language());
+      this.load.start();
+    });
     onWord(this, CHEAT, () => this.openLevels());
   }
 

@@ -4,9 +4,10 @@ import { Bowl, Outcome, type Pea, PEAS_TO_SORT, Sorting, WAITING } from '../cell
 import { Checkpoint, reach } from '../save';
 import { lineLength, playEffect, speak } from '../sound/effects';
 import { fadeOutMusic, playMusic } from '../sound/music';
-import { Line, spoken } from '../story/stories';
+import { spokenFile } from '../sound/voices';
+import { Line } from '../story/stories';
 import { Stage } from '../stages';
-import { language, onLanguageChange, texts } from '../text/language';
+import { onLanguageChange, texts } from '../text/language';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Panel } from '../ui/Panel';
 import { Subtitle } from '../ui/Subtitle';
@@ -257,7 +258,7 @@ export class CellarScene extends Phaser.Scene {
     this.stopLine();
     this.told = line;
     this.subtitle.show(texts().santa[line]);
-    const sound = spoken(line, language());
+    const sound = spokenFile(this, line);
     this.stopLine = speak(this, sound);
     this.tellingFor = lineLength(this, sound) + 900;
   }

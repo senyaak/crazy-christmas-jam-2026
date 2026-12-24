@@ -18,6 +18,7 @@ import { TableScene, type TableSnapshot } from '../scenes/TableScene';
 import { ICON_NAME } from '../ui/CollectableIcon';
 import { WoodScene, type WoodSnapshot } from '../scenes/WoodScene';
 import { BurrowScene, type BurrowSnapshot } from '../scenes/BurrowScene';
+import { CardsScene, type CardsSnapshot } from '../scenes/CardsScene';
 import { CaterpillarScene, type CaterpillarSnapshot } from '../scenes/CaterpillarScene';
 import { CloudsScene, type CloudsSnapshot } from '../scenes/CloudsScene';
 import { PartyScene, type TeaSnapshot } from '../scenes/PartyScene';
@@ -67,6 +68,7 @@ export interface GameSnapshot {
   caterpillar: CaterpillarSnapshot | null;
   clouds: CloudsSnapshot | null;
   burrow: BurrowSnapshot | null;
+  cards: CardsSnapshot | null;
   /** What is set for the whole game, from 0 to 1. The browser itself tells it only a moment later. */
   volume: number;
   /** Where to click for each step of the volume. */
@@ -154,6 +156,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
     const caterpillar = scenes.find((scene) => scene instanceof CaterpillarScene);
     const clouds = scenes.find((scene) => scene instanceof CloudsScene);
     const burrow = scenes.find((scene) => scene instanceof BurrowScene);
+    const cards = scenes.find((scene) => scene instanceof CardsScene);
     const booth = scenes.find((scene) => scene instanceof BoothScene);
     const race = scenes.find((scene) => scene instanceof RaceScene);
     if (buttons === undefined) throw new Error('the buttons are not on screen');
@@ -184,6 +187,7 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       caterpillar: caterpillar === undefined ? null : caterpillar.snapshot(),
       clouds: clouds === undefined ? null : clouds.snapshot(),
       burrow: burrow === undefined ? null : burrow.snapshot(),
+      cards: cards === undefined ? null : cards.snapshot(),
       volume: volume(),
       volumeSteps: buttons.volumeSteps(),
       effects,

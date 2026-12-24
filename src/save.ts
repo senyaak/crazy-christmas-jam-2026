@@ -23,8 +23,12 @@ export enum Checkpoint {
   Burrow = 'burrow',
   /** The fight with the owl. */
   Arena = 'arena',
-  /** All there is has been played. */
-  End = 'after-oak',
+  /** The story of the roses, after the oak. */
+  Roses = 'after-oak',
+  /** The game with the Queen. */
+  Cards = 'cards',
+  /** All has been played. */
+  End = 'the-end',
 }
 
 /** What is hidden in the game. */

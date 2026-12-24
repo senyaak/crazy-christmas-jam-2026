@@ -1,5 +1,4 @@
 import { SceneKey } from '../scenes/keys';
-import type { Language } from '../text/language';
 
 /** All that Santa says; the values are the names of the voice files. */
 export enum Line {
@@ -23,16 +22,26 @@ export enum Line {
   Pea = 'pea',
   Hollow1 = 'hollow-1',
   Hollow2 = 'hollow-2',
+  Roses1 = 'roses-1',
+  Roses2 = 'roses-2',
+  Roses3 = 'roses-3',
+  Roses4 = 'roses-4',
+  Epilogue1 = 'epilogue-1',
+  Epilogue2 = 'epilogue-2',
+  Epilogue3 = 'epilogue-3',
+  Epilogue4 = 'epilogue-4',
+  Epilogue5 = 'epilogue-5',
+  Epilogue6 = 'epilogue-6',
+  Epilogue7 = 'epilogue-7',
 }
-
-/** They are only read, as long as Santa has not said them. */
-export const UNSPOKEN: ReadonlySet<Line> = new Set([Line.Hollow1, Line.Hollow2]);
 
 export enum StoryKey {
   Intro = 'intro',
   Won = 'won',
   Lost = 'lost',
   Hollow = 'hollow',
+  Roses = 'roses',
+  Epilogue = 'epilogue',
 }
 
 /** What else happens while a frame is seen. */
@@ -102,9 +111,13 @@ export const STORIES: Record<StoryKey, Story> = {
     ],
     next: SceneKey.Burrow,
   },
+  [StoryKey.Roses]: {
+    frames: [Line.Roses1, Line.Roses2, Line.Roses3, Line.Roses4].map(withOwnPicture),
+    next: SceneKey.Cards,
+  },
+  [StoryKey.Epilogue]: {
+    frames: [Line.Epilogue1, Line.Epilogue2, Line.Epilogue3, Line.Epilogue4, Line.Epilogue5, Line.Epilogue6, Line.Epilogue7].map(withOwnPicture),
+    next: SceneKey.ToBeContinued,
+  },
 };
 
-/** The key of the sound of a line. */
-export function spoken(line: Line, language: Language): string {
-  return `${line}-${language}`;
-}

@@ -18,10 +18,10 @@ export class ItemList {
   private enabled = true;
   private focused = true;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, private readonly items: readonly ListItem[], private readonly wanted: () => void = () => undefined) {
+  constructor(scene: Phaser.Scene, x: number, y: number, private readonly items: readonly ListItem[], private readonly wanted: () => void = () => undefined, line = LINE) {
     this.texts = items.map((_item, i) => {
       const text = scene.add
-        .text(x, y + i * LINE, '', textStyle(FontSize.Normal, Colour.Text))
+        .text(x, y + i * line, '', textStyle(FontSize.Normal, Colour.Text))
         .setOrigin(0.5, 0)
         .setShadow(2, 2, '#000000', 0)
         .setInteractive({ useHandCursor: true });

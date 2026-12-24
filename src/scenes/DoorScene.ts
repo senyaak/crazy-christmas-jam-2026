@@ -4,6 +4,7 @@ import { Talk } from '../dialogue/Talk';
 import { DoorLock, Entry } from '../door/DoorLock';
 import { Checkpoint, Collectable, fullHp, passDoor, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
+import { DOOR_VOICES, hush, say, Voice } from '../sound/voices';
 import { playMusic } from '../sound/music';
 import { countOf, doorDialogue, DoorPassage } from '../text/dialogue/door';
 import { onLanguageChange, texts } from '../text/language';
@@ -139,6 +140,7 @@ export class DoorScene extends Phaser.Scene {
     this.found = new Note(this, NotePlace.Top, () => texts().collectableFound);
     this.showHint();
     this.say();
+    say(this, Voice.DoorStart);
 
     onLanguageChange(this, () => {
       this.showHint();
@@ -172,15 +174,20 @@ export class DoorScene extends Phaser.Scene {
     this.box.say(this.talk.at(doorDialogue()).words, choices, this.phase === DoorPhase.Unlocked ? texts().door.next : '');
   }
 
-  private goTo(passage: string): void {
+  /** `asked` is what Elfos says before the answer. */
+  private goTo(passage: string, asked?: Voice): void {
     this.talk.goTo(passage, doorDialogue());
     playEffect(this, Asset.Robot);
     this.say();
+    say(this, asked, DOOR_VOICES.answers.get(passage));
   }
 
   private answer(choice: number | null): void {
     if (this.phase === DoorPhase.Unlocked) this.open();
-    else if (this.phase === DoorPhase.Talking && choice !== null) this.goTo(this.choices()[choice].to);
+    else if (this.phase === DoorPhase.Talking && choice !== null) {
+      const { to } = this.choices()[choice];
+      this.goTo(to, DOOR_VOICES.choices.get(to));
+    }
   }
 
   private slap(): void {
@@ -258,6 +265,7 @@ export class DoorScene extends Phaser.Scene {
     this.elfos.setPosition(ELFOS.x, ELFOS.y).setFrame(Pose.Stand);
     passDoor(this.joined);
     this.box.end();
+    hush(this);
     if (this.joined) this.dropPanel();
     else this.swing();
   }

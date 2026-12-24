@@ -4,6 +4,7 @@ import { type Obstacle, ObstacleKind, type Place, RAFT } from '../river/Course';
 import { RideEvent, River } from '../river/River';
 import { Checkpoint, Collectable, hasDr47, healthFor, keep, reach } from '../save';
 import { playAmbience, playBump, playEffect } from '../sound/effects';
+import { say, Voice } from '../sound/voices';
 import { playMusic } from '../sound/music';
 import { Stage } from '../stages';
 import { onLanguageChange, texts } from '../text/language';
@@ -110,6 +111,7 @@ export class RiverScene extends Phaser.Scene {
   private pocketed = false;
   private lived = 0;
   private speech!: Bubble;
+  private hasSpoken = false;
   private found!: Note;
   private icon!: CollectableIcon;
   private shadow!: Phaser.GameObjects.Rectangle;
@@ -139,6 +141,7 @@ export class RiverScene extends Phaser.Scene {
     this.drifted = 0;
     this.lived = 0;
     this.pocketed = hasDr47();
+    this.hasSpoken = false;
     this.river = new River(Phaser.Math.RND, healthFor(Collectable.Shoe));
     this.cameras.main.fadeIn(600, 29, 95, 160);
     playMusic(this, Asset.SurfMusic);
@@ -230,6 +233,8 @@ export class RiverScene extends Phaser.Scene {
       if (this.adrift.y > GAME_HEIGHT) this.speech.hide();
       else this.speech.say(texts().river.lost, this.adrift.x, this.adrift.y - 16, NEON);
     } else if (this.pocketed && this.lived > SPEAKS.from && this.lived < SPEAKS.to && this.phase !== RiverPhase.Drowning) {
+      if (!this.hasSpoken) say(this, Voice.DrRiver);
+      this.hasSpoken = true;
       this.speech.say(texts().river.fromPocket, this.river.x, this.doorY + POCKET_Y, NEON);
     } else this.speech.hide();
   }
@@ -238,6 +243,7 @@ export class RiverScene extends Phaser.Scene {
     this.mounted.setVisible(false);
     this.adrift.setVisible(true).setPosition(this.raft.x, this.raft.y + ON_DOOR_Y);
     playEffect(this, Asset.Robot);
+    say(this, Voice.DrMistress);
     this.tweens.add({ targets: this.adrift, x: this.raft.x - WASHED.aside, duration: WASHED.ms, ease: 'Quad.easeOut' });
     this.tweens.add({ targets: this.adrift, y: GAME_HEIGHT + 40, angle: -300, scale: WASHED.scale, duration: WASHED.ms, ease: 'Sine.easeIn', onComplete: () => this.adrift.setVisible(false) });
   }

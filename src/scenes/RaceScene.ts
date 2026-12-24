@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { Asset } from '../assets';
 import { ANSWER_MS, Race, RACE_LENGTH, RaceEventKind, RACERS, Side } from '../race/Race';
 import { playAmbience, playEffect } from '../sound/effects';
+import { COMPLAINTS, say, Voice } from '../sound/voices';
 import { playMusic } from '../sound/music';
 import { StoryKey } from '../story/stories';
 import { onLanguageChange, texts } from '../text/language';
@@ -79,6 +80,8 @@ export class RaceScene extends Phaser.Scene {
   private elfos!: Phaser.GameObjects.Image;
   private complaint!: Bubble;
   private shouted!: Bubble;
+  /** The complaint that is said already. */
+  private heard: Race['question'] = null;
   private answers!: Record<Side, Phaser.GameObjects.Text>;
   private patience!: Phaser.GameObjects.Rectangle;
   private bars!: Record<'you' | 'fans', { label: Phaser.GameObjects.Text; fill: Phaser.GameObjects.Rectangle }>;
@@ -94,6 +97,7 @@ export class RaceScene extends Phaser.Scene {
 
   create({ own }: RaceStart): void {
     this.race = new Race(own, Phaser.Math.RND);
+    this.heard = null;
     this.phase = RacePhase.HowTo;
     this.runFor = 0;
     this.shoutFor = 0;
@@ -259,6 +263,8 @@ export class RaceScene extends Phaser.Scene {
       this.patience.width = 0;
       return;
     }
+    if (question !== this.heard) say(this, COMPLAINTS[question.complaint].says);
+    this.heard = question;
     const { says, help, harm } = texts().race.complaints[question.complaint];
     const { x, y } = this.reindeer[question.racer];
     this.complaint.say(says, x + 14, y - 58, question.racer === own ? 0xe0a010 : 0x0b1026);
@@ -289,6 +295,7 @@ export class RaceScene extends Phaser.Scene {
     const cheers = texts().race.cheers(this.race.own + 1);
     this.shouted.say(cheers[Math.floor(this.presses / PRESSES_PER_SHOUT) % cheers.length], ELFOS.x + 40, RAIL_TOP - 26);
     this.shoutFor = SHOUT_MS;
+    if (this.presses === 0) say(this, Voice.RaceGo);
     this.presses += 1;
     if (!filled) return;
     this.showMood(this.race.own, true);
@@ -298,10 +305,16 @@ export class RaceScene extends Phaser.Scene {
   private shout(side: Side): void {
     if (this.phase !== RacePhase.Running) return;
     const words = this.answers[side].text;
+    const { question } = this.race;
     const result = this.race.shout(side);
     // Not a failure: nobody asks, so there is nothing to shout
     if (result === null) return;
     this.shouted.say(words, ELFOS.x + 40, RAIL_TOP - 26);
+    if (question !== null) {
+      const { helps, variant } = question.options[side];
+      const { help, harm } = COMPLAINTS[question.complaint];
+      say(this, (helps ? help : harm)[variant]);
+    }
     this.shoutFor = SHOUT_MS;
     this.hop(8);
     this.showMood(result.racer, result.helps);

@@ -13,6 +13,8 @@ A mad wonderland at the bottom of the pit.
 - [clouds.md](clouds.md) — the climb over her smoke to the oak
 - [hollow.md](hollow.md) — in the dark hollow Rudolph gives Elfos hope
 - [oak.md](oak.md) — through the oak and around it, down to the owl
+- [roses.md](roses.md) — how Elfos gets big, and how it all ends
+- [cards.md](cards.md) — the giant Elfos lays the cards as the Queen orders
 - [health.md](health.md) — the cells of health, and the game over
 - [collectables.md](collectables.md) — what is hidden in the stages, and its icons
 - [door.md](door.md) — the door DR-47: talking, slapping, the code

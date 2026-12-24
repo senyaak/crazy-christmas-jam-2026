@@ -38,13 +38,13 @@ test('save:r2s4#r4tde "Continue" goes on in the river', async ({ game }) => {
   expect((await game.continueAt('river')).scenes).toEqual(['River']);
 });
 
-test('save:r2s5#vn6j3 when all has been played "Continue" is the fight with the owl again', async ({ game }) => {
+test('save:r2s5#vn6j3 when all has been played "Continue" is the game with the Queen again', async ({ game }) => {
   await game.open();
-  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'after-oak' })));
+  await game.page.evaluate(() => localStorage.setItem('elfos-in-wonderland/save', JSON.stringify({ startedAt: 1, checkpoint: 'the-end' })));
   await game.reload();
   expect(items(await game.advance())).toEqual(['New game', 'Continue', 'Stages', 'Collection', 'Credits', 'Exit']);
   await game.click('Continue');
-  expect((await game.advance(2500)).scenes).toEqual(['Burrow']);
+  expect((await game.advance(2500)).scenes).toEqual(['Cards']);
 });
 
 test('save:r2s6#wxe7t whoever had won the fight when there was no more goes on with the caterpillar', async ({ game }) => {

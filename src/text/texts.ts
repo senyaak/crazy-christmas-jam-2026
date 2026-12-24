@@ -1,3 +1,4 @@
+import type { Order } from '../cards/Orders';
 import type { Complaint } from '../race/Race';
 import type { Achievement, Collectable } from '../save';
 import type { Line } from '../story/stories';
@@ -16,6 +17,7 @@ export enum MenuItem {
   StageTea = 'stageTea',
   StageClouds = 'stageClouds',
   StageOak = 'stageOak',
+  StageCards = 'stageCards',
   Back = 'back',
   Booth = 'booth',
   Cellar = 'cellar',
@@ -31,6 +33,8 @@ export enum MenuItem {
   Hollow = 'hollow',
   Burrow = 'burrow',
   Arena = 'arena',
+  Roses = 'roses',
+  Cards = 'cards',
   Resume = 'resume',
   ToMenu = 'toMenu',
 }
@@ -135,6 +139,16 @@ export interface Texts {
     meatbag: string;
     /** DR-47, when Rudolph has shot. */
     killer: string;
+  };
+  /** What the Queen says, and what the keys do. */
+  cards: {
+    begin: string;
+    good: string;
+    faster: string;
+    wrong: string;
+    yourTurn: string;
+    orders: Record<Order, string>;
+    keys: Record<Order, string>;
   };
   door: {
     hint: string;

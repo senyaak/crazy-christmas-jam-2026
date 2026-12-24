@@ -198,7 +198,7 @@ test('wonderland/oak:r6s4#fnd8x the fifth hit wins', async ({ game }) => {
   }
   expect(burrowOf(state)).toMatchObject({ phase: 'won', owl: { hp: 0 } });
   expect(await game.page.evaluate(() => localStorage.getItem('elfos-in-wonderland/save'))).toContain('"checkpoint":"after-oak"');
-  expect((await game.advance(6000)).scenes).toEqual(['ToBeContinued']);
+  expect((await game.advance(6000)).scenes).toEqual(['Roses']);
 });
 
 test('wonderland/hollow:r1s1#na23x wonderland/hollow:r1s2#yq2gr the story leads into the oak, and DR-47 worries', async ({ game }) => {
