@@ -5,6 +5,8 @@ Madness at the North Pole: one elf hates milk and cookies and loves fermented pl
 An entry for the [Christmas Jam 2026](https://itch.io/jam/christmas-jam-catstudios) by Cat Studios.
 Theme: **Crazy Christmas**. The game runs in the browser, on Phaser 4 and TypeScript.
 
+**Play it: https://senyaak.github.io/crazy-christmas-jam-2026/**, or download it as one page from the [releases](https://github.com/senyaak/crazy-christmas-jam-2026/releases).
+
 ```
 npm install
 npm run assets   # fetches the pictures and sounds; they are in a private repository
