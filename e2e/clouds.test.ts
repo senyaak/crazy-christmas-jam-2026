@@ -137,6 +137,23 @@ test('wonderland/clouds:r1s4#kq6qn the mouse leads him', async ({ game, page }) 
   expect(after.y).toBeLessThan(before.y - 30);
 });
 
+test('wonderland/clouds:r2s3#j4xks only his eyes are seen in the pouch of the pelican', async ({ game }) => {
+  let state = cloudsOf(await game.continueAt('clouds', 3500));
+  expect(state.seen).toEqual({ elfos: true, pouch: 0, eyes: false });
+  // Over the edge, into the fog
+  await game.page.keyboard.down('d');
+  for (let i = 0; i < 200 && state.seen.elfos; i++) state = cloudsOf(await game.advance(50));
+  await game.page.keyboard.up('d');
+  state = cloudsOf(await game.advance(500));
+  expect(state.seen).toMatchObject({ elfos: false, eyes: true });
+  expect(state.seen.pouch).toBeGreaterThan(0.9);
+
+  for (let i = 0; i < 300 && !state.seen.elfos; i++) state = cloudsOf(await game.advance(50));
+  state = cloudsOf(await game.advance(1000));
+  expect(state.seen).toMatchObject({ elfos: true, eyes: false });
+  expect(state.seen.pouch).toBeLessThan(0.01);
+});
+
 /** Presses the keys as they were pressed in the rules alone; ends in front of the last frame. */
 async function replay(game: Game, pressed: readonly Controls[]): Promise<GameSnapshot> {
   const { keyboard } = game.page;

@@ -11,13 +11,14 @@ import { HealthBar } from '../ui/HealthBar';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { showStage } from '../ui/StageTitle';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
+import { peepTexture } from './teaTextures';
 import { Smoker } from './CaterpillarScene';
 import { FOG, partFog } from './fog';
 import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
 import { SOLES, STILL } from './Walker';
 
-const DEPTH = { sea: 0, oak: 1, puffs: 2, clouds: 3, elfos: 5, caught: 6, pelicans: 7, grass: 8, bubble: 9, fog: 15 };
+const DEPTH = { sea: 0, oak: 1, puffs: 2, clouds: 3, elfos: 5, pelicans: 6, caught: 7, grass: 8, bubble: 9, fog: 15 };
 const SCALE = 1.5;
 /** So far his soles sink into what he stands on. */
 const SINKS = 5;
@@ -51,8 +52,8 @@ const TRUNK_SEEN = { scroll: TRUNK.x + (TRUNK.width - GAME_WIDTH) / 2, ms: 2200 
 const BIRD_ORIGIN = [60 / 123, 72 / 121] as const;
 const FLAPS = [0, 1, 2, 3, 2, 1];
 const FLAP_MS = { flies: 95, carries: 50 };
-/** What is seen of Elfos in the beak: so many rows of his frame. */
-const IN_BEAK = { rows: 21, x: 40, y: -21 };
+/** Where the pouch hangs, from the middle of a pelican; how fast it fills and gets empty; and where in it the eyes are. */
+const POUCH = { x: 26, y: -8, fills: 9, empties: 14, eyes: 0.62 };
 const NEAR = 8;
 const ABOVE = 34;
 const HINT_MS = 9000;
@@ -71,6 +72,8 @@ export interface CloudsSnapshot {
   y: number;
   caught: boolean;
   struggle: number;
+  /** What there is to see of him: himself, or a pouch, which is so full, and his eyes in it. */
+  seen: { elfos: boolean; pouch: number; eyes: boolean };
   /** The upper left corner of the picture. */
   scroll: { x: number; y: number };
 }
@@ -89,6 +92,13 @@ export class CloudsScene extends Phaser.Scene {
   private clouds = new Map<number, Phaser.GameObjects.Image>();
   private pelicans: Phaser.GameObjects.Sprite[] = [];
   private fetcher!: Phaser.GameObjects.Sprite;
+  private pouch!: Phaser.GameObjects.Image;
+  /** The eyes of Elfos in it: nothing else of him is seen. */
+  private peep!: Phaser.GameObjects.Image;
+  /** How full it is, from 0 to 1. */
+  private filled = 0;
+  /** The one whose pouch it is, or was. */
+  private carrier: Pelican | null = null;
   private smoker!: Phaser.GameObjects.Sprite;
   private elfos!: Phaser.GameObjects.Sprite;
   private hint!: Phaser.GameObjects.Text;
@@ -105,7 +115,7 @@ export class CloudsScene extends Phaser.Scene {
 
   snapshot(): CloudsSnapshot {
     const { time, x, y, isCaught, struggle } = this.climb;
-    return { phase: this.phase, time, x, y, caught: isCaught, struggle, scroll: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY } };
+    return { phase: this.phase, time, x, y, caught: isCaught, struggle, seen: { elfos: this.elfos.visible, pouch: this.filled, eyes: this.peep.visible }, scroll: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY } };
   }
 
   create(): void {
@@ -128,6 +138,10 @@ export class CloudsScene extends Phaser.Scene {
     for (let x = 30; x < BANK - 20; x += BANK_EVERY) this.add.image(x, GROUND, Asset.Cloud).setOrigin(0.5, CLOUD.bears / 32).setDepth(DEPTH.oak);
     this.layFog();
     this.fetcher = this.add.sprite(0, 0, Asset.Pelican, 0).setDepth(DEPTH.pelicans);
+    this.filled = 0;
+    this.carrier = null;
+    this.pouch = this.add.image(0, 0, Asset.Pouch).setOrigin(0.5, 0).setDepth(DEPTH.caught);
+    this.peep = this.add.image(0, 0, peepTexture(this)).setDepth(DEPTH.caught);
     this.pelicans = this.climb.pelicans.map(() => this.add.sprite(0, 0, Asset.Pelican, 0).setOrigin(...BIRD_ORIGIN).setDepth(DEPTH.pelicans));
     this.elfos = this.add.sprite(this.climb.x, GROUND, Asset.Elfos, STILL[Walk.Right]).setOrigin(0.5, SOLES).setScale(SCALE).setDepth(DEPTH.elfos);
     this.struggle = this.add.text(0, 0, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5).setStroke(Colour.Night, 6).setDepth(DEPTH.bubble).setVisible(false);
@@ -163,6 +177,7 @@ export class CloudsScene extends Phaser.Scene {
       for (const event of this.climb.step(delta / 1000, pressed)) this.show(event);
     }
     this.follow(delta / 1000);
+    this.fill(delta / 1000);
     this.draw(time);
   }
 
@@ -273,7 +288,10 @@ export class CloudsScene extends Phaser.Scene {
     this.climb.pelicans.forEach((pelican, i) => this.drawPelican(this.pelicans[i], pelican, time));
     this.fetcher.setVisible(this.climb.fetcher !== null);
     if (this.climb.fetcher !== null) this.drawPelican(this.fetcher, this.climb.fetcher, time);
-    if (this.phase === CloudsPhase.Climbing) this.drawElfos(time);
+    if (this.phase === CloudsPhase.Climbing) {
+      this.drawElfos(time);
+      this.drawPouch(time);
+    }
     else this.elfos.setPosition(Math.round(this.climb.x), Math.round(this.climb.y) + SINKS);
   }
 
@@ -349,8 +367,8 @@ export class CloudsScene extends Phaser.Scene {
     this.struggle.setVisible(pelican !== undefined);
     bar.clear();
     const holder = pelican === undefined ? climb.fetcher : pelican;
+    elfos.setVisible(holder === null);
     if (holder !== null) {
-      this.drawCaught(holder, time);
       if (pelican !== undefined) this.drawStruggle(pelican);
       return;
     }
@@ -368,12 +386,27 @@ export class CloudsScene extends Phaser.Scene {
     }
   }
 
-  /** His upper half looks out of the beak, and he kicks. */
-  private drawCaught({ x, y }: Pelican, time: number): void {
-    const { elfos, climb } = this;
-    elfos.stop();
-    elfos.setFrame('cheer/0').setCrop(0, 0, 32, IN_BEAK.rows).setAlpha(1).setDepth(DEPTH.caught);
-    elfos.setPosition(x - IN_BEAK.x + Math.sin(time / 28) * (1 + climb.struggle * 4), y + IN_BEAK.y + (30 - IN_BEAK.rows) * SCALE + 10).setAngle(0);
+  /** The pouch fills as soon as Elfos is in it, and then gets empty again. */
+  private fill(seconds: number): void {
+    const { climb } = this;
+    const holder = climb.pelicans.find(({ holds }) => holds);
+    const now = holder === undefined ? climb.fetcher : holder;
+    if (now !== null) this.carrier = now;
+    const speed = now === null ? POUCH.empties : POUCH.fills;
+    this.filled = Phaser.Math.Linear(this.filled, now === null ? 0 : 1, Math.min(1, seconds * speed));
+  }
+
+  /** He is in the dark, and kicks. */
+  private drawPouch(time: number): void {
+    const { pouch, peep, carrier, climb, filled } = this;
+    const isSeen = carrier !== null && filled > 0.15;
+    pouch.setVisible(isSeen);
+    peep.setVisible(isSeen && !this.elfos.visible);
+    if (carrier === null) return;
+    const kick = Math.sin(time / 28) * (0.02 + climb.struggle * 0.1);
+    pouch.setPosition(Math.round(carrier.x) - POUCH.x, Math.round(carrier.y) + POUCH.y).setScale(filled * (1 + kick), filled * (1 - kick)).setFlipX(true);
+    const looks = Math.round(Math.sin(time / 500)) * 2;
+    peep.setTexture(peepTexture(this, time % 2100 > 130)).setPosition(pouch.x + looks, Math.round(pouch.y + pouch.displayHeight * POUCH.eyes));
   }
 
   private drawStruggle({ x, y }: Pelican): void {

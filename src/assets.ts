@@ -45,6 +45,8 @@ export enum Asset {
   TeaChair = 'tea-chair',
   Caterpillar = 'caterpillar',
   Pelican = 'pelican',
+  /** Of the pelican, blown up; it hangs from his throat. */
+  Pouch = 'pouch',
   /** A cloud to stand on, and a puff of smoke. */
   Cloud = 'cloud',
   SmallCloud = 'cloud-small',

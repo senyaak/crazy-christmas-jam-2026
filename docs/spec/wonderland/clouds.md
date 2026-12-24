@@ -21,6 +21,7 @@ They fly level from right to left, towards Elfos.
 
 - **S1.** `#k56sn` WHEN Elfos gets into the beak of a pelican THEN the pelican flies on to the beginning with him, faster and faster, and lets him go there.
 - **S2.** `#kdjd8` WHEN the player presses Space quickly many times in the beak THEN Elfos gets free, and for a moment no pelican wants him.
+- **S3.** `#j4xks` WHEN a pelican has Elfos THEN the pouch under the beak is blown up, and of Elfos only the eyes are seen in it.
 
 ## R3. The way ends on the oak
 
