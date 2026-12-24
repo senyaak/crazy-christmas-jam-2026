@@ -224,7 +224,7 @@ test('wonderland/clouds:r1s6#nm9kw so does the high way over the small clouds', 
   expect(climb).toMatchObject({ over: true });
 });
 
-test('wonderland/clouds:r4s1#t9m3e on the branch the owl takes two cells, and then two more', () => {
+test('wonderland/clouds:r4s1#t9m3e on the branch the owl takes two cells, and then two more, but never the last one', () => {
   const climb = new Climb(5);
   climb.beginOnBranch();
   const wait = (seconds: number): number => {
@@ -234,6 +234,8 @@ test('wonderland/clouds:r4s1#t9m3e on the branch the owl takes two cells, and th
   expect(wait(OWL.first - 0.2)).toBe(5);
   expect(wait(0.4)).toBe(3);
   expect(wait(OWL.every)).toBe(1);
+  expect(wait(OWL.every * 2)).toBe(1);
+  expect(climb.over).toBe(false);
 });
 
 test('wonderland/clouds:r3s2#xzbd9 wonderland/clouds:r3s3#t7mcy near the hollow the owl strikes first, leaves him one cell, and then he runs', () => {
@@ -256,12 +258,11 @@ test('wonderland/clouds:r3s2#xzbd9 wonderland/clouds:r3s3#t7mcy near the hollow 
   }
 });
 
-test('wonderland/clouds:r4s2#d3p2c the owl ends the game, and he begins again on the branch', async ({ game }) => {
+test('wonderland/clouds:r4s2#ee8rm the edges of the picture get red before the owl strikes', async ({ game }) => {
   const begun = cloudsOf(await game.continueAt('oak'));
-  expect(begun.y).toBe(BRANCH.y);
-  // With two cells the first time is enough
-  expect((await game.advance(9500)).scenes).toEqual(['GameOver']);
-  await game.advance(4000);
-  await game.press('Space');
-  expect(cloudsOf(await game.advance(1500))).toMatchObject({ y: BRANCH.y, hp: 2 });
+  expect(begun).toMatchObject({ y: BRANCH.y, hp: 2 });
+  let red = 0;
+  for (let i = 0; i < 20; i++) red = Math.max(red, cloudsOf(await game.advance(60 + i)).danger, cloudsOf(await game.advance(200)).danger);
+  expect(red).toBeGreaterThan(0.4);
+  expect(cloudsOf(await game.advance(2500)).hp).toBe(1);
 });

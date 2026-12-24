@@ -192,6 +192,7 @@ export const de: Texts = {
   },
   oak: {
     hint: 'A/D: laufen   W: springen   Leertaste: Laser',
+    lure: 'Warte an einem Loch, bis die Eule kommt - dann lauf! Leertaste: Laser',
     inside: 'S: in die Höhle',
     outside: 'S: hinaus',
     master: 'Frage: Meister?',

@@ -1,8 +1,8 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
-import { Burrow, BurrowEvent, ELFOS, Mood, NOSE, type Squirrel, WATCH } from '../oak/Burrow';
+import { Burrow, BurrowEvent, ELFOS, Mood, NOSE, type Squirrel, THROWER, WATCH } from '../oak/Burrow';
 import { OWL_HP, OwlMood } from '../oak/Owl';
-import { ARENA, DOORS, GATES, GRIN, LEAVES, LEDGES, RADIUS, ROUND, Side } from '../oak/shaft';
+import { ARENA, BREAKS, DOORS, GATES, GRIN, LEAVES, LEDGES, PERCHES, RADIUS, ROUND, Side } from '../oak/shaft';
 import { Checkpoint, Collectable, hasDr47, healthFor, keep, reach, readSave } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { say, Voice } from '../sound/voices';
@@ -14,14 +14,16 @@ import { HealthBar } from '../ui/HealthBar';
 import { Note, NotePlace } from '../ui/Note';
 import { holdKeys, KeyName, onKey } from '../ui/onKey';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, NEON, textStyle } from '../view';
-import { darkTexture } from './dark';
+import { darkTexture, LIGHT } from './dark';
+import { Edges } from './edges';
 import { SceneKey } from './keys';
 import { fadeTo, open, pause } from './open';
 import { castShadow, strikeThrough } from './owl';
-import { MIDDLE, type Seen, seen, Trunk } from './trunk';
+import { nutTexture } from './teaTextures';
+import { MIDDLE, type Seen, seen, STICKS_OUT, Trunk } from './trunk';
 import { SOLES, STILL } from './Walker';
 
-const DEPTH = { sky: 0, behind: 1, wall: 2, rooms: 3, ledges: 4, squirrels: 5, elfos: 6, leaves: 7, dark: 8, glow: 9, head: 9.5, beam: 10, words: 12, veil: 14 };
+const DEPTH = { sky: 0, behind: 1, wall: 2, rooms: 3, ledges: 4, squirrels: 5, elfos: 6, leaves: 7, dark: 8, glow: 9, head: 9.5, beam: 10, edges: 11, words: 12, veil: 14 };
 const SCALE = 1.5;
 const SINKS = 5;
 const LEG_SPEED = 2.2;
@@ -36,6 +38,9 @@ const HAND = { down: { x: 9, y: -13 }, out: { x: 17, y: -14 }, seconds: 0.35, fr
 /** After a shot there is so much less light. */
 const DIM = 0.42;
 const HINT_MS = 9000;
+/** Eyes in the dark go out where the light comes, over so many points. */
+const EYES = { fades: 55 };
+const NUT = { scale: 1.3, turns: 420 };
 const KILLER_MS = 3600;
 const DIES_MS = 1100;
 const WINS_MS = 3600;
@@ -75,6 +80,9 @@ export interface BurrowSnapshot {
   hidden: boolean;
   squirrels: { mood: Mood; x: number; y: number }[];
   owl: { hp: number; mood: OwlMood; gate: number } | null;
+  nuts: { x: number; y: number }[];
+  /** How strong the edges of the picture are red, and blue. */
+  edges: { red: number; mist: number };
   /** How much of the light there is. */
   light: number;
 }
@@ -102,6 +110,9 @@ export class BurrowScene extends Phaser.Scene {
   private gates: Phaser.GameObjects.Image[] = [];
   private head!: Phaser.GameObjects.Image;
   private grin!: { eyes: Phaser.GameObjects.Image; smile: Phaser.GameObjects.Image; glass: Phaser.GameObjects.Graphics };
+  private throwers: Phaser.GameObjects.Image[] = [];
+  private nuts = new Map<number, Phaser.GameObjects.Image>();
+  private edges!: Edges;
   private squirrels = new Map<number, Phaser.GameObjects.Image>();
   private eyes!: Phaser.GameObjects.Graphics;
   private elfos!: Phaser.GameObjects.Sprite;
@@ -117,6 +128,8 @@ export class BurrowScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private speech: Bubble | null = null;
   private hintSeen = false;
+  /** It is told how to get at the owl. */
+  private lures = false;
   private top = 0;
   private pressed = { jump: false, shoot: false, enter: false };
   private held!: Record<'left' | 'right' | 'jump', () => boolean>;
@@ -126,11 +139,13 @@ export class BurrowScene extends Phaser.Scene {
   }
 
   snapshot(): BurrowSnapshot {
-    const { side, x, y, hp, reload, isHidden, squirrels, owl } = this.burrow;
+    const { side, x, y, hp, reload, isHidden, squirrels, owl, nuts } = this.burrow;
     return {
       phase: this.phase, side, x, y, hp, reload, hidden: side === Side.Outside && isHidden,
       squirrels: squirrels.map(({ mood, x: at, y: down }) => ({ mood, x: at, y: down })),
       owl: owl === null ? null : { hp: owl.hp, mood: owl.mood, gate: owl.gate },
+      nuts: nuts.map(({ x: at, y: down }) => ({ x: at, y: down })),
+      edges: this.edges.shown,
       light: this.light,
     };
   }
@@ -144,10 +159,11 @@ export class BurrowScene extends Phaser.Scene {
     if (inArena) this.burrow.beginInArena();
     this.top = this.wantedTop();
     this.pressed = { jump: false, shoot: false, enter: false };
-    this.hintSeen = false;
+    this.hintSeen = this.lures = false;
     this.owlHealth = null;
     this.fixtures = [];
     this.squirrels.clear();
+    this.nuts.clear();
     this.cameras.main.setBackgroundColor('#040208').fadeIn(500);
     playMusic(this, inArena ? Asset.BossMusic : Asset.OakMusic);
 
@@ -162,6 +178,7 @@ export class BurrowScene extends Phaser.Scene {
     this.dark = this.add.image(0, 0, darkTexture(this)).setDepth(DEPTH.dark);
     this.hand = this.add.container(0, 0, [[11, 0.18], [7, 0.35], [4, 0.9]].map(([radius, alpha]) => this.add.circle(0, 0, radius, 0xff3030, alpha))).setDepth(DEPTH.glow);
     this.beam = this.add.graphics().setDepth(DEPTH.beam);
+    this.edges = new Edges(this, DEPTH.edges);
     this.veil = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000).setOrigin(0).setAlpha(0).setDepth(DEPTH.veil);
     this.health = new HealthBar(this, this.burrow.hp);
     this.icon = new CollectableIcon(this, Collectable.Marbles);
@@ -230,6 +247,11 @@ export class BurrowScene extends Phaser.Scene {
       this.fixtures.push({ image, side, x, y, out: width, depth: DEPTH.ledges });
       image.setData('ledge', true);
     }
+    for (const { x, y } of PERCHES) {
+      const image = this.add.image(0, 0, Asset.OakLedge).setOrigin(0, LEDGE.top / 28).setData('ledge', true).setData('perch', true);
+      this.fixtures.push({ image, side: Side.Inside, x, y, out: 60, depth: DEPTH.ledges });
+    }
+    this.throwers = PERCHES.map(() => this.add.image(0, 0, Asset.TeaSquirrel, 'left/1').setOrigin(0.5, SOLES).setScale(SQUIRREL.scale).setDepth(DEPTH.squirrels).setVisible(false));
   }
 
   /** DR-47 is proud of what Rudolph has done. */
@@ -252,6 +274,7 @@ export class BurrowScene extends Phaser.Scene {
     }
     const wanted = this.wantedTop();
     this.top += (wanted - this.top) * Math.min(1, (delta / 1000) * VIEW.follows);
+    this.edges.draw(delta / 1000, this.phase === BurrowPhase.Playing ? this.burrow.danger : 0, this.burrow.side === Side.Outside && this.burrow.isHidden);
     this.draw(time);
   }
 
@@ -345,6 +368,12 @@ export class BurrowScene extends Phaser.Scene {
       case BurrowEvent.Dead:
         this.die();
         break;
+      case BurrowEvent.Throw:
+        playEffect(this, Asset.Whoosh);
+        break;
+      case BurrowEvent.NutBreaks:
+        playEffect(this, Asset.Pop);
+        break;
       case BurrowEvent.Land:
         break;
     }
@@ -408,6 +437,16 @@ export class BurrowScene extends Phaser.Scene {
     playEffect(this, Asset.Rumble);
     this.cameras.main.shake(400, 0.01);
     this.owlHealth = new HealthBar(this, OWL_HP, GAME_WIDTH - 52);
+    this.hintSeen = true;
+    this.lures = true;
+    this.time.delayedCall(HINT_MS, () => {
+      this.lures = false;
+    });
+    // The lowest ledges break off
+    for (const fixture of this.fixtures) {
+      if (fixture.side !== Side.Inside || fixture.image.getData('ledge') !== true || fixture.image.getData('perch') === true || fixture.y <= BREAKS) continue;
+      this.tweens.add({ targets: fixture, y: ARENA + 200, duration: 700, delay: Phaser.Math.RND.between(0, 200), ease: 'Quad.easeIn' });
+    }
   }
 
   private hurtOwl(): void {
@@ -493,12 +532,13 @@ export class BurrowScene extends Phaser.Scene {
     const down = y - Math.round(this.top);
     if (image === this.head) return;
     const isLedge = image.getData('ledge') === true;
-    if (side !== burrow.side || down < -40 || down > GAME_HEIGHT + 190) {
+    if (side !== burrow.side || (image.getData('perch') === true && burrow.owl === null) || down < -40 || down > GAME_HEIGHT + 190) {
       image.setVisible(false);
       return;
     }
     if (isLedge) {
-      const at = seen(side, burrow.x, x, out);
+      // Inside everything goes round just as the wall does
+      const at = seen(side, burrow.x, x, out, side === Side.Inside ? 0 : STICKS_OUT);
       const isSeen = at.facing > (side === Side.Inside ? 0 : -0.35);
       image.setVisible(isSeen).setPosition(Math.round(at.left), down).setDisplaySize(Math.max(4, Math.round(at.right - at.left)), 28).setDepth(at.facing > 0 ? depth : DEPTH.behind);
       return;
@@ -527,7 +567,7 @@ export class BurrowScene extends Phaser.Scene {
       floors.fillStyle(0x2a140c).fillRect(left, down, wide, 22).fillStyle(0xd98f4e).fillRect(left, down, wide, 3).fillStyle(0x8a4f2a).fillRect(left, down + 3, wide, 11).fillStyle(0x5c3018).fillRect(left, down + 11, wide, 4);
       floors.fillStyle(0x2a140c);
       for (let x = 0; x < ROUND; x += 80) {
-        const { left: at, facing } = seen(Side.Inside, burrow.x, x, 0, 24);
+        const { left: at, facing } = seen(Side.Inside, burrow.x, x, 0, 0);
         if (facing > 0.1) floors.fillRect(Math.round(at), down + 3, 2, 12);
       }
     }
@@ -596,12 +636,13 @@ export class BurrowScene extends Phaser.Scene {
       this.drawSquirrel(image, squirrel, time);
     }
     if (burrow.side === Side.Inside) this.drawMoonlight();
+    this.drawThrowers(time);
     this.drawGlare(time);
   }
 
   private drawSquirrel(image: Phaser.GameObjects.Image, { id, x, y, vx, mood, seconds, facing }: Squirrel, time: number): void {
     const { eyes, burrow } = this;
-    const { left, right, facing: turned } = seen(Side.Inside, burrow.x, x, 0, 24);
+    const { left, right, facing: turned } = seen(Side.Inside, burrow.x, x, 0, 0);
     const at = { x: Math.round((left + right) / 2), y: Math.round(y - this.top) + 4 };
     const isSeen = turned > 0.08 && at.y > -30 && at.y < GAME_HEIGHT + 40;
     const way = (mood === Mood.Leaps ? vx > 0 : facing > 0) ? 'right' : 'left';
@@ -616,13 +657,49 @@ export class BurrowScene extends Phaser.Scene {
       if (Math.random() < 0.3) this.spark(at.x, at.y - 34, 0x6a6470, 3);
       return;
     }
-    // Eyes are seen in the dark, too
-    const isAngry = mood !== Mood.Waits;
-    if ((time + id * 730) % 2300 < 110) return;
-    const looks = way === 'right' ? 1 : -1;
-    const up = at.y - (mood === Mood.Leaps ? 28 : 25);
-    eyes.fillStyle(isAngry ? 0xff3b2f : 0xffd23f, 1);
-    for (const aside of [7, 14]) eyes.fillRect(at.x + looks * aside - 2, up, 4, isAngry ? 2 : 3).fillRect(at.x + looks * aside + (aside === 7 ? -2 : 0), up + 1, 2, 2);
+    this.drawEyes(at.x, at.y - (mood === Mood.Leaps ? 28 : 25), way === 'right' ? 1 : -1, mood !== Mood.Waits, time + id * 730);
+  }
+
+  /** Only in the dark: they go out where the light comes. */
+  private drawEyes(x: number, y: number, looks: number, isAngry: boolean, time: number): void {
+    const away = Math.hypot(x - MIDDLE, y - (this.elfosY - 26)) / this.light;
+    const alpha = Phaser.Math.Clamp((away - (LIGHT.near + LIGHT.far) / 2) / EYES.fades + 0.5, 0, 1);
+    if (alpha === 0 || time % 2300 < 110) return;
+    const { eyes } = this;
+    eyes.fillStyle(isAngry ? 0xff3b2f : 0xffd23f, alpha);
+    for (const aside of [7, 14]) eyes.fillRect(x + looks * aside - 2, y, 4, isAngry ? 2 : 3).fillRect(x + looks * aside + (aside === 7 ? -2 : 0), y + 1, 2, 2);
+  }
+
+  /** The squirrels on the ledges above the fight, and their nuts. */
+  private drawThrowers(time: number): void {
+    const { burrow, throwers, nuts } = this;
+    const { thrower, owl } = burrow;
+    const isFight = owl !== null && burrow.side === Side.Inside;
+    throwers.forEach((image, i) => {
+      const { x, y } = PERCHES[i];
+      const { facing } = seen(Side.Inside, burrow.x, x, 0, 0);
+      const at = { x: Math.round(this.middleOf(x)), y: Math.round(y - this.top) + 4 };
+      const looks = at.x > MIDDLE ? -1 : 1;
+      const way = looks > 0 ? 'right' : 'left';
+      const swings = thrower.perch === i && thrower.wait < THROWER.swings && this.phase === BurrowPhase.Playing;
+      image.setVisible(isFight && facing > 0.08).setPosition(at.x, at.y - (swings ? 6 : 0)).setFrame(swings ? `jump_${way}/0` : `${way}/1`);
+      if (image.visible) this.drawEyes(at.x, at.y - (swings ? 34 : 25), looks, swings, time + i * 610);
+    });
+    for (const [id, image] of nuts) {
+      if (burrow.nuts.some((nut) => nut.id === id)) continue;
+      for (let i = 0; i < 6; i++) this.spark(image.x, image.y, i % 2 === 0 ? 0xc9803c : 0x6b3d1c, 4);
+      image.destroy();
+      nuts.delete(id);
+    }
+    for (const { id, x, y } of burrow.nuts) {
+      let image = nuts.get(id);
+      if (image === undefined) {
+        // It is seen in the dark, too: nobody can get out of the way of what he does not see
+        image = this.add.image(0, 0, nutTexture(this)).setScale(NUT.scale).setDepth(DEPTH.glow);
+        nuts.set(id, image);
+      }
+      image.setPosition(Math.round(this.middleOf(x)), Math.round(y - this.top)).setAngle((time * NUT.turns) / 1000);
+    }
   }
 
   private drawMoonlight(): void {
@@ -690,9 +767,9 @@ export class BurrowScene extends Phaser.Scene {
 
   private drawWords(): void {
     const { burrow } = this;
-    const { hint, inside, outside, killer } = texts().oak;
+    const { hint, lure, inside, outside, killer } = texts().oak;
     const isAtDoor = burrow.atDoor && this.phase === BurrowPhase.Playing;
-    this.hint.setVisible(isAtDoor || !this.hintSeen).setText(isAtDoor ? (burrow.side === Side.Inside ? outside : inside) : hint);
+    this.hint.setVisible(isAtDoor || this.lures || !this.hintSeen).setText(isAtDoor ? (burrow.side === Side.Inside ? outside : inside) : this.lures ? lure : hint);
     if (this.speech !== null) this.speech.say(killer, MIDDLE, this.elfosY - 54, NEON);
   }
 }

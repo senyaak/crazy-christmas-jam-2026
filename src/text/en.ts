@@ -192,6 +192,7 @@ export const en: Texts = {
   },
   oak: {
     hint: 'A/D: run   W: jump   Space: laser',
+    lure: 'Wait at a hole until the owl comes - then run! Space: laser',
     inside: 'S: into the hollow',
     outside: 'S: outside',
     master: 'Query: Master?',

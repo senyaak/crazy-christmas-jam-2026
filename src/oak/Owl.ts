@@ -1,4 +1,4 @@
-/** The owl looks for Elfos through the three big holes of the arena. */
+/** The owl gets at Elfos through the three big holes of the arena, if he stays before one of them. */
 
 import { asideOf, GATES } from './shaft';
 
@@ -14,9 +14,11 @@ export enum OwlMood {
   Beaten = 'beaten',
 }
 
-/** In this order; the less she has left, the shorter she hides. */
-const SECONDS: Record<Exclude<OwlMood, OwlMood.Beaten>, number> = { [OwlMood.Hides]: 2.4, [OwlMood.Glares]: 1.3, [OwlMood.Bites]: 1.7, [OwlMood.Reels]: 0.5 };
+/** In this order; the less she has left, the sooner she comes after her eyes. She hides at least so long, and until he has stayed at a hole. */
+const SECONDS: Record<Exclude<OwlMood, OwlMood.Beaten>, number> = { [OwlMood.Hides]: 1.2, [OwlMood.Glares]: 0.85, [OwlMood.Bites]: 1.7, [OwlMood.Reels]: 0.5 };
 export const OWL_HP = 5;
+/** So near the middle of a hole, and so long, he has to stay until she has found him. */
+export const LURE = { aside: 62, seconds: 1.3 };
 /** Her head needs so long to be inside, and gets whoever is so near the middle of the hole and so little above the ground. */
 export const HEAD = { seconds: 0.22, aside: 68, up: 95 };
 
@@ -26,7 +28,8 @@ export class Owl {
   seconds = 0;
   /** The hole where she is, or was last. */
   gate = 0;
-  private turns = 0;
+  /** How long he has been at the hole. */
+  private lured = 0;
 
   /** How far her head is in, from 0 to 1. */
   get inside(): number {
@@ -38,14 +41,10 @@ export class Owl {
   step(seconds: number, x: number): boolean {
     if (this.mood === OwlMood.Beaten) return false;
     this.seconds += seconds;
-    const hurry = this.mood === OwlMood.Hides ? 0.45 + (0.55 * this.hp) / OWL_HP : 1;
+    if (this.mood === OwlMood.Hides) return this.seconds > SECONDS[OwlMood.Hides] && this.finds(seconds, x);
+    const hurry = this.mood === OwlMood.Glares ? 0.65 + (0.35 * this.hp) / OWL_HP : 1;
     if (this.seconds < SECONDS[this.mood] * hurry) return false;
     this.seconds = 0;
-    if (this.mood === OwlMood.Hides) {
-      this.gate = this.choose(x);
-      this.mood = OwlMood.Glares;
-      return true;
-    }
     if (this.mood === OwlMood.Glares) {
       this.mood = OwlMood.Bites;
       return true;
@@ -54,11 +53,14 @@ export class Owl {
     return false;
   }
 
-  /** Mostly where he is; every third time where he might run to. */
-  private choose(x: number): number {
-    const near = GATES.map((_gate, i) => i).sort((one, other) => Math.abs(asideOf(x, GATES[one])) - Math.abs(asideOf(x, GATES[other])));
-    this.turns += 1;
-    return this.turns % 3 === 0 ? near[1] : near[0];
+  private finds(seconds: number, x: number): boolean {
+    const gate = GATES.findIndex((at) => Math.abs(asideOf(x, at)) < LURE.aside);
+    this.lured = gate < 0 ? 0 : this.lured + seconds;
+    if (this.lured < LURE.seconds) return false;
+    this.lured = this.seconds = 0;
+    this.gate = gate;
+    this.mood = OwlMood.Glares;
+    return true;
   }
 
   /** Whether her head can be hit: as soon as it comes in. */

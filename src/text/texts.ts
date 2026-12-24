@@ -131,6 +131,8 @@ export interface Texts {
   };
   oak: {
     hint: string;
+    /** At the beginning of the fight with the owl. */
+    lure: string;
     /** At a hole in the wall, seen from outside and from inside. */
     inside: string;
     outside: string;

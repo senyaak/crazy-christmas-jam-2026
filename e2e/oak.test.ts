@@ -1,9 +1,9 @@
 import { Burrow, BurrowEvent, type Controls, Mood, NOSE, WATCH } from '../src/oak/Burrow';
 import { Owl, OWL_HP, OwlMood } from '../src/oak/Owl';
-import { ARENA, asideOf, DOORS, GATES, GRIN, LEAVES, RADIUS, Side } from '../src/oak/shaft';
+import { ARENA, asideOf, DOORS, GATES, GRIN, LEAVES, LEDGES, RADIUS, ROUND, Side } from '../src/oak/shaft';
 import type { BurrowSnapshot } from '../src/scenes/BurrowScene';
 import type { GameSnapshot } from '../src/testing/testHook';
-import { fight, follow, STEP, TO_THE_CAT, WAYS } from './burrowBot';
+import { fight, follow, JUMPS, STEP, TO_THE_CAT, WAYS } from './burrowBot';
 import { expect, hasText, test } from './game';
 
 const STILL: Controls = { run: 0, jump: false, held: false, shoot: false, enter: false };
@@ -34,6 +34,8 @@ function bitten(): { burrow: Burrow; owl: Owl } {
   burrow.step(STEP, STILL);
   const { owl } = burrow;
   if (owl === null) throw new Error('there is no fight');
+  // No nuts here
+  burrow.thrower.wait = 99;
   while (owl.mood !== OwlMood.Bites) burrow.step(STEP, STILL);
   while (owl.inside < 0.5) burrow.step(STEP, STILL);
   return { burrow, owl };
@@ -127,6 +129,33 @@ test('wonderland/oak:r4s1#tv4kz wonderland/oak:r4s2#sne9b outside the owl strike
   expect(hidden).toMatchObject({ hp: 5, isHidden: true, exposed: 0 });
 });
 
+test('wonderland/oak:r3s5#qw32n from every ledge inside he can get back up', () => {
+  const inside = LEDGES.filter(({ side }) => side === Side.Inside);
+  // As far as he can jump, with a little to spare
+  const leadsUp = (from: (typeof inside)[number], to: (typeof inside)[number]): boolean =>
+    from.y >= to.y && from.y - to.y < JUMPS && Math.abs(asideOf(from.x, to.x)) - (from.width + to.width) / 2 < 70;
+  for (const floor of inside.filter(({ width, y }) => width === ROUND && y < ARENA)) {
+    const reached = new Set([floor]);
+    for (const ledge of reached) for (const next of inside) if (leadsUp(ledge, next)) reached.add(next);
+    const missed = inside.filter((ledge) => ledge.y < floor.y && ledge.y > floor.y - 400 && !reached.has(ledge));
+    expect(missed).toEqual([]);
+  }
+
+  // And he does jump there
+  const burrow = standAt(Side.Inside, 640, 800);
+  follow(burrow, [{ side: Side.Inside, x: 700, y: 730 }, { side: Side.Inside, x: 790, y: 665 }, { side: Side.Inside, x: 700, y: 600 }, { side: Side.Inside, x: 590, y: 540 }], 20);
+  expect(burrow.y).toBe(540);
+});
+
+test('wonderland/oak:r4s3#xakt7 the edges are red before a blow, and blue in the leaves', () => {
+  const outside = standAt(Side.Outside, 800, 170);
+  goOn(outside, WATCH.first - 0.1);
+  expect(outside.danger).toBeGreaterThan(0.95);
+  Object.assign(outside, LEAVES[0]);
+  goOn(outside, 0.1);
+  expect(outside).toMatchObject({ danger: 0, isHidden: true });
+});
+
 test('wonderland/oak:r5s1#rs253 wonderland/oak:r5s2#tq76x the third slap breaks the glass, and the eyes fall out', () => {
   const burrow = standAt(Side.Inside, GRIN.x - 30, GRIN.floor);
   const slapped: BurrowEvent[][] = [];
@@ -165,23 +194,41 @@ test('wonderland/oak:r6s2#hqd72 the owl bites whoever is near her head, and nobo
   expect(goOn(away, 1)).not.toContain(BurrowEvent.Hurt);
 });
 
-test('wonderland/oak:r6s3#fvhx8 the laser takes the owl first', () => {
+test('wonderland/oak:r6s3#fvhx8 the laser takes the owl', () => {
   const { burrow, owl } = bitten();
-  burrow.squirrels = [{ id: 1, home: { x: burrow.x, y: ARENA }, x: burrow.x + 40, y: ARENA, vx: 0, vy: 0, facing: -1, mood: Mood.Waits, seconds: 0 }];
   expect(burrow.step(STEP, SHOOT)).toContain(BurrowEvent.OwlHurt);
   expect(owl.hp).toBe(OWL_HP - 1);
-  expect(burrow.squirrels[0].mood).not.toBe(Mood.Burnt);
+});
+
+test('wonderland/oak:r6s5#h5t4z the owl comes only to where he stays', () => {
+  const away = standAt(Side.Inside, 460, ARENA, 99);
+  expect(goOn(away, 12)).not.toContain(BurrowEvent.Glares);
+
+  const near = standAt(Side.Inside, GATES[2], ARENA, 99);
+  expect(goOn(near, 3)).toContain(BurrowEvent.Glares);
+  expect(near.owl).toMatchObject({ gate: 2 });
+});
+
+test('wonderland/oak:r6s6#y89dj a nut hits whoever stands still', () => {
+  const still = standAt(Side.Inside, 460, ARENA);
+  expect(goOn(still, 3)).toContain(BurrowEvent.Hurt);
+
+  const gone = standAt(Side.Inside, 460, ARENA);
+  while (gone.nuts.length === 0) gone.step(STEP, STILL);
+  const events = goOn(gone, 1, { ...STILL, run: 1 });
+  expect(events).toContain(BurrowEvent.NutBreaks);
+  expect(events).not.toContain(BurrowEvent.Hurt);
 });
 
 test('wonderland/oak:r6s4#fnd8x the fifth hit wins', async ({ game }) => {
   const owl = new Owl();
   for (let i = 0; i < OWL_HP; i++) {
-    while (!owl.isOpen) owl.step(STEP, 460);
+    while (!owl.isOpen) owl.step(STEP, GATES[0]);
     owl.hit();
   }
   expect(owl.mood).toBe(OwlMood.Beaten);
 
-  // The whole fight: he keeps away from her head, and shoots whenever it is inside
+  // The whole fight: he lures her, runs, and shoots when her head is inside
   test.slow();
   const { keyboard } = game.page;
   let state = await game.continueAt('arena', 2500, { found: ['dr47', 'shoe', 'acorn', 'marbles'] });

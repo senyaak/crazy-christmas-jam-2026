@@ -1,12 +1,12 @@
 /** The rules of the way through the dark oak and of the fight at its roots, without a picture. */
 
 import type { Health } from '../health';
-import { Owl, OwlMood } from './Owl';
-import { ARENA, asideOf, DOORS, GATES, GRIN, LEAVES, LEDGES, NESTS, ROUND, Side } from './shaft';
+import { Owl, OWL_HP, OwlMood } from './Owl';
+import { ARENA, asideOf, BREAKS, DOORS, GATES, GRIN, LEAVES, LEDGES, NESTS, PERCHES, ROUND, Side } from './shaft';
 
 export const ELFOS = { width: 18, height: 44 };
 const RUN = 170;
-const JUMP = 445;
+const JUMP = 465;
 const CUT = 0.45;
 const GRAVITY = 1150;
 const FASTEST = 560;
@@ -27,8 +27,9 @@ const HIDDEN = { aside: 44, up: 80 };
 const DOOR = { aside: 26, lost: 440 };
 /** The glass breaks after so many slaps, given in the air so near to it. */
 const GLASS = { slaps: 3, aside: 42, updown: 44, reach: 20 };
-/** In the fight squirrels come from above, never more than so many. */
-const GUARDS = { every: 8, most: 1, up: 260, aside: 170 };
+/** In the fight a squirrel up there who sees him swings its arm, and the nut comes down where he was. The less the owl has left, the more often. */
+export const THROWER = { first: 2, slow: 2.4, fast: 1.5, swings: 0.5, sees: 390 };
+const NUT = { flight: 0.8, gravity: 620, up: 30, reach: { x: 15, y: 27 } };
 const PUSH = { aside: 190, up: 230, seconds: 0.28 };
 
 /** A squirrel notices him so near, shows its teeth for so long, and is then so long in the air until it has him. */
@@ -86,6 +87,17 @@ export enum BurrowEvent {
   Bites = 'bites',
   OwlHurt = 'owlHurt',
   Beaten = 'beaten',
+  Throw = 'throw',
+  /** A nut has hit the ground, or him. */
+  NutBreaks = 'nutBreaks',
+}
+
+export interface Nut {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
 }
 
 export interface Controls {
@@ -128,8 +140,10 @@ export class Burrow {
   exposed = 0;
   /** Once he is at the roots. */
   owl: Owl | null = null;
-  private untilGuard = GUARDS.every;
-  private guards = NESTS.length;
+  nuts: Nut[] = [];
+  /** Which of the squirrels up there throws next, and how long until then. */
+  thrower = { perch: 0, wait: THROWER.first };
+  private thrown = 0;
   private door = { x: 0, y: 0 };
   private late = 0;
   private early = 0;
@@ -155,6 +169,13 @@ export class Burrow {
 
   get isHidden(): boolean {
     return LEAVES.some(({ x, y }) => Math.abs(asideOf(x, this.x)) < HIDDEN.aside && this.y <= y + 4 && this.y > y - HIDDEN.up);
+  }
+
+  /** How near the next blow of the owl outside is, from 0 to 1. */
+  get danger(): number {
+    const { exposed } = this;
+    if (this.side === Side.Inside) return 0;
+    return exposed < WATCH.first ? exposed / WATCH.first : ((exposed - WATCH.first) % WATCH.every) / WATCH.every;
   }
 
   private findDoor(): (typeof DOORS)[number] | undefined {
@@ -261,15 +282,43 @@ export class Burrow {
       this.hurt(events);
       this.push(Math.sign(asideOf(GATES[owl.gate], this.x)) || 1);
     }
-    this.untilGuard -= seconds;
-    if (this.untilGuard > 0) return;
-    this.untilGuard = GUARDS.every;
-    if (this.squirrels.length >= GUARDS.most) return;
-    const way = this.guards % 2 === 0 ? 1 : -1;
-    const home = { x: (this.x + way * GUARDS.aside + ROUND) % ROUND, y: ARENA - GUARDS.up };
-    this.squirrels.push({ id: this.guards, home, ...home, vx: 0, vy: 0, facing: -way, mood: Mood.Leaps, seconds: 0 });
-    this.guards += 1;
-    events.push(BurrowEvent.Leap);
+    this.throwNuts(seconds, owl.hp / OWL_HP, events);
+    this.dropNuts(seconds, events);
+  }
+
+  private throwNuts(seconds: number, strength: number, events: BurrowEvent[]): void {
+    const { thrower } = this;
+    const before = thrower.wait;
+    thrower.wait -= seconds;
+    // It is chosen when it begins to swing: he sees which one
+    if (before >= THROWER.swings && thrower.wait < THROWER.swings) thrower.perch = this.choosePerch();
+    if (thrower.wait > 0) return;
+    thrower.wait = THROWER.fast + (THROWER.slow - THROWER.fast) * strength;
+    const from = { x: PERCHES[thrower.perch].x, y: PERCHES[thrower.perch].y - NUT.up };
+    const { flight, gravity } = NUT;
+    this.nuts.push({ id: this.thrown, ...from, vx: asideOf(from.x, this.x) / flight, vy: (this.y - ELFOS.height / 2 - from.y) / flight - (gravity * flight) / 2 });
+    this.thrown += 1;
+    events.push(BurrowEvent.Throw);
+  }
+
+  /** In turns those who see him. */
+  private choosePerch(): number {
+    const seeing = PERCHES.map((_perch, i) => i).filter((i) => Math.abs(asideOf(PERCHES[i].x, this.x)) < THROWER.sees);
+    return seeing[this.thrown % seeing.length];
+  }
+
+  private dropNuts(seconds: number, events: BurrowEvent[]): void {
+    this.nuts = this.nuts.filter((nut) => {
+      nut.vy += NUT.gravity * seconds;
+      nut.x += nut.vx * seconds;
+      nut.y += nut.vy * seconds;
+      const aside = asideOf(nut.x, this.x);
+      const hits = this.safe === 0 && Math.abs(aside) < NUT.reach.x && Math.abs(this.y - ELFOS.height / 2 - nut.y) < NUT.reach.y;
+      if (!hits && nut.y < ARENA) return true;
+      events.push(BurrowEvent.NutBreaks);
+      if (hits) this.hurt(events);
+      return false;
+    });
   }
 
   private push(way: number): void {
@@ -327,7 +376,7 @@ export class Burrow {
 
   /** The height of what is under these feet between two heights, on his side of the wall. */
   private ledgeAt(x: number, from: number, to: number, toes = TOES): number | null {
-    const ledge = LEDGES.find(({ side, x: middle, y, width }) => side === this.side && from <= y + 0.01 && to >= y && (width === ROUND || Math.abs(asideOf(middle, x)) < width / 2 + toes));
+    const ledge = LEDGES.find(({ side, x: middle, y, width }) => side === this.side && !(this.owl !== null && y > BREAKS && width !== ROUND) && from <= y + 0.01 && to >= y && (width === ROUND || Math.abs(asideOf(middle, x)) < width / 2 + toes));
     return ledge === undefined ? null : ledge.y;
   }
 

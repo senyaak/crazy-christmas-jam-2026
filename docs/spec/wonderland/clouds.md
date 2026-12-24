@@ -39,8 +39,9 @@ The keys MUST do nothing from the hoot on.
 
 ## R4. Outside the owl gets him
 
-Whoever dawdles on the branch pays for it: the owl MUST take two cells after seven seconds, and two again every four seconds. She is too fast to be seen: her shadow comes first, with a hoot, then dark
+Whoever dawdles on the branch pays for it: the owl MUST take two cells after seven seconds, and two again every four seconds, but never the last one. The edges of
+the picture beat red before she strikes, faster and faster. She is too fast to be seen: her shadow comes first, with a hoot, then dark
 ghosts of her cross the picture, and three cuts of her claws glow and fade.
 
-- **S1.** `#t9m3e` WHEN Elfos stays on the branch for seven seconds THEN he loses two cells, and four seconds later two more.
-- **S2.** `#d3p2c` WHEN his cells are gone THEN the game is over ([health.md](health.md)), and he begins again on the branch.
+- **S1.** `#t9m3e` WHEN Elfos stays on the branch for seven seconds THEN he loses two cells, and four seconds later two more; one cell is always left.
+- **S2.** `#ee8rm` WHEN her blow comes near THEN the edges of the picture beat red.

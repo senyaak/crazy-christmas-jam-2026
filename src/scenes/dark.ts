@@ -6,7 +6,7 @@ const CELL = 4;
 /** Big enough to cover the picture wherever the light is, also while it is smaller. */
 const SIZE = { width: GAME_WIDTH * 2, height: GAME_HEIGHT * 2.6 };
 /** It is light so near, and dark so far away; between them it gets dark in steps. */
-const LIGHT = { near: 105, far: 235, steps: 7, darkest: 0.985 };
+export const LIGHT = { near: 105, far: 235, steps: 7, darkest: 0.985 };
 /** Which cell of four times four gets dark first. */
 const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 

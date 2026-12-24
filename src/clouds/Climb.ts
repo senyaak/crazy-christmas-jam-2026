@@ -66,7 +66,6 @@ export enum ClimbEvent {
   Branch = 'branch',
   OwlComes = 'owlComes',
   OwlStrikes = 'owlStrikes',
-  Dead = 'dead',
   /** He is in the hollow. */
   Oak = 'oak',
 }
@@ -181,6 +180,13 @@ export class Climb {
     return events;
   }
 
+  /** How near the next blow of the owl is, from 0 to 1. */
+  get danger(): number {
+    const { chased, exposed } = this;
+    if (chased !== null) return chased < OWL.warns ? 0.6 + (0.4 * chased) / OWL.warns : 0;
+    return exposed < OWL.first ? exposed / OWL.first : ((exposed - OWL.first) % OWL.every) / OWL.every;
+  }
+
   private get isNearHollow(): boolean {
     return this.onGround && this.on === null && this.y === BRANCH.y && this.x > BRANCH.goal - CHASE.near;
   }
@@ -216,11 +222,8 @@ export class Climb {
     const passes = (first: number): boolean => times(this.exposed, first) > times(before, first);
     if (passes(OWL.first - OWL.warns)) events.push(ClimbEvent.OwlComes);
     if (!passes(OWL.first)) return;
-    this.hp = Math.max(0, this.hp - OWL.hits);
+    this.hp = Math.max(1, this.hp - OWL.hits);
     events.push(ClimbEvent.OwlStrikes);
-    if (this.hp > 0) return;
-    this.over = true;
-    events.push(ClimbEvent.Dead);
   }
 
   private fetch(pelican: Pelican, seconds: number, events: ClimbEvent[]): void {

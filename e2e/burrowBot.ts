@@ -1,4 +1,4 @@
-import { Burrow, type BurrowEvent, type Controls, Mood } from '../src/oak/Burrow';
+import type { Burrow, BurrowEvent, Controls } from '../src/oak/Burrow';
 import { OwlMood } from '../src/oak/Owl';
 import { asideOf, GATES, LEDGES, Side } from '../src/oak/shaft';
 
@@ -19,17 +19,17 @@ const on = (side: Side, places: readonly (readonly [number, number])[]): Place[]
 /** Down through the first flat, and up to its hole. */
 const FIRST = on(Inside, [[150, 75], [300, 150], [450, 225], [600, 300], [1000, 360], [1000, 300], [900, 235], [800, 170]]);
 /** The way round over the crown of leaves, and the shorter one, which leads past the cat. */
-const RIGHT = [...on(Outside, [[930, 110], [1060, 60], [1190, 120], [1310, 190], [1430, 260], [1540, 340], [1440, 420], [1320, 500]]), ...on(Inside, [[1180, 570], [1040, 640], [900, 710]])];
+const RIGHT = [...on(Outside, [[930, 110], [1060, 60], [1190, 120], [1310, 190], [1430, 260], [1540, 340], [1440, 420], [1320, 500]]), ...on(Inside, [[1180, 575], [1040, 650], [900, 725]])];
 const LEFT = [...on(Outside, [[680, 240], [560, 310], [440, 380], [320, 440], [440, 505]]), ...on(Inside, [[590, 540]])];
 const REST = [
   ...on(Inside, [[480, 800], [420, 740], [310, 690], [200, 640]]), ...on(Outside, [[80, 700], [1540, 770], [1420, 840], [1300, 910], [1180, 980]]),
-  ...on(Inside, [[1040, 1050], [900, 1120], [760, 1190], [900, 1270], [1040, 1350], [1180, 1425], [1300, 1500]]),
+  ...on(Inside, [[1040, 1050], [900, 1120], [760, 1190], [900, 1265], [1040, 1345], [1180, 1420], [1300, 1500]]),
 ];
 export const WAYS = { right: [...FIRST, ...RIGHT, ...REST], left: [...FIRST, ...LEFT, { side: Inside, x: 700, y: 800 }, ...REST] };
 export const TO_THE_CAT = [...FIRST, ...LEFT];
 
 /** So high he can jump. */
-const JUMPS = 85;
+export const JUMPS = 85;
 export const STEP = 1 / 60;
 
 /** One step towards a place: he runs there, and jumps where the ledge under him ends or the next one is higher. */
@@ -69,15 +69,22 @@ export function follow(burrow: Burrow, way: readonly Place[], seconds = 150): { 
   return { events, time };
 }
 
-/** What to press in the fight with the owl: away from her head, away from a leaping squirrel, and a shot as soon as it hits. */
-export function fight(at: { x: number; reload: number; squirrels: readonly { x: number; mood: Mood }[]; owl: { mood: OwlMood; gate: number } | null }): { run: number; shoot: boolean } {
-  const { x, reload, squirrels, owl } = at;
+/** So far from her hole her head does not get him, and the laser still gets her. */
+const SAFE = 125;
+
+/** What to press in the fight with the owl: before a hole until her eyes glow, away from it, and a shot when her head is inside. Nuts are dodged. */
+export function fight(at: { x: number; reload: number; nuts: readonly { x: number; y: number }[]; owl: { mood: OwlMood; gate: number } | null }): { run: number; shoot: boolean } {
+  const { x, reload, nuts, owl } = at;
   if (owl === null) return { run: 0, shoot: false };
-  const awayFrom = (other: number): number => asideOf(other, x);
-  const isComing = owl.mood === OwlMood.Bites || owl.mood === OwlMood.Glares;
-  const fromHead = awayFrom(GATES[owl.gate]);
-  const near = squirrels.find((one) => one.mood !== Mood.Burnt && Math.abs(awayFrom(one.x)) < 120);
-  const shoot = reload === 0 && (owl.mood === OwlMood.Bites || (near !== undefined && owl.mood === OwlMood.Hides));
-  if (isComing && Math.abs(fromHead) < 110) return { run: Math.sign(fromHead) || 1, shoot };
-  return { run: near !== undefined && near.mood === Mood.Leaps ? Math.sign(awayFrom(near.x)) || 1 : 0, shoot };
+  if (owl.mood === OwlMood.Glares || owl.mood === OwlMood.Bites) {
+    const away = asideOf(GATES[owl.gate], x);
+    return { run: Math.abs(away) < SAFE ? Math.sign(away) || 1 : 0, shoot: reload === 0 && owl.mood === OwlMood.Bites };
+  }
+  const [nearest] = GATES.map((gate) => asideOf(x, gate)).sort((one, other) => Math.abs(one) - Math.abs(other));
+  // Whoever goes on is missed: to the hole, or through it to its other side
+  if (nuts.length > 0) return { run: Math.sign(nearest) || 1, shoot: false };
+  // Until the hand is ready he keeps away from the holes
+  const isReady = reload < 1.6;
+  if (isReady) return { run: Math.abs(nearest) < 40 ? 0 : Math.sign(nearest), shoot: false };
+  return { run: Math.abs(nearest) < 90 ? -Math.sign(nearest) || 1 : 0, shoot: false };
 }

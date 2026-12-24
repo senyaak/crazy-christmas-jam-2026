@@ -15,7 +15,8 @@ import { peepTexture } from './teaTextures';
 import { Smoker } from './CaterpillarScene';
 import { FOG, partFog } from './fog';
 import { SceneKey } from './keys';
-import { fadeTo, open, pause } from './open';
+import { fadeTo, pause } from './open';
+import { Edges } from './edges';
 import { castShadow, strikeThrough } from './owl';
 import { SOLES, STILL } from './Walker';
 
@@ -59,13 +60,11 @@ const NEAR = 8;
 const ABOVE = 34;
 const HINT_MS = 9000;
 const ARRIVES_MS = 900;
-const DIES_MS = 1100;
 const BAR = { width: 60, height: 6 };
 
 export enum CloudsPhase {
   Climbing = 'climbing',
   Arrived = 'arrived',
-  Dead = 'dead',
 }
 
 export interface CloudsSnapshot {
@@ -76,6 +75,8 @@ export interface CloudsSnapshot {
   caught: boolean;
   struggle: number;
   hp: number;
+  /** How strong the edges of the picture are red. */
+  danger: number;
   /** What there is to see of him: himself, or a pouch, which is so full, and his eyes in it. */
   seen: { elfos: boolean; pouch: number; eyes: boolean };
   /** The upper left corner of the picture. */
@@ -114,6 +115,7 @@ export class CloudsScene extends Phaser.Scene {
   private jumps = false;
   /** The stage of the oak has begun. */
   private onOak = false;
+  private edges!: Edges;
   private held!: Record<'left' | 'right' | 'jump', () => boolean>;
 
   constructor() {
@@ -122,7 +124,7 @@ export class CloudsScene extends Phaser.Scene {
 
   snapshot(): CloudsSnapshot {
     const { time, x, y, isCaught, struggle, hp } = this.climb;
-    return { phase: this.phase, time, x, y, caught: isCaught, struggle, hp, seen: { elfos: this.elfos.visible, pouch: this.filled, eyes: this.peep.visible }, scroll: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY } };
+    return { phase: this.phase, time, x, y, caught: isCaught, struggle, hp, danger: this.edges.shown.red, seen: { elfos: this.elfos.visible, pouch: this.filled, eyes: this.peep.visible }, scroll: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY } };
   }
 
   create(): void {
@@ -157,6 +159,7 @@ export class CloudsScene extends Phaser.Scene {
     this.elfos = this.add.sprite(this.climb.x, GROUND, Asset.Elfos, STILL[Walk.Right]).setOrigin(0.5, SOLES).setScale(SCALE).setDepth(DEPTH.elfos);
     this.struggle = this.add.text(0, 0, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5).setStroke(Colour.Night, 6).setDepth(DEPTH.bubble).setVisible(false);
     this.bar = this.add.graphics().setDepth(DEPTH.bubble);
+    this.edges = new Edges(this, DEPTH.bubble);
     this.health = new HealthBar(this, this.climb.hp);
     this.hint = this.add.text(GAME_WIDTH / 2, 344, '', textStyle(FontSize.Small, Colour.Text)).setOrigin(0.5).setStroke(Colour.Night, 4).setScrollFactor(0).setDepth(DEPTH.bubble);
     const write = (): void => {
@@ -189,6 +192,7 @@ export class CloudsScene extends Phaser.Scene {
     }
     this.follow(delta / 1000);
     this.fill(delta / 1000);
+    this.edges.draw(delta / 1000, this.phase === CloudsPhase.Climbing ? this.climb.danger : 0, false);
     this.draw(time);
   }
 
@@ -228,7 +232,6 @@ export class CloudsScene extends Phaser.Scene {
       castShadow(this, OWL.warns * 1000, DEPTH.bubble);
     }
     else if (event === ClimbEvent.OwlStrikes) this.strike();
-    else if (event === ClimbEvent.Dead) this.die();
     else if (event === ClimbEvent.Oak) this.arrive();
   }
 
@@ -295,14 +298,6 @@ export class CloudsScene extends Phaser.Scene {
     strikeThrough(this, this.climb.x, this.climb.y - ELFOS.height / 2, DEPTH.bubble);
     this.elfos.setTint(0xff7070);
     this.time.delayedCall(300, () => this.elfos.clearTint());
-  }
-
-  private die(): void {
-    this.phase = CloudsPhase.Dead;
-    fadeOutMusic(this, DIES_MS);
-    this.elfos.stop();
-    this.elfos.setFrame('lie/0');
-    this.time.delayedCall(DIES_MS, () => open(this, SceneKey.GameOver));
   }
 
   private arrive(): void {
