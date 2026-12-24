@@ -1,0 +1,66 @@
+# Builds the game on every push. Once the repository is public, it is played at https://senyaak.github.io/crazy-christmas-jam-2026/
+name: Publish
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Look up which commit of the assets belongs to this one
+        id: assets
+        run: echo "commit=$(git rev-parse HEAD:assets)" >> "$GITHUB_OUTPUT"
+
+      # The assets are in a private repository: the secret is a deploy key that may only read it
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository }}-assets
+          ref: ${{ steps.assets.outputs.commit }}
+          ssh-key: ${{ secrets.ASSETS_DEPLOY_KEY }}
+          persist-credentials: false
+          path: assets
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      - run: npm run build
+      - run: npm run build:single
+
+      # The game in one page, to download and to open without a server, lies next to the game
+      - run: cp dist-single/elfos-in-wonderland.html dist/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish:
+    needs: build
+    # A private repository has no pages without a paid plan
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
