@@ -1,6 +1,7 @@
 export enum SceneKey {
   Boot = 'Boot',
   Pit = 'Pit',
+  Disclosure = 'Disclosure',
   Menu = 'Menu',
   Credits = 'Credits',
   Story = 'Story',

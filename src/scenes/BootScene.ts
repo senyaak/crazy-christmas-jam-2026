@@ -23,7 +23,7 @@ const MUSIC = [
   Asset.JingleMusic, Asset.OakMusic, Asset.BossMusic, Asset.CardsMusic, Asset.RosesMusic, Asset.EpilogueMusic, Asset.CreditsMusic, Asset.SuperMusic,
 ];
 
-/** Loads everything, then opens the menu. */
+/** Loads everything, then says that AI has helped, before the menu. */
 export class BootScene extends Phaser.Scene {
   loading!: Loading;
 
@@ -78,7 +78,7 @@ export class BootScene extends Phaser.Scene {
     this.scene.launch(SceneKey.SoundButtons);
     const session = readSession();
     if (session === null || !session.isOpen) {
-      this.scene.start(SceneKey.Menu);
+      this.scene.start(SceneKey.Disclosure);
       return;
     }
     // The page was loaded anew in the middle of a game: it waits there for the player

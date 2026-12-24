@@ -1,5 +1,5 @@
 export enum Milestone {
-  /** The menu is open. */
+  /** All is loaded, and the first screen is open. */
   Ready = 'ready',
   /** The browser lets the game be heard: it does not before the first gesture. */
   SoundOn = 'soundOn',

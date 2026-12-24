@@ -43,6 +43,11 @@ export const en: Texts = {
     [Line.Secret3]: 'And ever since, the people of Wonderland have helped Santa to make toys.',
   },
   loading: 'Loading',
+  disclosure: {
+    all: 'MADE ENTIRELY BY AI*',
+    notes: 'Other AIs: FLUX.2 (pictures), ACE-Step (music),\nQwen3-TTS and Chatterbox (voices)\n* The ideas came from a meatbag, sounds and menu music from people',
+    press: 'Press any key',
+  },
   menu: {
     items: {
       [MenuItem.NewGame]: 'New game',

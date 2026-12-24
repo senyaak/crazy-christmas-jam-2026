@@ -39,7 +39,10 @@ export class Game {
   }
 
   private async leave(): Promise<void> {
-    if ((await this.advance()).scenes.includes('Pause')) await this.click('Quit to the menu');
+    const { scenes } = await this.advance();
+    if (scenes.includes('Pause')) await this.click('Quit to the menu');
+    // Without a press, which would let the game be heard
+    if (scenes.includes('Disclosure')) await this.page.evaluate(() => window.gameTest.openMenu());
   }
 
   advance(ms = FRAME): Promise<GameSnapshot> {

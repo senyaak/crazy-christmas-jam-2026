@@ -63,6 +63,8 @@ export interface Texts {
   santa: Record<Line, string>;
   /** Before a number of percent. */
   loading: string;
+  /** On the first screen, under the English words that the jam asks for. */
+  disclosure: { all: string; notes: string; press: string };
   menu: {
     items: Record<MenuItem, string>;
     technicalInfo: string;

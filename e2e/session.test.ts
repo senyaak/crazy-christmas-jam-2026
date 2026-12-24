@@ -76,7 +76,8 @@ test('save/session:r2s3#y55ng save/session:r3s1#e34k8 the menu stays the menu, a
   const { landing } = await game.advance(700);
   await game.page.keyboard.up('KeyD');
   await game.toMenu();
-  expect(items(await game.refresh())).toContain('Continue');
+  await game.reload();
+  expect(items(await game.advance())).toContain('Continue');
   await game.click('Continue');
   const back = (await game.advance(2500)).landing;
   expect(back).toMatchObject({ phase: 'walking', y: landing === null ? null : landing.y });

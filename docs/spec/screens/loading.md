@@ -9,4 +9,4 @@ go back. Before the game itself is there, the page says "Loading...".
 
 - **S1.** `#pn6ts` WHEN a part of the files is still missing THEN the word for loading and a number under 100 percent are on screen.
 - **S2.** `#vkv4r` WHEN more files have come in THEN the bar is fuller.
-- **S3.** `#c4pky` WHEN the last file has come in THEN the menu opens.
+- **S3.** `#c4pky` WHEN the last file has come in THEN the first screen opens ([disclosure.md](disclosure.md)).

@@ -28,7 +28,7 @@ interface Session {
   state: object | null;
 }
 
-const MENUS: readonly string[] = [SceneKey.Boot, SceneKey.Pit, SceneKey.Menu, SceneKey.Credits, SceneKey.Stages, SceneKey.Collection, SceneKey.Levels, SceneKey.Pause, SceneKey.SoundButtons];
+const MENUS: readonly string[] = [SceneKey.Boot, SceneKey.Disclosure, SceneKey.Pit, SceneKey.Menu, SceneKey.Credits, SceneKey.Stages, SceneKey.Collection, SceneKey.Levels, SceneKey.Pause, SceneKey.SoundButtons];
 /** Nothing is to be gone on with there: the save knows what comes next. */
 const ENDS: readonly string[] = [SceneKey.Fall, SceneKey.GameOver, SceneKey.ToBeContinued];
 

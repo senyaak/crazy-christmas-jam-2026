@@ -122,7 +122,7 @@ export class SoundButtonsScene extends Phaser.Scene {
   }
 
   private openLevels(): void {
-    const screen = this.scene.manager.getScenes(true).find(({ scene }) => ![SceneKey.SoundButtons, SceneKey.Pit, SceneKey.Boot, SceneKey.Levels].some((key) => key === scene.key));
+    const screen = this.scene.manager.getScenes(true).find(({ scene }) => ![SceneKey.SoundButtons, SceneKey.Pit, SceneKey.Boot, SceneKey.Disclosure, SceneKey.Levels].some((key) => key === scene.key));
     if (screen !== undefined) open(screen, SceneKey.Levels);
   }
 

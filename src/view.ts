@@ -22,7 +22,9 @@ export enum Colour {
 export enum FontSize {
   Small = 8,
   Normal = 16,
+  Large = 24,
   Title = 32,
+  Huge = 64,
 }
 
 /** The edge around the words of DR-47. */

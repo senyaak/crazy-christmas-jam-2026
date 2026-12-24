@@ -7,6 +7,7 @@ import { FallScene } from './scenes/FallScene';
 import { StagesScene } from './scenes/StagesScene';
 import { CollectionScene } from './scenes/CollectionScene';
 import { CreditsScene } from './scenes/CreditsScene';
+import { DisclosureScene } from './scenes/DisclosureScene';
 import { DoorScene } from './scenes/DoorScene';
 import { GameOverScene } from './scenes/GameOverScene';
 import { LandingScene } from './scenes/LandingScene';
@@ -48,7 +49,7 @@ function startGame(seed?: Phaser.Types.Core.GameConfig['seed']): Phaser.Game {
       height: GAME_HEIGHT,
     },
     scene: [
-      BootScene, PitScene, MenuScene, StagesScene, CreditsScene,
+      BootScene, DisclosureScene, PitScene, MenuScene, StagesScene, CreditsScene,
       StoryScene, BoothScene, RaceScene, CellarScene, FallScene,
       LandingScene, DoorScene, RiverScene, BeachScene, WoodScene, TableScene, TeaScene, HostScene, CaterpillarScene, CloudsScene, HollowScene, BurrowScene, RosesScene, CardsScene, EpilogueScene, GameOverScene, ToBeContinuedScene, PauseScene, CollectionScene, LevelsScene, SoundButtonsScene,
     ],

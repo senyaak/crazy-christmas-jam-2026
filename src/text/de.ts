@@ -43,6 +43,11 @@ export const de: Texts = {
     [Line.Secret3]: 'Und seitdem helfen die Bewohner des Wunderlands dem Weihnachtsmann, Spielzeug zu bauen.',
   },
   loading: 'Lädt',
+  disclosure: {
+    all: 'KOMPLETT VON KI GEMACHT*',
+    notes: 'Andere KIs: FLUX.2 (Bilder), ACE-Step (Musik),\nQwen3-TTS und Chatterbox (Stimmen)\n* Ideen: ein Fleischsack. Geräusche und Menümusik: Menschen',
+    press: 'Beliebige Taste drücken',
+  },
   menu: {
     items: {
       [MenuItem.NewGame]: 'Neues Spiel',

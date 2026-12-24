@@ -94,6 +94,8 @@ export interface TestHook {
   /** Runs game time forward by hand, in 1/60 s steps, and returns the state after. */
   advance(ms: number): GameSnapshot;
   state(): GameSnapshot;
+  /** From the first screen, without a press. */
+  openMenu(): void;
   /** Goes to a screen at once. */
   show(scene: SceneKey): void;
   /** The mean brightness, 0 to 255, of a band of the picture; heights are in game pixels. */
@@ -235,6 +237,12 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       return state();
     },
     state,
+    openMenu() {
+      open(game.scene.getScene(SceneKey.Disclosure), SceneKey.Menu);
+      step();
+      // The pit is launched by the menu and is created in the step after it
+      step();
+    },
     show(scene) {
       const now = game.scene.getScenes(true).find(({ sys }) => sys.settings.key !== SceneKey.SoundButtons && sys.settings.key !== SceneKey.Pit);
       if (now === undefined) throw new Error('there is no screen to leave');

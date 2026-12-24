@@ -31,5 +31,5 @@ test('screens/loading:r1s1#pn6ts screens/loading:r1s2#vkv4r screens/loading:r1s3
   if (SHOT !== undefined) await page.screenshot({ path: SHOT });
   letGo();
   await page.evaluate(() => window.gameTest.ready);
-  expect((await game.advance()).scenes).toContain('Menu');
+  expect((await game.advance()).scenes).toContain('Disclosure');
 });
