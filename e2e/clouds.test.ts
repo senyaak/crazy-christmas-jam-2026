@@ -1,4 +1,4 @@
-import { Climb, ClimbEvent, type Controls, STRUGGLE, THIN } from '../src/clouds/Climb';
+import { Climb, ClimbEvent, type Controls, ELFOS, STRUGGLE, THIN } from '../src/clouds/Climb';
 import { BRANCH, CloudKind, GROUND } from '../src/clouds/sky';
 import type { CloudsSnapshot } from '../src/scenes/CloudsScene';
 import type { GameSnapshot } from '../src/testing/testHook';
@@ -29,9 +29,9 @@ function standOn(kind: CloudKind): Climb {
 /** Right before the beak of a pelican. */
 function caught(): Climb {
   const climb = new Climb();
-  const [pelican] = climb.pelicans;
-  climb.x = pelican.x + pelican.way * 40;
-  climb.y = pelican.y + 20;
+  const [, , pelican] = climb.pelicans;
+  climb.x = pelican.x + 40;
+  climb.y = pelican.y + 14;
   climb.onGround = false;
   expect(climb.step(STEP, STILL)).toContain(ClimbEvent.Caught);
   return climb;
@@ -41,7 +41,7 @@ test('wonderland/clouds:r1s1#xhty6 a cloud takes Elfos along', () => {
   const drifting = standOn(CloudKind.Drifting);
   const { x } = drifting;
   for (let i = 0; i < 40; i++) drifting.step(STEP, STILL);
-  expect(Math.abs(drifting.x - x)).toBeGreaterThan(10);
+  expect(Math.abs(drifting.x - x)).toBeGreaterThan(5);
   expect(drifting.onGround).toBe(true);
 
   const puff = standOn(CloudKind.Puff);
@@ -51,7 +51,7 @@ test('wonderland/clouds:r1s1#xhty6 a cloud takes Elfos along', () => {
   expect(puff.onGround).toBe(true);
 });
 
-test('wonderland/clouds:r1s2#he3d3 wonderland/clouds:r1s3#r8nda a thin cloud dissolves under him and comes back, and he falls onto the clearing', () => {
+test('wonderland/clouds:r1s2#he3d3 a thin cloud dissolves under him and comes back', () => {
   const climb = standOn(CloudKind.Thin);
   const { on } = climb;
   const events: ClimbEvent[] = [];
@@ -65,26 +65,39 @@ test('wonderland/clouds:r1s2#he3d3 wonderland/clouds:r1s3#r8nda a thin cloud dis
   expect(climb.onGround).toBe(false);
   goOn(THIN.gone + 0.2);
   expect(climb.clouds.find(({ id }) => id === on)).toMatchObject({ gone: 0 });
-  // Nothing at all below him
-  climb.clouds = [];
-  climb.x = 600;
-  climb.onGround = false;
-  climb.on = null;
-  goOn(4);
-  expect(climb.y).toBe(GROUND);
 });
 
-test('wonderland/clouds:r2s1#k56sn a pelican carries him down to the clearing', () => {
+test('wonderland/clouds:r1s3#r8nda whoever falls into the fog is fetched by a pelican', () => {
+  const climb = standOn(CloudKind.Rising);
+  climb.clouds = [];
+  climb.on = null;
+  climb.onGround = false;
+  const events: ClimbEvent[] = [];
+  for (let i = 0; i < 60 * 8 && !events.includes(ClimbEvent.Dropped); i++) {
+    events.push(...climb.step(STEP, STILL));
+    expect(climb.fetcher !== null).toBe(events.includes(ClimbEvent.Lost) && !events.includes(ClimbEvent.Dropped));
+  }
+  expect(events).toEqual(expect.arrayContaining([ClimbEvent.Lost, ClimbEvent.Dropped]));
+  expect(climb).toMatchObject({ x: ELFOS.start, y: GROUND, onGround: true });
+});
+
+test('wonderland/clouds:r2s1#k56sn a pelican flies level to the right, and carries him back to the beginning', () => {
+  const free = new Climb();
+  const [before] = structuredClone(free.pelicans);
+  for (let i = 0; i < 120; i++) free.step(STEP, STILL);
+  expect(free.pelicans[0].x).toBeGreaterThan(before.x + 150);
+  expect(Math.abs(free.pelicans[0].y - before.y)).toBeLessThan(6);
+
   const climb = caught();
   const events: ClimbEvent[] = [];
-  for (let i = 0; i < 60 * 12 && climb.isCaught; i++) events.push(...climb.step(STEP, STILL));
+  for (let i = 0; i < 60 * 15 && climb.isCaught; i++) events.push(...climb.step(STEP, STILL));
   expect(events).toEqual(expect.arrayContaining([ClimbEvent.Dropped]));
-  expect(climb.y).toBe(GROUND);
+  expect(climb).toMatchObject({ x: ELFOS.start, y: GROUND, onGround: true });
 });
 
 test('wonderland/clouds:r2s2#kdjd8 whoever struggles gets out of the beak high up', () => {
   const climb = caught();
-  const before = climb.y;
+  const before = climb.x;
   let presses = 0;
   // Five presses a second
   for (let i = 0; i < 60 * 6 && climb.isCaught; i++) {
@@ -94,7 +107,7 @@ test('wonderland/clouds:r2s2#kdjd8 whoever struggles gets out of the beak high u
   }
   expect(climb.isCaught).toBe(false);
   expect(presses).toBeGreaterThanOrEqual(STRUGGLE.presses);
-  expect(climb.y).toBeLessThan(before + 400);
+  expect(climb.x).toBeGreaterThan(before - 700);
   expect(climb.safe).toBeGreaterThan(1);
 });
 
@@ -140,7 +153,7 @@ async function replay(game: Game, pressed: readonly Controls[]): Promise<GameSna
   return state;
 }
 
-test('wonderland/clouds:r3s1#ee3nv there is a way up to the oak', async ({ game, page }) => {
+test('wonderland/clouds:r3s1#ee3nv there is a way to the oak', async ({ game, page }) => {
   // The whole climb, jump by jump
   test.slow();
   const { time } = cloudsOf(await game.toActTwo('clouds', 3500));

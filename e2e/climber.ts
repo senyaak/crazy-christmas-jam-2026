@@ -1,4 +1,4 @@
-import { Climb, type Controls } from '../src/clouds/Climb';
+import { Climb, ClimbEvent, type Controls } from '../src/clouds/Climb';
 
 /** One thing after another: wait, then jump, and run so long to a side. */
 interface Move {
@@ -25,25 +25,31 @@ function controlsAt({ waits, way, runs }: Move, frame: number): Controls {
   return { run: frame - from < runs * FRAMES_PER_SECOND ? way : 0, jump: frame === from, held: true };
 }
 
-/** The move until he stands again; null when a pelican gets him. */
-function tryOut(climb: Climb, move: Move): { height: number; frames: number } | null {
+/** To the right is good, up is better; the ground leads nowhere. */
+function costOf({ x, y, on, over }: Climb): number {
+  if (over) return -100000;
+  return y * 3 - x + (on === null && y > 1000 ? 5000 : 0);
+}
+
+/** The move until he stands again; null when a pelican gets him, or the fog. */
+function tryOut(climb: Climb, move: Move): { cost: number; frames: number } | null {
   const copy = copyOf(climb);
   const jumps = Math.round(move.waits * FRAMES_PER_SECOND);
   for (let frame = 0; frame < (move.waits + LONGEST) * FRAMES_PER_SECOND; frame++) {
-    copy.step(1 / FRAMES_PER_SECOND, controlsAt(move, frame));
-    if (copy.isCaught) return null;
-    if (copy.over) return { height: -1000, frames: frame + 1 };
+    const events = copy.step(1 / FRAMES_PER_SECOND, controlsAt(move, frame));
+    if (copy.isCaught || events.includes(ClimbEvent.Lost)) return null;
+    if (copy.over) return { cost: costOf(copy), frames: frame + 1 };
     if (frame > jumps + 2 && copy.onGround) {
-      const height = copy.y;
+      const cost = costOf(copy);
       // He must be able to rest there for a moment
       for (let i = 0; i < 12; i++) copy.step(1 / FRAMES_PER_SECOND, STILL);
-      return copy.isCaught ? null : { height, frames: frame + 1 };
+      return copy.isCaught ? null : { cost, frames: frame + 1 };
     }
   }
   return null;
 }
 
-/** Up as fast as he can see how; returns what he has pressed in every frame. On the oak he runs to its trunk. */
+/** On as fast as he can see how; returns what he has pressed in every frame. On the oak he runs to its trunk. */
 export function climbUp(climb: Climb, seconds: number): Controls[] {
   const pressed: Controls[] = [];
   const press = (controls: Controls): void => {
@@ -59,7 +65,7 @@ export function climbUp(climb: Climb, seconds: number): Controls[] {
       press(STILL);
       continue;
     }
-    const options = MOVES.map((move) => ({ move, end: tryOut(climb, move) })).flatMap(({ move, end }) => (end === null ? [] : [{ move, frames: end.frames, cost: end.height + end.frames * 0.25 }]));
+    const options = MOVES.map((move) => ({ move, end: tryOut(climb, move) })).flatMap(({ move, end }) => (end === null ? [] : [{ move, frames: end.frames, cost: end.cost + end.frames * 0.6 }]));
     if (options.length === 0) {
       press(STILL);
       continue;

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Asset, Walk } from '../assets';
 import { Climb, ClimbEvent, type Cloud, ELFOS, type Pelican, THIN } from '../clouds/Climb';
-import { BRANCH, CloudKind, GROUND, SKY, TRUNK } from '../clouds/sky';
+import { BANK, BRANCH, CloudKind, GROUND, SKY } from '../clouds/sky';
 import { Checkpoint, fullHp, reach } from '../save';
 import { playBump, playEffect } from '../sound/effects';
 import { playMusic } from '../sound/music';
@@ -16,7 +16,7 @@ import { SceneKey } from './keys';
 import { fadeTo, pause } from './open';
 import { SOLES, STILL } from './Walker';
 
-const DEPTH = { oak: 1, puffs: 2, clouds: 3, elfos: 5, pelicans: 6, caught: 7, grass: 8, bubble: 9, fog: 15 };
+const DEPTH = { sea: 0, oak: 1, puffs: 2, clouds: 3, elfos: 5, pelicans: 6, caught: 7, grass: 8, bubble: 9, fog: 15 };
 const SCALE = 1.5;
 /** So far his soles sink into what he stands on. */
 const SINKS = 5;
@@ -26,16 +26,27 @@ const CLOUD = { bears: 9, wider: 1.12, width: 122 };
 /** The branch in the picture of the oak. */
 const OAK_BRANCH = 256;
 const SMOKER_X = 95;
-/** He is so far below the upper edge of the picture, and the picture goes after him so quickly. */
-const VIEW = { below: 215, follows: 7 };
+/** He is so far from the upper and from the left edge of the picture, and the picture goes after him so quickly. */
+const VIEW = { below: 215, aside: 240, follows: 7 };
+/** The sky is far away: it goes by so much more slowly. Every second picture of it is a mirrored one. */
+const FAR = 0.22;
+/** Alone in the sky, and even further away. */
+const MOON = { x: 700, y: 131, far: 0.08 };
+/** Fog lies over the ground like a sea: behind everything high, and before it low. */
+const SEA = [
+  { every: 80, y: SKY.height - 62, scale: 2, alpha: 1, depth: DEPTH.sea },
+  { every: 70, y: SKY.height + 6, scale: 1.5, alpha: 0.92, depth: DEPTH.grass },
+];
+/** The bank at the beginning is a row of clouds. */
+const BANK_EVERY = 74;
 /** At the end the picture shows how big the trunk is. */
-const TRUNK_SEEN = { scroll: TRUNK.to - GAME_WIDTH, ms: 2200 };
+const TRUNK_SEEN = { scroll: SKY.width - GAME_WIDTH, ms: 2200 };
 /** The middle of a pelican in his frame. */
-const BIRD_ORIGIN = [62 / 121, 60 / 150] as const;
-const FLAPS = [0, 1, 2, 1];
-const FLAP_MS = { flies: 130, carries: 60 };
+const BIRD_ORIGIN = [70 / 124, 64 / 112] as const;
+const FLAPS = [0, 1, 2, 3, 2, 1];
+const FLAP_MS = { flies: 95, carries: 50 };
 /** What is seen of Elfos in the beak: so many rows of his frame. */
-const IN_BEAK = { rows: 23, x: 40, y: 0 };
+const IN_BEAK = { rows: 21, x: 34, y: -14 };
 const NEAR = 8;
 const ABOVE = 34;
 const HINT_MS = 9000;
@@ -54,17 +65,19 @@ export interface CloudsSnapshot {
   y: number;
   caught: boolean;
   struggle: number;
-  /** The upper edge of the picture. */
-  scroll: number;
+  /** The upper left corner of the picture. */
+  scroll: { x: number; y: number };
 }
 
-/** Over the smoke of the caterpillar, up from the clearing into the crown of an oak. */
+/** Over the smoke of the caterpillar, from her bank of smoke to the right and up into the crown of an oak. */
 export class CloudsScene extends Phaser.Scene {
   private phase = CloudsPhase.Climbing;
   private climb!: Climb;
-  private sky!: Phaser.GameObjects.Image;
+  private sky: Phaser.GameObjects.Image[] = [];
+  private moon!: Phaser.GameObjects.Image;
   private clouds = new Map<number, Phaser.GameObjects.Image>();
   private pelicans: Phaser.GameObjects.Sprite[] = [];
+  private fetcher!: Phaser.GameObjects.Sprite;
   private smoker!: Phaser.GameObjects.Sprite;
   private elfos!: Phaser.GameObjects.Sprite;
   private hint!: Phaser.GameObjects.Text;
@@ -79,7 +92,7 @@ export class CloudsScene extends Phaser.Scene {
 
   snapshot(): CloudsSnapshot {
     const { time, x, y, isCaught, struggle } = this.climb;
-    return { phase: this.phase, time, x, y, caught: isCaught, struggle, scroll: this.cameras.main.scrollY };
+    return { phase: this.phase, time, x, y, caught: isCaught, struggle, scroll: { x: this.cameras.main.scrollX, y: this.cameras.main.scrollY } };
   }
 
   create(): void {
@@ -89,14 +102,17 @@ export class CloudsScene extends Phaser.Scene {
     this.clouds.clear();
     this.jumps = false;
     const camera = this.cameras.main;
-    camera.setBounds(0, 0, TRUNK.to, SKY.height).fadeIn(400, ...FOG.fade);
+    camera.setBounds(0, 0, SKY.width, SKY.height).fadeIn(400, ...FOG.fade);
     camera.scrollY = SKY.height - GAME_HEIGHT;
     playMusic(this, Asset.SkyMusic);
 
-    this.sky = this.add.image(0, 0, Asset.Sky).setOrigin(0).setScrollFactor(0);
-    this.add.image(0, BRANCH.y - OAK_BRANCH, Asset.Oak).setOrigin(0).setDepth(DEPTH.oak);
+    this.sky = [0, 1].map(() => this.add.image(0, 0, Asset.Sky).setOrigin(0).setScrollFactor(0));
+    this.moon = this.add.image(0, 0, Asset.Moon).setScrollFactor(0);
+    this.add.image(BRANCH.picture, BRANCH.y - OAK_BRANCH, Asset.Oak).setOrigin(0).setDepth(DEPTH.oak);
     this.smoker = this.add.sprite(SMOKER_X, GROUND + 6, Asset.Caterpillar, Smoker.Looks).setOrigin(0.5, 1).setDepth(DEPTH.puffs);
-    this.add.image(0, SKY.height, Asset.Clearing).setOrigin(0, 1).setDepth(DEPTH.oak);
+    for (let x = 30; x < BANK - 20; x += BANK_EVERY) this.add.image(x, GROUND, Asset.Cloud).setOrigin(0.5, CLOUD.bears / 32).setDepth(DEPTH.oak);
+    this.layFog();
+    this.fetcher = this.add.sprite(0, 0, Asset.Pelican, 0).setDepth(DEPTH.pelicans);
     this.pelicans = this.climb.pelicans.map(() => this.add.sprite(0, 0, Asset.Pelican, 0).setOrigin(...BIRD_ORIGIN).setDepth(DEPTH.pelicans));
     this.elfos = this.add.sprite(this.climb.x, GROUND, Asset.Elfos, STILL[Walk.Right]).setOrigin(0.5, SOLES).setScale(SCALE).setDepth(DEPTH.elfos);
     this.struggle = this.add.text(0, 0, '', textStyle(FontSize.Normal, Colour.Selected)).setOrigin(0.5).setStroke(Colour.Night, 6).setDepth(DEPTH.bubble).setVisible(false);
@@ -160,7 +176,19 @@ export class CloudsScene extends Phaser.Scene {
     } else if (event === ClimbEvent.Dropped) {
       playBump(this);
       this.cameras.main.shake(140, 0.008);
+    } else if (event === ClimbEvent.Lost) {
+      playEffect(this, Asset.Whoosh);
+      playEffect(this, Asset.Squeak);
     } else if (event === ClimbEvent.Oak) this.arrive();
+  }
+
+  private layFog(): void {
+    for (const { every, y, scale, alpha, depth } of SEA) {
+      for (let i = 0; i * every < BRANCH.picture + GAME_WIDTH; i++) {
+        const puff = this.add.image(i * every, y + ((i * 7) % 3) * 9, Asset.Smoke).setScale(scale, scale * 0.65).setAlpha(alpha).setFlipX(i % 2 === 0).setDepth(depth);
+        this.tweens.add({ targets: puff, x: puff.x + (i % 2 === 0 ? 40 : -40), duration: 4200 + (i % 5) * 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      }
+    }
   }
 
   private blow(): void {
@@ -188,19 +216,31 @@ export class CloudsScene extends Phaser.Scene {
   }
 
   private follow(seconds: number): void {
+    if (this.phase === CloudsPhase.Arrived) return;
     const camera = this.cameras.main;
-    const wanted = Phaser.Math.Clamp(this.climb.y - VIEW.below, 0, SKY.height - GAME_HEIGHT);
-    camera.scrollY = Phaser.Math.Linear(camera.scrollY, wanted, Math.min(1, seconds * VIEW.follows));
+    const part = Math.min(1, seconds * VIEW.follows);
+    camera.scrollX = Phaser.Math.Linear(camera.scrollX, Phaser.Math.Clamp(this.climb.x - VIEW.aside, 0, SKY.width - GAME_WIDTH), part);
+    camera.scrollY = Phaser.Math.Linear(camera.scrollY, Phaser.Math.Clamp(this.climb.y - VIEW.below, 0, SKY.height - GAME_HEIGHT), part);
   }
 
   private draw(time: number): void {
-    // The sky is far away: it goes by more slowly, and its ends are those of the climb
-    const { scrollY } = this.cameras.main;
-    this.sky.setY(-Math.round((scrollY / (SKY.height - GAME_HEIGHT)) * (this.sky.height - GAME_HEIGHT)));
+    this.drawSky();
     this.drawClouds(time);
     this.climb.pelicans.forEach((pelican, i) => this.drawPelican(this.pelicans[i], pelican, time));
+    this.fetcher.setVisible(this.climb.fetcher !== null);
+    if (this.climb.fetcher !== null) this.drawPelican(this.fetcher, this.climb.fetcher, time);
     if (this.phase === CloudsPhase.Climbing) this.drawElfos(time);
     else this.elfos.setPosition(this.climb.x, this.climb.y + SINKS);
+  }
+
+  /** From below to above it goes from its lower end to its upper one. */
+  private drawSky(): void {
+    const { scrollX, scrollY } = this.cameras.main;
+    const y = -Math.round((scrollY / (SKY.height - GAME_HEIGHT)) * (this.sky[0].height - GAME_HEIGHT));
+    const aside = Math.round(scrollX * FAR);
+    const first = Math.floor(aside / GAME_WIDTH);
+    this.sky.forEach((picture, i) => picture.setPosition((first + i) * GAME_WIDTH - aside, y).setFlipX((first + i) % 2 === 1));
+    this.moon.setPosition(Math.round(MOON.x - scrollX * MOON.far), y + MOON.y);
   }
 
   private drawClouds(time: number): void {
@@ -240,9 +280,9 @@ export class CloudsScene extends Phaser.Scene {
     this.tweens.add({ targets: image, scaleX: image.scaleX * 1.5, scaleY: image.scaleY * 1.3, alpha: 0, duration: 380, onComplete: () => image.destroy() });
   }
 
-  private drawPelican(sprite: Phaser.GameObjects.Sprite, { x, y, way, holds }: Pelican, time: number): void {
-    const beat = Math.floor(time / (holds ? FLAP_MS.carries : FLAP_MS.flies) + x / 400);
-    sprite.setPosition(x, y).setFlipX(way < 0).setOrigin(way < 0 ? 1 - BIRD_ORIGIN[0] : BIRD_ORIGIN[0], BIRD_ORIGIN[1]).setFrame(FLAPS[beat % FLAPS.length]).setAngle(holds ? way * 14 : 0);
+  private drawPelican(sprite: Phaser.GameObjects.Sprite, { id, x, y, way, holds }: Pelican, time: number): void {
+    const beat = Math.floor(time / (holds ? FLAP_MS.carries : FLAP_MS.flies)) + id;
+    sprite.setPosition(x, y).setFlipX(way < 0).setOrigin(way < 0 ? 1 - BIRD_ORIGIN[0] : BIRD_ORIGIN[0], BIRD_ORIGIN[1]).setFrame(FLAPS[beat % FLAPS.length]);
   }
 
   private drawElfos(time: number): void {
@@ -250,8 +290,10 @@ export class CloudsScene extends Phaser.Scene {
     const pelican = climb.pelicans.find(({ holds }) => holds);
     this.struggle.setVisible(pelican !== undefined);
     bar.clear();
-    if (pelican !== undefined) {
-      this.drawCaught(pelican, time);
+    const holder = pelican === undefined ? climb.fetcher : pelican;
+    if (holder !== null) {
+      this.drawCaught(holder, time);
+      if (pelican !== undefined) this.drawStruggle(pelican);
       return;
     }
     const way = climb.facing < 0 ? Walk.Left : Walk.Right;
@@ -270,12 +312,16 @@ export class CloudsScene extends Phaser.Scene {
 
   /** His upper half looks out of the beak, and he kicks. */
   private drawCaught({ x, y, way }: Pelican, time: number): void {
-    const { elfos, bar, climb } = this;
+    const { elfos, climb } = this;
     elfos.stop();
     elfos.setFrame('cheer/0').setCrop(0, 0, 32, IN_BEAK.rows).setAlpha(1).setDepth(DEPTH.caught);
-    elfos.setPosition(x + way * IN_BEAK.x + Math.sin(time / 28) * (1 + climb.struggle * 4), y + IN_BEAK.y + (30 - IN_BEAK.rows) * SCALE + 10).setAngle(way * 14);
+    elfos.setPosition(x + way * IN_BEAK.x + Math.sin(time / 28) * (1 + climb.struggle * 4), y + IN_BEAK.y + (30 - IN_BEAK.rows) * SCALE + 10).setAngle(0);
+  }
+
+  private drawStruggle({ x, y }: Pelican): void {
+    const { bar, climb } = this;
     const top = Math.max(y - 74, this.cameras.main.scrollY + 60);
-    const middle = Phaser.Math.Clamp(x, 130, SKY.width - 130);
+    const middle = Math.max(x, 130);
     this.struggle.setPosition(middle, top);
     bar.fillStyle(0x05060a, 0.9).fillRect(middle - BAR.width / 2 - 2, top + 14, BAR.width + 4, BAR.height + 4);
     bar.fillStyle(0xffd23f).fillRect(middle - BAR.width / 2, top + 16, Math.round(BAR.width * climb.struggle), BAR.height);

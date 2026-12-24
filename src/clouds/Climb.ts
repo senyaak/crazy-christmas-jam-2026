@@ -1,9 +1,9 @@
-/** The rules of the climb over the smoke of the caterpillar, without a picture. */
+/** The rules of the way over the smoke of the caterpillar, without a picture. */
 
-import { BRANCH, CloudKind, CLOUDS, GROUND, PELICANS, PUFF, SKY } from './sky';
+import { BANK, BRANCH, CloudKind, CLOUDS, GROUND, PELICANS, PUFF, SKY } from './sky';
 
-export const ELFOS = { width: 18, height: 44, start: 330 };
-const RUN = 150;
+export const ELFOS = { width: 18, height: 44, start: 245 };
+const RUN = 170;
 const JUMP = 445;
 /** Whoever lets go of the key early jumps less high. */
 const CUT = 0.45;
@@ -18,10 +18,12 @@ const TOES = 6;
 /** A thin cloud bears him so long, and is gone so long. */
 export const THIN = { bears: 1.1, gone: 2.4 };
 
-/** How a pelican flies; `beak` is where the open beak is from his middle. */
-export const PELICAN = { beyond: 90, bob: 9, beak: { x: 36, y: -5, width: 40, height: 30 } };
-/** With Elfos in his beak he dives to the clearing, faster and faster. */
-const DIVE = { from: 50, gains: 95, most: 330, aside: 70 };
+/** How a pelican flies; `beak` is where the open beak is from his middle. Out of sight he is so far away from Elfos. */
+export const PELICAN = { unseen: 520, bob: 4, climbs: 150, beak: { x: 32, y: -10, width: 40, height: 28 } };
+/** With Elfos in his beak he turns around and flies back to the caterpillar, faster and faster. */
+const BACK = { from: 90, gains: 130, most: 430, to: ELFOS.start + PELICAN.beak.x };
+/** Whoever has fallen so deep into the fog is fetched by a pelican, who flies low over it to the beginning. */
+const FETCH = { depth: GROUND + 90, seconds: 1.4, speed: 1500, height: 130 };
 /** So many presses open the beak; whoever rests loses some of them again. */
 export const STRUGGLE = { presses: 8, tires: 1.4 };
 const FREED = { up: 300, safe: 1.6 };
@@ -35,8 +37,10 @@ export enum ClimbEvent {
   Caught = 'caught',
   Struggle = 'struggle',
   Freed = 'freed',
-  /** The pelican has brought him to the clearing. */
+  /** The pelican has brought him back to the beginning. */
   Dropped = 'dropped',
+  /** He has fallen into the fog, and a pelican fetches him. */
+  Lost = 'lost',
   Oak = 'oak',
 }
 
@@ -59,6 +63,7 @@ export interface Pelican {
   id: number;
   x: number;
   y: number;
+  /** To the right (1), and only with Elfos to the left (-1). */
   way: 1 | -1;
   /** He holds Elfos. */
   holds: boolean;
@@ -83,11 +88,11 @@ export class Climb {
   facing = 1;
   time = 0;
   over = false;
-  /** The cloud he stands on; null on the ground, on the oak and in the air. */
+  /** The cloud he stands on; null on the bank, on the oak and in the air. */
   on: number | null = null;
   onGround = true;
   clouds: Cloud[] = CLOUDS.map(({ kind, x, y, width }, id) => ({ id, kind, x, y, width, strain: 0, gone: 0, age: 0 }));
-  pelicans: Pelican[] = PELICANS.map(({ x, y, way }, id) => ({ id, x, y, way, holds: false, returns: false }));
+  pelicans: Pelican[] = PELICANS.map(({ from, y }, id) => ({ id, x: from, y, way: 1, holds: false, returns: false }));
   /** How far the beak is open, from 0 to 1. */
   struggle = 0;
   /** No pelican wants him for so long. */
@@ -96,7 +101,10 @@ export class Climb {
   private early = 0;
   private untilPuff = 0;
   private puffs = CLOUDS.length;
-  private dives = 0;
+  /** The pelican who fetches him from the fog. */
+  fetcher: Pelican | null = null;
+  private fetched = { seconds: 0, x: 0 };
+  private carried = { seconds: 0, x: 0, y: 0 };
 
   get isCaught(): boolean {
     return this.pelicans.some(({ holds }) => holds);
@@ -109,16 +117,46 @@ export class Climb {
     this.safe = Math.max(0, this.safe - seconds);
     this.moveClouds(seconds, events);
     this.movePelicans(seconds);
-    if (this.isCaught) this.hang(seconds, controls, events);
+    if (this.fetcher !== null) this.fetch(this.fetcher, seconds, events);
+    else if (this.isCaught) this.hang(seconds, controls, events);
     else {
       this.move(seconds, controls, events);
       this.meetPelicans(events);
+    }
+    if (this.fetcher === null && this.y > FETCH.depth) {
+      this.fetcher = { id: PELICANS.length, x: this.x, y: this.y, way: -1, holds: true, returns: false };
+      this.fetched = { seconds: 0, x: this.x };
+      this.vx = this.vy = 0;
+      events.push(ClimbEvent.Lost);
     }
     if (this.onGround && this.y === BRANCH.y && this.x > BRANCH.goal) {
       this.over = true;
       events.push(ClimbEvent.Oak);
     }
     return events;
+  }
+
+  private fetch(pelican: Pelican, seconds: number, events: ClimbEvent[]): void {
+    const { fetched } = this;
+    fetched.seconds += seconds;
+    const part = Math.min(1, fetched.seconds / (FETCH.seconds + Math.abs(fetched.x - ELFOS.start) / FETCH.speed));
+    this.x = fetched.x + (ELFOS.start - fetched.x) * part * part * (3 - 2 * part);
+    this.y = FETCH.depth + (GROUND - FETCH.depth) * part - Math.sqrt(Math.sin(Math.PI * part)) * FETCH.height;
+    pelican.x = this.x + PELICAN.beak.x;
+    pelican.y = this.y - ELFOS.height / 2 - PELICAN.beak.y;
+    this.facing = -1;
+    if (part < 1) return;
+    this.fetcher = null;
+    this.setDown(events);
+  }
+
+  private setDown(events: ClimbEvent[]): void {
+    this.y = GROUND;
+    this.facing = 1;
+    this.onGround = true;
+    this.on = null;
+    this.safe = FREED.safe;
+    events.push(ClimbEvent.Dropped);
   }
 
   private moveClouds(seconds: number, events: ClimbEvent[]): void {
@@ -197,7 +235,7 @@ export class Climb {
   }
 
   private isBorne(): boolean {
-    if (this.on === null) return this.y !== BRANCH.y || this.isOver(BRANCH.from, SKY.width);
+    if (this.on === null) return this.y === BRANCH.y ? this.isOver(BRANCH.from, SKY.width) : this.isOver(0, BANK);
     return this.clouds.some((cloud) => cloud.id === this.on && this.isOver(cloud.x - cloud.width / 2, cloud.x + cloud.width / 2));
   }
 
@@ -210,7 +248,7 @@ export class Climb {
       this.on = cloud.id;
       this.y = cloud.y;
     } else if (before <= BRANCH.y && this.y >= BRANCH.y && this.isOver(BRANCH.from, SKY.width)) this.y = BRANCH.y;
-    else if (this.y >= GROUND) this.y = GROUND;
+    else if (before <= GROUND && this.y >= GROUND && this.isOver(0, BANK)) this.y = GROUND;
     else return;
     this.vy = 0;
     this.onGround = true;
@@ -218,19 +256,17 @@ export class Climb {
   }
 
   private movePelicans(seconds: number): void {
+    const isFar = (x: number): boolean => Math.abs(x - this.x) > PELICAN.unseen;
     for (const pelican of this.pelicans) {
       if (pelican.holds) continue;
       const plan = PELICANS[pelican.id];
-      pelican.x += pelican.way * plan.speed * seconds;
-      if (pelican.x > SKY.width + PELICAN.beyond) pelican.way = -1;
-      else if (pelican.x < -PELICAN.beyond) pelican.way = 1;
+      pelican.x += plan.speed * seconds;
       const height = plan.y + Math.sin(this.time * 2 + pelican.id) * PELICAN.bob;
-      if (!pelican.returns) pelican.y = height;
-      else {
-        pelican.y = Math.max(height, pelican.y - 150 * seconds);
-        // He gives Elfos a rest until he is out of the picture
-        if (pelican.y === height && (pelican.x < 0 || pelican.x > SKY.width)) pelican.returns = false;
-      }
+      pelican.y = pelican.returns ? pelican.y + Math.min(Math.max(height - pelican.y, -PELICAN.climbs * seconds), PELICAN.climbs * seconds) : height;
+      if (!isFar(pelican.x)) continue;
+      // Nobody sees that he begins anew
+      pelican.returns = false;
+      if (pelican.x > plan.to && isFar(plan.from)) pelican.x = plan.from;
     }
   }
 
@@ -238,45 +274,46 @@ export class Climb {
     if (this.safe > 0) return;
     const { x, y, width, height } = PELICAN.beak;
     const caught = this.pelicans.find((pelican) => !pelican.returns
-      && Math.abs(pelican.x + pelican.way * x - this.x) < (width + ELFOS.width) / 2
+      && Math.abs(pelican.x + x - this.x) < (width + ELFOS.width) / 2
       && Math.abs(pelican.y + y - (this.y - ELFOS.height / 2)) < (height + ELFOS.height) / 2 - 8);
     if (caught === undefined) return;
     caught.holds = true;
     this.leaveGround();
-    this.struggle = this.dives = 0;
+    caught.way = -1;
+    this.struggle = 0;
+    this.carried = { seconds: 0, x: caught.x, y: caught.y };
     this.vx = this.vy = 0;
     events.push(ClimbEvent.Caught);
   }
 
-  /** In the beak: down it goes, unless he struggles. */
+  /** In the beak: back it goes, unless he struggles. */
   private hang(seconds: number, { jump }: Controls, events: ClimbEvent[]): void {
     const pelican = this.pelicans.find(({ holds }) => holds);
     if (pelican === undefined) return;
-    this.dives += seconds;
-    pelican.y += Math.min(DIVE.most, DIVE.from + DIVE.gains * this.dives) * seconds;
-    pelican.x += pelican.way * DIVE.aside * seconds;
-    if (pelican.x > SKY.width - PELICAN.beyond) pelican.way = -1;
-    else if (pelican.x < PELICAN.beyond) pelican.way = 1;
+    const { carried } = this;
+    carried.seconds += seconds;
+    pelican.x = Math.max(BACK.to, pelican.x - Math.min(BACK.most, BACK.from + BACK.gains * carried.seconds) * seconds);
+    const left = (pelican.x - BACK.to) / Math.max(1, carried.x - BACK.to);
+    const low = GROUND - PELICAN.beak.y - ELFOS.height / 2;
+    pelican.y = low + (carried.y - low) * left;
     this.x = pelican.x + pelican.way * PELICAN.beak.x;
-    this.y = Math.min(GROUND, pelican.y + PELICAN.beak.y + ELFOS.height / 2);
+    this.y = pelican.y + PELICAN.beak.y + ELFOS.height / 2;
     this.facing = pelican.way;
     this.struggle = Math.max(0, this.struggle - (STRUGGLE.tires / STRUGGLE.presses) * seconds);
     if (jump) {
       this.struggle += 1 / STRUGGLE.presses;
       events.push(ClimbEvent.Struggle);
     }
-    const isDown = this.y >= GROUND;
+    const isDown = pelican.x === BACK.to;
     if (this.struggle < 1 && !isDown) return;
     pelican.holds = false;
+    pelican.way = 1;
     pelican.returns = true;
     this.safe = FREED.safe;
     this.struggle = 0;
     this.early = this.late = 0;
-    if (isDown) {
-      this.y = GROUND;
-      this.onGround = true;
-      events.push(ClimbEvent.Dropped);
-    } else {
+    if (isDown) this.setDown(events);
+    else {
       this.vy = -FREED.up;
       events.push(ClimbEvent.Freed);
     }

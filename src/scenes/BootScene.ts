@@ -8,7 +8,7 @@ import { SceneKey } from './keys';
 
 const BEYOND_THE_RIVER = [
   Asset.Beach, Asset.Wood, Asset.TeaWood, Asset.TeaCup, Asset.TeaPlate, Asset.TeaBee, Asset.TeaCheese, Asset.TeaPot, Asset.TeaCake, Asset.TeaChicken, Asset.TeaBones, Asset.TeaBody, Asset.TeaHead, Asset.TeaSkull, Asset.TeaHat, Asset.TeaChair,
-  Asset.Cloud, Asset.Smoke, Asset.Fog, Asset.Sky, Asset.Clearing, Asset.Oak,
+  Asset.Cloud, Asset.Smoke, Asset.Fog, Asset.Sky, Asset.Moon, Asset.Oak,
 ];
 
 /** Loads everything, then opens the menu. */

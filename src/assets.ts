@@ -49,9 +49,9 @@ export enum Asset {
   Cloud = 'cloud',
   Smoke = 'smoke',
   Fog = 'fog',
-  /** From the clearing up to the sky. */
+  /** From the wood up to the stars; the moon is a picture of its own. */
   Sky = 'sky',
-  Clearing = 'clearing',
+  Moon = 'moon',
   Oak = 'oak',
   ElfosDrowning = 'elfos-drowning',
   MenuMusic = 'menu-music',
@@ -101,7 +101,7 @@ export const REINDEER = { frameWidth: 64, frameHeight: 60 };
 
 /** The caterpillar as she looks and as she blows, and a pelican with his wings up, half way and down. */
 export const SMOKER = { frameWidth: 109, frameHeight: 114 };
-export const BIRD = { frameWidth: 121, frameHeight: 150 };
+export const BIRD = { frameWidth: 124, frameHeight: 112 };
 
 export enum Walk {
   Down = 'elfos/down',
