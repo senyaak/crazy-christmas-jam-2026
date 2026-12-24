@@ -93,3 +93,20 @@ test('save/session:r3s2#rqf7w a stage from the list begins at its beginning', as
   expect(landing).toMatchObject({ phase: 'falling' });
   expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toContain('"state":null');
 });
+
+test('save/session:r2s1#hbm77 F5 breaks nothing: the race and the peas', async ({ game }) => {
+  await game.open();
+  await game.toRace();
+  await game.press('Space');
+  const { race } = await game.advance(6000);
+  await game.refresh();
+  const raced = (await game.press('Escape')).race;
+  if (race === null || raced === null) throw new Error('there is no race');
+  expect(raced.phase).toBe('running');
+  expectNear(raced.progress, race.progress);
+  await game.toCellar();
+  await game.press('Space');
+  const { cellar } = await game.press('KeyA');
+  await game.refresh();
+  expectNear((await game.press('Escape')).cellar, cellar);
+});
