@@ -1,0 +1,4 @@
+[submodule "assets"]
+	path = assets
+	url = ../crazy-christmas-jam-2026-assets.git
+	branch = master

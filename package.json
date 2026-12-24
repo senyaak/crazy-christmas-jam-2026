@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "assets": "git submodule update --init",
     "dev": "vite --open",
     "build": "tsc && vite build",
     "preview": "vite preview",

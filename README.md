@@ -7,6 +7,7 @@ Theme: **Crazy Christmas**. The game runs in the browser, on Phaser 4 and TypeSc
 
 ```
 npm install
+npm run assets   # fetches the pictures and sounds; they are in a private repository
 npm run dev      # opens the game in the browser
 npm test         # end-to-end tests in Chromium
 npm run build    # the web build, in dist/
@@ -14,5 +15,5 @@ npm run build    # the web build, in dist/
 
 ## AI disclosure
 
-The code is written with Claude (Anthropic). Generated images, music and voices, if any, are listed in `AI_ASSETS.md`
-next to the files.
+The code is written with Claude (Anthropic). Generated images, music and voices, if any, are listed in
+`AI_ASSETS.md` next to the files, in the repository of the assets.
