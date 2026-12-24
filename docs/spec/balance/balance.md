@@ -21,7 +21,7 @@ File: `src/race/Race.ts`
 | `LATE` | `0.2` | the part of it that an answer in the last moment is worth | Senyaak | the longer the question has been open, the less an answer does; the number is Claude's |
 | `UNANSWERED` | `-18` | what silence takes from the pace | Claude | weaker than an answer, so that a missed question does not lose the race |
 | `OUT_CHEERED` | `23` | what a full bar on the home stretch adds | Senyaak | twice as much was too strong a push |
-| `SPURT` | `40` | so much faster or slower a reindeer gets by itself | Senyaak | they pass each other like real ones; the number is Claude's |
+| `SPURT` | `10` | so much faster or slower a reindeer gets by itself | Senyaak | they pass each other, but the shouts decide, and one must see that they do; the number is Claude's |
 | `EASES_OFF` | `0.5` | how much a lead slows the next spurt | Claude | luck alone must not decide the race |
 | `ANSWER_MS` | `4500` | how long a reindeer waits for an answer | Claude | enough to read both answers |
 | `CHEERS_TO_FILL` | `12` | presses of Space for a full bar | Claude | see the log |
@@ -157,3 +157,4 @@ Newest last. Taken from the history of the code until 2026-12-24.
 | 2026-12-24 | `ANSWERED` | `23` → `42` | Claude | since everybody is heard to the end there are about half as many questions. In 300 simulated races with long lines a perfect player won 51 % before and 88 % after, a good one 21 % and 50 %, a slow one 0 % and 1 %, and whoever only watches 0 % both times |
 | 2026-12-24 | `START_HP` | `2` → `1` | Senyaak | the golden antlers and the golden pea are two more cells to be won before Wonderland |
 | 2026-12-24 | `GOLDEN_AFTER` | new | Claude | the golden pea is Senyaak's |
+| 2026-12-24 | `SPURT` | `40` → `10`, and a new one every `1200`–`3000` → `2000`–`4500` ms | Senyaak | they passed each other so wildly that the shouts seemed to do nothing. In 400 simulated races a reindeer ran on average 22 pixels a second faster or slower by itself, and 4 because of the shouts; now it is 8 against 4. Who wins stays as it was: a perfect player always, a good one three times in four, a slow one hardly ever, and whoever only watches never |

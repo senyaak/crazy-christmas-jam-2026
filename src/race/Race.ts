@@ -77,9 +77,9 @@ const LATE = 0.2;
 const UNANSWERED = -18;
 const OUT_CHEERED = 23;
 
-/** The reindeer pass each other all the time, but luck alone must not decide the race: the further ahead one is, the more likely it eases off. */
-const SPURT = 40;
-const SPURT_MS = { min: 1200, max: 3000 };
+/** The reindeer pass each other now and then, but what one sees must come from the shouts, not from luck: the further ahead one is, the more likely it eases off. */
+const SPURT = 10;
+const SPURT_MS = { min: 2000, max: 4500 };
 const SPURT_CHANGES_MS = 400;
 const EASES_OFF = 0.5;
 
