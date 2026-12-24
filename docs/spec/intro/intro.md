@@ -21,6 +21,7 @@ after he has said it.
 - **S2.** `#vqw7m` WHEN the fifth frame is shown THEN there is nothing but the line on a black screen.
 
 - **S3.** `#m9e6z` WHEN the story is told THEN quiet Christmas music plays under it.
+- **S4.** `#dgp4b` WHEN a line of any story needs four rows THEN the bar under it is higher and all rows are on screen.
 
 ## R2. The player can hurry it
 

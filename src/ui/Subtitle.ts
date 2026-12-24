@@ -1,7 +1,9 @@
 import type * as Phaser from 'phaser';
 import { Colour, FontSize, GAME_HEIGHT, GAME_WIDTH, textStyle } from '../view';
 
+/** So high it is at least, and so much room is over and under the words. */
 const BAR_HEIGHT = 66;
+const ROOM = 5;
 
 /** What Santa says, on a dark bar at the bottom. */
 export class Subtitle {
@@ -19,9 +21,10 @@ export class Subtitle {
 
   /** In the dark there is nothing to look at but the words: they stand in the middle. */
   show(words: string, dark = false): void {
-    this.bar.setVisible(!dark);
-    this.text.setVisible(true).setY(dark ? GAME_HEIGHT / 2 : GAME_HEIGHT - BAR_HEIGHT / 2);
     this.breakEvenly(words);
+    const height = Math.max(BAR_HEIGHT, this.text.height + ROOM * 2);
+    this.bar.setVisible(!dark).setPosition(0, GAME_HEIGHT - height).setSize(GAME_WIDTH, height);
+    this.text.setVisible(true).setY(dark ? GAME_HEIGHT / 2 : GAME_HEIGHT - height / 2);
   }
 
   hide(): void {

@@ -61,3 +61,15 @@ test('intro:r2s4#dwj6v Escape stops the story and Santa, and lets them go on', a
   expect(back.story).toEqual({ story: 'intro', frame: 1 });
   expect(back.audible).toContain('intro-1-en');
 });
+
+test('intro:r1s4#dgp4b a line of four rows is on screen as a whole', async ({ game }) => {
+  await game.continueAt('hollow', 500);
+  await game.press('Escape');
+  await game.clickFlag('de');
+  await game.press('Escape');
+  let line;
+  for (let i = 0; i < 60 && line === undefined; i++) line = (await game.advance(500)).texts.find(({ text }) => text.startsWith('Der kleine Rudolph'));
+  if (line === undefined) throw new Error('Rudolph does not come');
+  expect(line.y + line.height / 2).toBeLessThan(360);
+  expect(line.height).toBeGreaterThan(66);
+});

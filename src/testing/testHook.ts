@@ -34,6 +34,7 @@ export interface TextSnapshot {
   /** The middle of the text, in game pixels. */
   x: number;
   y: number;
+  height: number;
 }
 
 export interface GameSnapshot {
@@ -142,8 +143,8 @@ export function installTestHook(startGame: (seed: Phaser.Types.Core.GameConfig['
       .filter((child) => child instanceof Phaser.GameObjects.Text)
       .filter((text) => text.visible && text.alpha > 0 && text.text !== '')
       .map((text) => {
-        const { centerX, centerY } = text.getBounds();
-        return { text: text.text, x: centerX, y: centerY };
+        const { centerX, centerY, height } = text.getBounds();
+        return { text: text.text, x: centerX, y: centerY, height };
       });
     const list = scenes.find((scene) => scene instanceof MenuScene || scene instanceof StagesScene || scene instanceof CollectionScene || scene instanceof LevelsScene || scene instanceof PauseScene);
     const pit = scenes.find((scene) => scene instanceof PitScene);
