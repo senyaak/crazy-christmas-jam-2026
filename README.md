@@ -56,6 +56,10 @@ A human had the ideas, chose and complained. An AI did the rest.
 
 The full list is in the credits of the game.
 
+In numbers: 23.5 hours at work, 122 commits, 16,783 lines of game and 4,779 lines of tests, 378 voice lines, 559 million tokens and one meatbag.
+At the list prices of the Claude API that would be $257; it ran on a subscription, so that is not what was paid.
+[All the statistics, hour by hour](docs/ai-statistics.md)
+
 ## For developers
 
 Phaser 4 and TypeScript, built with Vite. What the game does is written down in [docs/spec](docs/spec/README.md), and Playwright checks it.
