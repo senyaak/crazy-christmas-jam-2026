@@ -40,12 +40,16 @@ const IN_WOOD_MS = 1500;
 const POCKET = 74;
 
 type Words = keyof Texts['wood'];
+/** DR-47 has been told off, and for once has nothing to say. */
+const SPEECHLESS = 'speechless';
+type Beat = Words | typeof SPEECHLESS;
+const DOTS = { count: 5, everyMs: 260, stayMs: 1300 };
 const WORDS: Record<Words, Voice> = { lost: Voice.WoodLost, dr47: Voice.DrWood, answer: Voice.WoodAnswer, onlyWay: Voice.WoodWay };
 const REST_MS = 700;
 
-const ALONE: readonly Words[] = ['lost', 'onlyWay'];
+const ALONE: readonly Beat[] = ['lost', 'onlyWay'];
 /** DR-47 hears Santa, and Santa hears him. */
-const TOGETHER: readonly Words[] = ['lost', 'dr47', 'answer'];
+const TOGETHER: readonly Beat[] = ['lost', 'dr47', 'answer', SPEECHLESS];
 
 export interface WoodSnapshot {
   /** How far the picture has gone by; at `wood` nothing of the beach is left. */
@@ -59,6 +63,8 @@ export class WoodScene extends Phaser.Scene {
   private beats = ALONE;
   private index = 0;
   private left = 0;
+  /** How long the words of now have been there, in ms. */
+  private shownFor = 0;
   /** Beach, wood and tree, each with its place in the long picture. */
   private beach!: Phaser.GameObjects.Image;
   private strewn!: Phaser.GameObjects.Image;
@@ -116,7 +122,8 @@ export class WoodScene extends Phaser.Scene {
     this.shadow.x = this.elfos.x;
     this.scroll += step - own;
     this.lay();
-    if (this.isTalking()) this.speak();
+    this.shownFor += delta;
+    if (this.isTalking() || this.beats[this.index] === SPEECHLESS) this.speak();
     this.left -= delta;
     if (this.left <= 0) this.next();
   }
@@ -177,7 +184,11 @@ export class WoodScene extends Phaser.Scene {
     const words = this.beats[index];
     if (this.isTalking()) playEffect(this, Asset.Robot);
     this.elfos.play(Walk.Right, true);
-    const reads = Math.max(READING.least + texts().wood[words].length * READING.letter, say(this, WORDS[words]) + REST_MS);
+    this.shownFor = 0;
+    if (words === SPEECHLESS) hush(this);
+    const reads = words === SPEECHLESS
+      ? DOTS.count * DOTS.everyMs + DOTS.stayMs
+      : Math.max(READING.least + texts().wood[words].length * READING.letter, say(this, WORDS[words]) + REST_MS);
     const arrives = ((PICTURE - this.scroll + ELFOS.to - this.elfos.x) / SPEED.walks) * 1000 + IN_WOOD_MS;
     this.left = index + 1 === this.beats.length ? Math.max(reads, arrives) : reads;
     this.write();
@@ -185,19 +196,20 @@ export class WoodScene extends Phaser.Scene {
 
   /** The words of DR-47 go along with the pocket. */
   private speak(): void {
-    this.speech.say(texts().wood.dr47, this.elfos.x, FEET - POCKET, NEON);
+    // The dots come one after the other
+    const dots = '.'.repeat(Math.min(DOTS.count, 1 + Math.floor(this.shownFor / DOTS.everyMs)));
+    this.speech.say(this.isTalking() ? texts().wood.dr47 : dots, this.elfos.x, FEET - POCKET, NEON);
   }
 
   private write(): void {
     const words = this.beats[this.index];
-    const said = texts().wood[words];
     this.hint.setText(texts().storyHint);
-    if (words === 'dr47') {
+    if (words === 'dr47' || words === SPEECHLESS) {
       this.subtitle.hide();
       this.speak();
     } else {
       this.speech.hide();
-      this.subtitle.show(said);
+      this.subtitle.show(texts().wood[words]);
     }
   }
 }

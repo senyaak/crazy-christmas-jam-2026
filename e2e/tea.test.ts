@@ -119,6 +119,20 @@ test('wonderland/wood:r2s1#sqe6j DR-47 talks into the story', async ({ game }) =
   expect(await listen(game, await toWood(game, true))).toEqual(['find the way home', 'the meatbag hears voices', 'coal for the presents']);
 });
 
+test('wonderland/wood:r2s2#d5gjm DR-47 is speechless when Santa has threatened him', async ({ game, page }) => {
+  await toWood(game, true);
+  await game.press('Space');
+  expect(hasText(await game.press('Space'), 'coal for the presents')).toBe(true);
+  const dotsOf = (state: GameSnapshot): number => state.texts.find(({ text }) => /^\.+$/.test(text))?.text.length ?? 0;
+  const first = await game.press('Space');
+  expect(hasText(first, 'coal for the presents')).toBe(false);
+  expect(dotsOf(first)).toBe(1);
+  expect(dotsOf(await game.advance(600))).toBe(3);
+  expect(dotsOf(await game.advance(800))).toBe(5);
+  const { SHOT } = process.env;
+  if (SHOT !== undefined) await page.screenshot({ path: SHOT });
+});
+
 test('wonderland/wood:r3s1#ts33g wonderland/wood:r3s2#dvg66 the player can hurry it', async ({ game }) => {
   await toWood(game, false);
   expect(hasText(await game.press('Space'), 'the only way')).toBe(true);
